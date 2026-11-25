@@ -165,6 +165,11 @@ export function LessonPlayer({ lesson, scene: wanted }: { lesson: Lesson; scene:
     if (reading.current) narrator.speak(spoken(scene));
   }, [lesson.id, index, scene]);
 
+  // A different scene in the address (typed, or from the browser's history) moves there.
+  useEffect(() => {
+    if (wanted !== null) setIndex(Math.max(0, Math.min(wanted, last)));
+  }, [wanted, last]);
+
   // The address follows the scene, so Back and reload keep the child's place.
   useEffect(() => {
     if (!discovery) go(href.lesson(lesson.id, index), true);

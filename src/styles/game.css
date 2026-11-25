@@ -693,3 +693,25 @@
     padding: 4px 14px;
   }
 }
+
+/* Phones on their side */
+@media (min-width: 640px) and (max-height: 520px) {
+  .board-stage {
+    flex-direction: row;
+  }
+  .play-side {
+    width: 42%;
+  }
+  .shelf {
+    position: static;
+  }
+  .surface,
+  .lesson-plate .surface {
+    width: 180px;
+    min-width: 0;
+  }
+  .game-top {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}

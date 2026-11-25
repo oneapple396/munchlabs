@@ -101,6 +101,14 @@ describe('moving through a lesson', () => {
     open('#/lesson/fuel-up/99');
     expect(screen.getByRole('heading', { level: 1, name: FUEL_UP.scenes.at(-1)!.title })).toBeInTheDocument();
   });
+  it('follows the address when it changes', () => {
+    open('#/lesson/fuel-up/6');
+    goTo('#/lesson/fuel-up/2');
+    expect(screen.getByRole('heading', { level: 1, name: FUEL_UP.scenes[1]!.title })).toBeInTheDocument();
+    next();
+    expect(screen.getByRole('heading', { level: 1, name: FUEL_UP.scenes[2]!.title })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/lesson/fuel-up/3');
+  });
   it('survives very fast navigation', () => {
     open('#/lesson/fuel-up/2');
     click('Give Pip Banana');

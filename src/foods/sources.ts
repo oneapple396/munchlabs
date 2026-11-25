@@ -24,6 +24,7 @@ export const SOURCES = {
   dailyValues: { name: 'FDA: Daily Value on the Nutrition and Supplement Facts Labels', url: 'https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels', supports: 'The Daily Values used to decide which helper jobs light up.', accessed: '2026-11-25' },
   goodSource: { name: 'eCFR: 21 CFR 101.54, "good source" claims', url: 'https://www.ecfr.gov/current/title-21/section-101.54', supports: 'Foods providing 10 to 19 percent of a Daily Value per reference amount may be called a good source. This site uses 10 percent per listed serving as its cutoff.', accessed: '2026-11-25' },
   newFoods: { name: 'Nemours KidsHealth: Eating Tips', url: 'https://kidshealth.org/en/parents/eating-tips.html', supports: 'New foods may need to be offered a few different times, without forcing a child to eat.', accessed: '2026-11-25' },
+  choking: { name: 'Nemours KidsHealth: Preventing Choking', url: 'https://kidshealth.org/en/parents/safety-choking.html', supports: 'Foods such as nuts, popcorn and raw carrots should not be given to children younger than 4.', accessed: '2026-11-25' },
   usda: { name: 'USDA FoodData Central', url: 'https://fdc.nal.usda.gov/', supports: 'All nutrient amounts and serving weights (SR Legacy and FNDDS records, listed per food in the food library).', accessed: '2026-11-25' },
 } satisfies Record<string, Source>;
 

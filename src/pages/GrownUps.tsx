@@ -53,7 +53,7 @@ export function GrownUps() {
           {BRAND.name} is a free learning adventure about food for children of about 5 to 10. Short interactive lessons come first, and the story leads into games that use the same ideas. It teaches what different foods provide and why variety is useful. It never counts calories, scores eating, or calls foods good or bad.
         </p>
         <p>
-          It is for general education. It is not medical or dietary advice, and it does not know about your child’s allergies or needs. If a lesson makes your child curious about a food, please help them explore it safely. Food groups here follow common US teaching; families and cultures eat in many ways.
+          It is for general education. It is not medical or dietary advice, and it does not know about your child’s allergies or needs. If a lesson makes your child curious about a food, please help them explore it safely. Some foods shown here, such as nuts, popcorn and raw carrots, are choking hazards for children younger than 4. Food groups here follow common US teaching; families and cultures eat in many ways.
         </p>
       </section>
       <section>

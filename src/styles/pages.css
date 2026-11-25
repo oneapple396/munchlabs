@@ -495,3 +495,14 @@
   position: relative;
   height: 190px;
 }
+
+@media (max-width: 370px) {
+  .tab {
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 0.92rem;
+  }
+  .tab svg {
+    width: 20px;
+  }
+}
