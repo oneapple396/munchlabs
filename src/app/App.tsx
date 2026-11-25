@@ -1,0 +1,95 @@
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Icon } from '../art/icons';
+import { Logo } from '../brand/Logo';
+import { BRAND } from '../brand/brand';
+import { GAMES } from '../games/games';
+import { getLesson } from '../lessons/curriculum';
+import { LessonPlayer } from '../lessons/LessonPlayer';
+import { Adventure } from '../pages/Adventure';
+import { Arcade } from '../pages/Arcade';
+import { GrownUps } from '../pages/GrownUps';
+import { useProgress } from '../progress/store';
+import { Button } from '../ui/ui';
+import { href, parseRoute, useHash, type Route } from './router';
+
+// Development only. The condition is false in production builds, so the page is left out entirely.
+const Gallery = import.meta.env.DEV ? lazy(() => import('../pages/Gallery')) : null;
+
+function Shell({ route, children }: { route: Route; children: React.ReactNode }) {
+  const main = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    // Screen readers and keyboards start at the new page; not on first load.
+    if (first.current) first.current = false;
+    else main.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [route.page]);
+  const tab = (page: 'adventure' | 'arcade', to: string, label: string, icon: string) => (
+    <a className="tab" href={to} aria-current={route.page === page ? 'page' : undefined}>
+      <Icon id={icon} size={26} /> {label}
+    </a>
+  );
+  return (
+    <div className="shell">
+      <header className="shell-top">
+        <a href={href.adventure} className="home-link" aria-label={BRAND.name}>
+          <Logo />
+        </a>
+        <nav className="tabs" aria-label="Main">
+          {tab('adventure', href.adventure, 'Adventure', 'trail')}
+          {tab('arcade', href.arcade, 'Arcade', 'arcade')}
+        </nav>
+      </header>
+      <div className="shell-main" tabIndex={-1} ref={main}>
+        {children}
+      </div>
+      <footer className="shell-foot">
+        <a href={href.grownUps}>For grown-ups</a>
+      </footer>
+    </div>
+  );
+}
+
+const NotYet = ({ text }: { text: string }) => (
+  <main className="not-yet">
+    <h1>{text}</h1>
+    <Button big tone="coral" href={href.adventure}>
+      Go to the Adventure
+    </Button>
+  </main>
+);
+
+export function App() {
+  const route = parseRoute(useHash());
+  const progress = useProgress();
+
+  useEffect(() => {
+    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', 'grown-ups': 'For grown-ups', gallery: 'Gallery', lesson: 'Lesson', play: 'Play' }[route.page]} · ${BRAND.name}`;
+  }, [route.page]);
+
+  if (route.page === 'lesson') {
+    const lesson = getLesson(route.chapter);
+    if (lesson) return <LessonPlayer key={lesson.id} lesson={lesson} scene={route.scene} />;
+    return (
+      <Shell route={route}>
+        <NotYet text="This part of the trail is still being built." />
+      </Shell>
+    );
+  }
+  if (route.page === 'play') {
+    const game = GAMES.find((g) => g.id === route.game);
+    if (game && progress.unlockedGames.includes(game.id)) return <game.View mission={route.mission} />;
+    return (
+      <Shell route={route}>
+        <NotYet text="You’ll find this game along the Adventure." />
+      </Shell>
+    );
+  }
+  if (route.page === 'gallery' && Gallery)
+    return (
+      <Suspense fallback={null}>
+        <Gallery />
+      </Suspense>
+    );
+  return <Shell route={route}>{route.page === 'arcade' ? <Arcade /> : route.page === 'grown-ups' ? <GrownUps /> : <Adventure />}</Shell>;
+}

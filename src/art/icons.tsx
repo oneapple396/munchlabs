@@ -1,0 +1,80 @@
+import type { ReactNode } from 'react';
+
+const ICONS: Record<string, ReactNode> = {
+  next: <path d="M9 5l7 7-7 7" />,
+  back: <path d="M15 5l-7 7 7 7" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  check: <path d="M5 13l5 5L19 7" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  speak: (
+    <>
+      <path d="M4 10v4h4l5 4V6L8 10Z" fill="currentColor" />
+      <path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11" />
+    </>
+  ),
+  mute: (
+    <>
+      <path d="M4 10v4h4l5 4V6L8 10Z" fill="currentColor" />
+      <path d="M17 10l4 4M21 10l-4 4" />
+    </>
+  ),
+  stop: <rect x={6} y={6} width={12} height={12} rx={2.500} fill="currentColor" />,
+  replay: (
+    <>
+      <path d="M5 12a7 7 0 1 0 2.500-5.300" />
+      <path d="M8 2.500V7H3.500" />
+    </>
+  ),
+  shuffle: <path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3" />,
+  swap: <path d="M4 8h14l-4-4M20 16H6l4 4" />,
+  trash: <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" />,
+  info: (
+    <>
+      <circle cx={12} cy={12} r={9} />
+      <path d="M12 11v6M12 7.500v.100" />
+    </>
+  ),
+  star: <path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8Z" />,
+  book: <path d="M12 6C9 4 6 4 3.500 5v14C6 18 9 18 12 20c3-2 6-2 8.500-1V5C18 4 15 4 12 6Zm0 0v14" />,
+  trail: (
+    <>
+      <path d="M5 20c0-4 6-4 6-8s-5-3-5-7M14 20h6" />
+      <path d="M17 16V5l5 2.500-5 2.500" />
+    </>
+  ),
+  arcade: (
+    <>
+      <rect x={3} y={8} width={18} height={11} rx={5.500} />
+      <path d="M8 11.500v4M6 13.500h4" />
+      <circle cx={16} cy={13.500} r={1.300} fill="currentColor" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2.500 12C5 7.500 8.500 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-6 6.500-9.500 6.500s-7-2-9.500-6.500Z" />
+      <circle cx={12} cy={12} r={3} />
+    </>
+  ),
+  question: (
+    <>
+      <path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.300-1.500 2.500" />
+      <path d="M12 18.500v.100" />
+    </>
+  ),
+  bolt: <path d="M13 2.500L5 13.500h6l-1 8 8-11.500h-6Z" fill="currentColor" />,
+  grow: <path d="M12 21V11M12 13C12 8 8 6 3.500 6.500 4 11 7.500 13.500 12 13ZM12 10c0-4 3.500-6.500 8.500-6C20 8.500 17 10.500 12 10Z" />,
+  bone: <path d="M8 16l8-8M8 16c-2-1-4.500 0-4.500 2 0 1 .8 1.600 1.700 1.500C5.200 20.600 6 21 7 21c2 0 2.500-3 1-5ZM16 8c2 1 4.500 0 4.500-2 0-1-.8-1.600-1.700-1.500C18.800 3.400 18 3 17 3c-2 0-2.500 3-1 5Z" />,
+  tummy: <path d="M9 3c0 4 1 5 1 7-4 1-6 4-5 7 1 4 6 5 10 3 4-1.800 5-6 4-9-1-2.500-4-3-6-2 0-2-1-3-1-6" />,
+  skin: <path d="M12 20C5 15.500 3 12 4 8.500 5 5.500 9 5 12 8.500 15 5 19 5.500 20 8.500c1 3.500-1 7-8 11.500Z" />,
+};
+
+export type IconId = keyof typeof ICONS;
+
+export function Icon({ id, size = 24 }: { id: string; size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.600} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      {ICONS[id]}
+    </svg>
+  );
+}

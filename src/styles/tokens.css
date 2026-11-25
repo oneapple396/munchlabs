@@ -1,0 +1,32 @@
+/* Design tokens. See docs/DESIGN-SYSTEM.md. Text colors meet 4.5:1 on the surfaces they are used on. */
+:root {
+  --blue: #4385f5;
+  --blue-deep: #1d55b8;
+  --mint: #48c78e;
+  --mint-deep: #146c45;
+  --yellow: #ffd166;
+  --yellow-deep: #7a5200;
+  --coral: #ff8066;
+  --coral-deep: #b93418;
+  --violet: #9b7bf5;
+  --violet-deep: #5b36c9;
+
+  --ink: #1f2a55;
+  --ink-soft: #475280;
+  --sky: #e9f3ff;
+  --paper: #ffffff;
+  --line: #cfdcf2;
+
+  --display: 'Fredoka Variable', 'Trebuchet MS', sans-serif;
+  --body: 'Nunito Variable', 'Segoe UI', sans-serif;
+
+  --r-s: 14px;
+  --r-m: 22px;
+  --r-l: 34px;
+  --tap: 52px;
+
+  --lift: 0 4px 0 rgba(31, 42, 85, 0.14);
+  --float: 0 10px 28px rgba(31, 42, 85, 0.16);
+  --spring: cubic-bezier(0.34, 1.5, 0.5, 1);
+  --ease: cubic-bezier(0.25, 0.8, 0.35, 1);
+}

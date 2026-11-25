@@ -1,0 +1,39 @@
+import { useSyncExternalStore } from 'react';
+
+/** Hash routes: they work on any static host, and the browser's Back button just works. */
+export type Route =
+  | { page: 'adventure' }
+  | { page: 'arcade' }
+  | { page: 'grown-ups' }
+  | { page: 'gallery' }
+  | { page: 'lesson'; chapter: string; scene: number | null }
+  | { page: 'play'; game: string; mission: string | null };
+
+export function parseRoute(hash: string): Route {
+  const [page, a, b] = hash.replace(/^#\/?/, '').split('/');
+  if (page === 'arcade' || page === 'grown-ups' || page === 'gallery') return { page };
+  if (page === 'lesson' && a) return { page, chapter: a, scene: b && /^\d{1,3}$/.test(b) ? Number(b) - 1 : null };
+  if (page === 'play' && a) return { page, game: a, mission: b || null };
+  return { page: 'adventure' };
+}
+
+export const href = {
+  adventure: '#/adventure',
+  arcade: '#/arcade',
+  grownUps: '#/grown-ups',
+  lesson: (chapter: string, scene?: number) => `#/lesson/${chapter}${scene === undefined ? '' : `/${scene + 1}`}`,
+  play: (game: string, mission?: string) => `#/play/${game}${mission ? `/${mission}` : ''}`,
+};
+
+const subscribe = (fn: () => void) => {
+  window.addEventListener('hashchange', fn);
+  return () => window.removeEventListener('hashchange', fn);
+};
+export const useHash = () => useSyncExternalStore(subscribe, () => window.location.hash);
+
+export function go(to: string, replace = false) {
+  if (replace) {
+    window.history.replaceState(null, '', to);
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  } else window.location.hash = to;
+}
