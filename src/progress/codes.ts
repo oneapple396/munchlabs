@@ -1,16 +1,17 @@
 import { BRAND } from '../brand/brand';
 import { REGISTRY } from './registry';
-import { emptyChapter, emptyGame, emptyProgress, type Progress } from './schema';
+import { sanitize, upgrade, type Progress } from './schema';
 
 /**
- * Restore codes: progress packed into a short text. They hold only which chapters, games, missions and
- * discoveries are done. Codes are read as plain numbers; nothing in them is ever run or shown as text.
+ * Restore codes: progress packed into a short text. They hold only which lessons, stickers, rewards, games and
+ * levels are done. Codes are read as plain numbers; nothing in them is ever run or shown as text.
  * Layout: format byte, then [tag, length, bytes] sections, then a 16-bit checksum. Unknown tags are skipped.
+ * Format 1 codes (Milestone 1) still restore: they are read as a version 1 save and upgraded.
  */
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const FORMAT = 1;
-const TAG = { completed: 1, games: 2, positions: 3, missions: 4, ideas: 5, finds: 6 } as const;
-const PLATE = 'build-a-plate';
+const FORMAT = 2;
+const TAG = { completed: 1, games: 2, positions: 3, missions: 4, ideas: 5, finds: 6, lessons: 7, stickers: 8, rewards: 9, levels: 10 } as const;
+const CAFE = 'build-a-plate';
 
 const bits = (list: readonly string[], has: (id: string) => boolean): number[] => {
   const out: number[] = [];
@@ -66,32 +67,67 @@ function fromBase32(text: string): number[] | null {
   return out;
 }
 
-export function makeCode(p: Progress): string {
-  const positions: number[] = [];
-  REGISTRY.chapters.forEach((id, i) => {
-    const c = p.chapters[id];
-    if (!c) return;
-    while (positions.length <= i) positions.push(0);
-    positions[i] = (Math.min(c.furthest, 15) << 4) | Math.min(c.position, 15);
-  });
-  const game = p.games[PLATE] ?? emptyGame();
-  const finds = new Set(Object.values(p.chapters).flatMap((c) => c.finds));
-  const sections: [number, number[]][] = [
-    [TAG.completed, bits(REGISTRY.chapters, (id) => p.chapters[id]?.completed === true)],
-    [TAG.games, bits(REGISTRY.games, (id) => p.unlockedGames.includes(id))],
-    [TAG.positions, positions],
-    [TAG.missions, bits(REGISTRY.missions, (id) => game.missions.includes(id))],
-    [TAG.ideas, bits(REGISTRY.ideas, (id) => game.ideas.includes(id))],
-    [TAG.finds, bits(REGISTRY.finds, (id) => finds.has(id))],
-  ];
-  const body = [FORMAT];
-  for (const [tag, data] of sections) if (data.length) body.push(tag, data.length, ...data);
+const pack = (body: number[]) => {
   const crc = crc16(body);
   const text = toBase32([...body, crc >> 8, crc & 255]);
   return `${BRAND.restorePrefix}-${(text.match(/.{1,4}/g) ?? []).join('-')}`;
+};
+
+export function makeCode(p: Progress): string {
+  const levels: number[] = [];
+  const best = p.games[CAFE]?.levels ?? {};
+  REGISTRY.levels.forEach((id, i) => {
+    const stars = Math.min(best[id] ?? 0, 3);
+    if (!stars) return;
+    while (levels.length <= i >> 2) levels.push(0);
+    levels[i >> 2]! |= stars << ((i & 3) * 2);
+  });
+  const sections: [number, number[]][] = [
+    [TAG.lessons, bits(REGISTRY.lessons, (id) => (p.lessons[id] ?? 0) > 0)],
+    [TAG.games, bits(REGISTRY.games, (id) => p.unlockedGames.includes(id))],
+    [TAG.stickers, bits(REGISTRY.stickers, (id) => p.stickers.includes(id))],
+    [TAG.rewards, bits(REGISTRY.rewards, (id) => p.rewards.includes(id))],
+    [TAG.levels, levels],
+  ];
+  const body: number[] = [FORMAT];
+  for (const [tag, data] of sections) if (data.length) body.push(tag, data.length, ...data);
+  return pack(body);
 }
 
 export type CodeResult = { ok: true; progress: Progress } | { ok: false; reason: 'empty' | 'typo' | 'newer' };
+
+function readSections(body: number[]): Map<number, number[]> | null {
+  const out = new Map<number, number[]>();
+  for (let i = 1; i < body.length; ) {
+    const tag = body[i]!;
+    const len = body[i + 1];
+    if (len === undefined || i + 2 + len > body.length) return null;
+    out.set(tag, body.slice(i + 2, i + 2 + len));
+    i += 2 + len;
+  }
+  return out;
+}
+
+/** A Milestone 1 code becomes a version 1 save, then goes through the normal upgrade. */
+function fromFormat1(s: Map<number, number[]>): Progress {
+  const chapters: Record<string, { position: number; furthest: number; completed: boolean; finds: string[] }> = {};
+  const chapter = (id: string) => (chapters[id] ??= { position: 0, furthest: 0, completed: false, finds: [] });
+  unbits(REGISTRY.chapters, s.get(TAG.completed) ?? []).forEach((id) => (chapter(id).completed = true));
+  (s.get(TAG.positions) ?? []).forEach((b, n) => {
+    const id = REGISTRY.chapters[n];
+    if (!id || b === 0) return;
+    chapter(id).position = b & 15;
+    chapter(id).furthest = Math.max(b >> 4, b & 15);
+  });
+  if (s.has(TAG.finds)) chapter('fuel-up').finds = unbits(REGISTRY.finds, s.get(TAG.finds)!);
+  const v1 = {
+    version: 1,
+    chapters,
+    unlockedGames: unbits(REGISTRY.games, s.get(TAG.games) ?? []),
+    games: { [CAFE]: { missions: unbits(REGISTRY.missions, s.get(TAG.missions) ?? []), ideas: unbits(REGISTRY.ideas, s.get(TAG.ideas) ?? []) } },
+  };
+  return sanitize(upgrade(v1) ?? {});
+}
 
 export function readCode(input: string): CodeResult {
   let text = input.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 400);
@@ -102,31 +138,37 @@ export function readCode(input: string): CodeResult {
   if (!bytes || bytes.length < 3) return { ok: false, reason: 'typo' };
   const body = bytes.slice(0, -2);
   if (crc16(body) !== ((bytes[bytes.length - 2]! << 8) | bytes[bytes.length - 1]!)) return { ok: false, reason: 'typo' };
-  if (body[0] !== FORMAT) return { ok: false, reason: 'newer' };
+  const format = body[0]!;
+  if (format > FORMAT || format < 1) return { ok: false, reason: 'newer' };
+  const s = readSections(body);
+  if (!s) return { ok: false, reason: 'typo' };
+  if (format === 1) return { ok: true, progress: fromFormat1(s) };
 
-  const p = emptyProgress();
-  const chapter = (id: string) => (p.chapters[id] ??= emptyChapter());
-  for (let i = 1; i < body.length; ) {
-    const tag = body[i];
-    const len = body[i + 1];
-    if (len === undefined || i + 2 + len > body.length) return { ok: false, reason: 'typo' };
-    const data = body.slice(i + 2, i + 2 + len);
-    i += 2 + len;
-    if (tag === TAG.completed) unbits(REGISTRY.chapters, data).forEach((id) => (chapter(id).completed = true));
-    if (tag === TAG.games) p.unlockedGames = unbits(REGISTRY.games, data);
-    if (tag === TAG.positions)
-      data.forEach((b, n) => {
-        const id = REGISTRY.chapters[n];
-        if (!id || b === 0) return;
-        const c = chapter(id);
-        c.position = b & 15;
-        c.furthest = Math.max(b >> 4, c.position);
-        p.currentChapter = id;
-      });
-    if (tag === TAG.missions) (p.games[PLATE] ??= emptyGame()).missions = unbits(REGISTRY.missions, data);
-    if (tag === TAG.ideas) (p.games[PLATE] ??= emptyGame()).ideas = unbits(REGISTRY.ideas, data);
-    // Every find so far belongs to Chapter 1. Later chapters get their own section tag.
-    if (tag === TAG.finds) chapter('fuel-up').finds = unbits(REGISTRY.finds, data);
-  }
+  const p = sanitize({ version: 2 });
+  for (const id of unbits(REGISTRY.lessons, s.get(TAG.lessons) ?? [])) p.lessons[id] = 1;
+  p.unlockedGames = unbits(REGISTRY.games, s.get(TAG.games) ?? []);
+  p.stickers = unbits(REGISTRY.stickers, s.get(TAG.stickers) ?? []);
+  p.rewards = unbits(REGISTRY.rewards, s.get(TAG.rewards) ?? []);
+  const levels: Record<string, number> = {};
+  (s.get(TAG.levels) ?? []).forEach((byte, n) => {
+    for (let k = 0; k < 4; k++) {
+      const id = REGISTRY.levels[n * 4 + k];
+      const stars = (byte >> (k * 2)) & 3;
+      if (id && stars) levels[id] = stars;
+    }
+  });
+  if (Object.keys(levels).length) p.games[CAFE] = { levels };
   return { ok: true, progress: p };
+}
+
+/** Tests only: builds a Milestone 1 code, to prove old codes keep working. */
+export function makeFormat1Code(v1: { chapters?: Record<string, { completed?: boolean; finds?: string[] }>; unlockedGames?: string[] }): string {
+  const sections: [number, number[]][] = [
+    [TAG.completed, bits(REGISTRY.chapters, (id) => v1.chapters?.[id]?.completed === true)],
+    [TAG.games, bits(REGISTRY.games, (id) => v1.unlockedGames?.includes(id) ?? false)],
+    [TAG.finds, bits(REGISTRY.finds, (id) => v1.chapters?.['fuel-up']?.finds?.includes(id) ?? false)],
+  ];
+  const body = [1];
+  for (const [tag, data] of sections) if (data.length) body.push(tag, data.length, ...data);
+  return pack(body);
 }

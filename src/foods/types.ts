@@ -13,6 +13,8 @@ export type GameId = 'build-a-plate';
 /** Amounts per serving. Energy is deliberately not stored: the app never shows calories. */
 export interface Nutrients {
   protein: number; // g
+  carbs: number; // g
+  fat: number; // g
   fiber: number; // g
   calcium: number; // mg
   vitaminA: number; // mcg RAE

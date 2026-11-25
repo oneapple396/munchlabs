@@ -1,0 +1,237 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { go, href } from '../app/router';
+import { play } from '../audio/sound';
+import { Buddy } from '../art/Buddy';
+import { Icon } from '../art/icons';
+import { Picture } from '../art/propArt';
+import { GAMES } from '../games/games';
+import { narrator, useNarration, useStopOnLeave } from '../narration/narration';
+import { store, useProgress, type LessonResult } from '../progress/store';
+import { Burst, Button, IconButton, Listen } from '../ui/ui';
+import { Sticker } from '../ui/Sticker';
+import { SCREENS, type Controller } from './screens';
+import type { Lesson, Screen, Unit } from './types';
+import { markJustFinished } from './pathState';
+
+type Sheet = { tone: 'right' | 'try' | 'answer'; text: string } | null;
+type Action = { label: string; enabled: boolean } | null;
+
+const PRAISE = ['Nice!', 'You got it!', 'Great thinking!', 'Yes!', 'Brilliant!'];
+
+/** What the screen says aloud: its title and main words. */
+const spoken = (s: Screen) => [s.title, 'body' in s ? s.body : '', 'prompt' in s ? s.prompt : ''].filter(Boolean).join('. ');
+
+function Complete({ unit, lesson, result }: { unit: Unit; lesson: Lesson; result: LessonResult }) {
+  const progress = useProgress();
+  const done = unit.lessons.filter((l) => (progress.lessons[l.id] ?? 0) > 0).length;
+  const before = result.first ? done - 1 : done;
+  const [fill, setFill] = useState(before);
+  const head = useRef<HTMLHeadingElement>(null);
+  const games = GAMES.filter((g) => result.unlocked.includes(g.id));
+  useEffect(() => {
+    head.current?.focus();
+    play('complete');
+    const t1 = window.setTimeout(() => {
+      setFill(done);
+      if (result.sticker) play('sticker');
+    }, 700);
+    if (progress.settings.readAloud) narrator.speak(`Lesson complete! You learned: ${lesson.learned.join(' ')}`);
+    return () => {
+      clearTimeout(t1);
+      narrator.stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once
+  }, []);
+  return (
+    <main className="complete">
+      <Burst show />
+      <div className="complete-card">
+        <div className="complete-sticker">
+          <Sticker id={`sticker-${lesson.id}`} art={lesson.icon} label={lesson.title} fresh={!!result.sticker} size={150} />
+        </div>
+        <h1 tabIndex={-1} ref={head}>
+          Lesson complete!
+        </h1>
+        <p className="complete-sub">{result.sticker ? 'New sticker for your book!' : 'You played it again. Nice practice!'}</p>
+        <div className="learned">
+          <b>You learned</b>
+          <ul>
+            {lesson.learned.map((l) => (
+              <li key={l}>
+                <Icon id="check" size={18} /> {l}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="unit-progress" aria-label={`${unit.title}: ${done} of ${unit.lessons.length} lessons`}>
+          <span className="unit-progress-label">
+            Unit {unit.number}: {done} of {unit.lessons.length}
+          </span>
+          <span className="unit-progress-track">
+            <span className="unit-progress-fill" style={{ width: `${(fill / unit.lessons.length) * 100}%`, background: unit.color }} />
+          </span>
+        </div>
+        {games.map((g) => (
+          <p key={g.id} className="unlock-banner">
+            <Icon id="arcade" size={24} /> New in the Arcade: <b>{g.name}</b>!
+          </p>
+        ))}
+        <div className="complete-actions">
+          <Button big tone="coral" iconAfter="next" onClick={() => go(href.adventure)}>
+            Back to the path
+          </Button>
+          <Button tone="plain" icon="replay" onClick={() => go(href.lesson(lesson.id) + `?again=${Date.now()}`)}>
+            Play again
+          </Button>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
+  const progress = useProgress();
+  const { available } = useNarration();
+  const [index, setIndex] = useState(0);
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const [action, setActionState] = useState<Action>(null);
+  const [bubble, setBubble] = useState<string | null>(null);
+  const [result, setResult] = useState<LessonResult | null>(null);
+  const [praise] = useState(() => Math.floor(Math.random() * PRAISE.length));
+  const run = useRef<() => void>(() => {});
+  const reading = useRef(false);
+  reading.current = progress.settings.readAloud && available;
+  const screen = lesson.screens[index]!;
+  const last = lesson.screens.length - 1;
+  const mainRef = useRef<HTMLDivElement>(null);
+  useStopOnLeave(`${lesson.id}:${index}`);
+
+  useEffect(() => {
+    store.startLesson(lesson.id);
+  }, [lesson.id]);
+
+  useEffect(() => {
+    setSheet(null);
+    setBubble(null);
+    mainRef.current?.querySelector<HTMLElement>('.screen-title')?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    if (reading.current) narrator.speak(spoken(screen));
+  }, [index, screen]);
+
+  const next = useCallback(() => {
+    setSheet(null);
+    if (index < last) {
+      play('whoosh');
+      setIndex(index + 1);
+      return;
+    }
+    narrator.stop();
+    markJustFinished(lesson.id);
+    setResult(store.completeLesson(lesson.id));
+  }, [index, last, lesson.id]);
+
+  const say = useCallback((text: string) => {
+    setBubble(text);
+    if (reading.current) narrator.speak(text);
+  }, []);
+
+  const ctl = useMemo<Controller>(
+    () => ({
+      setAction(a) {
+        if (a) run.current = a.run;
+        setActionState((old) => (old?.label === a?.label && old?.enabled === a?.enabled ? old : a ? { label: a.label, enabled: a.enabled } : null));
+      },
+      right(text) {
+        play('right');
+        setSheet({ tone: 'right', text });
+        if (reading.current) narrator.speak(text);
+      },
+      tryAgain(text) {
+        play('nudge');
+        setSheet({ tone: 'try', text });
+        if (reading.current) narrator.speak(text);
+      },
+      answer(text) {
+        setSheet({ tone: 'answer', text });
+        if (reading.current) narrator.speak(text);
+      },
+      say,
+      next: () => nextRef.current(),
+    }),
+    [say],
+  );
+  const nextRef = useRef(next);
+  nextRef.current = next;
+
+  if (result) return <Complete unit={unit} lesson={lesson} result={result} />;
+
+  const View = SCREENS[screen.kind] as ComponentType<{ screen: Screen; ctl: Controller }>;
+  const sheetTitle = sheet?.tone === 'right' ? PRAISE[(praise + index) % PRAISE.length] : sheet?.tone === 'try' ? 'Not quite. Try again!' : 'Here’s the answer';
+
+  return (
+    <div className="runner" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }}>
+      <header className="runner-top">
+        <IconButton icon="close" label="Leave this lesson" href={href.adventure} />
+        <div className="runner-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={lesson.screens.length} aria-valuenow={index + (sheet?.tone === 'right' ? 1 : 0)}>
+          <span style={{ width: `${((index + (sheet && sheet.tone !== 'try' ? 1 : 0)) / lesson.screens.length) * 100}%` }} />
+        </div>
+        <div className="runner-toggles">
+          {available && (
+            <IconButton
+              icon={progress.settings.readAloud ? 'speak' : 'mute'}
+              label={progress.settings.readAloud ? 'Reading aloud is on' : 'Reading aloud is off'}
+              pressed={progress.settings.readAloud}
+              onClick={() => {
+                store.setReadAloud(!progress.settings.readAloud);
+                if (progress.settings.readAloud) narrator.stop();
+                else narrator.speak(spoken(screen));
+              }}
+            />
+          )}
+        </div>
+      </header>
+      <main className="runner-main" ref={mainRef} key={index}>
+        <div className="runner-listen">
+          <Listen text={spoken(screen)} compact />
+        </div>
+        <View screen={screen} ctl={ctl} />
+        {bubble && !sheet && (
+          <div className="pip-says" role="status">
+            <Buddy mood="happy" size={54} />
+            <p key={bubble}>{bubble}</p>
+          </div>
+        )}
+      </main>
+      <footer className={`runner-foot ${sheet ? `sheet sheet-${sheet.tone}` : ''}`}>
+        {sheet ? (
+          <div className="sheet-inner" role="alert">
+            <div className="sheet-text">
+              <b>
+                <Icon id={sheet.tone === 'right' ? 'check' : sheet.tone === 'try' ? 'replay' : 'info'} size={26} /> {sheetTitle}
+              </b>
+              <p>{sheet.text}</p>
+            </div>
+            {sheet.tone === 'try' ? (
+              <Button tone="plain" big onClick={() => setSheet(null)}>
+                Try again
+              </Button>
+            ) : (
+              <Button tone={sheet.tone === 'right' ? 'mint' : 'blue'} big iconAfter="next" onClick={next}>
+                {index === last ? 'Finish' : 'Continue'}
+              </Button>
+            )}
+          </div>
+        ) : (
+          action && (
+            <Button big tone={action.label === 'Check' || action.label === 'Serve it' ? 'mint' : 'blue'} className="runner-go" disabled={!action.enabled} onClick={() => run.current()} iconAfter={action.label === 'Continue' ? 'next' : undefined}>
+              {action.label === 'Continue' && index === last ? 'Finish' : action.label}
+            </Button>
+          )
+        )}
+      </footer>
+    </div>
+  );
+}
+
+/** Renders a lesson's icon on a coloured plate, used on the path and in the sticker book. */
+export const LessonIcon = ({ art, size }: { art: string; size: number }) => <Picture id={art} size={size} />;

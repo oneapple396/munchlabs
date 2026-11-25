@@ -4,6 +4,7 @@
  * Add new entries at the end. A test checks that all content is registered.
  */
 export const REGISTRY = {
+  // Format 1 (Milestone 1). Kept so old codes still restore.
   chapters: ['fuel-up', 'build-and-move', 'colorful-helpers', 'snack-detectives', 'food-explorers', 'meal-makers'],
   games: ['build-a-plate', 'snack-blaster', 'grocery-quest'],
   missions: ['first-picnic', 'sunrise-breakfast', 'rainbow-lunch', 'one-more-group', 'same-groups', 'big-feast', 'explorer-plate', 'taco-twice', 'lunchbox'],
@@ -18,4 +19,12 @@ export const REGISTRY = {
     'plate:first',
     'wonder:day', 'wonder:scanner', 'wonder:rainbow',
   ],
+  // Format 2 (Milestone 2A).
+  lessons: ['fuel-why-eat', 'fuel-groups', 'fuel-carbs', 'fuel-building', 'fuel-jobs', 'fuel-detective', 'fuel-meal', 'fuel-challenge'],
+  stickers: [
+    'sticker-fuel-why-eat', 'sticker-fuel-groups', 'sticker-fuel-carbs', 'sticker-fuel-building', 'sticker-fuel-jobs', 'sticker-fuel-detective', 'sticker-fuel-meal', 'sticker-fuel-challenge',
+    'sticker-halfway', 'sticker-fuel-trophy',
+  ],
+  rewards: ['fuel-chest', 'fuel-trophy'],
+  levels: ['cafe-1', 'cafe-2', 'cafe-3', 'cafe-4', 'cafe-5', 'cafe-6', 'cafe-7', 'cafe-8'],
 } as const;

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const plan = JSON.parse(fs.readFileSync(path.join(root, 'scripts/usda-sources.json'), 'utf8')).foods;
-const NUTRIENTS = { 203: 'protein', 291: 'fiber', 301: 'calcium', 320: 'vitaminA', 401: 'vitaminC', 328: 'vitaminD', 303: 'iron', 306: 'potassium', 269: 'totalSugars', 606: 'saturatedFat', 307: 'sodium' };
+const NUTRIENTS = { 203: 'protein', 205: 'carbs', 204: 'fat', 291: 'fiber', 301: 'calcium', 320: 'vitaminA', 401: 'vitaminC', 328: 'vitaminD', 303: 'iron', 306: 'potassium', 269: 'totalSugars', 606: 'saturatedFat', 307: 'sodium' };
 
 const ids = Object.values(plan).map((p) => p.fdcId);
 const files = process.argv.slice(2);

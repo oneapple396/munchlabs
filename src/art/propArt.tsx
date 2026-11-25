@@ -1,21 +1,11 @@
 import type { ReactElement } from 'react';
-import { Buddy } from './Buddy';
+import { Buddy, type BuddyId, type Mood, type Pose } from './Buddy';
 import { FoodArt, FOOD_ART_IDS } from './foodArt';
+import { Icon } from './icons';
 import { Lit, Shine, circle, rrect } from './Lit';
 
-/** Small non-food illustrations used by lessons, each in a 0–100 box. */
+/** Non-food illustrations used by lessons and rewards, each in a 0–100 box. Same light as the foods. */
 const PROPS: Record<string, () => ReactElement> = {
-  alarm: () => (
-    <g>
-      <path d="M28 82l-8 10M72 82l8 10" stroke="#2B62C9" strokeWidth={7} strokeLinecap="round" />
-      <path d={circle(24, 24, 14)} fill="#FF8066" />
-      <path d={circle(76, 24, 14)} fill="#E0614A" />
-      <Lit d={circle(50, 54, 36)} fill="#5B9BF8" shade="#2F6BD6" />
-      <circle cx={50} cy={54} r={27} fill="#fff" />
-      <path d="M50 54V38M50 54l12 8" stroke="#1F2A55" strokeWidth={5} strokeLinecap="round" />
-      <circle cx={50} cy={54} r={4} fill="#FF8066" />
-    </g>
-  ),
   heart: () => (
     <g>
       <Lit d="M50 88C20 66 8 50 12 32 16 14 40 10 50 30 60 10 84 14 88 32 92 50 80 66 50 88Z" fill="#FF7A6B" shade="#D94F45" />
@@ -31,16 +21,6 @@ const PROPS: Record<string, () => ReactElement> = {
       <path d="M20 60c8-2 16-1 24 4M58 38c8-4 14-5 20-5M58 50c8-4 14-5 20-5M58 62c8-4 14-5 20-5" stroke="#B5C7E6" strokeWidth={4} strokeLinecap="round" fill="none" />
     </g>
   ),
-  pencil: () => (
-    <g transform="rotate(38 50 50)">
-      <path d={rrect(39, 6, 22, 14, 6)} fill="#FF8066" />
-      <path d="M39 18H61V72H39Z" fill="#FFD166" />
-      <path d="M52 18h9v54h-9Z" fill="#E5AE25" />
-      <path d="M39 72H61L50 94Z" fill="#F6E0BE" />
-      <path d="M46 86h8L50 94Z" fill="#1F2A55" />
-      <path d="M39 18H61v5H39Z" fill="#B8C4DA" />
-    </g>
-  ),
   ball: () => (
     <g>
       <Lit d={circle(50, 52, 38)} fill="#FFD166" shade="#E5AE25">
@@ -50,66 +30,231 @@ const PROPS: Record<string, () => ReactElement> = {
       <Shine x={33} y={32} rx={10} ry={6} />
     </g>
   ),
-  kite: () => (
-    <g>
-      <path d="M50 78C56 84 44 88 50 98" stroke="#1F2A55" strokeWidth={3} fill="none" />
-      <path d="M50 6L82 42 50 80 18 42Z" fill="#9B7BF5" />
-      <path d="M50 6L82 42H50Z" fill="#48C78E" />
-      <path d="M50 42H82L50 80Z" fill="#FF8066" />
-      <path d="M18 42H50V80Z" fill="#FFD166" />
-    </g>
-  ),
-  drum: () => (
-    <g>
-      <path d="M14 10L40 34M88 8L62 34" stroke="#A9744A" strokeWidth={6} strokeLinecap="round" />
-      <Lit d="M12 42H88V76C88 96 12 96 12 76Z" fill="#FF8066" shade="#D9563F">
-        <path d="M12 60l19 24 19-24 19 24 19-24" stroke="#FFD166" strokeWidth={5} fill="none" strokeLinejoin="round" />
-      </Lit>
-      <ellipse cx={50} cy={42} rx={38} ry={13} fill="#D8E2F2" />
-      <ellipse cx={50} cy={41} rx={33} ry={10} fill="#fff" />
-    </g>
-  ),
   moon: () => (
     <g>
       <Lit d="M64 8C44 12 30 30 32 52 34 76 54 92 76 90 64 98 46 98 32 88 12 74 6 46 20 26 30 10 48 4 64 8Z" fill="#FFE08A" shade="#E9B949" />
-      <path d="M72 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#fff" />
+      <path d="M72 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#FFD166" />
     </g>
   ),
-  zzz: () => (
-    <g fill="none" stroke="#9B7BF5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M14 52H42L14 88H42" strokeWidth={10} />
-      <path d="M50 28H70L50 54H70" strokeWidth={8} />
-      <path d="M76 8H92L76 28H92" strokeWidth={6} />
-    </g>
-  ),
-  battery: () => (
+  clock: () => (
     <g>
-      <path d={rrect(38, 8, 24, 14, 5)} fill="#B8C4DA" />
-      <Lit d={rrect(26, 18, 48, 72, 12)} fill="#48C78E" shade="#2B9E6A" />
-      <path d={rrect(26, 18, 48, 22, 10)} fill="#1F2A55" />
-      <path d="M54 44L40 64h9l-3 16 14-21h-9Z" fill="#FFD166" />
+      <Lit d={circle(50, 52, 40)} fill="#5B9BF8" shade="#2F6BD6" />
+      <circle cx={50} cy={52} r={31} fill="#fff" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <circle key={i} cx={50 + 25 * Math.sin((i * Math.PI) / 6)} cy={52 - 25 * Math.cos((i * Math.PI) / 6)} r={i % 3 ? 1.6 : 2.8} fill="#9FB2D3" />
+      ))}
+      <path d="M50 52V31M50 52l14 9" stroke="#1F2A55" strokeWidth={5} strokeLinecap="round" />
+      <circle cx={50} cy={52} r={4} fill="#FF8066" />
+    </g>
+  ),
+  brick: () => (
+    <g>
+      {[
+        [10, 58, '#FF8066', '#D9563F'],
+        [52, 58, '#FFD166', '#E5AE25'],
+        [31, 26, '#48C78E', '#2B9E6A'],
+      ].map(([x, y, a, b], i) => (
+        <g key={i}>
+          <Lit d={rrect(x as number, y as number, 38, 28, 7)} fill={a as string} shade={b as string} shift={4} />
+          <circle cx={(x as number) + 12} cy={(y as number) - 1} r={5} fill={a as string} />
+          <circle cx={(x as number) + 26} cy={(y as number) - 1} r={5} fill={a as string} />
+        </g>
+      ))}
+    </g>
+  ),
+  mouth: () => (
+    <g>
+      <Lit d="M10 40C30 30 70 30 90 40 88 72 70 88 50 88S12 72 10 40Z" fill="#D9485A" shade="#A8303F" />
+      <path d="M18 42C34 36 66 36 82 42V50H18Z" fill="#fff" />
+      <path d="M38 42V50M50 41V50M62 42V50" stroke="#E4E9F2" strokeWidth={2} />
+      <ellipse cx={50} cy={72} rx={20} ry={10} fill="#FF8C9B" />
+      <path d="M6 40C30 22 70 22 94 40 70 34 30 34 6 40Z" fill="#F2A391" />
+    </g>
+  ),
+  stomach: () => (
+    <g>
+      <path d="M38 6C36 16 40 24 46 30" stroke="#F2A391" strokeWidth={10} strokeLinecap="round" fill="none" />
+      <Lit d="M46 28C62 22 86 30 88 52 90 76 70 92 48 90 32 88 26 78 34 72 44 66 34 56 30 48 28 38 36 30 46 28Z" fill="#FF8C9B" shade="#D9586C" />
+      <path d="M48 46c10-4 22 0 26 8M44 62c12-2 22 2 28 10" stroke="#D9586C" strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.6} />
+      <Shine x={56} y={40} rx={9} ry={4.500} o={0.45} />
+    </g>
+  ),
+  intestine: () => (
+    <g>
+      <path d="M22 26C40 16 60 16 78 26 86 34 80 44 70 42 58 40 42 40 30 44 20 48 18 58 28 62 40 66 60 64 72 62 84 62 88 74 78 80 60 88 40 88 26 82" fill="none" stroke="#D9586C" strokeWidth={15} strokeLinecap="round" />
+      <path d="M22 26C40 16 60 16 78 26 86 34 80 44 70 42 58 40 42 40 30 44 20 48 18 58 28 62 40 66 60 64 72 62 84 62 88 74 78 80 60 88 40 88 26 82" fill="none" stroke="#FF8C9B" strokeWidth={10} strokeLinecap="round" />
+      {[
+        [40, 21],
+        [55, 41],
+        [45, 64],
+        [62, 85],
+      ].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={3.500} fill="#FFD166" />
+      ))}
+    </g>
+  ),
+  blood: () => (
+    <g>
+      <Lit d="M50 8C62 28 80 44 80 64 80 82 66 94 50 94S20 82 20 64C20 44 38 28 50 8Z" fill="#E5484D" shade="#B32D35" />
+      <circle cx={42} cy={64} r={9} fill="#FF7A80" />
+      <circle cx={58} cy={74} r={7} fill="#FF7A80" />
+      <Shine x={38} y={46} rx={4} ry={9} r={20} />
+    </g>
+  ),
+  oxygen: () => (
+    <g>
+      {[
+        [34, 50, 22],
+        [68, 40, 16],
+        [64, 74, 12],
+      ].map(([x, y, r], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r={r} fill="#CFE4FF" stroke="#4385F5" strokeWidth={4} />
+          <Shine x={(x ?? 0) - (r ?? 0) * 0.35} y={(y ?? 0) - (r ?? 0) * 0.35} rx={(r ?? 10) * 0.3} ry={(r ?? 10) * 0.18} />
+        </g>
+      ))}
+      <text x={34} y={58} textAnchor="middle" fontSize={20} fontWeight={700} fill="#1D55B8" fontFamily="sans-serif">
+        O₂
+      </text>
+    </g>
+  ),
+  glucose: () => (
+    <g>
+      <Lit d="M50 10L84 30V70L50 90 16 70V30Z" fill="#FFD166" shade="#E5AE25" />
+      <path d="M50 26L70 38V62L50 74 30 62V38Z" fill="#FFF3CC" />
+      <circle cx={50} cy={50} r={8} fill="#E5AE25" />
+    </g>
+  ),
+  leaf: () => (
+    <g>
+      <path d="M20 84C20 44 44 16 86 14 86 56 62 84 20 84Z" fill="#4FAF55" />
+      <path d="M20 84C40 64 56 46 76 26" stroke="#2F7D3B" strokeWidth={4} strokeLinecap="round" fill="none" />
+      <path d="M20 84C62 84 86 56 86 14 80 50 58 74 20 84Z" fill="#358A41" />
+    </g>
+  ),
+  muscle: () => (
+    <g>
+      <path d="M16 88C14 70 18 56 30 50L44 30C48 22 58 22 62 30L66 40C76 30 90 36 88 52 86 66 74 76 60 78 46 80 34 82 30 90Z" fill="#9B7BF5" />
+      <path d="M60 78C74 76 86 66 88 52 86 72 74 84 56 86 42 88 32 90 30 92Z" fill="#7352D6" />
+      <path d="M62 46c6-6 16-4 18 4" stroke="#fff" strokeWidth={5} strokeLinecap="round" fill="none" opacity={0.5} />
+      <path d="M42 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#FFD166" />
+    </g>
+  ),
+  water: () => (
+    <g>
+      <path d="M26 14h48l-6 70a7 7 0 0 1-7 6H39a7 7 0 0 1-7-6Z" fill="#CFE4FA" />
+      <path d="M28.400 34h43.200l-4.800 49a5 5 0 0 1-5 4H38.200a5 5 0 0 1-5-4Z" fill="#7FB8FF" />
+      <ellipse cx={50} cy={34} rx={21.600} ry={4.500} fill="#B5D6FF" />
+      <ellipse cx={50} cy={14} rx={24} ry={4.500} fill="none" stroke="#A9CBEF" strokeWidth={2.500} />
+      <path d="M34 24l4.600 52" stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.7} />
+    </g>
+  ),
+  magnifier: () => (
+    <g>
+      <path d="M62 62L88 88" stroke="#A9744A" strokeWidth={14} strokeLinecap="round" />
+      <circle cx={42} cy={42} r={30} fill="#E6F2FF" />
+      <circle cx={42} cy={42} r={30} fill="none" stroke="#2F6BD6" strokeWidth={9} />
+      <path d="M26 34c4-8 10-12 18-12" stroke="#fff" strokeWidth={6} strokeLinecap="round" fill="none" />
+    </g>
+  ),
+  trophy: () => (
+    <g>
+      <path d="M26 22C8 22 8 50 30 52M74 22C92 22 92 50 70 52" stroke="#E5AE25" strokeWidth={7} fill="none" />
+      <Lit d="M24 12H76V40C76 58 64 66 50 66S24 58 24 40Z" fill="#FFD166" shade="#E5AE25" />
+      <path d="M44 66H56V78H44Z" fill="#E5AE25" />
+      <Lit d={rrect(28, 78, 44, 14, 5)} fill="#9B7BF5" shade="#7352D6" shift={3} />
+      <path d="M50 24l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" fill="#fff" opacity={0.85} />
+    </g>
+  ),
+  chest: () => (
+    <g>
+      <Lit d="M12 46H88V82C88 86 86 88 82 88H18C14 88 12 86 12 82Z" fill="#D98B45" shade="#A95F27" />
+      <Lit d="M12 46C12 24 28 14 50 14S88 24 88 46Z" fill="#E9A15C" shade="#B9702F" />
+      <path d="M12 46H88" stroke="#7A4B2A" strokeWidth={5} />
+      <path d="M30 18V88M70 18V88" stroke="#FFD166" strokeWidth={8} />
+      <Lit d={rrect(42, 40, 16, 20, 4)} fill="#FFD166" shade="#E5AE25" shift={2} />
+    </g>
+  ),
+  'chest-open': () => (
+    <g>
+      <path d="M14 40C14 20 30 10 50 10S86 20 86 40L80 46H20Z" fill="#B9702F" transform="rotate(-16 20 46)" />
+      <path d="M50 18l4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1Z" fill="#FFD166" />
+      <Lit d="M12 46H88V82C88 86 86 88 82 88H18C14 88 12 86 12 82Z" fill="#D98B45" shade="#A95F27" />
+      <path d="M30 46V88M70 46V88" stroke="#FFD166" strokeWidth={8} />
+    </g>
+  ),
+  lock: () => (
+    <g>
+      <path d="M32 46V32a18 18 0 0 1 36 0v14" stroke="#9FB2D3" strokeWidth={9} fill="none" />
+      <Lit d={rrect(22, 44, 56, 44, 10)} fill="#C3D0E6" shade="#9FB2D3" shift={4} />
+      <circle cx={50} cy={64} r={6} fill="#7F92B5" />
     </g>
   ),
   star: () => <Lit d="M50 8l12 27 30 3-22 20 7 30-27-16-27 16 7-30L8 38l30-3Z" fill="#FFD166" shade="#E5AE25" />,
 };
+const BEADS: Record<string, [string, string]> = { coral: ['#FF8066', '#D9563F'], yellow: ['#FFD166', '#E5AE25'], mint: ['#48C78E', '#2B9E6A'], blue: ['#5B9BF8', '#2F6BD6'], violet: ['#9B7BF5', '#7352D6'] };
+for (const [name, [a, b]] of Object.entries(BEADS))
+  PROPS[`bead-${name}`] = () => (
+    <g>
+      <Lit d={circle(50, 50, 34)} fill={a} shade={b} />
+      <Shine x={38} y={36} rx={10} ry={6} />
+    </g>
+  );
+
+const ICON_ART = ['bolt', 'grow', 'bone', 'tummy', 'skin', 'check', 'star'];
+const GROUP_FOOD: Record<string, string> = { fruit: 'apple', vegetable: 'carrot', grain: 'bread', protein: 'egg', dairy: 'milk' };
+const GROUP_COLOR: Record<string, string> = { fruit: '#FFD9CF', vegetable: '#CDF4E0', grain: '#FFF0C4', protein: '#E6DEFF', dairy: '#D3E5FF' };
 
 export const PROP_IDS = Object.keys(PROPS);
 
-/** Draws any lesson picture by name: a prop, a food, or a friend. */
-export function Picture({ id, size = 64 }: { id: string; size?: number | string }) {
-  if (id === 'friend') return <Buddy who="momo" mood="cheer" pose="up" size={size} />;
-  if (id === 'team')
+/** Every picture name a lesson may use. */
+export function isKnownArt(name: string): boolean {
+  return name.split('+').every((part) => {
+    if (part.startsWith('buddy:')) return true;
+    if (part.startsWith('group:')) return part.slice(6) in GROUP_FOOD;
+    return FOOD_ART_IDS.includes(part) || part in PROPS || ICON_ART.includes(part);
+  });
+}
+
+function One({ name, size }: { name: string; size: number | string }) {
+  if (name.startsWith('buddy:')) {
+    const [, who, mood, pose] = name.split(':');
+    return <Buddy who={who as BuddyId} mood={(mood as Mood) || 'happy'} pose={(pose as Pose) || 'rest'} size={size} />;
+  }
+  if (name.startsWith('group:')) {
+    const g = name.slice(6);
     return (
-      <span className="picture-team" aria-hidden="true">
-        {['apple', 'bread', 'egg'].map((f) => (
-          <FoodArt key={f} id={f} size={size === '100%' ? '46%' : Number(size) * 0.5} shadow={false} />
-        ))}
+      <span className="pic-group" style={{ width: size, height: size, background: GROUP_COLOR[g] }}>
+        <FoodArt id={GROUP_FOOD[g]!} size="72%" shadow={false} />
       </span>
     );
-  if (FOOD_ART_IDS.includes(id)) return <FoodArt id={id} size={size} />;
+  }
+  if (FOOD_ART_IDS.includes(name)) return <FoodArt id={name} size={size} />;
+  if (name in PROPS)
+    return (
+      <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" focusable="false">
+        {PROPS[name]!()}
+      </svg>
+    );
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true" focusable="false">
-      {PROPS[id]?.()}
-    </svg>
+    <span className="pic-icon" style={{ width: size, height: size }}>
+      <Icon id={name} size={typeof size === 'number' ? size * 0.6 : 40} />
+    </span>
+  );
+}
+
+/** Draws a picture by name. `a+b+c` draws several side by side, slightly overlapping. */
+export function Picture({ id, size = 64 }: { id: string; size?: number | string }) {
+  const parts = id.split('+');
+  if (parts.length === 1) return <One name={id} size={size} />;
+  const each = typeof size === 'number' ? size / Math.max(1.6, parts.length * 0.72) : size;
+  return (
+    <span className="picture-row" aria-hidden="true">
+      {parts.map((p, i) => (
+        <span key={i} className="picture-part">
+          <One name={p} size={each} />
+        </span>
+      ))}
+    </span>
   );
 }
