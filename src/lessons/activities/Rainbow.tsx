@@ -69,6 +69,7 @@ export function Rainbow({ activity, state, setState, say, find }: ActivityProps<
       </div>
       <div className="rainbow-foods" role="group" aria-label={s.color ? `${COLOR_INFO[s.color].name} foods` : 'Foods appear here'}>
         {!s.color && <p className="rainbow-empty">Spin the wheel to meet some foods!</p>}
+        {s.color && <p className="rainbow-note">Want to try one for real? Ask a grown-up first.</p>}
         {foods.map((id, i) => {
           const met = s.met.includes(id);
           return (

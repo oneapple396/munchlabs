@@ -35,8 +35,8 @@ function Table() {
         <h1 tabIndex={-1} ref={head}>
           Build a Plate
         </h1>
-        <button type="button" className="book-btn" onClick={() => setBook(true)}>
-          <Icon id="book" size={24} /> Meal ideas <b>{game?.ideas.length ?? 0}</b>
+        <button type="button" className="book-btn" aria-label={`Meal ideas, ${game?.ideas.length ?? 0} found`} onClick={() => setBook(true)}>
+          <Icon id="book" size={24} /> <span className="book-label">Meal ideas</span> <b>{game?.ideas.length ?? 0}</b>
         </button>
       </header>
       <main className="table">

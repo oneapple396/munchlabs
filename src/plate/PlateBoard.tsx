@@ -83,6 +83,8 @@ export function PlateBoard({ plate, dispatch, foods, max, surface = 'plate', can
     dispatch({ type: 'replace', key, food });
     say(`${getFood(old.food).name} out, ${getFood(food).name.toLowerCase()} in!`);
     clearPick();
+    // The button that was used is gone, so keep the keyboard at the plate.
+    box.current?.focus({ preventScroll: true });
   };
   const add = (food: string, at?: number) => {
     if (swapping && picked) return replace(picked.key, food);
@@ -98,6 +100,7 @@ export function PlateBoard({ plate, dispatch, foods, max, surface = 'plate', can
     dispatch({ type: 'remove', key });
     clearPick();
     say(`${getFood(food).name} is back on the shelf.`);
+    box.current?.focus({ preventScroll: true });
   };
 
   const has = (f: Filter) => foods.some((id) => (f === 'all' ? true : f === 'mixed' ? getFood(id).kind !== 'single' : getFood(id).groups.includes(f) && getFood(id).kind === 'single'));
@@ -109,7 +112,7 @@ export function PlateBoard({ plate, dispatch, foods, max, surface = 'plate', can
       <div className="board-stage">
         {side}
         <div className="board-plate">
-          <div className={`surface surface-${surface}`} ref={box} data-drop="plate" role="group" aria-label={`Your ${surface}, ${items.length} of ${max} foods`}>
+          <div className={`surface surface-${surface}`} ref={box} tabIndex={-1} data-drop="plate" role="group" aria-label={`Your ${surface}, ${items.length} of ${max} foods`}>
             <Surface id={surface} />
             {items.length === 0 && <p className="surface-empty">Put food here</p>}
             {items.map((item, i) => {

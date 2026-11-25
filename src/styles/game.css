@@ -41,6 +41,9 @@
   width: clamp(220px, 42vh, 420px);
   aspect-ratio: 1;
 }
+.surface:focus {
+  outline: none;
+}
 .surface-art {
   width: 100%;
   height: 100%;
@@ -166,7 +169,7 @@
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr;
-  overflow: hidden;
+  overflow: clip;
 }
 .game > * {
   position: relative;
@@ -557,8 +560,11 @@
     display: none;
   }
   .surface {
-    width: min(74vw, 40vh, 340px);
-    min-width: 210px;
+    width: min(70vw, 34vh, 340px);
+    min-width: 200px;
+  }
+  .lesson-plate .board-stage {
+    justify-content: flex-start;
   }
   .shelf {
     position: sticky;
@@ -571,16 +577,108 @@
 }
 @media (max-width: 640px) {
   .shelf-food {
-    width: 86px;
-    min-height: 94px;
+    width: 88px;
+    min-height: 84px;
+    padding: 2px;
   }
   .shelf-food svg {
     width: 60px;
     height: 60px;
   }
+  .tools {
+    flex-wrap: nowrap;
+    gap: 6px;
+    max-width: calc(100vw - 20px);
+  }
   .tool {
-    padding: 0 11px;
-    font-size: 0.92rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 62px;
+    min-height: 54px;
+    padding: 4px 9px;
+    border-radius: var(--r-s);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .tools .done,
+  .tools-hint {
+    min-width: 0;
+  }
+  .surface {
+    width: min(56vw, 25vh);
+    min-width: 180px;
+  }
+  .board-stage {
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  .board-plate {
+    gap: 2px;
+  }
+  .tools {
+    min-height: 64px;
+  }
+  .tools .btn {
+    white-space: nowrap;
+    padding: 0.4em 1em;
+  }
+  .done-buttons .btn {
+    font-size: 1rem;
+  }
+  .show-card {
+    padding: 2px 14px;
+  }
+  .show-card svg {
+    width: 36px;
+    height: 36px;
+  }
+  .game-top {
+    padding: 6px 10px;
+  }
+  .play-guest {
+    grid-template-columns: 60px 1fr;
+  }
+  .play-buddy {
+    width: 60px;
+  }
+  .goals li {
+    padding: 3px 10px 3px 4px;
+    font-size: 0.9rem;
+  }
+  .goal-dot {
+    width: 22px;
+    height: 22px;
+  }
+  .play-side .badge-row {
+    padding: 4px 10px;
+  }
+  .shelf-name {
+    font-size: 0.82rem;
+  }
+  .shelf-tabs {
+    padding-top: 4px;
+  }
+  .play-side {
+    gap: 6px;
+  }
+  .goals,
+  .badge-row {
+    gap: 6px;
+  }
+  .play-side .group-dot {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .book-label {
+    display: none;
+  }
+  .game-top h1 {
+    white-space: nowrap;
+  }
+  .table-ask {
+    font-size: 1.15rem;
+    padding: 8px 16px;
   }
   .tools .btn-big {
     min-height: 54px;
