@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { GameId } from '../foods/types';
+import { Blaster } from './blaster/Blaster';
 import { Cafe } from './cafe/Cafe';
 
 export interface GameInfo {
@@ -14,6 +15,7 @@ export interface GameInfo {
 /** Only finished games are listed here. The Arcade shows the ones this child has unlocked. */
 export const GAMES: GameInfo[] = [
   { id: 'build-a-plate', name: 'Restaurant Rush', about: 'Run the Munch Café: chop, cook and serve every guest just what they asked for.', after: 'fuel-challenge', View: Cafe },
+  { id: 'snack-blaster', name: 'Snack Blaster', about: 'A space-snack shooter: blast the foods that match the mission, using real USDA numbers.', after: 'move-challenge', View: Blaster },
 ];
 
 /** Extra content inside a game, opened by finishing later units. The id is saved like a game id. */

@@ -32,4 +32,7 @@ export const REGISTRY = {
   ],
   rewards: ['fuel-chest', 'fuel-trophy', 'move-chest', 'move-trophy', 'color-chest', 'color-trophy', 'detect-chest', 'detect-trophy', 'explore-chest', 'explore-trophy', 'meal-chest', 'meal-trophy'],
   levels: ['cafe-1', 'cafe-2', 'cafe-3', 'cafe-4', 'cafe-5', 'cafe-6', 'cafe-7', 'cafe-8', 'cafe-9'],
+  // Milestone 2B: Snack Blaster missions and Grocery Quest missions.
+  blasterLevels: ['protein', 'fiber', 'carbs', 'calcium', 'skin', 'low-sodium', 'juicy'],
+  groceryLevels: ['gq-rainbow', 'gq-protein', 'gq-breakfast', 'gq-calcium', 'gq-fiber', 'gq-bakery', 'gq-world', 'gq-dinner', 'gq-lunchbox', 'gq-dairy-case'],
 } as const;

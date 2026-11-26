@@ -10,7 +10,7 @@ import { sanitize, upgrade, type Progress } from './schema';
  */
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const FORMAT = 2;
-const TAG = { completed: 1, games: 2, positions: 3, missions: 4, ideas: 5, finds: 6, lessons: 7, stickers: 8, rewards: 9, levels: 10 } as const;
+const TAG = { completed: 1, games: 2, positions: 3, missions: 4, ideas: 5, finds: 6, lessons: 7, stickers: 8, rewards: 9, levels: 10, blaster: 11, grocery: 12 } as const;
 const CAFE = 'build-a-plate';
 
 const bits = (list: readonly string[], has: (id: string) => boolean): number[] => {
@@ -76,15 +76,31 @@ const pack = (body: number[]) => {
 /** True for a lesson sticker whose lesson is finished. */
 const impliedSticker = (id: string, lessons: Record<string, number>) => id.startsWith('sticker-') && (lessons[id.slice(8)] ?? 0) > 0;
 
-export function makeCode(p: Progress): string {
-  const levels: number[] = [];
-  const best = p.games[CAFE]?.levels ?? {};
-  REGISTRY.levels.forEach((id, i) => {
+/** Stars (0 to 3) for each level in `list`, two bits each. */
+function packStars(list: readonly string[], best: Record<string, number>): number[] {
+  const out: number[] = [];
+  list.forEach((id, i) => {
     const stars = Math.min(best[id] ?? 0, 3);
     if (!stars) return;
-    while (levels.length <= i >> 2) levels.push(0);
-    levels[i >> 2]! |= stars << ((i & 3) * 2);
+    while (out.length <= i >> 2) out.push(0);
+    out[i >> 2]! |= stars << ((i & 3) * 2);
   });
+  return out;
+}
+function unpackStars(list: readonly string[], bytes: readonly number[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  bytes.forEach((byte, n) => {
+    for (let k = 0; k < 4; k++) {
+      const id = list[n * 4 + k];
+      const stars = (byte >> (k * 2)) & 3;
+      if (id && stars) out[id] = stars;
+    }
+  });
+  return out;
+}
+
+export function makeCode(p: Progress): string {
+  const levels = packStars(REGISTRY.levels, p.games[CAFE]?.levels ?? {});
   const sections: [number, number[]][] = [
     [TAG.lessons, bits(REGISTRY.lessons, (id) => (p.lessons[id] ?? 0) > 0)],
     [TAG.games, bits(REGISTRY.games, (id) => p.unlockedGames.includes(id))],
@@ -92,6 +108,8 @@ export function makeCode(p: Progress): string {
     [TAG.stickers, bits(REGISTRY.stickers, (id) => p.stickers.includes(id) && !impliedSticker(id, p.lessons))],
     [TAG.rewards, bits(REGISTRY.rewards, (id) => p.rewards.includes(id))],
     [TAG.levels, levels],
+    [TAG.blaster, packStars(REGISTRY.blasterLevels, p.games['snack-blaster']?.levels ?? {})],
+    [TAG.grocery, packStars(REGISTRY.groceryLevels, p.games['grocery-quest']?.levels ?? {})],
   ];
   const body: number[] = [FORMAT];
   for (const [tag, data] of sections) if (data.length) body.push(tag, data.length, ...data);
@@ -154,15 +172,11 @@ export function readCode(input: string): CodeResult {
   const listed = new Set(unbits(REGISTRY.stickers, s.get(TAG.stickers) ?? []));
   p.stickers = REGISTRY.stickers.filter((id) => listed.has(id) || impliedSticker(id, p.lessons));
   p.rewards = unbits(REGISTRY.rewards, s.get(TAG.rewards) ?? []);
-  const levels: Record<string, number> = {};
-  (s.get(TAG.levels) ?? []).forEach((byte, n) => {
-    for (let k = 0; k < 4; k++) {
-      const id = REGISTRY.levels[n * 4 + k];
-      const stars = (byte >> (k * 2)) & 3;
-      if (id && stars) levels[id] = stars;
-    }
-  });
-  if (Object.keys(levels).length) p.games[CAFE] = { levels };
+  const games: [string, readonly string[], number][] = [[CAFE, REGISTRY.levels, TAG.levels], ['snack-blaster', REGISTRY.blasterLevels, TAG.blaster], ['grocery-quest', REGISTRY.groceryLevels, TAG.grocery]];
+  for (const [game, list, tag] of games) {
+    const levels = unpackStars(list, s.get(tag) ?? []);
+    if (Object.keys(levels).length) p.games[game] = { levels };
+  }
   return { ok: true, progress: p };
 }
 
