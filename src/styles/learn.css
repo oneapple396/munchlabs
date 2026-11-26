@@ -2153,3 +2153,31 @@
     transform: translateY(10px);
   }
 }
+
+/* ---- 2C completion: one screen with XP and level ---- */
+.xp-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  width: min(360px, 100%);
+  margin: 4px auto 8px;
+}
+.xp-gain {
+  grid-row: span 2;
+  padding: 8px 12px;
+  border-radius: var(--radius-m);
+  background: #fff3c4;
+  color: #7a5200;
+  font: 600 1.3rem/1 var(--display);
+  border-bottom: 4px solid #ffb627;
+}
+.xp-level {
+  font: 600 1rem/1 var(--display);
+  color: var(--text);
+  text-align: left;
+}
+.level-bar.wide {
+  width: 100%;
+  height: 12px;
+}

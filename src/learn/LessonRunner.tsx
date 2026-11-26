@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { levelOf } from '../progress/xp';
+import { Picture } from '../art/propArt';
 import { XP } from '../progress/xp';
 import type { MisconceptionId } from './concepts';
 import { observationFor } from './observe';
@@ -27,6 +29,10 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
   const done = unit.lessons.filter((l) => (progress.lessons[l.id] ?? 0) > 0).length;
   const before = result.first ? done - 1 : done;
   const [fill, setFill] = useState(before);
+  const isPractice = lesson.id.startsWith('practice-');
+  const from = levelOf(result.xpBefore);
+  const to = levelOf(result.xpBefore + result.xp);
+  const [xpShown, setXpShown] = useState(from);
   const head = useRef<HTMLHeadingElement>(null);
   const games = GAMES.filter((g) => result.unlocked.includes(g.id));
   useEffect(() => {
@@ -34,7 +40,9 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
     play('complete');
     const t1 = window.setTimeout(() => {
       setFill(done);
-      if (result.sticker) play('sticker');
+      setXpShown(to);
+      if (to.level > from.level) play('levelup');
+      else if (result.sticker) play('sticker');
     }, 700);
     if (progress.settings.readAloud) narrator.speak(`Lesson complete! You learned: ${lesson.learned.join(' ')}`);
     return () => {
@@ -48,12 +56,19 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
       <Burst show />
       <div className="complete-card">
         <div className="complete-sticker">
-          <Sticker id={`sticker-${lesson.id}`} art={lesson.icon} label={lesson.title} fresh={!!result.sticker} size={150} />
+          {isPractice ? <Picture id='magnifier' size={130} /> : <Sticker id={`sticker-${lesson.id}`} art={lesson.icon} label={lesson.title} fresh={!!result.sticker} size={150} />}
         </div>
         <h1 tabIndex={-1} ref={head}>
-          Lesson complete!
+          {isPractice ? 'Practice done!' : 'Lesson complete!'}
         </h1>
-        <p className="complete-sub">{result.sticker ? 'New sticker for your book!' : 'You played it again. Nice practice!'}</p>
+        <p className="complete-sub">{isPractice ? 'Thanks for taking a second look.' : result.sticker ? 'New sticker for your book!' : 'You played it again. Nice practice!'}</p>
+        <div className="xp-row" aria-label={`Plus ${result.xp} XP. Level ${to.level}.`}>
+          <span className="xp-gain">+{result.xp} XP</span>
+          <span className="xp-level">{to.level > from.level ? `Level ${to.level}!` : `Level ${xpShown.level}`}</span>
+          <span className="level-bar wide" aria-hidden="true">
+            <span style={{ width: `${(xpShown.into / xpShown.need) * 100}%` }} />
+          </span>
+        </div>
         <div className="learned">
           <b>You learned</b>
           <ul>
@@ -79,7 +94,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
         ))}
         <div className="complete-actions">
           <Button big tone="coral" iconAfter="next" onClick={() => go(href.adventure)}>
-            Back to the path
+            Continue
           </Button>
           <Button tone="plain" icon="replay" onClick={onAgain}>
             Play again
