@@ -150,8 +150,8 @@ function UnitPath({ unit, justFinished }: { unit: Unit; justFinished: string | n
       </header>
       <ol className="path" style={{ height: stops.length * ROW, width: WIDTH }}>
         <svg className="path-line" viewBox={`0 0 ${WIDTH} ${stops.length * ROW}`} aria-hidden="true">
-          <path d={path} fill="none" stroke="#fff" strokeWidth={18} strokeLinecap="round" />
-          <path d={path} fill="none" stroke="var(--unit)" strokeWidth={6} strokeDasharray="1 16" strokeLinecap="round" opacity={0.6} />
+          <path d={path} fill="none" stroke="color-mix(in srgb, var(--unit) 22%, #fff)" strokeWidth={20} strokeLinecap="round" />
+          <path d={path} fill="none" stroke="var(--unit)" strokeWidth={7} strokeDasharray="1 18" strokeLinecap="round" opacity={0.85} />
         </svg>
         {stops.map((stop, i) => {
           const [x, y] = points[i]!;
@@ -186,7 +186,7 @@ function UnitPath({ unit, justFinished }: { unit: Unit; justFinished: string | n
           const state = states[lesson.id]!;
           const isUnlocking = lesson.id === unlocking;
           return (
-            <li key={lesson.id} className={`stop lesson is-${state} ${isUnlocking ? 'is-unlocking' : ''}`} style={style} data-current={state === 'next' ? '' : undefined}>
+            <li key={lesson.id} className={`stop lesson is-${state} ${isUnlocking ? 'is-unlocking' : ''}`} style={{ ...style, zIndex: openStop === lesson.id ? 30 : undefined }} data-current={state === 'next' ? '' : undefined}>
               <button type="button" className="node" aria-label={`Lesson ${number}: ${lesson.title}. ${state === 'done' ? 'Finished.' : state === 'locked' ? 'Locked.' : 'Ready.'}`} aria-expanded={openStop === lesson.id} onClick={() => (play('tap'), setOpenStop(openStop === lesson.id ? null : lesson.id))}>
                 <span className="node-plate">
                   <Picture id={state === 'locked' ? 'lock' : lesson.icon} size={state === 'next' ? 58 : 50} />

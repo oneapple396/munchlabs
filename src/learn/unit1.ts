@@ -27,15 +27,15 @@ export const UNIT_1: Unit = {
       sources: ['metabolism', 'heart', 'digestion', 'digestionTime', 'childNutrition'],
       screens: [
         {
-          kind: 'learn',
+          kind: 'body',
           title: 'Your body is always busy',
-          body: 'Even when you sit still, your body is working. Tap each note!',
-          art: 'buddy:pip:cheer:up',
-          notes: [
-            { label: 'Thinking', art: 'book', text: 'Your brain uses energy to learn and think.' },
-            { label: 'Moving', art: 'ball', text: 'Your muscles use energy to run, jump and dance.' },
-            { label: 'Growing', art: 'grow', text: 'Kids are growing all the time. That needs energy too.' },
-            { label: 'Sleeping', art: 'moon', text: 'Your heart keeps beating while you sleep.' },
+          prompt: 'Even when you sit still, your body is working. Tap the glowing spots.',
+          need: 4,
+          spots: [
+            { label: 'Thinking', x: 100, y: 34, part: 'brain', color: '#9B7BF5', icon: 'star', text: 'Your brain uses energy to learn, think and remember.' },
+            { label: 'Beating', x: 100, y: 120, part: 'heart', color: '#FF8066', icon: 'skin', text: 'Your heart beats all day and all night, even while you sleep.' },
+            { label: 'Moving', x: 44, y: 150, part: 'muscles', color: '#48C78E', icon: 'bolt', text: 'Your muscles use energy to run, jump and dance.' },
+            { label: 'Growing', x: 86, y: 246, part: 'bones', color: '#4385F5', icon: 'grow', text: 'Kids’ bodies are growing all the time. Growing takes energy and building materials.' },
           ],
         },
         {
@@ -61,17 +61,29 @@ export const UNIT_1: Unit = {
           ],
         },
         {
-          kind: 'order',
+          kind: 'digestion',
           title: 'Where does food go?',
-          prompt: 'Tap the steps in order, starting with the first.',
+          prompt: 'Follow one bite on its journey.',
+          stops: [
+            { place: 'mouth', label: 'Mouth', text: 'Teeth chew the food. Spit, called saliva, makes it soft.' },
+            { place: 'esophagus', label: 'Food tube', text: 'Swallowed food slides down a tube to your stomach.' },
+            { place: 'stomach', label: 'Stomach', text: 'Stomach muscles squeeze and mix the food with digestive juices.' },
+            { place: 'intestine', label: 'Small intestine', text: 'Tiny pieces called nutrients pass from here into your blood.' },
+            { place: 'blood', label: 'Blood', text: 'Blood carries the nutrients all around your body.' },
+          ],
+          time: 'The whole trip takes hours, not minutes.',
+        },
+        {
+          kind: 'order',
+          title: 'Can you remember the trip?',
+          prompt: 'Tap the stops in order, starting with the first.',
           steps: [
-            { art: 'mouth', label: 'Mouth', text: 'You chew. Spit, called saliva, makes food soft.' },
-            { art: 'stomach', label: 'Stomach', text: 'Muscles squeeze and mix food with juices.' },
-            { art: 'intestine', label: 'Small intestine', text: 'Tiny pieces called nutrients pass into your blood.' },
-            { art: 'blood', label: 'Blood', text: 'Blood carries nutrients all around your body.' },
+            { art: 'mouth', label: 'Mouth', text: 'Chewing starts digestion.' },
+            { art: 'stomach', label: 'Stomach', text: 'Food is mixed with juices.' },
+            { art: 'intestine', label: 'Small intestine', text: 'Nutrients pass into the blood.' },
+            { art: 'blood', label: 'Blood', text: 'Blood carries nutrients everywhere.' },
           ],
         },
-        { kind: 'learn', title: 'It takes time', body: 'Breaking food all the way down into nutrients takes hours, not minutes.', art: 'clock' },
         {
           kind: 'choose',
           title: 'Do you only need food when you play sports?',
@@ -91,18 +103,18 @@ export const UNIT_1: Unit = {
       learned: ['The five groups: fruits, vegetables, grains, protein foods, and dairy or soy.', 'Beans can count as a vegetable or a protein food.', 'Not every meal needs every group.'],
       sources: ['groups'],
       screens: [
-        { kind: 'learn', title: 'Foods have families', body: 'Foods that are alike are put in groups. There are five of them.', art: 'group:fruit+group:vegetable+group:grain+group:protein+group:dairy' },
         {
-          kind: 'reveal',
-          title: 'Meet each group',
-          body: 'Tap each card to turn it over.',
-          cards: [
-            { art: 'apple', label: 'Fruits', text: 'Apples, bananas, berries, mangoes and lots more.' },
-            { art: 'carrot', label: 'Vegetables', text: 'Carrots, broccoli, peppers, tomatoes and more.' },
-            { art: 'bread', label: 'Grains', text: 'Foods made from wheat, rice, oats or corn.' },
-            { art: 'egg', label: 'Protein foods', text: 'Eggs, fish, meat, beans, nuts and tofu.' },
-            { art: 'milk', label: 'Dairy and soy', text: 'Milk, yogurt, cheese, and soy drink with calcium added.' },
-          ],
+          kind: 'plate-groups',
+          title: 'Meet the five food groups',
+          prompt: 'Foods that are alike are put in groups. Tap each part of the plate, and the cup.',
+          note: 'This plate is a guide to eating lots of kinds of food. Not every meal has to look like it.',
+          groups: {
+            fruit: { foods: ['apple', 'mango', 'strawberries', 'kiwi'], text: 'Sweet and juicy. They grow from flowers on plants and trees.' },
+            vegetable: { foods: ['carrot', 'broccoli', 'tomato', 'yellow-pepper'], text: 'Roots, leaves, stems and more. Lots of colors and crunches.' },
+            grain: { foods: ['bread', 'rice', 'oatmeal', 'tortilla'], text: 'Foods made from wheat, rice, oats or corn.' },
+            protein: { foods: ['egg', 'salmon', 'black-beans', 'tofu'], text: 'Eggs, fish, meat, beans, nuts and tofu.' },
+            dairy: { foods: ['milk', 'yogurt', 'cheese', 'soy-drink'], text: 'Milk, yogurt and cheese. Soy drink with calcium added counts too.' },
+          },
         },
         {
           kind: 'sort',
@@ -126,7 +138,6 @@ export const UNIT_1: Unit = {
           ],
         },
         { kind: 'learn', title: 'Some foods fit two groups', body: 'Beans and lentils count as a vegetable or as a protein food. Pizza mixes a few groups together.', art: 'black-beans+lentils+pizza' },
-        { kind: 'learn', title: 'Why mix groups?', body: 'Each group brings different nutrients. Eating from lots of groups during the day helps your body get them all.', art: 'group:fruit+group:grain+group:protein' },
         {
           kind: 'choose',
           title: 'Ana had toast and a banana for breakfast.',
@@ -150,11 +161,11 @@ export const UNIT_1: Unit = {
       screens: [
         { kind: 'learn', title: 'Meet carbohydrates', body: 'Carbohydrates, or carbs for short, are a main source of energy for your body.', art: 'bread+rice+banana' },
         {
-          kind: 'learn',
+          kind: 'glucose',
           title: 'How carbs give energy',
-          body: 'Your body breaks carbs down into a sugar called glucose. Blood carries it to your cells, and they use it for energy.',
-          art: 'bread+glucose+blood',
-          notes: [{ label: 'Glucose', art: 'glucose', text: 'Glucose is sometimes called blood sugar.' }],
+          prompt: 'Pick a food and watch what happens inside you.',
+          foods: ['bread', 'banana', 'rice'],
+          steps: ['Your body breaks the carbs down into a sugar called glucose.', 'Glucose travels in your blood. People call it blood sugar.', 'Your cells use glucose for energy.'],
         },
         {
           kind: 'reveal',
@@ -209,17 +220,16 @@ export const UNIT_1: Unit = {
       screens: [
         { kind: 'learn', title: 'Meet protein', body: 'Protein helps your body grow. It also helps your body repair itself, like when a scraped knee heals.', art: 'egg+black-beans+yogurt' },
         {
-          kind: 'assemble',
+          kind: 'protein',
           title: 'Building blocks',
-          prompt: 'Proteins are chains of tiny pieces called amino acids. Tap the pieces to build a chain!',
-          parts: [
-            { art: 'bead-coral', label: 'Amino acid' },
-            { art: 'bead-yellow', label: 'Amino acid' },
-            { art: 'bead-mint', label: 'Amino acid' },
-            { art: 'bead-blue', label: 'Amino acid' },
-            { art: 'bead-violet', label: 'Amino acid' },
+          prompt: 'Proteins are chains of tiny pieces called amino acids. Link them up!',
+          chain: 'A chain of amino acids!',
+          folded: 'The chain folds into a shape. Now it’s a protein! Tap where proteins help.',
+          uses: [
+            { art: 'muscle', label: 'Muscles', text: 'Protein helps build and repair muscles.' },
+            { art: 'skin', label: 'Skin', text: 'Protein helps keep skin strong and helps it heal.' },
+            { art: 'bone', label: 'Bones', text: 'Protein helps build and keep bones too.' },
           ],
-          result: { art: 'muscle', title: 'You built a protein chain!', text: 'Your body uses amino acids from food to build muscles, skin, bones and more.' },
           note: 'This is a picture to help you imagine. Real amino acids are far too tiny to see.',
         },
         {
@@ -276,17 +286,17 @@ export const UNIT_1: Unit = {
           ],
         },
         {
-          kind: 'explore',
-          title: 'Explore Pip’s body',
-          prompt: 'Tap the glowing spots.',
+          kind: 'body',
+          title: 'The nutrient team at work',
+          prompt: 'Tap the glowing spots to see who helps where.',
           need: 4,
           spots: [
-            { label: 'Eyes', x: 50, y: 41, art: 'carrot', text: 'Vitamin A helps eyes see in dim light. Carrots and sweet potatoes have lots.' },
-            { label: 'Muscles', x: 16, y: 64, art: 'egg', text: 'Protein helps build and repair muscles.' },
-            { label: 'Bones', x: 36, y: 92, art: 'milk', text: 'Calcium and vitamin D help bones and teeth.' },
-            { label: 'Scraped knee', x: 66, y: 90, art: 'orange', text: 'Vitamin C helps your body repair itself, like healing a scrape.' },
-            { label: 'Tummy', x: 50, y: 74, art: 'broccoli', text: 'Fiber from plant foods helps food move through your gut.' },
-            { label: 'Blood', x: 82, y: 62, art: 'blood', text: 'Iron helps your blood carry oxygen all around you.' },
+            { label: 'Eyes: vitamin A', x: 100, y: 48, part: 'eyes', color: '#FF9447', icon: 'eye', text: 'Vitamin A helps your eyes see in dim light.', foods: ['carrot', 'sweet-potato', 'milk'] },
+            { label: 'Muscles: protein', x: 44, y: 150, part: 'muscles', color: '#9B7BF5', icon: 'grow', text: 'Protein helps build and repair muscles.', foods: ['egg', 'black-beans', 'yogurt'] },
+            { label: 'Bones: calcium', x: 86, y: 246, part: 'bones', color: '#4385F5', icon: 'bone', text: 'Calcium helps build bones and teeth. Vitamin D helps your body use calcium.', foods: ['milk', 'cheese', 'tofu'] },
+            { label: 'Healing: vitamin C', x: 118, y: 244, part: 'knee', color: '#FF8066', icon: 'skin', text: 'Vitamin C helps your body repair itself, like healing a scrape.', foods: ['orange', 'strawberries', 'yellow-pepper'] },
+            { label: 'Gut: fiber', x: 100, y: 168, part: 'tummy', color: '#48C78E', icon: 'tummy', text: 'Fiber from plant foods helps food move through your gut.', foods: ['lentils', 'apple', 'oatmeal'] },
+            { label: 'Blood: iron', x: 140, y: 150, part: 'blood', color: '#E5484D', icon: 'heart-icon', text: 'Iron helps your blood carry oxygen all around you.', foods: ['lentils', 'chicken', 'black-beans'] },
           ],
         },
         {
@@ -370,7 +380,7 @@ export const UNIT_1: Unit = {
             { label: 'Rice, tofu and carrot', art: 'rice+tofu+carrot', correct: true, why: 'Rice for carbs, tofu for protein, carrot as a vegetable.' },
           ],
         },
-        { kind: 'learn', title: 'There’s no one perfect meal', body: 'Families eat in lots of ways. Across a day, different meals can share the work.', art: 'buddy:pip:cheer:up+buddy:sunny:happy:wave' },
+        { kind: 'learn', title: 'There’s no one perfect meal', body: 'Families eat in lots of ways. Across a day, different meals can share the work.', art: 'egg+bread+orange+rice+black-beans+broccoli' },
       ],
     },
     {

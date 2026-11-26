@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { go, href } from '../app/router';
 import { play } from '../audio/sound';
-import { Buddy } from '../art/Buddy';
 import { Icon } from '../art/icons';
-import { Picture } from '../art/propArt';
 import { GAMES } from '../games/games';
 import { narrator, useNarration, useStopOnLeave } from '../narration/narration';
 import { store, useProgress, type LessonResult } from '../progress/store';
@@ -21,7 +19,7 @@ const PRAISE = ['Nice!', 'You got it!', 'Great thinking!', 'Yes!', 'Brilliant!']
 /** What the screen says aloud: its title and main words. */
 const spoken = (s: Screen) => [s.title, 'body' in s ? s.body : '', 'prompt' in s ? s.prompt : ''].filter(Boolean).join('. ');
 
-function Complete({ unit, lesson, result }: { unit: Unit; lesson: Lesson; result: LessonResult }) {
+function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesson; result: LessonResult; onAgain: () => void }) {
   const progress = useProgress();
   const done = unit.lessons.filter((l) => (progress.lessons[l.id] ?? 0) > 0).length;
   const before = result.first ? done - 1 : done;
@@ -80,7 +78,7 @@ function Complete({ unit, lesson, result }: { unit: Unit; lesson: Lesson; result
           <Button big tone="coral" iconAfter="next" onClick={() => go(href.adventure)}>
             Back to the path
           </Button>
-          <Button tone="plain" icon="replay" onClick={() => go(href.lesson(lesson.id) + `?again=${Date.now()}`)}>
+          <Button tone="plain" icon="replay" onClick={onAgain}>
             Play again
           </Button>
         </div>
@@ -95,7 +93,6 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
   const [index, setIndex] = useState(0);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [action, setActionState] = useState<Action>(null);
-  const [bubble, setBubble] = useState<string | null>(null);
   const [result, setResult] = useState<LessonResult | null>(null);
   const [praise] = useState(() => Math.floor(Math.random() * PRAISE.length));
   const run = useRef<() => void>(() => {});
@@ -112,7 +109,6 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
 
   useEffect(() => {
     setSheet(null);
-    setBubble(null);
     mainRef.current?.querySelector<HTMLElement>('.screen-title')?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
     if (reading.current) narrator.speak(spoken(screen));
@@ -130,8 +126,8 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
     setResult(store.completeLesson(lesson.id));
   }, [index, last, lesson.id]);
 
+  // Every screen shows its own words; saying is only for reading aloud.
   const say = useCallback((text: string) => {
-    setBubble(text);
     if (reading.current) narrator.speak(text);
   }, []);
 
@@ -163,7 +159,18 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
   const nextRef = useRef(next);
   nextRef.current = next;
 
-  if (result) return <Complete unit={unit} lesson={lesson} result={result} />;
+  if (result)
+    return (
+      <Complete
+        unit={unit}
+        lesson={lesson}
+        result={result}
+        onAgain={() => {
+          setResult(null);
+          setIndex(0);
+        }}
+      />
+    );
 
   const View = SCREENS[screen.kind] as ComponentType<{ screen: Screen; ctl: Controller }>;
   const sheetTitle = sheet?.tone === 'right' ? PRAISE[(praise + index) % PRAISE.length] : sheet?.tone === 'try' ? 'Not quite. Try again!' : 'Here’s the answer';
@@ -195,12 +202,6 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
           <Listen text={spoken(screen)} compact />
         </div>
         <View screen={screen} ctl={ctl} />
-        {bubble && !sheet && (
-          <div className="pip-says" role="status">
-            <Buddy mood="happy" size={54} />
-            <p key={bubble}>{bubble}</p>
-          </div>
-        )}
       </main>
       <footer className={`runner-foot ${sheet ? `sheet sheet-${sheet.tone}` : ''}`}>
         {sheet ? (
@@ -233,5 +234,3 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
   );
 }
 
-/** Renders a lesson's icon on a coloured plate, used on the path and in the sticker book. */
-export const LessonIcon = ({ art, size }: { art: string; size: number }) => <Picture id={art} size={size} />;

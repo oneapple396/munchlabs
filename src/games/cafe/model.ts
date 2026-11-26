@@ -117,10 +117,10 @@ export function judge(o: OrderSpec, plate: readonly Item[]): string | null {
     for (const job of req.jobs)
       if (!foods.some((f) => helps(f, job))) {
         const h = HELPERS.find((x) => x.id === job)!;
-        return `Thanks! I was hoping for a food that helps with ${h.name.toLowerCase()}. ${job === 'grow' ? 'Eggs, beans, tofu or yogurt?' : job === 'bone' ? 'Milk, yogurt or cheese?' : job === 'tummy' ? 'Beans, lentils or broccoli?' : ''}`.trim();
+        return `Thanks! I was hoping for a food that helps with ${h.name.toLowerCase()}. ${job === 'grow' ? 'Eggs, beans, tofu or yogurt?' : job === 'bone' ? 'Milk, yogurt or cheese?' : job === 'tummy' ? 'Beans, lentils or an apple?' : ''}`.trim();
       }
   }
-  if (req.carbs && !foods.some((f) => amount(f, 'carbs') >= LOTS_OF_CARBS)) return 'I need lots of carbs for energy. Rice, bread or a banana?';
+  if (req.carbs && !foods.some((f) => amount(f, 'carbs') >= LOTS_OF_CARBS)) return 'I need lots of carbs for energy. Rice or a banana?';
   return null;
 }
 

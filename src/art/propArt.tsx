@@ -201,7 +201,7 @@ for (const [name, [a, b]] of Object.entries(BEADS))
     </g>
   );
 
-const ICON_ART = ['bolt', 'grow', 'bone', 'tummy', 'skin', 'check', 'star'];
+const ICON_ART = ['bolt', 'grow', 'bone', 'tummy', 'skin', 'check', 'star', 'eye', 'heart-icon'];
 const GROUP_FOOD: Record<string, string> = { fruit: 'apple', vegetable: 'carrot', grain: 'bread', protein: 'egg', dairy: 'milk' };
 const GROUP_COLOR: Record<string, string> = { fruit: '#FFD9CF', vegetable: '#CDF4E0', grain: '#FFF0C4', protein: '#E6DEFF', dairy: '#D3E5FF' };
 

@@ -1,6 +1,35 @@
 import type { ReactNode } from 'react';
 
 const ICONS: Record<string, ReactNode> = {
+  knife: (
+    <>
+      <path d="M4 20L15 9l3 3c-2 4-6 7-11 8Z" fill="currentColor" />
+      <path d="M15 9l3-3 2 2-3 3" />
+    </>
+  ),
+  flame: <path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 0 2 1 3 2 3 0-3-1-5 1-8Z" fill="currentColor" />,
+  pause: <path d="M8 5v14M16 5v14" />,
+  lock: (
+    <>
+      <rect x={5} y={11} width={14} height={10} rx={2.5} />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  music: (
+    <>
+      <path d="M9 18V6l10-2v12" />
+      <circle cx={6.5} cy={18} r={2.500} fill="currentColor" />
+      <circle cx={16.5} cy={16} r={2.500} fill="currentColor" />
+    </>
+  ),
+  'music-off': (
+    <>
+      <path d="M9 18V6l10-2v12" opacity={0.45} />
+      <circle cx={6.5} cy={18} r={2.500} fill="currentColor" opacity={0.45} />
+      <path d="M4 4l16 16" />
+    </>
+  ),
+  'heart-icon': <path d="M12 20C5 15.500 3 12 4 8.500 5 5.500 9 5 12 8.500 15 5 19 5.500 20 8.500c1 3.500-1 7-8 11.500Z" fill="currentColor" />,
   next: <path d="M9 5l7 7-7 7" />,
   back: <path d="M15 5l-7 7 7 7" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,

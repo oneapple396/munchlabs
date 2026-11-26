@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { Backdrop, type BackdropId } from '../art/Backdrop';
 import { Buddy, BUDDIES, type BuddyId, type Mood, type Pose } from '../art/Buddy';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
-import { Landmark } from '../art/Landmark';
 import { Picture, PROP_IDS } from '../art/propArt';
 import { FOODS } from '../foods/foods';
 import { helpersOf } from '../foods/helpers';
 import { GROUPS } from '../foods/types';
-import { CHAPTERS } from '../lessons/curriculum';
+import { ItemArt } from '../games/cafe/Cafe';
+import { UNITS } from '../learn/units';
 import { Burst, Button, GroupBadge, IconButton } from '../ui/ui';
+import { Sticker } from '../ui/Sticker';
 
 /** Development only: every picture, shared control and animation state in one place (#/gallery). */
 export default function Gallery() {
@@ -17,7 +17,6 @@ export default function Gallery() {
   const [burst, setBurst] = useState(0);
   const moods: Mood[] = ['happy', 'wow', 'chew', 'sleep', 'think', 'cheer'];
   const poses: Pose[] = ['rest', 'wave', 'up', 'hold'];
-  const scenes: BackdropId[] = ['morning', 'day', 'evening', 'night', 'trail', 'market', 'lab', 'garden', 'kitchen', 'picnic'];
   return (
     <main className="gallery">
       <h1>Gallery (development only)</h1>
@@ -37,6 +36,19 @@ export default function Gallery() {
           </figure>
         ))}
       </div>
+      <h2>Café states</h2>
+      <div className="gallery-grid">
+        {(['tomato', 'banana', 'egg', 'chicken', 'pasta'] as const).flatMap((f) =>
+          (['raw', 'chopped', 'cooked'] as const).map((p) => (
+            <figure key={f + p}>
+              <ItemArt item={{ food: f, prep: p }} size={70} />
+              <figcaption>
+                {f} {p}
+              </figcaption>
+            </figure>
+          )),
+        )}
+      </div>
       <h2>Friends</h2>
       <div className="gallery-grid">
         {(Object.keys(BUDDIES) as BuddyId[]).map((b) => (
@@ -55,22 +67,19 @@ export default function Gallery() {
           </figure>
         ))}
       </div>
-      <h2>Props and icons</h2>
+      <h2>Props, icons and stickers</h2>
       <div className="gallery-grid">
         {PROP_IDS.map((p) => (
-          <Picture key={p} id={p} size={size * 0.7} />
+          <figure key={p}>
+            <Picture id={p} size={size * 0.7} />
+            <figcaption>{p}</figcaption>
+          </figure>
         ))}
-        {['next', 'back', 'close', 'check', 'speak', 'mute', 'stop', 'replay', 'shuffle', 'swap', 'trash', 'info', 'star', 'book', 'trail', 'arcade', 'question', 'bolt', 'grow', 'bone', 'tummy', 'skin'].map((i) => (
+        {['next', 'back', 'close', 'check', 'speak', 'mute', 'stop', 'replay', 'swap', 'trash', 'info', 'star', 'book', 'trail', 'arcade', 'question', 'bolt', 'grow', 'bone', 'tummy', 'skin', 'knife', 'flame', 'pause', 'lock', 'music', 'music-off'].map((i) => (
           <Icon key={i} id={i} size={36} />
         ))}
-      </div>
-      <h2>Places</h2>
-      <div className="gallery-grid">
-        {CHAPTERS.map((c) => (
-          <span key={c.id} style={{ width: size }}>
-            <Landmark id={c.id} />
-            <Landmark id={c.id} pale />
-          </span>
+        {UNITS[0]!.lessons.map((l, i) => (
+          <Sticker key={l.id} id={`sticker-${l.id}`} art={l.icon} label={l.title} empty={i > 5} size={90} />
         ))}
       </div>
       <h2>Controls</h2>
@@ -91,15 +100,6 @@ export default function Gallery() {
             Burst
           </Button>
         </span>
-      </div>
-      <h2>Backdrops</h2>
-      <div className="gallery-scenes">
-        {scenes.map((s) => (
-          <figure key={s}>
-            <Backdrop id={s} />
-            <figcaption>{s}</figcaption>
-          </figure>
-        ))}
       </div>
     </main>
   );

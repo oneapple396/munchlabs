@@ -1,5 +1,17 @@
 import type { HelperId, NutrientKey } from '../foods/helpers';
 import type { SourceId } from '../foods/sources';
+import type { FoodGroup } from '../foods/types';
+
+export interface BodySpot {
+  label: string;
+  x: number;
+  y: number;
+  part: 'brain' | 'eyes' | 'heart' | 'muscles' | 'bones' | 'tummy' | 'knee' | 'blood';
+  color: string;
+  icon: string;
+  text: string;
+  foods?: string[];
+}
 
 /**
  * A picture by name: a food id, a prop id, `buddy:<who>:<mood>:<pose>`, `group:<group>`, or several joined with `+`.
@@ -32,12 +44,18 @@ export type Screen =
   | { kind: 'compare'; title: string; prompt: string; foods: [string, string]; nutrient: NutrientKey; why: string }
   /** Two foods side by side, showing which jobs each helps with. */
   | { kind: 'jobs'; title: string; body: string; foods: [string, string] }
-  /** Tap places on a picture of Pip. */
-  | { kind: 'explore'; title: string; prompt: string; spots: { label: string; x: number; y: number; art: Art; text: string }[]; need: number }
+  /** A clickable plate: each food group section expands with examples. Dairy is the cup beside it. */
+  | { kind: 'plate-groups'; title: string; prompt: string; note: string; groups: Record<FoodGroup, { foods: string[]; text: string }> }
+  /** A body diagram with spots to explore. x and y are in a 200 by 300 picture. */
+  | { kind: 'body'; title: string; prompt: string; need: number; spots: BodySpot[] }
+  /** Send a bite of food through the digestive system, stop by stop. */
+  | { kind: 'digestion'; title: string; prompt: string; stops: { place: 'mouth' | 'esophagus' | 'stomach' | 'intestine' | 'blood'; label: string; text: string }[]; time: string }
+  /** Watch a carb food become glucose, travel in the blood and power cells. */
+  | { kind: 'glucose'; title: string; prompt: string; foods: string[]; steps: [string, string, string] }
+  /** Link amino acids, watch the chain fold, then see where proteins go. */
+  | { kind: 'protein'; title: string; prompt: string; chain: string; folded: string; uses: { art: Art; label: string; text: string }[]; note: string }
   /** Find every food that helps with a job, worked out from USDA data. */
   | { kind: 'detect'; title: string; prompt: string; jobs: HelperId[]; foods: string[]; why: string }
-  /** Tap pieces to build something. */
-  | { kind: 'assemble'; title: string; prompt: string; parts: { art: Art; label: string }[]; result: { art: Art; title: string; text: string }; note: string }
   /** Put a meal together on a plate. */
   | { kind: 'plate'; title: string; prompt: string; foods: string[]; groups: number };
 

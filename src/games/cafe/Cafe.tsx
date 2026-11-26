@@ -133,9 +133,9 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
   useEffect(() => head.current?.focus({ preventScroll: true }), []);
   useEffect(() => {
     if (!running) return;
-    let last = performance.now();
+    let last = Date.now();
     const t = window.setInterval(() => {
-      const now = performance.now();
+      const now = Date.now();
       send({ type: 'tick', dt: Math.min(0.25, (now - last) / 1000) });
       last = now;
     }, 100);
@@ -213,7 +213,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
           <div key={g?.key ?? `empty-${i}`} className={`seat ${g ? 'is-taken' : 'is-empty'} ${held?.kind === 'plate' && g ? 'is-target' : ''}`} data-drop={g ? `seat-${i}` : undefined}>
             {g ? (
               <button type="button" className="guest-btn" aria-label={`${guestName(g.guest)}: ${orderText(g)}${held?.kind === 'plate' ? ' Serve this plate here.' : ''}`} onClick={() => toSeat(i)}>
-                <Buddy who={g.guest} mood={g.note ? 'think' : 'happy'} pose={held?.kind === 'plate' ? 'up' : 'rest'} size={96} />
+                <Buddy who={g.guest} mood={g.note ? 'think' : 'happy'} pose={held?.kind === 'plate' ? 'up' : 'rest'} size={118} />
               </button>
             ) : (
               <span className="seat-empty" aria-hidden="true">

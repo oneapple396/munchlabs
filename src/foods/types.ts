@@ -7,7 +7,6 @@ export const COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'white'] as c
 /** `blue` means blue and purple; `white` means white, tan and brown. */
 export type FoodColor = (typeof COLORS)[number];
 
-export type LessonUse = 'trail' | 'market' | 'scanner' | 'rainbow' | 'mixer' | 'plate';
 export type GameId = 'build-a-plate';
 
 /** Amounts per serving. Energy is deliberately not stored: the app never shows calories. */
@@ -51,6 +50,5 @@ export interface Food {
   /** One or two short sentences for a young child. */
   blurb: string;
   sources: SourceId[];
-  lessons: LessonUse[];
   games: GameId[];
 }

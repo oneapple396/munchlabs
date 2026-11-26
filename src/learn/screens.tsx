@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
+import { USDA } from '../foods/usda.generated';
+import { BodyMap, Digestion, GlucoseFlow, PlateGroups, ProteinBuild } from './diagrams';
 import { play } from '../audio/sound';
-import { Buddy } from '../art/Buddy';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
 import { Picture } from '../art/propArt';
@@ -82,7 +83,7 @@ export function Learn({ screen, ctl }: Props<'learn'>) {
                 aria-expanded={isOpen}
                 onClick={() => {
                   play('flip');
-                  if (!isOpen) setOpen([...open, i]);
+                  setOpen((o) => (o.includes(i) ? o : [...o, i]));
                   ctl.say(n.text);
                 }}
               >
@@ -117,7 +118,7 @@ export function Reveal({ screen, ctl }: Props<'reveal'>) {
               aria-label={isOpen ? `${c.label}: ${c.text}` : `${c.label}, tap to turn over`}
               onClick={() => {
                 play('flip');
-                if (!isOpen) setOpen([...open, i]);
+                setOpen((o) => (o.includes(i) ? o : [...o, i]));
                 ctl.say(`${c.label}. ${c.text}`);
               }}
             >
@@ -190,7 +191,7 @@ export function Choose({ screen, ctl }: Props<'choose'>) {
               className={`choice ${on ? 'is-on' : ''} ${locked && c.correct ? 'is-right' : ''}`}
               onClick={() => {
                 play('tap');
-                setPicked(screen.multi ? (on ? picked.filter((x) => x !== i) : [...picked, i]) : [i]);
+                setPicked((p) => (screen.multi ? (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]) : [i]));
               }}
             >
               {c.art && <Picture id={c.art} size={70} />}
@@ -483,7 +484,6 @@ export function Compare({ screen, ctl }: Props<'compare'>) {
   );
 }
 
-import { USDA } from '../foods/usda.generated';
 const servingWords = (f: string) => USDA[f]?.servingLabel ?? '';
 
 function JobLights({ food }: { food: string }) {
@@ -516,53 +516,6 @@ export function Jobs({ screen, ctl }: Props<'jobs'>) {
         ))}
       </div>
       <p className="paper-note">{screen.body}</p>
-    </div>
-  );
-}
-
-export function Explore({ screen, ctl }: Props<'explore'>) {
-  const [seen, setSeen] = useState<number[]>([]);
-  const [open, setOpen] = useState<number | null>(null);
-  useContinue(ctl, seen.length >= screen.need, seen.length >= screen.need ? 'Continue' : `Find ${screen.need - seen.length} more`);
-  return (
-    <div className="screen">
-      <Title sub={screen.prompt}>{screen.title}</Title>
-      <div className="explore">
-        <div className="explore-body">
-          <Buddy mood={open === null ? 'happy' : 'wow'} pose="wave" size="100%" scarf={false} />
-          {screen.spots.map((s, i) => (
-            <button
-              key={s.label}
-              type="button"
-              className={`spot ${seen.includes(i) ? 'is-seen' : ''} ${open === i ? 'is-open' : ''}`}
-              style={{ left: `${s.x}%`, top: `${s.y}%` }}
-              aria-label={s.label}
-              onClick={() => {
-                play('pop');
-                setOpen(i);
-                if (!seen.includes(i)) setSeen([...seen, i]);
-                ctl.say(s.text);
-              }}
-            >
-              <span />
-            </button>
-          ))}
-        </div>
-        <div className="explore-card" aria-live="polite">
-          {open === null ? (
-            <p className="explore-empty">Tap a glowing spot!</p>
-          ) : (
-            <>
-              <Picture id={screen.spots[open]!.art} size={70} />
-              <b>{screen.spots[open]!.label}</b>
-              <span>{screen.spots[open]!.text}</span>
-            </>
-          )}
-          <span className="explore-count">
-            {seen.length} of {screen.spots.length} found
-          </span>
-        </div>
-      </div>
     </div>
   );
 }
@@ -609,7 +562,7 @@ export function Detect({ screen, ctl }: Props<'detect'>) {
           const on = picked.includes(f);
           const lit = checked && answer.includes(f);
           return (
-            <button key={f} type="button" role="checkbox" aria-checked={on} disabled={checked} className={`detect-card ${on ? 'is-on' : ''} ${lit ? 'is-right' : ''}`} onClick={() => (play('tap'), setPicked(on ? picked.filter((x) => x !== f) : [...picked, f]))}>
+            <button key={f} type="button" role="checkbox" aria-checked={on} disabled={checked} className={`detect-card ${on ? 'is-on' : ''} ${lit ? 'is-right' : ''}`} onClick={() => (play('tap'), setPicked((p) => (p.includes(f) ? p.filter((x) => x !== f) : [...p, f])))}>
               <FoodArt id={f} size={70} />
               <span>{getFood(f).name}</span>
               {checked && (
@@ -625,50 +578,6 @@ export function Detect({ screen, ctl }: Props<'detect'>) {
           );
         })}
       </div>
-    </div>
-  );
-}
-
-export function Assemble({ screen, ctl }: Props<'assemble'>) {
-  const [built, setBuilt] = useState<number[]>([]);
-  const done = built.length === screen.parts.length;
-  useContinue(ctl, done);
-  useEffect(() => {
-    if (done) {
-      play('complete');
-      ctl.say(`${screen.result.title} ${screen.result.text}`);
-    }
-  }, [done, ctl, screen.result]);
-  return (
-    <div className="screen">
-      <Title sub={screen.prompt}>{screen.title}</Title>
-      <div className={`chain ${done ? 'is-done' : ''}`} aria-label={`${built.length} of ${screen.parts.length} pieces linked`}>
-        {screen.parts.map((p, i) => (
-          <span key={i} className={`chain-slot ${built.includes(i) ? 'is-full' : ''}`}>
-            {built.includes(i) && <Picture id={p.art} size={54} />}
-          </span>
-        ))}
-      </div>
-      {done ? (
-        <div className="assemble-result">
-          <Picture id={screen.result.art} size={110} />
-          <b>{screen.result.title}</b>
-          <span>{screen.result.text}</span>
-        </div>
-      ) : (
-        <div className="tray-row">
-          {screen.parts.map((p, i) =>
-            built.includes(i) ? null : (
-              <button key={i} type="button" className="bead-btn" aria-label={`Add ${p.label} ${i + 1}`} onClick={() => (play('pop'), setBuilt([...built, i]))}>
-                <Picture id={p.art} size={60} />
-              </button>
-            ),
-          )}
-        </div>
-      )}
-      <p className="metaphor">
-        <Icon id="info" size={18} /> {screen.note}
-      </p>
     </div>
   );
 }
@@ -712,4 +621,4 @@ export function PlateScreen({ screen, ctl }: Props<'plate'>) {
   );
 }
 
-export const SCREENS = { learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, explore: Explore, detect: Detect, assemble: Assemble, plate: PlateScreen } as const;
+export const SCREENS = { learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild } as const;

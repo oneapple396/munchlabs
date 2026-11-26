@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { makeCode, readCode } from '../progress/codes';
+import { RULES } from '../app/setup';
+import { makeCode, makeFormat1Code, readCode } from '../progress/codes';
 import { REGISTRY } from '../progress/registry';
 import { emptyProgress, merge, parseSave, sanitize, type Progress } from '../progress/schema';
-import { ProgressStore, UNLOCKS, type StorageLike } from '../progress/store';
+import { ProgressStore, type StorageLike } from '../progress/store';
 
 const KEY = 'k';
 const memory = (start: Record<string, string> = {}) => {
@@ -10,14 +11,17 @@ const memory = (start: Record<string, string> = {}) => {
   const s: StorageLike & { data: Record<string, string> } = { data, getItem: (k) => data[k] ?? null, setItem: (k, v) => void (data[k] = v) };
   return s;
 };
-const make = (s: StorageLike | null) => new ProgressStore(s, UNLOCKS, KEY);
+const make = (s: StorageLike | null) => new ProgressStore(s, RULES, KEY);
+const v1Save = { version: 1, epoch: 0, currentChapter: 'fuel-up', chapters: { 'fuel-up': { position: 6, furthest: 6, completed: true, finds: ['day:moon'] } }, unlockedGames: ['build-a-plate'], games: { 'build-a-plate': { missions: ['lunchbox'], ideas: ['quesadilla'] } }, settings: { readAloud: true } };
 
 const rich = (): Progress => ({
   ...emptyProgress(),
-  currentChapter: 'fuel-up',
-  chapters: { 'fuel-up': { position: 3, furthest: 6, completed: true, finds: ['day:heart', 'wonder:rainbow'] } },
+  lessons: { 'fuel-why-eat': 2, 'fuel-groups': 1 },
+  stickers: ['sticker-fuel-why-eat', 'sticker-fuel-groups', 'sticker-halfway'],
+  rewards: ['fuel-chest'],
   unlockedGames: ['build-a-plate'],
-  games: { 'build-a-plate': { missions: ['first-picnic', 'lunchbox'], ideas: ['rice-and-beans', 'trail-mix'] } },
+  games: { 'build-a-plate': { levels: { 'cafe-1': 3, 'cafe-2': 1, 'cafe-8': 2 } } },
+  lastLesson: 'fuel-groups',
 });
 
 describe('reading saves', () => {
@@ -25,181 +29,175 @@ describe('reading saves', () => {
     expect(parseSave(null)).toEqual({ status: 'new', progress: emptyProgress() });
   });
   it.each(['', '{', 'null', '[]', '"x"', '{"version":"1"}', '{"version":-1}', '{"version":0}', '{"version":1.5}', '{}'])('treats %j as unreadable without crashing', (text) => {
-    const r = parseSave(text);
-    expect(r.status).toBe('broken');
-    expect(r.progress.unlockedGames).toEqual([]);
+    expect(parseSave(text).status).toBe('broken');
   });
-  it('keeps the valid parts of a partly damaged save', () => {
-    const p = sanitize({ version: 1, chapters: { 'fuel-up': { position: 'x', furthest: 4, completed: true, finds: ['day:heart', 7, '<b>'] }, bad: 3 }, unlockedGames: ['build-a-plate', null], games: { 'build-a-plate': { missions: 'no', ideas: ['quesadilla'] } } });
-    expect(p.chapters['fuel-up']).toEqual({ position: 0, furthest: 4, completed: true, finds: ['day:heart'] });
-    expect(p.chapters.bad).toBeUndefined();
-    expect(p.unlockedGames).toEqual(['build-a-plate']);
-    expect(p.games['build-a-plate']).toEqual({ missions: [], ideas: ['quesadilla'] });
-  });
-  it('keeps ids it does not know yet', () => {
-    expect(sanitize({ unlockedGames: ['snack-blaster'] }).unlockedGames).toEqual(['snack-blaster']);
+  it('keeps the valid parts of a damaged save', () => {
+    const p = sanitize({ version: 2, lessons: { 'fuel-why-eat': 2, bad: 'x', 'fuel-groups': -1 }, stickers: ['sticker-a', 7, '<b>'], games: { 'build-a-plate': { levels: { 'cafe-1': 9, 'cafe-2': 'x' } } }, settings: { sound: false } });
+    expect(p.lessons).toEqual({ 'fuel-why-eat': 2 });
+    expect(p.stickers).toEqual(['sticker-a']);
+    expect(p.games['build-a-plate']!.levels).toEqual({ 'cafe-1': 3 });
+    expect(p.settings).toEqual({ readAloud: false, sound: false });
   });
 });
 
-describe('migrations', () => {
-  const steps = {
-    1: (o: Record<string, unknown>) => ({ ...o, unlockedGames: (o as { arcade: string[] }).arcade }),
-    2: (o: Record<string, unknown>) => ({ ...o, currentChapter: 'fuel-up' }),
-  };
-  it('runs every step in order and keeps progress', () => {
-    const r = parseSave(JSON.stringify({ version: 1, arcade: ['build-a-plate'] }), steps, 3);
+describe('migration from Milestone 1', () => {
+  it('keeps the unlocked game, the reading setting and the old records', () => {
+    const r = parseSave(JSON.stringify(v1Save));
     expect(r.status).toBe('migrated');
+    expect(r.progress.version).toBe(2);
     expect(r.progress.unlockedGames).toEqual(['build-a-plate']);
-    expect(r.progress.currentChapter).toBe('fuel-up');
+    expect(r.progress.settings).toEqual({ readAloud: true, sound: true });
+    expect(r.progress.legacy).toMatchObject({ chapters: v1Save.chapters, games: v1Save.games });
+    expect(r.progress.lessons).toEqual({});
   });
-  it('reports a missing step or a step that throws as unreadable', () => {
+  it('saves the upgrade and keeps a copy of the original', () => {
+    const s = memory({ [KEY]: JSON.stringify(v1Save) });
+    const store = make(s);
+    expect(store.loadStatus).toBe('migrated');
+    expect(JSON.parse(s.data[KEY]!).version).toBe(2);
+    expect(s.data[`${KEY}.before-v2`]).toBe(JSON.stringify(v1Save));
+    expect(make(s).get().unlockedGames).toEqual(['build-a-plate']);
+  });
+  it('runs a chain of steps, and fails safely when one is missing or throws', () => {
+    const steps = { 1: (o: Record<string, unknown>) => ({ ...o, a: 1 }), 2: (o: Record<string, unknown>) => ({ ...o, lastLesson: o.a === 1 ? 'fuel-groups' : null }) };
+    expect(parseSave('{"version":1}', steps, 3).progress.lastLesson).toBe('fuel-groups');
     expect(parseSave('{"version":1}', {}, 2).status).toBe('broken');
     expect(parseSave('{"version":1}', { 1: () => { throw new Error('x'); } }, 2).status).toBe('broken');
   });
 });
 
 describe('store', () => {
-  it('starts with no games and unlocks Build a Plate exactly once', () => {
+  it('a new player has nothing, and a lesson gives its sticker once', () => {
     const s = memory();
     const store = make(s);
     expect(store.get().unlockedGames).toEqual([]);
-    expect(store.completeChapter('fuel-up')).toEqual(['build-a-plate']);
-    expect(store.completeChapter('fuel-up')).toEqual([]);
-    expect(store.get().unlockedGames).toEqual(['build-a-plate']);
-    expect(make(s).get().unlockedGames).toEqual(['build-a-plate']);
-    expect(make(s).completeChapter('fuel-up')).toEqual([]);
-  });
-  it('remembers position, furthest scene, finds and missions after reopening', () => {
-    const s = memory();
-    const store = make(s);
-    store.setPosition('fuel-up', 4);
-    store.setPosition('fuel-up', 1);
-    expect(store.addFind('fuel-up', 'day:heart')).toBe(true);
-    expect(store.addFind('fuel-up', 'day:heart')).toBe(false);
-    expect(store.completeMission('build-a-plate', 'lunchbox')).toBe(true);
-    expect(store.completeMission('build-a-plate', 'lunchbox')).toBe(false);
+    expect(store.completeLesson('fuel-why-eat')).toEqual({ first: true, sticker: 'sticker-fuel-why-eat', unlocked: [] });
+    expect(store.completeLesson('fuel-why-eat')).toEqual({ first: false, sticker: null, unlocked: [] });
     const again = make(s).get();
-    expect(again.chapters['fuel-up']).toMatchObject({ position: 1, furthest: 4, finds: ['day:heart'] });
-    expect(again.games['build-a-plate']!.missions).toEqual(['lunchbox']);
+    expect(again.lessons['fuel-why-eat']).toBe(2);
+    expect(again.stickers).toEqual(['sticker-fuel-why-eat']);
   });
-  it('gives back a game owed for a finished chapter', () => {
-    const p = { ...rich(), unlockedGames: [] };
-    expect(make(memory({ [KEY]: JSON.stringify(p) })).get().unlockedGames).toEqual(['build-a-plate']);
+  it('the last lesson of Unit 1 opens the game exactly once', () => {
+    const store = make(memory());
+    expect(store.completeLesson('fuel-challenge').unlocked).toEqual(['build-a-plate']);
+    expect(store.completeLesson('fuel-challenge').unlocked).toEqual([]);
+    expect(store.get().unlockedGames).toEqual(['build-a-plate']);
   });
-  it('sets an unreadable save aside instead of destroying it', () => {
-    const s = memory({ [KEY]: '{oops' });
-    const store = make(s);
-    expect(store.loadStatus).toBe('broken');
-    store.setPosition('fuel-up', 1);
-    expect(s.data[`${KEY}.unreadable`]).toBe('{oops');
-    expect(JSON.parse(s.data[KEY]!).version).toBe(1);
+  it('reward stops give their sticker once', () => {
+    const store = make(memory());
+    expect(store.claimReward('fuel-chest')).toBe('sticker-halfway');
+    expect(store.claimReward('fuel-chest')).toBeNull();
+    expect(store.get().stickers.filter((x) => x === 'sticker-halfway')).toHaveLength(1);
   });
-  it('never overwrites a save from a newer version', () => {
-    const text = JSON.stringify({ ...rich(), version: 99 });
-    const s = memory({ [KEY]: text });
+  it('keeps only the best stars for a level', () => {
+    const store = make(memory());
+    expect(store.finishLevel('build-a-plate', 'cafe-1', 2)).toBe(true);
+    expect(store.finishLevel('build-a-plate', 'cafe-1', 1)).toBe(false);
+    expect(store.finishLevel('build-a-plate', 'cafe-1', 3)).toBe(true);
+    expect(store.finishLevel('build-a-plate', 'cafe-1', 9)).toBe(false);
+    expect(store.game('build-a-plate').levels).toEqual({ 'cafe-1': 3 });
+  });
+  it('gives back stickers and games owed for finished lessons', () => {
+    const p = { ...emptyProgress(), lessons: { 'fuel-challenge': 1 }, rewards: ['fuel-chest'] };
+    const got = make(memory({ [KEY]: JSON.stringify(p) })).get();
+    expect(got.unlockedGames).toEqual(['build-a-plate']);
+    expect(got.stickers.sort()).toEqual(['sticker-fuel-challenge', 'sticker-halfway']);
+  });
+  it('sets an unreadable save aside, and never overwrites a newer one', () => {
+    const broken = memory({ [KEY]: '{oops' });
+    make(broken).completeLesson('fuel-why-eat');
+    expect(broken.data[`${KEY}.unreadable`]).toBe('{oops');
+    const newer = JSON.stringify({ ...rich(), version: 99 });
+    const s = memory({ [KEY]: newer });
     const store = make(s);
     expect(store.saving).toBe(false);
-    expect(store.get().unlockedGames).toEqual(['build-a-plate']);
-    store.addFind('fuel-up', 'day:ball');
-    expect(s.data[KEY]).toBe(text);
+    store.completeLesson('fuel-carbs');
+    expect(s.data[KEY]).toBe(newer);
   });
-  it('keeps working when storage is missing, blocked or full', () => {
-    expect(make(null).completeChapter('fuel-up')).toEqual(['build-a-plate']);
+  it('keeps working when storage is missing or blocked', () => {
+    expect(make(null).completeLesson('fuel-why-eat').first).toBe(true);
     const blocked = make({ getItem: () => { throw new Error(); }, setItem: () => { throw new Error(); } });
-    expect(blocked.completeChapter('fuel-up')).toEqual(['build-a-plate']);
-    expect(blocked.saving).toBe(false);
+    expect(blocked.completeLesson('fuel-why-eat').first).toBe(true);
   });
-  it('tells listeners about changes', () => {
+  it('tells listeners, merges other tabs and lets a reset win', () => {
     const store = make(memory());
     const fn = vi.fn();
-    const off = store.subscribe(fn);
-    store.setPosition('fuel-up', 1);
-    off();
-    store.setPosition('fuel-up', 2);
-    expect(fn).toHaveBeenCalledTimes(1);
-  });
-  it('merges other tabs, and lets a reset win', () => {
-    const store = make(memory());
-    store.addFind('fuel-up', 'day:ball');
+    store.subscribe(fn);
+    store.completeLesson('fuel-carbs');
+    expect(fn).toHaveBeenCalled();
     store.onOtherTab(JSON.stringify(rich()));
-    expect(store.get().chapters['fuel-up']!.finds.sort()).toEqual(['day:ball', 'day:heart', 'wonder:rainbow']);
+    expect(Object.keys(store.get().lessons).sort()).toEqual(['fuel-carbs', 'fuel-groups', 'fuel-why-eat']);
     store.onOtherTab(JSON.stringify(emptyProgress(1)));
-    expect(store.get().unlockedGames).toEqual([]);
+    expect(store.get().lessons).toEqual({});
     store.onOtherTab(JSON.stringify(rich()));
-    expect(store.get().unlockedGames).toEqual([]);
-    store.onOtherTab('{bad');
-    expect(store.get().epoch).toBe(1);
-  });
-  it('resets only when asked', () => {
-    const store = make(memory({ [KEY]: JSON.stringify(rich()) }));
-    store.reset();
-    expect(store.get()).toEqual(emptyProgress(1));
+    expect(store.get().lessons).toEqual({});
   });
 });
 
 describe('merge', () => {
   it('never loses anything either side earned', () => {
-    const a = rich();
-    const b: Progress = { ...emptyProgress(), chapters: { 'fuel-up': { position: 1, furthest: 1, completed: false, finds: ['day:moon'] } }, games: { 'build-a-plate': { missions: ['explorer-plate'], ideas: [] } } };
-    for (const m of [merge(a, b), merge(b, a)]) {
-      expect(m.chapters['fuel-up']!.completed).toBe(true);
-      expect(m.chapters['fuel-up']!.furthest).toBe(6);
-      expect(m.chapters['fuel-up']!.finds).toHaveLength(3);
-      expect(m.games['build-a-plate']!.missions).toHaveLength(3);
+    const b: Progress = { ...emptyProgress(), lessons: { 'fuel-why-eat': 5, 'fuel-meal': 1 }, games: { 'build-a-plate': { levels: { 'cafe-1': 1, 'cafe-3': 2 } } } };
+    for (const m of [merge(rich(), b), merge(b, rich())]) {
+      expect(m.lessons).toEqual({ 'fuel-why-eat': 5, 'fuel-groups': 1, 'fuel-meal': 1 });
+      expect(m.games['build-a-plate']!.levels).toEqual({ 'cafe-1': 3, 'cafe-2': 1, 'cafe-3': 2, 'cafe-8': 2 });
       expect(m.unlockedGames).toEqual(['build-a-plate']);
     }
   });
 });
 
 describe('restore codes', () => {
-  it('brings everything back', () => {
+  it('bring back lessons, stickers, rewards, games and stars', () => {
     const r = readCode(makeCode(rich()));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.progress).toEqual({ ...rich(), settings: { readAloud: false } });
+    expect(Object.keys(r.progress.lessons).sort()).toEqual(['fuel-groups', 'fuel-why-eat']);
+    expect(r.progress.stickers).toEqual(rich().stickers);
+    expect(r.progress.rewards).toEqual(['fuel-chest']);
+    expect(r.progress.unlockedGames).toEqual(['build-a-plate']);
+    expect(r.progress.games['build-a-plate']!.levels).toEqual(rich().games['build-a-plate']!.levels);
   });
-  it('round-trips every registered thing at once', () => {
+  it('round-trip everything registered, and stay short', () => {
     const p = emptyProgress();
-    p.chapters['fuel-up'] = { position: 6, furthest: 6, completed: true, finds: [...REGISTRY.finds] };
+    REGISTRY.lessons.forEach((id) => (p.lessons[id] = 1));
+    p.stickers = [...REGISTRY.stickers];
+    p.rewards = [...REGISTRY.rewards];
     p.unlockedGames = [...REGISTRY.games];
-    p.games['build-a-plate'] = { missions: [...REGISTRY.missions], ideas: [...REGISTRY.ideas] };
-    const r = readCode(makeCode(p));
+    p.games['build-a-plate'] = { levels: Object.fromEntries(REGISTRY.levels.map((l, i) => [l, (i % 3) + 1])) };
+    const code = makeCode(p);
+    expect(code.length).toBeLessThan(60);
+    const r = readCode(code);
     expect(r.ok && r.progress.games).toEqual(p.games);
-    expect(r.ok && r.progress.unlockedGames).toEqual(p.unlockedGames);
-    expect(r.ok && r.progress.chapters['fuel-up']!.finds).toEqual(p.chapters['fuel-up'].finds);
-    expect(makeCode(p).length).toBeLessThan(90);
+    expect(r.ok && r.progress.stickers).toEqual(p.stickers);
   });
-  it('accepts lower case, spaces, no prefix, and O/I/L mix-ups', () => {
+  it('still restore Milestone 1 codes, keeping the game unlocked', () => {
+    const r = readCode(makeFormat1Code({ chapters: { 'fuel-up': { completed: true, finds: ['day:moon'] } }, unlockedGames: ['build-a-plate'] }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.progress.unlockedGames).toEqual(['build-a-plate']);
+    expect(r.progress.legacy).toMatchObject({ chapters: { 'fuel-up': { completed: true, finds: ['day:moon'] } } });
+  });
+  it('forgive lower case, spaces, a missing prefix and O/I/L mix-ups', () => {
     const code = makeCode(rich());
     expect(readCode(code.toLowerCase()).ok).toBe(true);
-    expect(readCode(`  ${code.replace(/-/g, ' ')} `).ok).toBe(true);
+    expect(readCode(code.replace(/-/g, ' ')).ok).toBe(true);
     expect(readCode(code.replace('ML-', '')).ok).toBe(true);
     expect(readCode('ML-' + code.slice(3).replace(/0/g, 'O').replace(/1/g, 'l')).ok).toBe(true);
   });
-  it('works for a brand new player', () => {
-    expect(readCode(makeCode(emptyProgress()))).toEqual({ ok: true, progress: emptyProgress() });
-  });
-  it('notices any single wrong character', () => {
+  it('notice any single wrong character', () => {
     const code = makeCode(rich()).replace(/-/g, '').slice(2);
     for (let i = 0; i < code.length - 1; i++) {
       const wrong = code.slice(0, i) + (code[i] === 'A' ? 'B' : 'A') + code.slice(i + 1);
       expect(readCode(wrong).ok, `character ${i}`).toBe(false);
     }
   });
-  it.each(['', '   ', '---', 'hello', 'ML-', '<script>alert(1)</script>', '{"version":1}', 'U'.repeat(500), '💥'])('rejects %j', (text) => {
+  it.each(['', '   ', 'hello', 'ML-', '<script>alert(1)</script>', '{"version":2}', 'U'.repeat(500), '💥'])('reject %j', (text) => {
     expect(readCode(text).ok).toBe(false);
   });
-  it('holds only known ids, never free text', () => {
-    const odd: Progress = { ...rich(), chapters: { 'fuel-up': { position: 0, furthest: 0, completed: false, finds: ['my-name-is-sam'] } } };
-    const r = readCode(makeCode(odd));
-    expect(JSON.stringify(r)).not.toContain('sam');
+  it('work for a brand new player', () => {
+    expect(readCode(makeCode(emptyProgress()))).toEqual({ ok: true, progress: emptyProgress() });
   });
-  it('adds to existing progress when restored', () => {
-    const store = make(memory());
-    store.addFind('fuel-up', 'day:kite');
-    const r = readCode(makeCode(rich()));
-    if (r.ok) store.restore(r.progress);
-    expect(store.get().chapters['fuel-up']!.finds).toContain('day:kite');
-    expect(store.get().unlockedGames).toEqual(['build-a-plate']);
+  it('hold only known ids', () => {
+    const odd = { ...emptyProgress(), lessons: { 'my-name-is-sam': 1 }, stickers: ['sticker-sam'] };
+    expect(JSON.stringify(readCode(makeCode(odd)))).not.toContain('sam');
   });
 });

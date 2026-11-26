@@ -1,14 +1,15 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
+import { setSoundEnabled } from '../audio/sound';
 import { Icon } from '../art/icons';
 import { Logo } from '../brand/Logo';
 import { BRAND } from '../brand/brand';
 import { GAMES } from '../games/games';
-import { getLesson } from '../lessons/curriculum';
-import { LessonPlayer } from '../lessons/LessonPlayer';
+import { LessonRunner } from '../learn/LessonRunner';
+import { findLesson, lessonStates } from '../learn/units';
 import { Adventure } from '../pages/Adventure';
 import { Arcade } from '../pages/Arcade';
 import { GrownUps } from '../pages/GrownUps';
-import { useProgress } from '../progress/store';
+import { store, useProgress } from '../progress/store';
 import { Button } from '../ui/ui';
 import { href, parseRoute, useHash, type Route } from './router';
 
@@ -18,11 +19,11 @@ const Gallery = import.meta.env.DEV ? lazy(() => import('../pages/Gallery')) : n
 function Shell({ route, children }: { route: Route; children: React.ReactNode }) {
   const main = useRef<HTMLDivElement>(null);
   const first = useRef(true);
+  const { sound } = useProgress().settings;
   useEffect(() => {
     // Screen readers and keyboards start at the new page; not on first load.
     if (first.current) first.current = false;
     else main.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
   }, [route.page]);
   const tab = (page: 'adventure' | 'arcade', to: string, label: string, icon: string) => (
     <a className="tab" href={to} aria-current={route.page === page ? 'page' : undefined}>
@@ -39,6 +40,9 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
           {tab('adventure', href.adventure, 'Adventure', 'trail')}
           {tab('arcade', href.arcade, 'Arcade', 'arcade')}
         </nav>
+        <button type="button" className="icon-btn sound-toggle" aria-pressed={sound} aria-label={sound ? 'Sound effects on' : 'Sound effects off'} title={sound ? 'Sound effects on' : 'Sound effects off'} onClick={() => store.setSound(!sound)}>
+          <Icon id={sound ? 'music' : 'music-off'} />
+        </button>
       </header>
       <div className="shell-main" tabIndex={-1} ref={main}>
         {children}
@@ -50,11 +54,11 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
   );
 }
 
-const NotYet = ({ text }: { text: string }) => (
+const NotYet = ({ text, to = href.adventure, label = 'Go to the Adventure' }: { text: string; to?: string; label?: string }) => (
   <main className="not-yet">
     <h1>{text}</h1>
-    <Button big tone="coral" href={href.adventure}>
-      Go to the Adventure
+    <Button big tone="coral" href={to}>
+      {label}
     </Button>
   </main>
 );
@@ -63,16 +67,19 @@ export function App() {
   const route = parseRoute(useHash());
   const progress = useProgress();
 
+  useEffect(() => setSoundEnabled(progress.settings.sound), [progress.settings.sound]);
   useEffect(() => {
     document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', 'grown-ups': 'For grown-ups', gallery: 'Gallery', lesson: 'Lesson', play: 'Play' }[route.page]} · ${BRAND.name}`;
+    if (route.page !== 'adventure') window.scrollTo(0, 0);
   }, [route.page]);
 
   if (route.page === 'lesson') {
-    const lesson = getLesson(route.chapter);
-    if (lesson) return <LessonPlayer key={lesson.id} lesson={lesson} scene={route.scene} />;
+    const found = findLesson(route.chapter);
+    const state = found && lessonStates(found.unit, new Set(Object.keys(progress.lessons)))[found.lesson.id];
+    if (found && state !== 'locked') return <LessonRunner key={found.lesson.id} unit={found.unit} lesson={found.lesson} />;
     return (
       <Shell route={route}>
-        <NotYet text="This part of the trail is still being built." />
+        <NotYet text={found ? 'Finish the lessons before this one to open it.' : 'This part of the path is still being built.'} />
       </Shell>
     );
   }

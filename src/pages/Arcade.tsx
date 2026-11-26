@@ -1,7 +1,10 @@
 import { href } from '../app/router';
 import { Buddy } from '../art/Buddy';
 import { FoodArt } from '../art/foodArt';
+import { Icon } from '../art/icons';
 import { GAMES } from '../games/games';
+import { LEVELS } from '../games/cafe/menu';
+import { findLesson } from '../learn/units';
 import { useProgress } from '../progress/store';
 import { Button } from '../ui/ui';
 
@@ -17,6 +20,7 @@ const Shelf = () => (
 export function Arcade() {
   const progress = useProgress();
   const mine = GAMES.filter((g) => progress.unlockedGames.includes(g.id));
+  const first = GAMES[0]!;
   return (
     <main className="arcade">
       <h1>Arcade</h1>
@@ -27,7 +31,12 @@ export function Arcade() {
             <Buddy size="100%" mood="happy" pose="wave" scarf className="shelf-pip" label="Pip waving beside an empty shelf" />
           </div>
           <h2>Your shelf is ready</h2>
-          <p>You find games along the Adventure. Each one stays here for you.</p>
+          <p>
+            Finish Unit 1 on the Adventure path to open your first game: <b>{first.name}</b>.
+          </p>
+          <p className="muted">
+            It opens after “{findLesson(first.after)?.lesson.title}”.
+          </p>
           <Button big tone="coral" iconAfter="next" href={href.adventure}>
             Go to the Adventure
           </Button>
@@ -35,38 +44,39 @@ export function Arcade() {
       ) : (
         <ul className="cabinets">
           {mine.map((g) => {
-            const p = progress.games[g.id];
+            const levels = progress.games[g.id]?.levels ?? {};
+            const days = Object.keys(levels).length;
+            const stars = Object.values(levels).reduce((a, b) => a + b, 0);
             return (
               <li key={g.id} className="cabinet">
                 <div className="cabinet-art" aria-hidden="true">
                   <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice">
-                    <rect width={600} height={300} fill="#CFE8FF" />
-                    <path d="M0 190C140 120 260 200 380 150 480 112 540 150 600 130V300H0Z" fill="#9FE0BE" />
-                    <path d="M30 216H570L600 300H0Z" fill="#fff" />
-                    <path d="M30 216h90L90 300H0ZM210 216h90v84H180ZM390 216h90l40 84H400Z" fill="#FFB9A6" />
+                    <rect width={600} height={300} fill="#FFE9C7" />
+                    <path d="M0 0h600v60c-50 30-100 30-150 0-50 30-100 30-150 0-50 30-100 30-150 0-50 30-100 30-150 0Z" fill="#FF8066" />
+                    <path d="M75 0h75v60c-25 15-50 15-75 0ZM225 0h75v60c-25 15-50 15-75 0ZM375 0h75v60c-25 15-50 15-75 0ZM525 0h75v60c-25 15-50 15-75 0Z" fill="#fff" />
+                    <rect y={204} width={600} height={96} fill="#B07A47" />
+                    <rect y={196} width={600} height={18} fill="#D9A46A" />
                   </svg>
-                  <Buddy who="momo" mood="cheer" pose="up" size="22%" className="cab-a" />
-                  <Buddy who="pip" mood="happy" pose="wave" scarf size="25%" className="cab-b" />
-                  <Buddy who="tiko" mood="cheer" pose="up" size="22%" className="cab-c" />
+                  <Buddy who="momo" mood="cheer" pose="up" size="21%" className="cab-a" />
+                  <Buddy who="pip" mood="happy" pose="hold" scarf size="24%" className="cab-b" />
+                  <Buddy who="tiko" mood="wow" pose="wave" size="21%" className="cab-c" />
                   <span className="cab-plate">
-                    <FoodArt id="strawberries" size="30%" shadow={false} />
                     <FoodArt id="taco" size="38%" shadow={false} />
-                    <FoodArt id="broccoli" size="30%" shadow={false} />
+                    <FoodArt id="egg" size="30%" shadow={false} />
                   </span>
                 </div>
                 <div className="cabinet-text">
                   <h2>{g.name}</h2>
                   <p>{g.about}</p>
-                  {p && p.missions.length + p.ideas.length > 0 && (
-                    <p className="cabinet-progress">
-                      {[
-                        p.missions.length ? `${p.missions.length} ${p.missions.length === 1 ? 'plate' : 'plates'} served` : '',
-                        p.ideas.length ? `${p.ideas.length} meal ${p.ideas.length === 1 ? 'idea' : 'ideas'} found` : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  )}
+                  <p className="cabinet-progress">
+                    {days ? (
+                      <>
+                        <Icon id="star" size={18} /> {stars} stars · {days} of {LEVELS.length} days
+                      </>
+                    ) : (
+                      `${LEVELS.length} days to play, in Relaxed or Rush mode`
+                    )}
+                  </p>
                   <Button big tone="coral" iconAfter="next" href={href.play(g.id)} label={`Play ${g.name}`}>
                     Play
                   </Button>

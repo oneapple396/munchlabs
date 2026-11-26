@@ -1,8 +1,8 @@
-import type { Food, FoodColor, FoodGroup, LessonUse } from './types';
+import type { Food, FoodColor, FoodGroup } from './types';
 import { GROUPS } from './types';
 import type { SourceId } from './sources';
 
-type Extra = Partial<Pick<Food, 'plural' | 'groupMode' | 'kind' | 'lessons'>> & { sources?: SourceId[] };
+type Extra = Partial<Pick<Food, 'plural' | 'groupMode' | 'kind'>> & { sources?: SourceId[] };
 
 const food = (id: string, name: string, groups: FoodGroup[], color: FoodColor, blurb: string, extra: Extra = {}): Food => ({
   id,
@@ -15,11 +15,11 @@ const food = (id: string, name: string, groups: FoodGroup[], color: FoodColor, b
   kind: 'single',
   games: ['build-a-plate'],
   ...extra,
-  lessons: extra.lessons ?? ['plate'],
   sources: ['usda', ...(groups.length ? (['groups'] as const) : []), ...(extra.sources ?? [])],
 });
 
-const use = (...lessons: LessonUse[]) => ({ lessons: ['plate', ...lessons] as LessonUse[] });
+/** Milestone 1 listed which slides used each food. Lessons now name their foods directly, and tests check them. */
+const use = (..._lessons: string[]) => ({});
 
 /**
  * The single food library. Lessons and games read from here and nowhere else.
