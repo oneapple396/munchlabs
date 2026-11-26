@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { BRAND } from '../brand/brand';
+import type { MisconceptionId } from '../learn/concepts';
+import { notePracticed, observe, type Observation } from '../learn/learner';
 import { emptyGame, emptyProgress, merge, parseSave, type LoadResult, type Progress } from './schema';
+import { XP } from './xp';
 
 export interface StorageLike {
   getItem(k: string): string | null;
@@ -21,6 +24,9 @@ export interface LessonResult {
   sticker: string | null;
   /** Games unlocked now. Each game is unlocked once, ever. */
   unlocked: string[];
+  /** XP earned by this completion, and the total before it. */
+  xp: number;
+  xpBefore: number;
 }
 
 export class ProgressStore {
@@ -104,6 +110,7 @@ export class ProgressStore {
   completeLesson(lessonId: string): LessonResult {
     const s = this.state;
     const first = !this.isDone(lessonId);
+    const xp = first ? XP.lessonFirst : XP.lessonReplay;
     const sticker = this.rules.stickerFor(lessonId);
     const newSticker = s.stickers.includes(sticker) ? null : sticker;
     const unlocked = this.rules.unlocksAfter(lessonId).filter((g) => !s.unlockedGames.includes(g));
@@ -113,8 +120,9 @@ export class ProgressStore {
       stickers: newSticker ? [...s.stickers, newSticker] : s.stickers,
       unlockedGames: [...s.unlockedGames, ...unlocked],
       lastLesson: lessonId,
+      xp: s.xp + xp,
     });
-    return { first, sticker: newSticker, unlocked };
+    return { first, sticker: newSticker, unlocked, xp, xpBefore: s.xp };
   }
 
   /** Opens a reward stop. Returns its sticker the first time only. */
@@ -133,9 +141,31 @@ export class ProgressStore {
     const g = this.game(game);
     const was = g.levels[level] ?? 0;
     const now = Math.max(1, Math.min(3, Math.round(stars)));
-    if (now <= was) return false;
-    this.set({ ...this.state, games: { ...this.state.games, [game]: { levels: { ...g.levels, [level]: now } } } });
+    if (now <= was) {
+      this.addXp(XP.arcadeRound);
+      return false;
+    }
+    this.set({ ...this.state, xp: this.state.xp + XP.arcadeRound + XP.arcadeNewBest, games: { ...this.state.games, [game]: { levels: { ...g.levels, [level]: now } } } });
     return true;
+  }
+
+  /** Adds XP for taking part. Returns the XP before, for the level bar's animation. */
+  addXp(amount: number): number {
+    const before = this.state.xp;
+    this.set({ ...this.state, xp: before + Math.max(0, Math.round(amount)) });
+    return before;
+  }
+
+  /** Records one first-attempt answer in the local learner model. */
+  observe(o: Observation) {
+    this.set({ ...this.state, learner: observe(this.state.learner, o) });
+  }
+
+  /** A targeted practice session was finished. */
+  finishPractice(m: MisconceptionId): number {
+    const before = this.state.xp;
+    this.set({ ...this.state, xp: before + XP.practice, learner: notePracticed(this.state.learner, m) });
+    return before;
   }
 
   setReadAloud(on: boolean) {

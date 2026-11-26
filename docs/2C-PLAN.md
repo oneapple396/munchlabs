@@ -56,5 +56,21 @@ Branch `milestone-2c`. Rollback: tag `2b-beta-checkpoint` (= live beta `f356238`
   - A playtest plan for Michael.
 - [ ] **Report.** Covers all the sections listed in the 2C brief, section 20.
 
+## Supplement: Study Duolingo (sections 21–23)
+- [ ] **Design research.** Study design.duolingo.com, the blog, the handbook and duolingo.com (chess if accessible). Write `docs/DESIGN-RESEARCH.md`: what they do well, how components are built, what to adopt or not, and how it translates. Report any screens I couldn't access.
+- [ ] **Original design system.**
+  - Tokens for color roles, type, spacing, radii, borders, depth, durations, easing, states, focus and sizes.
+  - Tactile buttons with a 3–5 px solid bottom edge that presses down.
+  - Nunito-style type. An original palette.
+  - A dev-only showcase page, inspected in the browser.
+- [ ] **Adventure world redesign.**
+  - A winding, organic path that uses the full width.
+  - Varied node positions with no repetitive zigzag; next lesson obvious.
+  - Unit environments (gardens, orchards, farm, kitchen, market, lab, waterways) without clutter.
+  - Raised nodes with press, done, current, locked and focus states. Practice nodes fit the path.
+  - Responsive at 360, 390, 768, 1024, 1440 and 1920 px: no overflow, overlap, clipping or empty desktop.
+- [ ] **Pixel-level audit.** Before and after screenshots of the Adventure (desktop and mobile), environments, node states, lessons, diagrams, feedback, completion, Arcade navigation and the 3 launch screens. Explain how the research shaped each decision.
+- Do not copy Duolingo's characters, logo, fonts, illustrations, branding, monetization, streaks or reward clutter.
+
 ## Status
 - Phase 0: branch and checkpoint created.
