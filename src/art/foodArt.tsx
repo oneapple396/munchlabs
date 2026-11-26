@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { Lit, Shine, circle, oval, rnd } from './Lit';
+import { ART2 } from './foodArt2';
 
 /**
  * Original food illustrations, one per food id, each in a 0–100 box and resting near y = 90.
@@ -521,6 +522,7 @@ const ART: Record<string, () => ReactElement> = {
   ),
 };
 
+Object.assign(ART, ART2);
 export const FOOD_ART_IDS = Object.keys(ART);
 
 export function FoodArt({ id, size, shadow = true, className }: { id: string; size?: number | string; shadow?: boolean; className?: string }) {

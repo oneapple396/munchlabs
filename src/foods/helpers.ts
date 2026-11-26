@@ -38,14 +38,21 @@ const record = (foodId: string) => {
 };
 
 export const amount = (foodId: string, n: NutrientKey): number => record(foodId).perServing[n] ?? 0;
+/** Per 100 grams: the fair way to compare foods whose servings differ. */
+export const per100 = (foodId: string, n: NutrientKey): number => record(foodId).per100g[n] ?? 0;
+/** Null when USDA reports no value, which is not the same as zero. */
+export const reported = (foodId: string, n: NutrientKey): number | null => record(foodId).perServing[n];
 
 export function helpersOf(foodId: string): Helper[] {
-  return HELPERS.filter((h) => h.id === 'energy' || h.nutrients.some((n) => amount(foodId, n) >= DAILY_VALUES[n] * CUTOFF));
+  // Energy comes from carbs, fat and protein; water and other foods with almost none of them give none.
+  const energy = amount(foodId, 'carbs') + amount(foodId, 'fat') + amount(foodId, 'protein') >= 1;
+  return HELPERS.filter((h) => (h.id === 'energy' ? energy : h.nutrients.some((n) => amount(foodId, n) >= DAILY_VALUES[n] * CUTOFF)));
 }
 export const helps = (foodId: string, job: HelperId) => helpersOf(foodId).some((h) => h.id === job);
 
 /** Plain words for nutrients, as shown to children. */
 export const NUTRIENT_WORDS: Record<NutrientKey, { name: string; unit: string }> = {
+  water: { name: 'water', unit: 'g' },
   protein: { name: 'protein', unit: 'g' },
   carbs: { name: 'carbs', unit: 'g' },
   fat: { name: 'fat', unit: 'g' },

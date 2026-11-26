@@ -68,6 +68,30 @@ export const FOODS: Food[] = [
   food('sushi', 'Vegetable sushi roll', ['grain', 'vegetable'], 'white', 'Rice and vegetables rolled up in seaweed.', { kind: 'mixed', ...use('market') }),
   // Treats
   food('cookie', 'Cookie', [], 'white', 'A sweet treat. It gives energy, and it can be part of a day with lots of other foods.', { kind: 'treat', ...use('trail', 'scanner') }),
+  // Added in Milestone 2B
+  food('watermelon', 'Watermelon', ['fruit'], 'red', 'Sweet and juicy. More than 90% of its weight is water.'),
+  food('grapes', 'Grapes', ['fruit'], 'green', 'They grow in bunches on vines.', { plural: true }),
+  food('pineapple', 'Pineapple', ['fruit'], 'yellow', 'Spiky on the outside, sweet and tangy inside.'),
+  food('avocado', 'Avocado', ['fruit'], 'green', 'A fruit with soft, creamy flesh and one big seed.'),
+  food('plantain', 'Plantain', ['fruit'], 'yellow', 'A cousin of the banana that is usually cooked before eating.'),
+  food('orange-juice', 'Orange juice', ['fruit'], 'orange', 'Squeezed from oranges.'),
+  food('spinach', 'Spinach', ['vegetable'], 'green', 'Soft green leaves. Eaten raw in salads or cooked until they shrink.'),
+  food('cucumber', 'Cucumber', ['vegetable'], 'green', 'Cool and crunchy. About 95% of its weight is water.'),
+  food('peas', 'Green peas', ['vegetable'], 'green', 'Little round seeds that grow in a pod.', { plural: true }),
+  food('corn', 'Sweet corn', ['vegetable'], 'yellow', 'Juicy yellow kernels from an ear of corn.'),
+  food('potato', 'Baked potato', ['vegetable'], 'white', 'Potatoes grow under the ground. This one is baked with its skin on.'),
+  food('edamame', 'Edamame', ['protein', 'vegetable'], 'green', 'Young green soybeans, often eaten from the pod.', { groupMode: 'either' }),
+  food('hummus', 'Hummus', ['protein', 'vegetable'], 'white', 'A smooth dip made mostly from mashed chickpeas.', { groupMode: 'either' }),
+  food('peanut-butter', 'Peanut butter', ['protein'], 'white', 'Peanuts ground until smooth. Some people are allergic to peanuts.'),
+  food('quinoa', 'Quinoa', ['grain'], 'white', 'Tiny seeds cooked like a grain. Say it KEEN-wah.'),
+  food('pita', 'Whole wheat pita', ['grain'], 'white', 'A round flatbread that can open into a pocket.'),
+  food('pretzels', 'Pretzels', ['grain'], 'white', 'Twisted, crunchy baked dough with salt on top.', { plural: true }),
+  food('chocolate-milk', 'Chocolate milk', ['dairy'], 'white', 'Milk with chocolate and sugar mixed in.'),
+  food('fruit-yogurt', 'Fruit yogurt', ['dairy'], 'red', 'Yogurt mixed with fruit and sweetener.'),
+  food('french-fries', 'French fries', [], 'yellow', 'Potato sticks cooked in hot oil or a hot oven. A favorite for lots of people.', { kind: 'treat', plural: true }),
+  food('potato-chips', 'Potato chips', [], 'yellow', 'Thin potato slices cooked until crispy.', { kind: 'treat', plural: true }),
+  food('cola', 'Cola', [], 'white', 'A fizzy drink sweetened with added sugar.', { kind: 'treat' }),
+  food('water', 'Water', [], 'white', 'Every part of your body needs water.', { kind: 'drink' }),
 ];
 
 export const FOOD_BY_ID: ReadonlyMap<string, Food> = new Map(FOODS.map((f) => [f.id, f]));

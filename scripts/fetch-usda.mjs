@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const plan = JSON.parse(fs.readFileSync(path.join(root, 'scripts/usda-sources.json'), 'utf8')).foods;
-const NUTRIENTS = { 203: 'protein', 205: 'carbs', 204: 'fat', 291: 'fiber', 301: 'calcium', 320: 'vitaminA', 401: 'vitaminC', 328: 'vitaminD', 303: 'iron', 306: 'potassium', 269: 'totalSugars', 606: 'saturatedFat', 307: 'sodium' };
+const NUTRIENTS = { 255: 'water', 203: 'protein', 205: 'carbs', 204: 'fat', 291: 'fiber', 301: 'calcium', 320: 'vitaminA', 401: 'vitaminC', 328: 'vitaminD', 303: 'iron', 306: 'potassium', 269: 'totalSugars', 606: 'saturatedFat', 307: 'sodium' };
 
 const ids = Object.values(plan).map((p) => p.fdcId);
 const files = process.argv.slice(2);
@@ -50,7 +50,9 @@ for (const [id, p] of Object.entries(plan)) {
   if (per100.protein === undefined) throw new Error(`${id}: no protein value`);
   const perServing = {};
   for (const key of Object.values(NUTRIENTS)) perServing[key] = per100[key] === undefined ? null : Math.round(per100[key] * grams) / 100;
-  out[id] = { fdcId: rec.fdcId, description: rec.description, dataType: rec.dataType, servingGrams: Math.round(grams * 100) / 100, servingLabel: label, perServing };
+  const per100g = {};
+  for (const key of Object.values(NUTRIENTS)) per100g[key] = per100[key] === undefined ? null : Math.round(per100[key] * 100) / 100;
+  out[id] = { fdcId: rec.fdcId, description: rec.description, dataType: rec.dataType, servingGrams: Math.round(grams * 100) / 100, servingLabel: label, perServing, per100g };
 }
 
 fs.writeFileSync(

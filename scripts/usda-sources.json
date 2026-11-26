@@ -182,6 +182,127 @@
       "fdcId": 174954,
       "portion": "cookie, medium (2-1/4\" dia)",
       "label": "1 cookie"
+    },
+    "watermelon": {
+      "fdcId": 167765,
+      "portion": "cup, diced",
+      "label": "1 cup diced"
+    },
+    "grapes": {
+      "fdcId": 174683,
+      "portion": "cup",
+      "label": "1 cup"
+    },
+    "pineapple": {
+      "fdcId": 169124,
+      "portion": "cup, chunks",
+      "label": "1 cup chunks"
+    },
+    "avocado": {
+      "fdcId": 171705,
+      "grams": 50,
+      "label": "50 grams (about a third of an avocado)"
+    },
+    "spinach": {
+      "fdcId": 168462,
+      "portion": "cup",
+      "label": "1 cup raw"
+    },
+    "cucumber": {
+      "fdcId": 168409,
+      "portion": "cup slices",
+      "label": "1 cup slices"
+    },
+    "peas": {
+      "fdcId": 170016,
+      "portion": "cup",
+      "times": 0.5,
+      "label": "half a cup (frozen)"
+    },
+    "corn": {
+      "fdcId": 168398,
+      "portion": "cup",
+      "times": 0.5,
+      "label": "half a cup (frozen)"
+    },
+    "potato": {
+      "fdcId": 170093,
+      "portion": "potato medium",
+      "label": "1 medium potato, baked"
+    },
+    "plantain": {
+      "fdcId": 169131,
+      "portion": "cup",
+      "times": 0.5,
+      "label": "half a cup, baked"
+    },
+    "edamame": {
+      "fdcId": 168411,
+      "portion": "cup",
+      "times": 0.5,
+      "label": "half a cup"
+    },
+    "hummus": {
+      "fdcId": 174289,
+      "portion": "tbsp",
+      "times": 2,
+      "label": "2 tablespoons"
+    },
+    "quinoa": {
+      "fdcId": 168917,
+      "portion": "cup",
+      "times": 0.5,
+      "label": "half a cup cooked"
+    },
+    "pita": {
+      "fdcId": 174916,
+      "portion": "pita, large (6-1/2\" dia)",
+      "label": "1 large pita"
+    },
+    "peanut-butter": {
+      "fdcId": 172470,
+      "portion": "tbsp",
+      "label": "1 tablespoon"
+    },
+    "french-fries": {
+      "fdcId": 170437,
+      "grams": 85,
+      "label": "85 grams (about 3 ounces)"
+    },
+    "potato-chips": {
+      "fdcId": 169677,
+      "grams": 28.35,
+      "label": "1 ounce"
+    },
+    "pretzels": {
+      "fdcId": 167555,
+      "grams": 28.35,
+      "label": "1 ounce"
+    },
+    "cola": {
+      "fdcId": 174852,
+      "portion": "can or bottle (12 fl oz)",
+      "label": "1 can (12 fl oz)"
+    },
+    "orange-juice": {
+      "fdcId": 169098,
+      "portion": "cup",
+      "label": "1 cup"
+    },
+    "chocolate-milk": {
+      "fdcId": 170880,
+      "portion": "cup",
+      "label": "1 cup"
+    },
+    "fruit-yogurt": {
+      "fdcId": 170889,
+      "portion": "container (4 oz)",
+      "label": "1 small cup (4 oz)"
+    },
+    "water": {
+      "fdcId": 173647,
+      "portion": "serving 8 fl oz",
+      "label": "1 cup (8 fl oz)"
     }
   }
 }

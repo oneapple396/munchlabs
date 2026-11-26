@@ -8,6 +8,7 @@ export function groupSentence(id: string): string {
   const f = getFood(id);
   const be = f.plural ? 'are' : 'is';
   if (f.kind === 'treat') return `${f.name} ${be} a treat that can join other foods.`;
+  if (f.kind === 'drink') return 'A drink, not one of the food groups.';
   const names = f.groups.map((g) => GROUP_INFO[g].name.toLowerCase());
   if (f.kind === 'mixed') return `It brings together ${listWords(names)}.`;
   if (f.groupMode === 'either') return `${f.plural ? 'They count' : 'It counts'} with ${names.join(' or ')}.`;

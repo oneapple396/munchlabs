@@ -11,6 +11,7 @@ export type GameId = 'build-a-plate';
 
 /** Amounts per serving. Energy is deliberately not stored: the app never shows calories. */
 export interface Nutrients {
+  water: number; // g
   protein: number; // g
   carbs: number; // g
   fat: number; // g
@@ -34,6 +35,8 @@ export interface UsdaRecord {
   servingLabel: string;
   /** null = USDA does not report the nutrient for this food. */
   perServing: { [K in keyof Nutrients]: number | null };
+  /** The same nutrients per 100 grams, for fair comparisons between foods with different serving sizes. */
+  per100g: { [K in keyof Nutrients]: number | null };
 }
 
 export interface Food {
@@ -45,7 +48,7 @@ export interface Food {
   groups: FoodGroup[];
   /** `either`: counts in one of its groups at a time (beans). `all`: a mixed food that brings several groups. */
   groupMode: 'all' | 'either';
-  kind: 'single' | 'mixed' | 'treat';
+  kind: 'single' | 'mixed' | 'treat' | 'drink';
   color: FoodColor;
   /** One or two short sentences for a young child. */
   blurb: string;
