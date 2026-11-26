@@ -2,7 +2,22 @@
 
 A free learning adventure about food for children of about 5 to 10. Lessons come first; the story leads into games that use the same ideas. No accounts, ads, trackers, paid services or personal data.
 
-Unit 1, Fuel Your Body, has 8 short lessons on a path with stickers and reward stops. Finishing it opens the café game Restaurant Rush, with 8 days in Relaxed or Rush mode. Units 2 to 6, Snack Blaster and Grocery Quest are not built yet.
+Six units with 43 short lessons sit on one path, with stickers, halfway chests and unit trophies. Each unit opens after the one before it.
+
+| Unit | Lessons | Opens |
+|---|---|---|
+| 1 Fuel Your Body | 8 | Restaurant Rush |
+| 2 Build and Move | 7 | Snack Blaster |
+| 3 Colorful Helpers | 7 | Grocery Quest |
+| 4 Snack Detectives | 7 | More Snack Blaster missions |
+| 5 Food Explorers | 7 | Grocery Quest Bakery and World foods |
+| 6 Meal Makers | 7 | Restaurant Rush Chef’s kitchen, Grocery Quest Drinks and snacks |
+
+**The games:**
+
+- **Restaurant Rush:** a café game with 9 days, Relaxed or Rush mode, and endless Free play.
+- **Snack Blaster:** a canvas shooter with 7 missions in Relaxed, Challenge or Endless mode.
+- **Grocery Quest:** a walkable 2.5D store with 6 departments, 10 missions, free exploring and a scanning checkout.
 
 ## Run
 

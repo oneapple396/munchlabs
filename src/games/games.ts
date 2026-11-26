@@ -1,8 +1,10 @@
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
 import type { GameId } from '../foods/types';
-import { Blaster } from './blaster/Blaster';
 import { Cafe } from './cafe/Cafe';
-import { Grocery } from './grocery/Grocery';
+
+/** The canvas games load only when opened, so the Adventure stays quick to load. */
+const Blaster = lazy(() => import('./blaster/Blaster').then((m) => ({ default: m.Blaster })));
+const Grocery = lazy(() => import('./grocery/Grocery').then((m) => ({ default: m.Grocery })));
 
 export interface GameInfo {
   id: GameId;

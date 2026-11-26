@@ -85,7 +85,12 @@ export function App() {
   }
   if (route.page === 'play') {
     const game = GAMES.find((g) => g.id === route.game);
-    if (game && progress.unlockedGames.includes(game.id)) return <game.View mission={route.mission} />;
+    if (game && progress.unlockedGames.includes(game.id))
+      return (
+        <Suspense fallback={<div className="loading-game" role="status">Opening {game.name}…</div>}>
+          <game.View mission={route.mission} />
+        </Suspense>
+      );
     return (
       <Shell route={route}>
         <NotYet text="You’ll find this game along the Adventure." />

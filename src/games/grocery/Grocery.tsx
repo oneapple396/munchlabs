@@ -557,10 +557,13 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
       c.width = Math.round(cssW * dpr);
       c.height = Math.round(cssH * dpr);
       view.current = { cssW, cssH, scale: Math.max(0.62, Math.min(1.5, cssH / (T * 8.5), cssW / (T * 7))) };
+      const ctx = c.getContext?.('2d');
+      if (ctx) draw(ctx, world.current, view.current, unlocked, reachRef.current, cartRef.current.length, flyers.current, calm);
     };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sizing reads refs
   }, []);
 
   // The loop keeps drawing even when paused, so the store never looks frozen mid-step; it just doesn't move.

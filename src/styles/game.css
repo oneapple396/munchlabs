@@ -715,3 +715,11 @@
     padding-bottom: 4px;
   }
 }
+
+.loading-game {
+  min-height: 60dvh;
+  display: grid;
+  place-items: center;
+  font: 600 1.3rem var(--display);
+  color: var(--ink-soft);
+}
