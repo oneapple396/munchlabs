@@ -342,7 +342,7 @@ function Checkout({ cart, mission, attempt, onBack, onDone }: { cart: string[]; 
   useEffect(() => {
     if (scanned >= cart.length) return;
     const t = window.setTimeout(() => {
-      play('ding');
+      play('scan');
       setScanned((n) => n + 1);
     }, calm ? 120 : 620);
     return () => clearTimeout(t);

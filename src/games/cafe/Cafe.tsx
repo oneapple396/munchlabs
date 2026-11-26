@@ -102,7 +102,7 @@ function Ticket({ guest }: { guest: Guest }) {
 
 type Held = { kind: 'food'; food: string } | { kind: 'board' } | { kind: 'pan' } | { kind: 'plate'; i: number } | null;
 
-const CUES: Partial<Record<CafeState['event']['type'], Cue>> = { served: 'cheer', 'not-yet': 'nudge', chop: 'chop', chopped: 'chop', cooked: 'ding', placed: 'pop', arrive: 'tap', blocked: 'nudge' };
+const CUES: Partial<Record<CafeState['event']['type'], Cue>> = { served: 'serve', 'not-yet': 'nudge', chop: 'chop', chopped: 'chop', cooked: 'ding', placed: 'pop', arrive: 'tap', blocked: 'nudge' };
 
 function hintFor(s: CafeState, held: Held): string {
   if (held?.kind === 'food') {
