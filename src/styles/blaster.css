@@ -470,3 +470,6 @@
 .blaster .dialog {
   color: var(--text);
 }
+.launch-top {
+  text-align: left;
+}

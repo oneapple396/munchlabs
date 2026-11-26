@@ -109,6 +109,9 @@ export interface Check {
 export interface GroceryMission {
   id: string;
   title: string;
+  /** The customer who asks, and why. */
+  who?: 'pip' | 'momo' | 'sunny' | 'bo' | 'tiko';
+  ask?: string;
   list: string[];
   needs: string | null;
   /** Departments this mission uses: all must be open. */
@@ -123,6 +126,10 @@ const inGroup = (g: FoodGroup) => (id: string) => getFood(id).groups.includes(g)
 const deptHas = (d: DeptId) => (id: string) => DEPARTMENTS.find((x) => x.id === d)!.foods.includes(id);
 
 export const GROCERY_MISSIONS: GroceryMission[] = [
+  { id: 'gq-picnic', title: 'Picnic for Pip', who: 'pip', ask: 'We’re having a picnic! Can you get three colors of fruit and something with protein?', list: ['Fruits of 3 different colors', 'A protein food'], needs: null, depts: ['produce', 'fridge', 'pantry'], check: (cart) => [need(3, new Set(cart.filter(inGroup('fruit')).map((id) => getFood(id).color)).size, 'Fruit colors'), need(1, count(cart, inGroup('protein')), 'Protein food')] },
+  { id: 'gq-smoothie', title: 'Momo’s smoothie', who: 'momo', ask: 'I’m making smoothies. I need two fruits and something with lots of calcium to blend in.', list: ['2 fruits', 'A food with lots of calcium'], needs: null, depts: ['produce', 'fridge'], check: (cart) => [need(2, count(cart, inGroup('fruit')), 'Fruits'), need(1, count(cart, (id) => helps(id, 'bone')), 'Lots of calcium')] },
+  { id: 'gq-soup', title: 'Sunny’s soup', who: 'sunny', ask: 'My vegetable soup needs three different vegetables, and something to make it filling.', list: ['3 vegetables', 'A grain or beans'], needs: null, depts: ['produce', 'pantry'], check: (cart) => [need(3, count(cart, inGroup('vegetable')), 'Vegetables'), need(1, count(cart, (id) => inGroup('grain')(id) || id === 'black-beans' || id === 'lentils'), 'Grain or beans')] },
+  { id: 'gq-hike', title: 'Bo’s hike', who: 'bo', ask: 'Big hike tomorrow! I want two foods with lots of carbs and one with lots of protein.', list: ['2 foods with lots of carbs', 'A food with lots of protein'], needs: null, depts: ['produce', 'pantry', 'fridge'], check: (cart) => [need(2, count(cart, (id) => amount(id, 'carbs') >= 15), 'Lots of carbs'), need(1, count(cart, (id) => helps(id, 'grow')), 'Lots of protein')] },
   { id: 'gq-rainbow', title: 'Rainbow basket', list: ['Foods of 4 different colors'], needs: null, depts: ['produce'], check: (cart) => [need(4, new Set(cart.map((id) => getFood(id).color)).size, 'Different colors')] },
   { id: 'gq-protein', title: 'Protein for dinner', list: ['2 foods with lots of protein'], needs: null, depts: ['fridge', 'pantry'], check: (cart) => [need(2, count(cart, (id) => helps(id, 'grow')), 'Lots of protein')] },
   { id: 'gq-breakfast', title: 'Breakfast trip', list: ['A grain', 'A fruit', 'A dairy or soy food'], needs: null, depts: ['produce', 'fridge', 'pantry'], check: (cart) => (['grain', 'fruit', 'dairy'] as FoodGroup[]).map((g) => need(1, count(cart, inGroup(g)), g === 'dairy' ? 'Dairy or soy' : g === 'grain' ? 'Grain' : 'Fruit')) },

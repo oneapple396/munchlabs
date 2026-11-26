@@ -335,3 +335,63 @@
   justify-items: center;
   gap: 6px;
 }
+
+/* ---- 2C: clock, discoveries, launch art ---- */
+.gq-clock {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #e6f7ec;
+  color: #1f7a43;
+  font: 600 1.1rem/1 var(--display);
+}
+.gq-clock.is-low {
+  background: #fff3e0;
+  color: #b5690c;
+}
+.gq-found {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text);
+  font-weight: 800;
+  border-bottom: 4px solid #ffd166;
+  box-shadow: 0 6px 20px rgba(31, 42, 85, 0.15);
+  animation: pop-in 0.3s var(--spring);
+}
+.gq-top {
+  grid-template-columns: auto 1fr auto auto auto;
+}
+.ga {
+  position: relative;
+  height: 100%;
+}
+.ga-shelf {
+  position: absolute;
+  left: 8%;
+  right: 30%;
+  top: 30px;
+  height: 120px;
+  border-radius: 14px;
+  background: linear-gradient(#bfe8cf 0 48%, #8fd0a9 48% 52%, #bfe8cf 52% 96%, #8fd0a9 96%);
+}
+.ga-food {
+  position: absolute;
+  left: calc(11% + (var(--i) % 3) * 18%);
+  top: calc(34px + (var(--i) / 3) * 0px + (var(--i) >= 3) * 0px);
+}
+.ga-food:nth-child(n + 5) {
+  top: 94px;
+}
+.ga-shopper {
+  position: absolute;
+  right: 6%;
+  bottom: 0;
+}

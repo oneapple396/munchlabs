@@ -149,6 +149,14 @@ export class ProgressStore {
     return true;
   }
 
+  /** Remembers something seen in a game (a discovered food). No XP: discovering is its own reward. */
+  markSeen(game: string, id: string): boolean {
+    const g = this.game(game);
+    if (g.levels[id]) return false;
+    this.set({ ...this.state, games: { ...this.state.games, [game]: { levels: { ...g.levels, [id]: 1 } } } });
+    return true;
+  }
+
   /** Adds XP for taking part. Returns the XP before, for the level bar's animation. */
   addXp(amount: number): number {
     const before = this.state.xp;

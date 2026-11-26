@@ -10,11 +10,40 @@ import { USDA } from '../../foods/usda.generated';
 import { store, useProgress } from '../../progress/store';
 import { Burst, Button, Dialog, IconButton, prefersReducedMotion } from '../../ui/ui';
 import { foodImage, preloadFoods, roundRect } from '../canvasArt';
+import { Launch } from '../Launch';
 import { ALL_STORE_FOODS, basketSummary, COLS, DEPARTMENTS, deptOf, deptOpen, getGroceryMission, GROCERY_MISSIONS, REGISTERS, ROWS, SLOTS, solid, T, tileAt, type GroceryMission, type Slot } from './layout';
 import { goTo, registerInReach, slotInReach, slotPoint, startWorld, stepWorld, tileOf, type Walker, type World } from './world';
 
 const GAME = 'grocery-quest';
 const CART_MAX = 12;
+
+export type GqLevel = 'easy' | 'normal' | 'hard';
+/** Easy: a guide arrow points to a shelf that helps. Normal: no arrow. Hard: the store closes in 3 minutes and the basket holds 6. */
+const LEVEL_INFO: Record<GqLevel, { label: string; about: string; seconds: number | null; cart: number; guide: boolean }> = {
+  easy: { label: 'Easy', about: 'An arrow shows a shelf that helps.', seconds: null, cart: CART_MAX, guide: true },
+  normal: { label: 'Normal', about: 'Find everything yourself.', seconds: null, cart: CART_MAX, guide: false },
+  hard: { label: 'Hard', about: 'Closing in 3 minutes. Small basket.', seconds: 180, cart: 6, guide: false },
+};
+
+/** The nearest shelf whose food would help with something still on the list. */
+function helpfulSlot(m: GroceryMission, cart: readonly string[], p: { x: number; y: number }, unlocked: readonly string[]): Slot | null {
+  const open = (x: string[]) => m.check(x).filter((c) => !c.ok).map((c) => c.text).join('|');
+  const now = open([...cart]);
+  if (!now) return null;
+  let best: Slot | null = null;
+  let bestD = Infinity;
+  for (const sl of SLOTS) {
+    const d = DEPARTMENTS.find((x) => x.id === sl.dept)!;
+    if (!deptOpen(d, unlocked) || cart.includes(sl.food) || open([...cart, sl.food]) === now) continue;
+    const [x, y] = slotPoint(sl);
+    const dist = Math.hypot(x - p.x, y - p.y);
+    if (dist < bestD) {
+      bestD = dist;
+      best = sl;
+    }
+  }
+  return best;
+}
 const SHELF_RISE = 16;
 
 /* ------------------------------------------------------------------ drawing */
@@ -271,6 +300,27 @@ function draw(ctx: CanvasRenderingContext2D, w: World, view: { scale: number; cs
   }
 }
 
+/** Easy mode: a soft, bobbing arrow above a shelf that helps, and a line of dots from the player toward it. */
+function drawGuide(ctx: CanvasRenderingContext2D, w: World, slot: Slot, calm: boolean) {
+  const [sx, sy] = slotPoint(slot);
+  const bob = calm ? 0 : Math.sin(w.time * 4) * 4;
+  ctx.fillStyle = '#2f7de1';
+  for (let i = 1; i < 6; i++) {
+    const k = i / 6;
+    ctx.globalAlpha = 0.25 + k * 0.4;
+    ctx.beginPath();
+    ctx.arc(w.player.x + (sx - w.player.x) * k, w.player.y - 20 + (sy - 30 - (w.player.y - 20)) * k, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.moveTo(sx, sy - 34 + bob);
+  ctx.lineTo(sx - 12, sy - 52 + bob);
+  ctx.lineTo(sx + 12, sy - 52 + bob);
+  ctx.closePath();
+  ctx.fill();
+}
+
 /* ------------------------------------------------------------------ food card */
 
 const CARD_ROWS: { key: NutrientKey; dv?: number }[] = [
@@ -463,7 +513,8 @@ function Joystick({ onMove }: { onMove: (dx: number, dy: number) => void }) {
   );
 }
 
-function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () => void }) {
+function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | null; level?: GqLevel; onExit: () => void }) {
+  const info = LEVEL_INFO[level];
   const progress = useProgress();
   const unlocked = progress.unlockedGames;
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -487,6 +538,9 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
   const [paused, setPaused] = useState(false);
   const [help, setHelp] = useState(true);
   const [say, setSay] = useState('');
+  const [found, setFound] = useState<string | null>(null);
+  const [clock, setClock] = useState(info.seconds);
+  const guide = useRef<Slot | null>(null);
   const calm = prefersReducedMotion();
   const busy = paused || help || !!inspect || checkout;
   const busyRef = useRef(busy);
@@ -500,6 +554,11 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
     if (s && d && deptOpen(d, unlocked)) {
       play('pop');
       setInspect(s.food);
+      if (store.markSeen(GAME, `seen-${s.food}`)) {
+        const seen = Object.keys(store.get().games[GAME]?.levels ?? {}).filter((k) => k.startsWith('seen-')).length;
+        setFound(`New food discovered! ${getFood(s.food).name} · ${seen} of ${ALL_STORE_FOODS.length}`);
+        play('sticker');
+      }
       return;
     }
     if (s && d) {
@@ -589,6 +648,7 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
           setReach(r);
         }
         setAtRegister(registerInReach(p));
+        guide.current = info.guide && mission ? helpfulSlot(mission, cartRef.current, p, unlocked) : null;
         // Arrived after a tap on a shelf or the register: do what was tapped.
         if (before && !world.current.path.length && pending.current) {
           const what = pending.current;
@@ -598,7 +658,10 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
         }
       }
       flyers.current = flyers.current.map((f) => ({ ...f, t: f.t + dt })).filter((f) => f.t < 0.45);
-      if (ctx) draw(ctx, world.current, view.current, unlocked, reachRef.current, cartRef.current.length, flyers.current, calm);
+      if (ctx) {
+        draw(ctx, world.current, view.current, unlocked, reachRef.current, cartRef.current.length, flyers.current, calm);
+        if (guide.current) drawGuide(ctx, world.current, guide.current, calm);
+      }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -608,6 +671,27 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the loop reads refs
   }, [unlocked, calm]);
+
+  useEffect(() => {
+    if (info.seconds === null || busy) return;
+    const t = window.setInterval(() => setClock((c) => (c === null ? c : Math.max(0, c - 1))), 1000);
+    return () => clearInterval(t);
+  }, [busy, info.seconds]);
+  useEffect(() => {
+    if (clock === 0 && !checkout) {
+      setSay('The store is closing! Let’s check out with what you have.');
+      if (cartRef.current.length) {
+        setAttempt((a) => a + 1);
+        setCheckout(true);
+      } else onExit();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the clock reaches zero
+  }, [clock]);
+  useEffect(() => {
+    if (!found) return;
+    const t = window.setTimeout(() => setFound(null), 2600);
+    return () => clearTimeout(t);
+  }, [found]);
 
   // Tap to walk: on the floor, to a shelf (then inspect), or to the register (then check out).
   const tap = (e: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -636,7 +720,7 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
   };
 
   const take = (food: string) => {
-    if (cart.length >= CART_MAX) return;
+    if (cart.length >= info.cart) return;
     play('pop');
     setCart((c) => [...c, food]);
     const s = reachRef.current;
@@ -676,8 +760,14 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
         <button type="button" className="gq-cart-btn" onClick={() => setShowCart(true)} aria-label={`Basket: ${cart.length} ${cart.length === 1 ? 'food' : 'foods'}`}>
           <Picture3 count={cart.length} />
         </button>
+        {clock !== null && <span className={`gq-clock ${clock < 30 ? 'is-low' : ''}`} aria-label={`${clock} seconds until closing`}>{Math.floor(clock / 60)}:{String(clock % 60).padStart(2, '0')}</span>}
         <IconButton icon="pause" label="Pause" onClick={() => setPaused(true)} />
       </header>
+      {found && (
+        <p className="gq-found" role="status">
+          <Icon id="star" size={18} /> {found}
+        </p>
+      )}
       <div className="gq-stage" ref={wrap}>
         <canvas ref={canvas} className="gq-canvas" role="img" aria-label="The grocery store. Walk with the arrow keys or W A S D, or tap where to go. Press E or Enter to look at a food or to check out." onPointerDown={tap} />
         {(reach || atRegister) && !busy && (
@@ -692,7 +782,7 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
         {say} {reach ? `In reach: ${getFood(reach.food).name}.` : atRegister ? 'You are at the checkout.' : ''}
       </p>
 
-      {inspect && <Inspect food={inspect} inCart={cart.filter((f) => f === inspect).length} full={cart.length >= CART_MAX} onTake={() => take(inspect)} onClose={() => setInspect(null)} />}
+      {inspect && <Inspect food={inspect} inCart={cart.filter((f) => f === inspect).length} full={cart.length >= info.cart} onTake={() => take(inspect)} onClose={() => setInspect(null)} />}
 
       {showCart && (
         <Dialog title="Basket" onClose={() => setShowCart(false)} className="gq-basket">
@@ -711,7 +801,7 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
           ) : (
             <p>Nothing yet. Walk up to a shelf and look at a food.</p>
           )}
-          <p className="cafe-small">Up to {CART_MAX} foods. When you’re ready, walk to the checkout.</p>
+          <p className="cafe-small">Up to {info.cart} foods. When you’re ready, walk to the checkout.</p>
           <Button big tone="coral" onClick={() => setShowCart(false)}>
             Keep shopping
           </Button>
@@ -723,6 +813,12 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
           {help ? (
             <>
               <h2>{mission ? mission.title : 'Explore the store'}</h2>
+              {mission?.who && mission.ask && (
+                <figure className="claim">
+                  <Buddy who={mission.who} mood="happy" size={84} />
+                  <blockquote>{mission.ask}</blockquote>
+                </figure>
+              )}
               {mission && (
                 <ul className="gq-checks">
                   {mission.list.map((l) => (
@@ -785,9 +881,9 @@ function StoreFront() {
   return (
     <div className="gq-map">
       <header className="cafe-top">
-        <IconButton icon="back" label="Back to the Arcade" href={href.arcade} />
+        <IconButton icon="back" label="Back to Grocery Quest" href={href.play(GAME)} />
         <h1 tabIndex={-1} ref={head}>
-          Grocery Quest
+          All shopping lists
         </h1>
         <span />
       </header>
@@ -812,7 +908,7 @@ function StoreFront() {
           const stars = levels[m.id] ?? 0;
           return (
             <li key={m.id}>
-              <button type="button" className={`mission ${open ? '' : 'is-locked'}`} style={{ ['--m' as string]: '#48C78E' }} disabled={!open} onClick={() => go(href.play(GAME, m.id))} aria-label={`${m.title}. ${m.list.join('. ')}. ${open ? (stars ? `${stars} stars` : 'Ready') : m.needs === 'grocery:unit5' ? 'Opens after Unit 5' : 'Opens after Unit 6'}`}>
+              <button type="button" className={`mission ${open ? '' : 'is-locked'}`} style={{ ['--m' as string]: '#48C78E' }} disabled={!open} onClick={() => go(href.play(GAME, `${m.id}~${sessionLevel}`))} aria-label={`${m.title}. ${m.list.join('. ')}. ${open ? (stars ? `${stars} stars` : 'Ready') : m.needs === 'grocery:unit5' ? 'Opens after Unit 5' : 'Opens after Unit 6'}`}>
                 <b>{m.title}</b>
                 <span className="mission-goal">{open ? m.list.join(' · ') : m.needs === 'grocery:unit5' ? 'Opens after Unit 5: Food Explorers.' : 'Opens after Unit 6: Meal Makers.'}</span>
                 <span className="day-stars" aria-hidden="true">
@@ -839,14 +935,68 @@ function StoreFront() {
   );
 }
 
-/** Route: `#/play/grocery-quest` is the storefront; `/explore` is free shopping; `/gq-fiber` is a mission. */
-export function Grocery({ mission }: { mission: string | null }) {
-  const [id, again] = (mission ?? '').split('~');
-  const progress = useProgress();
-  if (id === 'explore') return <Trip key={`explore-${again ?? ''}`} mission={null} onExit={() => go(href.play(GAME))} />;
-  const m = getGroceryMission(id);
-  const open = m && (m.needs === null || progress.unlockedGames.includes(m.needs)) && m.depts.every((d) => deptOpen(DEPARTMENTS.find((x) => x.id === d)!, progress.unlockedGames));
-  if (!m || !open) return <StoreFront />;
-  return <Trip key={`${m.id}-${again ?? ''}`} mission={m} onExit={() => go(href.play(GAME))} />;
+function GroceryArt() {
+  return (
+    <div className="ga">
+      <span className="ga-shelf" />
+      {['apple', 'carrot', 'milk', 'bread', 'watermelon', 'broccoli'].map((f, i) => (
+        <span key={f} className="ga-food" style={{ ['--i' as string]: i }}>
+          <FoodArt id={f} size={46} shadow={false} />
+        </span>
+      ))}
+      <span className="ga-shopper">
+        <Buddy who="sunny" mood="happy" size={88} />
+      </span>
+    </div>
+  );
 }
 
+let sessionLevel: GqLevel = 'easy';
+
+function GroceryLaunch() {
+  const progress = useProgress();
+  const [lvl, setLvl] = useState<GqLevel>(sessionLevel);
+  const levels = progress.games[GAME]?.levels ?? {};
+  const open = GROCERY_MISSIONS.filter((m) => (m.needs === null || progress.unlockedGames.includes(m.needs)) && m.depts.every((d) => deptOpen(DEPARTMENTS.find((x) => x.id === d)!, progress.unlockedGames)));
+  const next = open.find((m) => m.who && !levels[m.id]) ?? open.find((m) => !levels[m.id]) ?? open[0]!;
+  const seen = Object.keys(levels).filter((k) => k.startsWith('seen-')).length;
+  return (
+    <Launch
+      title="Grocery Quest"
+      goal={next.ask ?? `Fill your basket: ${next.list.join(', ')}.`}
+      art={<GroceryArt />}
+      theme={{ bg: '#dff5e8', ink: '#123d2a', accent: '#2f9e5b', edge: '#1f7a43' }}
+      difficulties={(['easy', 'normal', 'hard'] as GqLevel[]).map((id) => ({ id, label: LEVEL_INFO[id].label, about: LEVEL_INFO[id].about }))}
+      value={lvl}
+      onChange={(v) => {
+        sessionLevel = v;
+        setLvl(v);
+      }}
+      onPlay={() => go(href.play(GAME, `${next.id}~${lvl}`))}
+      extras={
+        <>
+          <a className="launch-link" href={href.play(GAME, 'lists')}>
+            <Icon id="star" size={18} /> All shopping lists
+          </a>
+          <a className="launch-link" href={href.play(GAME, 'explore')}>
+            <Icon id="eye" size={18} /> Just explore
+          </a>
+          <span className="launch-link">Foods discovered: {seen} of {ALL_STORE_FOODS.length}</span>
+        </>
+      }
+    />
+  );
+}
+
+/** Routes: `/grocery-quest` launch; `/lists` all lists; `/explore`; `/gq-picnic~hard` a request. */
+export function Grocery({ mission }: { mission: string | null }) {
+  const [id, lv, again] = (mission ?? '').split('~');
+  const progress = useProgress();
+  const level: GqLevel = lv === 'normal' || lv === 'hard' ? lv : 'easy';
+  if (id === 'lists') return <StoreFront />;
+  if (id === 'explore') return <Trip key={`explore-${again ?? ''}`} mission={null} level={level} onExit={() => go(href.play(GAME))} />;
+  const m = getGroceryMission(id);
+  const open = m && (m.needs === null || progress.unlockedGames.includes(m.needs)) && m.depts.every((d) => deptOpen(DEPARTMENTS.find((x) => x.id === d)!, progress.unlockedGames));
+  if (!m || !open) return <GroceryLaunch />;
+  return <Trip key={`${m.id}-${level}-${again ?? ''}`} mission={m} level={level} onExit={() => go(href.play(GAME))} />;
+}
