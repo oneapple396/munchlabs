@@ -1413,6 +1413,10 @@
 }
 
 @media (max-width: 760px) {
+  .runner-listen {
+    position: static;
+    justify-self: center;
+  }
   .plate-diagram,
   .body-diagram,
   .gut-diagram {
@@ -1572,4 +1576,31 @@
   .spot-ring {
     animation: none;
   }
+}
+
+/* Phones on their side: let the page scroll instead of pinning the button bar */
+@media (max-height: 520px) and (min-width: 600px) {
+  .runner-foot {
+    position: static;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .runner-top {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .screen-title {
+    font-size: 1.45rem;
+  }
+  .plate-svg,
+  .body-svg,
+  .gut-svg {
+    max-height: 70vh;
+  }
+  .glucose-svg {
+    max-height: 48vh;
+  }
+}
+.runner {
+  overflow-x: clip;
 }

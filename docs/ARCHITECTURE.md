@@ -1,56 +1,65 @@
 # Architecture
 
-React 18, TypeScript (strict) and Vite. Run-time dependencies: `react`, `react-dom`, and two self-hosted fonts. No router, state, animation, drag or game library.
+React 18, strict TypeScript and Vite. Run-time dependencies: `react`, `react-dom`, and two self-hosted fonts. There is no router, state, animation, drag, audio or game library.
 
 | Folder | Job |
 |---|---|
-| `src/brand` | Product name, logo, page description. A rename changes only this folder (and the favicon). |
-| `src/app` | Hash routes and the page shell |
-| `src/foods` | Food library, USDA data, helper jobs, sources |
-| `src/art` | Food, character, prop, place and scenery drawings |
-| `src/lessons` | Lesson data, the player, and one view per activity kind |
-| `src/plate` | The plate board shared by the last lesson scene and the game |
-| `src/games` | Game list and Build a Plate (missions and meal ideas are data) |
-| `src/progress` | Saving, migrations, merging, restore codes |
-| `src/narration` | Reading aloud |
-| `src/ui` | Buttons, dialog, dragging, badges, timers |
+| `src/brand` | The product name, logo and page description. A rename only changes this folder and the favicon. |
+| `src/app` | Hash routes, the page shell, and `setup.ts`, which connects saving to the curriculum |
+| `src/foods` | The food library, USDA data (generated), helper jobs and sources |
+| `src/learn` | Units, lessons, the lesson runner, screen views and interactive diagrams |
+| `src/games/cafe` | Restaurant Rush: menu data, rules (`model.ts`, with no drawing code) and the view |
+| `src/plate` | The plate board used by the "Make a team meal" screen |
+| `src/progress` | Saving, migrations, merging and restore codes |
+| `src/narration`, `src/audio` | Reading aloud with device voices, and generated sound effects |
+| `src/art`, `src/ui` | Drawings, buttons, dialog, dragging and stickers |
 
-## Lessons
+## Learning structure
 
-A `Lesson` is a list of `Scene`s. Each scene has a title, one short sentence, a short instruction, an objective, sources, scenery, one `activity`, and optionally one question. `LessonPlayer` draws everything around the activity: story text, Pip's bubble, reading, progress, Back and Next. It never knows what an activity does.
+**Adventure → Unit → Lesson → Screen**
 
-**Add a chapter:** write a data file like `fuelUp.ts` and set it in `curriculum.ts`. Reuse the kinds `day`, `trail`, `market`, `scanner`, `rainbow`, `mixer` and `plate`, or add a kind to `types.ts` and a view to `activities/index.ts`.
+- **Unit** (`learn/types.ts`): has lessons and reward stops. A stop gives a sticker, and the trophy can open a game.
+- **Lesson:** one objective, one takeaway, a "you learned" list, sources, and 4–8 screens.
+- **Screen:** one of 15 kinds: `learn`, `reveal`, `choose`, `sort`, `match`, `order`, `compare`, `jobs`, `detect`, `plate`, and the diagrams `plate-groups`, `body`, `digestion`, `glucose` and `protein`.
 
-Next is always available. Answers never block. Scene state is kept while the lesson is open.
+`LessonRunner` draws the frame: progress bar, the single main button, the feedback sheet, reading aloud and the completion screen. Screens talk to it only through a `Controller`, with `setAction`, `right`, `tryAgain`, `answer`, `say` and `next`. Answers are never blocked: a second miss shows the answer and explains it.
 
-## Unlocks
+**Lesson order:** lessons open one after another (`lessonStates`). Finished lessons stay open to replay.
 
-`UNLOCKS` maps a chapter to its games. `completeChapter` returns each newly unlocked game once, ever. On load, a finished chapter always gets its games back, so a damaged save cannot lose one.
+**Add a unit:** write `unitN.ts` and add it to `UNITS`. Move it out of `FUTURE_UNITS`. Register its lesson, sticker and reward ids at the end of the lists in `progress/registry.ts`. Tests check that every lesson is registered, that every picture name exists, and that answers based on data match USDA.
 
-## Saving
+## Facts from data
 
-One versioned JSON value in `localStorage`. The key does not contain the product name.
+`foods/helpers.ts` decides which jobs a food helps with: at least 10% of the FDA Daily Value per listed serving. Compare bars, the detective screens, the carb and protein questions, and café requests all use these same numbers. Tests fail if a lesson's answer disagrees with the data.
 
-- **Migrations:** when the shape changes, raise `LATEST` and add a step to `MIGRATIONS`.
-- **Damaged save:** valid parts are kept. An unreadable save is copied aside before a new start.
-- **Newer save:** shown, but never overwritten.
-- **Two tabs:** merged; a reset wins.
-- **Restore:** adds to what is there and never removes anything.
+`foods/usda.generated.ts` is built by `npm run foods:usda`. It reads `scripts/usda-sources.json` and can also read saved API answers. It never stores calories.
 
-## Restore codes
+## Saving (version 2)
 
-`registry.ts` gives every saveable thing a fixed number. A code packs those numbers into tagged sections with a checksum. **Only ever add to the end of a registry list.** Unknown sections are skipped, so later versions can add their own. Codes are read as numbers and can only produce known ids.
+- **Stored:** lessons finished (with counts), stickers, opened rewards, unlocked games, best stars per café day, settings, and an untouched `legacy` copy of version 1.
+- **Upgrade from Milestone 1:** keeps unlocked games and the reading setting. The original save is kept under `ml.progress.before-v2`.
+- **Damaged save:** valid parts are kept. Unreadable saves are set aside, not deleted.
+- **Newer save:** never overwritten.
+- **Two tabs:** merged. A reset wins.
+- **Restore:** adds to what is already there and never takes anything away.
 
-Milestone 2 must add its own section tag for discoveries in later chapters (`codes.ts` explains where).
+## Restore codes (format 2)
 
-## Dragging
+Codes use tagged sections with a checksum. Format 1 codes from Milestone 1 still work: they are read as a version 1 save and upgraded. **Only ever append to registry lists.**
 
-`Draggable` is a button. Tap, Enter and Space always do the same thing as a drag. Drop areas are elements with `data-drop`.
+## Restaurant Rush
+
+`cafeReducer` is pure: `tick` takes elapsed seconds, so the whole game runs in tests. Days are data in `menu.ts`.
+
+`judge()` checks a plate in this order:
+
+1. Foods that must be cooked first.
+2. Allergies and dislikes.
+3. Recipe needs, including chopped or cooked.
+4. Open requests, using groups and helper jobs.
+
+The view is plain DOM with SVG pictures. Every action works by tapping one thing and then where it goes, or by dragging.
 
 ## Privacy
 
-The code makes no network requests, and a test fails if one is added. The production page also carries a Content Security Policy that allows only this site.
-
-## Canvas games later
-
-Snack Blaster and Grocery Quest can be added as a `GameInfo` with a `View`. They should read foods from `src/foods` and draw `FoodArt` into bitmaps at start-up.
+The code makes no network requests, and a test fails if one is added. The production page carries a Content Security Policy that allows only this site.

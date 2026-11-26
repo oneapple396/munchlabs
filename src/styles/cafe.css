@@ -652,7 +652,7 @@
   color: #ffb000;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   .counter {
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     gap: 6px;
@@ -725,7 +725,7 @@
     padding: 8px;
   }
   .pantry {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
     gap: 6px;
   }
   .crate svg {

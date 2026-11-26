@@ -2,7 +2,7 @@
 
 A free learning adventure about food for children of about 5 to 10. Lessons come first; the story leads into games that use the same ideas. No accounts, ads, trackers, paid services or personal data.
 
-Milestone 1 contains Chapter 1 (Fuel Up), the game Build a Plate, the Arcade, saving, restore codes and reading aloud. Chapters 2–6, Snack Blaster and Grocery Quest are not built.
+Unit 1, Fuel Your Body, has 8 short lessons on a path with stickers and reward stops. Finishing it opens the café game Restaurant Rush, with 8 days in Relaxed or Rush mode. Units 2 to 6, Snack Blaster and Grocery Quest are not built yet.
 
 ## Run
 
@@ -14,7 +14,7 @@ Milestone 1 contains Chapter 1 (Fuel Up), the game Build a Plate, the Arcade, sa
 | `npm run build` | Type-check and production build into `dist/` |
 | `npm run preview` | Serves the production build locally |
 | `node scripts/contrast.mjs` | Text contrast check |
-| `npm run foods:usda` | Rebuilds nutrient data from USDA FoodData Central |
+| `npm run foods:usda` | Rebuilds nutrient data from USDA FoodData Central (or pass saved answers as files) |
 
 On a busy machine run `npx vitest run --no-file-parallelism`.
 

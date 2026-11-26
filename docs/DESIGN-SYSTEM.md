@@ -30,6 +30,14 @@ Fredoka for headings, buttons and speech. Nunito for reading. Both are served fr
 - **Pip** has antennae. An earlier leaf made Pip look like an eggplant.
 - **Places still to come** use the pale palette.
 
+## Lessons
+
+- One purpose per screen, and one big button at the bottom.
+- Feedback slides up from the bottom: mint for right, yellow for "try again", blue for "here's the answer".
+- Diagrams teach directly: the plate, body, digestion, glucose and protein diagrams.
+- Callouts slide in when their content changes.
+- Pip appears on the path, in celebrations and in the café, not inside lessons.
+
 ## Motion
 
 Motion shows what happened: foods plop, stalls glow as a hint, the cover lifts. Idle motion is only breathing, blinking and bobbing objects that can be tapped. With reduced motion, animations end at once, bursts and sparks are hidden, and waits are at most 0.35 seconds.

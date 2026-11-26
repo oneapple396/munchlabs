@@ -13,8 +13,10 @@ import { Burst, Button, Dialog } from '../ui/ui';
 import { Sticker } from '../ui/Sticker';
 
 const SWAY = [0, 58, 88, 58, 0, -58, -88, -58];
-const ROW = 128;
-const WIDTH = 340;
+const ROW = 172;
+const MAX_WIDTH = 340;
+/** The path narrows on small screens so no lesson is ever cut off. */
+const pathWidth = () => Math.max(260, Math.min(MAX_WIDTH, (typeof window === 'undefined' ? MAX_WIDTH : window.innerWidth) - 28));
 
 type Stop = { type: 'lesson'; lesson: Lesson; number: number } | { type: 'reward'; reward: RewardStop };
 
@@ -132,7 +134,8 @@ function UnitPath({ unit, justFinished }: { unit: Unit; justFinished: string | n
   const [claiming, setClaiming] = useState<RewardStop | null>(null);
   const count = unit.lessons.filter((l) => done.has(l.id)).length;
   const unlocking = justFinished ? unit.lessons[unit.lessons.findIndex((l) => l.id === justFinished) + 1]?.id : undefined;
-  const points = stops.map((_, i) => [WIDTH / 2 + SWAY[i % SWAY.length]!, i * ROW + ROW / 2] as const);
+  const [WIDTH] = useState(pathWidth);
+  const points = stops.map((_, i) => [WIDTH / 2 + (SWAY[i % SWAY.length]! * (WIDTH - 140)) / (MAX_WIDTH - 140), i * ROW + ROW / 2] as const);
   const path = points.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `C${points[i - 1]![0]} ${y - ROW / 2} ${x} ${points[i - 1]![1] + ROW / 2} ${x} ${y}`)).join(' ');
 
   return (

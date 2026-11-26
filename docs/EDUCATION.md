@@ -1,53 +1,55 @@
-# Education notes
+# Education notes: Unit 1, Fuel Your Body
 
-## Chapter 1 objectives and scenes
-
-| Scene | Objective | What the child does |
-|---|---|---|
-| Pip's big day | Bodies use energy all day, even asleep | Slides the sun through five times of day; finds ten objects |
-| Food gives you energy | Food is broken down over hours and supplies energy | Feeds Pip any foods on a three-part hike |
-| Meet the food groups | Five broad groups | Places 25 foods on stalls in four rounds; some fit two or more |
-| Different foods, different jobs | Foods provide combinations of nutrients | Scans pairs of foods and compares what lights up |
-| So many foods! | Variety is useful; color is not the whole story | Spins a wheel; uncovers mystery foods |
-| Let's mix a meal | Foods combine into many meals | Spins three rows (96 mixes) |
-| Pack Pip's picnic | Create a varied meal | Builds a plate, which becomes the game |
+| # | Lesson | Objective | Main interactions |
+|---|---|---|---|
+| 1 | Why do we eat? | Food gives energy and building materials, all day; digestion turns food into nutrients | Body map, choose all, digestion journey, ordering |
+| 2 | Meet the food groups | Five groups; beans fit two; not every meal needs every group | Interactive plate and cup, sorting, scenario |
+| 3 | Your body's fuel | Carbs are a main energy source, broken into glucose; starch, sugar and fiber; energy is not the whole story | Food to glucose to cells animation, flip cards, data sort, job comparison |
+| 4 | Building and growing | Protein is made of amino acids, helps growth and repair, and comes from plants and animals | Amino acid chain that folds, sorting, bar comparison |
+| 5 | Different foods, different jobs | Fats, vitamins, minerals, fiber and water have different roles | Nutrient cards, body map, matching |
+| 6 | Food detective | Every food has several nutrients; foods differ | Data detective rounds, bar comparisons |
+| 7 | Make a meal | Meals combine foods in many ways and cultures; there is no one perfect meal | World meals, build a plate, choose all |
+| 8 | Fuel challenge | Review of the unit | Mixed review; unlocks Restaurant Rush |
 
 ## Claims and sources
 
-Full addresses and what each page supports are in `src/foods/sources.ts`, shown in For grown-ups. All were opened and read on 2026-11-25.
+All pages were opened and read on 2026-11-25. The full list, with what each page supports, is in `src/foods/sources.ts` and on the For grown-ups page.
 
 | Claim | Source |
 |---|---|
-| Moving, thinking and growing use energy; resting and sleeping use less | KidsHealth, Metabolism |
-| The heart pumps during sleep | KidsHealth, Your Heart |
-| Food is broken down and used for energy, growth and repair | NIDDK |
-| Fully digesting food takes hours | KidsHealth, Your Digestive System |
-| Carbohydrates and fats give energy | MedlinePlus |
-| Five groups and their foods; beans count in two; fortified soy drink counts with dairy; choose variety | KidsHealth, Guide to Healthy Food & Eating Well (reviewed March 2026) |
-| Protein: repair and new cells | MedlinePlus |
-| Calcium: bones and teeth. Vitamin D: helps absorb calcium | MedlinePlus |
-| Fiber helps move food through the digestive system | KidsHealth, Carbohydrates and Sugar |
-| Vitamin A: skin. Vitamin C: growth and repair of tissues | MedlinePlus |
-| New foods may need a few offers, without forcing | KidsHealth, Eating Tips |
-| Nuts, popcorn and raw carrots: not for children under 4 | KidsHealth, Preventing Choking |
+| Energy is used for moving, thinking and growing, and less while sleeping | KidsHealth, Metabolism |
+| Chewing starts digestion; the stomach mixes food with juices; the small intestine absorbs most nutrients; blood carries nutrients around the body; it takes hours | NIDDK; KidsHealth, Digestive System |
+| Carbs are broken into glucose, the main energy source for cells | MedlinePlus, Carbohydrates |
+| Three kinds of carbs: sugars, starches and fiber; starchy foods include bread, rice, pasta, potatoes and beans | MedlinePlus encyclopedia 002469 |
+| Proteins are chains of amino acids; they help repair and make cells, and growth in children; they come from plants and animals | MedlinePlus 002467 and Dietary Proteins |
+| Protein helps build and maintain bones, muscles and skin | MedlinePlus, Dietary Proteins |
+| Fat gives energy and helps absorb vitamins A, D, E and K | MedlinePlus, Dietary Fats; KidsHealth, Fat |
+| Vitamin A and dim light; variety helps get vitamins | MedlinePlus, Vitamins |
+| Calcium for bones and teeth; vitamin D helps absorb calcium; iron for carrying oxygen | MedlinePlus |
+| Fiber is found in plants and helps food move through the gut | MedlinePlus, Fiber |
+| More than two-thirds of body weight is water | MedlinePlus, Water in diet |
+| The five food groups | KidsHealth, Guide to Healthy Food |
 
-## Helper jobs
+Two claims were checked and left out. Vitamins being needed "in small amounts" is not stated by the source; it applies only to trace minerals. The calcium "teeth" wording is not on the KidsHealth calcium page, so it is sourced to MedlinePlus instead.
 
-A job lights up when one listed serving has at least 10% of the FDA Daily Value for a nutrient tied to it (`src/foods/helpers.ts`). Energy lights up for every food. Nothing is hand-picked per food. Daily Values are for the general population and are used only to compare foods, never as goals for a child. "Not lit" means a smaller amount, not none.
+## Answers based on data
 
-## Simplifications on purpose
+Comparisons, detective rounds, the carb sort and both "pick every one" food questions are checked by tests against the USDA amounts per serving. A test fails if a lesson's answer and the data disagree.
 
-- Strawberry "seeds" are botanically tiny fruits.
-- Mushrooms count with vegetables though they are not plants.
-- Mixed foods bring every group among their main ingredients, whatever the amount.
-- The five groups follow common US teaching. For grown-ups says so.
+## Labeled pictures
+
+The amino acid beads and the folding chain are labeled on screen as a picture, not literal biology. The digestion and body diagrams are simplified on purpose.
 
 ## Safety rules kept
 
-No calories (not even stored), weight, scores for eating, restriction, or rewards for eating less. Any mission allows a treat. "New to me" marks are never saved. Two prompts tell children to ask a grown-up about trying a food.
+- No calories, weights, restriction, or rewards for eating less.
+- No good-food or bad-food words; a test checks the child-facing text.
+- Café guests' allergies and dislikes are respected and never judged.
+- Raw chicken, fish and eggs must be cooked before serving.
+- The plate diagram says it is a guide to variety, not a rule for every meal.
 
 ## Open points
 
-- The official 2025–2030 Dietary Guidelines document and MyPlate could not be opened on 2026-11-25. KidsHealth, a secondary source, is used for food groups. Nothing in Chapter 1 gives intake advice.
-- A qualified nutrition educator has not reviewed the content.
-- No child has tested it. No claim about enjoyment or learning is made.
+- The official 2025–2030 Dietary Guidelines and MyPlate could not be reached, so KidsHealth is the food group source.
+- No nutrition educator has reviewed this content.
+- No child has played it.

@@ -426,3 +426,10 @@
     max-width: 130px;
   }
 }
+@media (max-width: 420px) {
+  .node-name {
+    max-width: 150px;
+    font-size: 0.84rem;
+    line-height: 1.15;
+  }
+}
