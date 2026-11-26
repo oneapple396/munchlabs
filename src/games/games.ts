@@ -15,3 +15,11 @@ export interface GameInfo {
 export const GAMES: GameInfo[] = [
   { id: 'build-a-plate', name: 'Restaurant Rush', about: 'Run the Munch Café: chop, cook and serve every guest just what they asked for.', after: 'fuel-challenge', View: Cafe },
 ];
+
+/** Extra content inside a game, opened by finishing later units. The id is saved like a game id. */
+export const CONTENT_UNLOCKS: Record<string, { game: GameId; text: string }> = {
+  'blaster:unit4': { game: 'snack-blaster', text: 'New Snack Blaster missions: sugar, salt and fiber targets.' },
+  'grocery:unit5': { game: 'grocery-quest', text: 'Grocery Quest: the bakery and the world foods aisle are open.' },
+  'grocery:unit6': { game: 'grocery-quest', text: 'Grocery Quest: meal-planning missions and the dairy case are open.' },
+  'cafe:unit6': { game: 'build-a-plate', text: 'Restaurant Rush: the Chef’s Kitchen with new recipes is open.' },
+};

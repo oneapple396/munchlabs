@@ -296,8 +296,8 @@
     },
     "fruit-yogurt": {
       "fdcId": 170889,
-      "portion": "container (4 oz)",
-      "label": "1 small cup (4 oz)"
+      "grams": 113,
+      "label": "1 small cup (4 oz, 113 grams)"
     },
     "water": {
       "fdcId": 173647,

@@ -32,6 +32,18 @@ const sheetGo = () => click(/^(Continue|Finish)$/);
 const go = () => fireEvent.click(document.querySelector('.runner-go')!);
 
 /** Plays one screen the way a child would, choosing right answers from the lesson data. */
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** One food from each of the first n groups, so the plate is complete. */
+const pickGroups = (foods: string[], n: number) => {
+  const used = new Set<string>();
+  return foods.filter((f) => {
+    const g = getFood(f).groups[0];
+    if (!g || used.has(g) || used.size >= n) return false;
+    used.add(g);
+    return true;
+  });
+};
+
 function solve(s: Screen) {
   switch (s.kind) {
     case 'learn':
@@ -41,7 +53,7 @@ function solve(s: Screen) {
       s.cards.forEach((c) => click(new RegExp(`^${c.label}, tap`)));
       return go();
     case 'choose':
-      s.choices.forEach((c) => c.correct && fireEvent.click(screen.getByRole(s.multi ? 'checkbox' : 'radio', { name: new RegExp(c.label) })));
+      s.choices.forEach((c) => c.correct && fireEvent.click(screen.getByRole(s.multi ? 'checkbox' : 'radio', { name: new RegExp(esc(c.label)) })));
       go();
       return sheetGo();
     case 'sort':
@@ -61,7 +73,7 @@ function solve(s: Screen) {
       return sheetGo();
     case 'compare': {
       const win = amount(s.foods[0], s.nutrient) >= amount(s.foods[1], s.nutrient) ? s.foods[0] : s.foods[1];
-      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${getFood(win).name}`) }));
+      fireEvent.click(screen.getByRole('button', { name: getFood(win).name }));
       return sheetGo();
     }
     case 'detect':
@@ -69,7 +81,7 @@ function solve(s: Screen) {
       go();
       return sheetGo();
     case 'plate-groups':
-      ['Fruits', 'Vegetables', 'Grains', 'Protein foods', 'Dairy and soy'].forEach((n) => click(n));
+      ['Fruits', 'Vegetables', 'Grains', 'Protein foods', 'Dairy and soy'].forEach((n) => click(new RegExp(`^${n}`)));
       return go();
     case 'body':
       s.spots.slice(0, s.need).forEach((sp) => click(sp.label));
@@ -89,8 +101,26 @@ function solve(s: Screen) {
       tick(900);
       click(s.uses[0]!.label);
       return go();
+    case 'chart':
+      if (s.guess) fireEvent.click(screen.getAllByRole('button', { name: /^Guess / })[0]!);
+      return go();
+    case 'label':
+      document.querySelectorAll<HTMLElement>('.nf-row.is-spot').forEach((el) => fireEvent.click(el));
+      return go();
+    case 'oxygen':
+      go();
+      tick(5000);
+      fireEvent.click(screen.getAllByRole('button', { name: 'Red blood cell' })[0]!);
+      return go();
+    case 'bone':
+      s.foods.slice(0, 2).forEach((f) => fireEvent.click(within(screen.getByRole('group', { name: 'Foods with calcium' })).getByRole('button', { name: new RegExp(getFood(f).name) })));
+      ['Hard outer bone', 'Spongy bone', 'Growth zone'].forEach((n) => click(n));
+      return go();
+    case 'origin':
+      s.trails.slice(0, s.need).forEach((t) => fireEvent.click(within(screen.getByRole('group', { name: 'Foods to trace' })).getByRole('button', { name: new RegExp(getFood(t.food).name) })));
+      return go();
     case 'plate':
-      ['rice', 'chicken', 'broccoli'].forEach((f) => fireEvent.click(screen.getByTestId(`shelf-${f}`)));
+      pickGroups(s.foods, s.groups).forEach((f) => fireEvent.click(screen.getByTestId(`shelf-${f}`)));
       go();
       return sheetGo();
   }
@@ -118,8 +148,12 @@ describe('a new child', () => {
     expect(screen.getByText('Start here!')).toBeInTheDocument();
     expect(btn(/Lesson 1: Why do we eat\?\. Ready/)).toBeInTheDocument();
     expect(btn(/Lesson 2: Meet the food groups\. Locked/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Unit 2, Build and Move, coming later/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Build and Move/ })).toBeNull();
+    expect(screen.getByLabelText(/Unit 2, Build and Move, locked/)).toBeInTheDocument();
+    expect(screen.getByText(/Finish Unit 1, Fuel Your Body, to open it/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Lesson 1: Muscles on the move/ })).toBeNull();
+    const units = screen.getByRole('navigation', { name: 'Units' });
+    expect(within(units).getAllByRole('link')).toHaveLength(6);
+    expect(within(units).getByRole('link', { name: /Unit 6: Meal Makers\. Locked/ })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Adventure', 'Arcade']);
     goTo('#/arcade');
@@ -139,6 +173,31 @@ describe('a new child', () => {
     expect(within(card).getByRole('link', { name: 'Start' })).toHaveAttribute('href', '#/lesson/fuel-why-eat');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+const ALL = UNITS.flatMap((u) => u.lessons.map((l, i) => ({ u, l, i })));
+const finishBefore = (id: string) => {
+  for (const x of ALL) {
+    if (x.l.id === id) return;
+    store.completeLesson(x.l.id);
+  }
+};
+
+describe('every lesson in Units 2 to 6, played through', () => {
+  it.each(ALL.filter((x) => x.u.number > 1).map((x) => [`Unit ${x.u.number}: ${x.l.title}`, x.l.id] as const))('%s', (_title, id) => {
+    finishBefore(id);
+    const { u, l, i } = ALL.find((x) => x.l.id === id)!;
+    open(`#/lesson/${id}`);
+    l.screens.forEach((sc, n) => {
+      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', String(n));
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(sc.title);
+      solve(sc);
+    });
+    expect(screen.getByRole('heading', { name: 'Lesson complete!' })).toBeInTheDocument();
+    expect(saved().lessons[id]).toBe(1);
+    expect(saved().stickers).toContain(`sticker-${id}`);
+    if (i === u.lessons.length - 1) for (const g of u.rewards.at(-1)!.unlocks ?? []) expect(saved().unlockedGames).toContain(g);
   });
 });
 
@@ -222,10 +281,10 @@ describe('inside a lesson', () => {
   it('the plate diagram works from the keyboard', () => {
     finishLessons(1);
     open('#/lesson/fuel-groups');
-    const part = screen.getByRole('button', { name: 'Grains' });
+    const part = screen.getByRole('button', { name: /^Grains/ });
     fireEvent.keyDown(part, { key: 'Enter' });
     expect(part).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/Not every meal has to look like it/)).toBeInTheDocument();
+    expect(screen.getByText(/It is not a rule that every meal must match/)).toBeInTheDocument();
   });
 });
 
@@ -233,7 +292,7 @@ describe('rewards on the path', () => {
   it('the chest opens once, after lesson 4, and gives its sticker', () => {
     finishLessons(3);
     open('#/adventure');
-    expect(btn(/Halfway treat: locked/)).toBeDisabled();
+    expect(btn(/Halfway treat: locked/)).toBeDisabled(); // only Unit 1 is open, so only its chest is on the page
     act(() => void store.completeLesson('fuel-building'));
     click(/Halfway treat: ready to open/);
     expect(screen.getByRole('dialog', { name: 'Halfway treat' })).toBeInTheDocument();
@@ -248,7 +307,8 @@ describe('rewards on the path', () => {
     click(/Stickers/);
     const book = screen.getByRole('dialog', { name: 'Sticker book' });
     expect(within(book).getByRole('img', { name: 'Why do we eat? sticker' })).toBeInTheDocument();
-    expect(within(book).getAllByRole('img', { name: /not yet/ })).toHaveLength(8);
+    const total = UNITS.reduce((n, u) => n + u.lessons.length + u.rewards.length, 0);
+    expect(within(book).getAllByRole('img', { name: /not yet/ })).toHaveLength(total - 2);
   });
 });
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { FOOD_ART_IDS } from '../art/foodArt';
 import { isKnownArt } from '../art/propArt';
 import { FOODS, FOOD_BY_ID, getFood, groupsCovered } from '../foods/foods';
-import { amount, CUTOFF, DAILY_VALUES, FEW_CARBS, HELPERS, helps, helpersOf, LOTS_OF_CARBS, LOTS_OF_PROTEIN } from '../foods/helpers';
+import { amount, CUTOFF, DAILY_VALUES, FEW_CARBS, HELPERS, helps, helpersOf, LOTS_OF_CARBS, LOTS_OF_PROTEIN, per100 } from '../foods/helpers';
 import { SOURCES } from '../foods/sources';
 import { COLORS, GROUPS } from '../foods/types';
 import { USDA } from '../foods/usda.generated';
@@ -26,7 +26,15 @@ const foodsIn = (s: Screen): string[] => {
     case 'detect':
     case 'glucose':
     case 'plate':
+    case 'chart':
+    case 'bone':
       return s.foods;
+    case 'label':
+      return [s.food];
+    case 'oxygen':
+      return s.ironFoods;
+    case 'origin':
+      return s.trails.map((t) => t.food);
     case 'plate-groups':
       return Object.values(s.groups).flatMap((g) => g.foods);
     case 'body':
@@ -50,6 +58,8 @@ const artIn = (s: Screen): string[] => {
       return s.pairs.flatMap((p) => [p.leftArt, p.rightArt]).filter((x): x is string => !!x);
     case 'order':
       return s.steps.map((x) => x.art);
+    case 'origin':
+      return s.trails.flatMap((t) => t.steps.map((x) => x.art));
     case 'protein':
       return s.uses.map((u) => u.art);
     default:
@@ -86,13 +96,13 @@ describe('food library and USDA data', () => {
   it('lights jobs only from USDA amounts and FDA Daily Values', () => {
     for (const f of FOODS) {
       const on = helpersOf(f.id).map((h) => h.id);
-      expect(on[0]).toBe('energy');
+      expect(on.includes('energy'), f.id).toBe(amount(f.id, 'carbs') + amount(f.id, 'fat') + amount(f.id, 'protein') >= 1);
       for (const h of HELPERS.slice(1)) expect(on.includes(h.id), `${f.id} ${h.id}`).toBe(h.nutrients.some((n) => amount(f.id, n) >= DAILY_VALUES[n] * CUTOFF));
     }
   });
 });
 
-describe('Unit 1 structure', () => {
+describe('lesson structure, all units', () => {
   it('has 6 to 8 distinct lessons of 4 to 8 screens, each with an objective, takeaway, sources and recap', () => {
     for (const u of UNITS) {
       expect(u.lessons.length).toBeGreaterThanOrEqual(6);
@@ -109,8 +119,9 @@ describe('Unit 1 structure', () => {
     }
   });
   it('teaches before it asks: every lesson opens with a teaching screen', () => {
-    const teaching = new Set(['learn', 'reveal', 'plate-groups', 'body', 'digestion', 'glucose', 'protein', 'jobs']);
-    for (const l of ALL_LESSONS.slice(0, -1)) expect(teaching.has(l.screens[0]!.kind), l.id).toBe(true);
+    const teaching = new Set(['learn', 'reveal', 'plate-groups', 'body', 'digestion', 'glucose', 'protein', 'jobs', 'oxygen', 'bone', 'origin', 'label']);
+    // Challenge lessons review, so they may open with a question.
+    for (const l of ALL_LESSONS.filter((x) => !/-(challenge|final)$/.test(x.id))) expect(teaching.has(l.screens[0]!.kind), l.id).toBe(true);
   });
   it('mixes interactions: every lesson uses at least three kinds of screen, and the unit uses them all', () => {
     for (const l of ALL_LESSONS) expect(new Set(l.screens.map((s) => s.kind)).size, l.id).toBeGreaterThanOrEqual(3);
@@ -142,7 +153,42 @@ describe('Unit 1 structure', () => {
   });
 });
 
-describe('Unit 1 facts match the USDA data', () => {
+describe('facts match the USDA data, all units', () => {
+  it('every chart names its real winner and shows at least two foods', () => {
+    for (const { lesson, s } of of('chart')) {
+      expect(s.foods.length, lesson).toBeGreaterThanOrEqual(2);
+      const value = (f: string) => (s.basis === 'serving' ? amount(f, s.nutrient) : per100(f, s.nutrient));
+      const winner = [...s.foods].sort((a, b) => value(b) - value(a))[0]!;
+      expect(s.why.toLowerCase(), `${lesson} ${s.title}`).toContain(getFood(winner).name.toLowerCase().split(' ')[0]!);
+    }
+  });
+  it('every number written in a chart or compare explanation is a real amount, rounded', () => {
+    for (const { lesson, s } of [...of('chart'), ...of('compare')]) {
+      const basis = s.kind === 'chart' && s.basis === '100g' ? per100 : amount;
+      const values = s.foods.flatMap((f) => [basis(f, s.nutrient), amount(f, s.nutrient), per100(f, s.nutrient)]);
+      for (const m of s.why.matchAll(/(d[d,]*(?:.d+)?) (grams|milligrams|micrograms)/g)) {
+        const n = Number(m[1]!.replace(/,/g, ''));
+        expect(values.some((v) => Math.abs(v - n) <= 0.5 + v * 0.01), `${lesson}: ${m[0]}`).toBe(true);
+      }
+    }
+  });
+  it('every sort by amount follows the data', () => {
+    for (const { lesson, s } of of('sort')) {
+      if (!s.bins.some((b) => b.id === 'lots')) continue;
+      for (const it of s.items) {
+        if (it.bins[0] === 'lots') expect(amount(it.art, 'carbs'), `${lesson} ${it.art}`).toBeGreaterThanOrEqual(LOTS_OF_CARBS);
+        else expect(amount(it.art, 'carbs'), `${lesson} ${it.art}`).toBeLessThanOrEqual(FEW_CARBS);
+      }
+    }
+  });
+  it('opens each unit only after the one before it is finished', () => {
+    const [u1, u2] = UNITS;
+    expect(Object.values(lessonStates(u2!, new Set())).every((x) => x === 'locked')).toBe(true);
+    expect(lessonStates(u2!, new Set(u1!.lessons.map((l) => l.id)))[u2!.lessons[0]!.id]).toBe('next');
+    expect(UNITS.map((u) => u.rewards.length)).toEqual([2, 2, 2, 2, 2, 2]);
+    expect(ALL_LESSONS.length).toBeGreaterThanOrEqual(38);
+    expect(ALL_LESSONS.length).toBeLessThanOrEqual(48);
+  });
   it('comparison winners are clear', () => {
     for (const { lesson, s } of of('compare')) {
       const [a, b] = s.foods.map((f) => amount(f, s.nutrient));
@@ -211,7 +257,7 @@ describe('whole project', () => {
   const childText = JSON.stringify([UNITS, LEVELS, FOODS.map((f) => f.blurb), HELPERS.map((h) => h.line)]);
 
   it('never moralizes about food in anything a child reads', () => {
-    expect(childText).not.toMatch(/\b(healthy|unhealthy|junk|bad food|good food|guilt|skinny|thin|weight loss|diet|calorie|calories|clean eating|cheat|naughty|superfood)\b/i);
+    expect(childText.replace(/Healthy Eating Plate/g, '')).not.toMatch(/\b(healthy|unhealthy|junk|bad food|good food|guilt|skinny|thin|weight loss|diet|calorie|calories|clean eating|cheat|naughty|superfood)\b/i);
   });
   it('has the product name in one place only', () => {
     expect(files.filter((f) => /MunchLabs/.test(read(f)) && !f.endsWith(`brand${path.sep}brand.ts`))).toEqual([]);

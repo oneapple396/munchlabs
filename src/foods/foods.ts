@@ -89,7 +89,7 @@ export const FOODS: Food[] = [
   food('chocolate-milk', 'Chocolate milk', ['dairy'], 'white', 'Milk with chocolate and sugar mixed in.'),
   food('fruit-yogurt', 'Fruit yogurt', ['dairy'], 'red', 'Yogurt mixed with fruit and sweetener.'),
   food('french-fries', 'French fries', [], 'yellow', 'Potato sticks cooked in hot oil or a hot oven. A favorite for lots of people.', { kind: 'treat', plural: true }),
-  food('potato-chips', 'Potato chips', [], 'yellow', 'Thin potato slices cooked until crispy.', { kind: 'treat', plural: true }),
+  food('potato-chips', 'Potato chips', [], 'yellow', 'Potato sliced very finely and cooked until crispy.', { kind: 'treat', plural: true }),
   food('cola', 'Cola', [], 'white', 'A fizzy drink sweetened with added sugar.', { kind: 'treat' }),
   food('water', 'Water', [], 'white', 'Every part of your body needs water.', { kind: 'drink' }),
 ];

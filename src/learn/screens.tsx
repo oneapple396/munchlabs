@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from
 import { USDA } from '../foods/usda.generated';
 import { BodyMap, Digestion, GlucoseFlow, ProteinBuild } from './diagrams';
 import { PlateGroups } from './plateDiagram';
+import { Bone, Chart, NutritionLabel, Origin, Oxygen } from './diagrams2';
 import { play } from '../audio/sound';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
@@ -622,4 +623,4 @@ export function PlateScreen({ screen, ctl }: Props<'plate'>) {
   );
 }
 
-export const SCREENS = { learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild } as const;
+export const SCREENS = { learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin } as const;

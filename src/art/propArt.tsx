@@ -190,6 +190,86 @@ const PROPS: Record<string, () => ReactElement> = {
       <circle cx={50} cy={64} r={6} fill="#7F92B5" />
     </g>
   ),
+  wheat: () => (
+    <g>
+      {[-14, 0, 14].map((dx, i) => (
+        <g key={i} transform={`translate(${50 + dx} 0) rotate(${dx / 2} 0 90)`}>
+          <path d="M0 90V30" stroke="#C99A4A" strokeWidth={3} />
+          {[0, 1, 2, 3, 4].map((k) => (
+            <g key={k}>
+              <ellipse cx={-5} cy={22 + k * 9} rx={4} ry={7} fill="#E8B74E" transform={`rotate(-25 -5 ${22 + k * 9})`} />
+              <ellipse cx={5} cy={22 + k * 9} rx={4} ry={7} fill="#F2C760" transform={`rotate(25 5 ${22 + k * 9})`} />
+            </g>
+          ))}
+        </g>
+      ))}
+    </g>
+  ),
+  cow: () => (
+    <g>
+      <Lit d={rrect(14, 34, 64, 36, 16)} fill="#fff" shade="#D5DEEC" shift={4} />
+      <path d="M30 40c8 0 10 10 4 16-8 4-14-6-4-16ZM58 52c8-2 12 8 6 12-8 2-12-6-6-12Z" fill="#1F2A55" />
+      <path d="M22 70v18M34 70v18M58 70v18M70 70v18" stroke="#BCC8DC" strokeWidth={7} strokeLinecap="round" />
+      <Lit d={rrect(70, 24, 24, 26, 10)} fill="#fff" shade="#D5DEEC" shift={3} />
+      <path d={rrect(74, 40, 20, 12, 6)} fill="#FFB3C1" />
+      <circle cx={80} cy={32} r={2.5} fill="#1F2A55" />
+      <path d="M72 24l-6-8M92 24l6-8" stroke="#C9A27C" strokeWidth={4} strokeLinecap="round" />
+    </g>
+  ),
+  hen: () => (
+    <g>
+      <Lit d="M24 56C24 36 40 26 56 30 70 24 82 34 80 50 78 72 62 84 46 84 32 84 24 72 24 56Z" fill="#FFF7EA" shade="#E6D6BC" />
+      <path d="M66 22c2-8 10-8 10-2 4-6 10-2 6 4" fill="#E5484D" />
+      <path d="M80 40l10 4-10 4Z" fill="#FFB000" />
+      <circle cx={72} cy={38} r={3} fill="#1F2A55" />
+      <path d="M44 84v10M56 84v10" stroke="#FFB000" strokeWidth={4} strokeLinecap="round" />
+      <path d="M34 54c8 6 20 6 26 0" stroke="#E6D6BC" strokeWidth={4} strokeLinecap="round" fill="none" />
+    </g>
+  ),
+  plant: () => (
+    <g>
+      <path d="M50 92V40" stroke="#3F9348" strokeWidth={5} strokeLinecap="round" />
+      <path d="M50 60C30 60 20 46 22 32 38 32 50 44 50 60ZM50 50C70 50 80 36 78 22 62 22 50 34 50 50Z" fill="#4FAF55" />
+      <ellipse cx={58} cy={72} rx={12} ry={5} fill="#9BD577" transform="rotate(-30 58 72)" />
+      <ellipse cx={42} cy={78} rx={12} ry={5} fill="#9BD577" transform="rotate(30 42 78)" />
+      <path d="M20 92h60" stroke="#A9744A" strokeWidth={6} strokeLinecap="round" />
+    </g>
+  ),
+  tree: () => (
+    <g>
+      <rect x={44} y={56} width={12} height={36} rx={5} fill="#A9744A" />
+      <circle cx={50} cy={40} r={30} fill="#3FB27F" />
+      <circle cx={42} cy={34} r={22} fill="#56C48E" />
+      {[[36, 42], [58, 30], [62, 50]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={5} fill="#F2504F" />
+      ))}
+    </g>
+  ),
+  mill: () => (
+    <g>
+      <Lit d={rrect(20, 40, 60, 50, 6)} fill="#C9D6EC" shade="#9FB2D3" shift={4} />
+      <path d="M14 42L50 14 86 42Z" fill="#FF8066" />
+      <circle cx={50} cy={64} r={12} fill="#fff" stroke="#9FB2D3" strokeWidth={3} />
+      <path d="M50 52v24M38 64h24" stroke="#9FB2D3" strokeWidth={3} />
+    </g>
+  ),
+  pot: () => (
+    <g>
+      <path d="M36 26c-4-8 4-12 0-20M50 26c-4-8 4-12 0-20M64 26c-4-8 4-12 0-20" stroke="#B9C9E2" strokeWidth={3.5} strokeLinecap="round" fill="none" />
+      <Lit d="M18 38H82V76C82 86 74 90 64 90H36C26 90 18 86 18 76Z" fill="#5B9BF8" shade="#2F6BD6" />
+      <path d={rrect(12, 32, 76, 10, 5)} fill="#2F6BD6" />
+      <path d="M12 52H4M88 52h8" stroke="#2F6BD6" strokeWidth={6} strokeLinecap="round" />
+    </g>
+  ),
+  thermometer: () => (
+    <g>
+      <circle cx={50} cy={44} r={30} fill="#F4F7FC" stroke="#5B6B86" strokeWidth={5} />
+      <path d="M50 44L64 30" stroke="#FF8066" strokeWidth={5} strokeLinecap="round" />
+      <path d="M50 20v5M74 44h-5M26 44h5" stroke="#5B6B86" strokeWidth={3} strokeLinecap="round" />
+      <circle cx={50} cy={44} r={4} fill="#5B6B86" />
+      <path d={rrect(46, 72, 8, 24, 4)} fill="#5B6B86" />
+    </g>
+  ),
   star: () => <Lit d="M50 8l12 27 30 3-22 20 7 30-27-16-27 16 7-30L8 38l30-3Z" fill="#FFD166" shade="#E5AE25" />,
 };
 const BEADS: Record<string, [string, string]> = { coral: ['#FF8066', '#D9563F'], yellow: ['#FFD166', '#E5AE25'], mint: ['#48C78E', '#2B9E6A'], blue: ['#5B9BF8', '#2F6BD6'], violet: ['#9B7BF5', '#7352D6'] };

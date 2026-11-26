@@ -73,6 +73,9 @@ const pack = (body: number[]) => {
   return `${BRAND.restorePrefix}-${(text.match(/.{1,4}/g) ?? []).join('-')}`;
 };
 
+/** True for a lesson sticker whose lesson is finished. */
+const impliedSticker = (id: string, lessons: Record<string, number>) => id.startsWith('sticker-') && (lessons[id.slice(8)] ?? 0) > 0;
+
 export function makeCode(p: Progress): string {
   const levels: number[] = [];
   const best = p.games[CAFE]?.levels ?? {};
@@ -85,7 +88,8 @@ export function makeCode(p: Progress): string {
   const sections: [number, number[]][] = [
     [TAG.lessons, bits(REGISTRY.lessons, (id) => (p.lessons[id] ?? 0) > 0)],
     [TAG.games, bits(REGISTRY.games, (id) => p.unlockedGames.includes(id))],
-    [TAG.stickers, bits(REGISTRY.stickers, (id) => p.stickers.includes(id))],
+    // A finished lesson always gives sticker-<lesson>, so those are implied and left out to keep codes short.
+    [TAG.stickers, bits(REGISTRY.stickers, (id) => p.stickers.includes(id) && !impliedSticker(id, p.lessons))],
     [TAG.rewards, bits(REGISTRY.rewards, (id) => p.rewards.includes(id))],
     [TAG.levels, levels],
   ];
@@ -147,7 +151,8 @@ export function readCode(input: string): CodeResult {
   const p = sanitize({ version: 2 });
   for (const id of unbits(REGISTRY.lessons, s.get(TAG.lessons) ?? [])) p.lessons[id] = 1;
   p.unlockedGames = unbits(REGISTRY.games, s.get(TAG.games) ?? []);
-  p.stickers = unbits(REGISTRY.stickers, s.get(TAG.stickers) ?? []);
+  const listed = new Set(unbits(REGISTRY.stickers, s.get(TAG.stickers) ?? []));
+  p.stickers = REGISTRY.stickers.filter((id) => listed.has(id) || impliedSticker(id, p.lessons));
   p.rewards = unbits(REGISTRY.rewards, s.get(TAG.rewards) ?? []);
   const levels: Record<string, number> = {};
   (s.get(TAG.levels) ?? []).forEach((byte, n) => {

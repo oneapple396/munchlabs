@@ -54,6 +54,16 @@ export type Screen =
   | { kind: 'glucose'; title: string; prompt: string; foods: string[]; steps: [string, string, string] }
   /** Link amino acids, watch the chain fold, then see where proteins go. */
   | { kind: 'protein'; title: string; prompt: string; chain: string; folded: string; uses: { art: Art; label: string; text: string }[]; note: string }
+  /** Exact USDA amounts for several foods on one labeled scale. Guess first, then the bars grow. */
+  | { kind: 'chart'; title: string; prompt: string; nutrient: NutrientKey; basis: 'serving' | '100g'; foods: string[]; guess?: string; why: string; tags?: Record<string, string> }
+  /** A Nutrition Facts label built from USDA data; the listed spots open explanations. */
+  | { kind: 'label'; title: string; prompt: string; food: string; spots: { id: string; text: string }[]; guide: string }
+  /** Oxygen travels from lungs to muscles in red blood cells; tapping a cell explains iron. */
+  | { kind: 'oxygen'; title: string; prompt: string; steps: [string, string, string, string]; iron: string; ironFoods: string[] }
+  /** A bone cut open: add calcium foods, then explore its labeled parts. */
+  | { kind: 'bone'; title: string; prompt: string; foods: string[]; feed: string; parts: { outer: string; spongy: string; growth: string }; note: string }
+  /** Trace foods back to where they come from. */
+  | { kind: 'origin'; title: string; prompt: string; need: number; trails: { food: string; steps: { art: Art; label: string; text: string }[] }[] }
   /** Find every food that helps with a job, worked out from USDA data. */
   | { kind: 'detect'; title: string; prompt: string; jobs: HelperId[]; foods: string[]; why: string }
   /** Put a meal together on a plate. */

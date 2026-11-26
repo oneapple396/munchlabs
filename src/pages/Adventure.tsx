@@ -4,15 +4,17 @@ import { play } from '../audio/sound';
 import { Buddy } from '../art/Buddy';
 import { Icon } from '../art/icons';
 import { Picture } from '../art/propArt';
-import { GAMES } from '../games/games';
+import { CONTENT_UNLOCKS, GAMES } from '../games/games';
 import { takeJustFinished } from '../learn/pathState';
 import type { Lesson, RewardStop, Unit } from '../learn/types';
-import { FUTURE_UNITS, lessonStates, rewardReady, UNITS, type StopState } from '../learn/units';
+import { FUTURE_UNITS, lessonStates, rewardReady, unitOpen, UNITS, type StopState } from '../learn/units';
 import { store, useProgress } from '../progress/store';
 import { Burst, Button, Dialog } from '../ui/ui';
 import { Sticker } from '../ui/Sticker';
 
 const SWAY = [0, 58, 88, 58, 0, -58, -88, -58];
+const LAST_UNIT = UNITS[UNITS.length - 1]!;
+const LAST_REWARD = LAST_UNIT.rewards[LAST_UNIT.rewards.length - 1]!.id;
 const ROW = 172;
 const MAX_WIDTH = 340;
 /** The path narrows on small screens so no lesson is ever cut off. */
@@ -53,6 +55,8 @@ export function StickerBook({ onClose }: { onClose: () => void }) {
 function RewardDialog({ reward, onClose }: { reward: RewardStop; onClose: () => void }) {
   const [open, setOpen] = useState(false);
   const games = GAMES.filter((g) => reward.unlocks?.includes(g.id));
+  const extras = (reward.unlocks ?? []).flatMap((id) => (CONTENT_UNLOCKS[id] ? [{ id, ...CONTENT_UNLOCKS[id]! }] : []));
+  const finale = reward.id === LAST_REWARD;
   useEffect(() => {
     const t = window.setTimeout(() => {
       setOpen(true);
@@ -75,6 +79,12 @@ function RewardDialog({ reward, onClose }: { reward: RewardStop; onClose: () => 
         <Burst show={open} />
       </div>
       <h2>{open ? `${reward.sticker.label} sticker!` : reward.title}</h2>
+      {finale && open && <p className="reward-finale">You finished every unit. You’re a Meal Maker!</p>}
+      {extras.map((x) => (
+        <p key={x.id} className="reward-extra">
+          <Icon id="star" size={18} /> {x.text}
+        </p>
+      ))}
       {games.map((g) => (
         <div key={g.id} className="reward-game">
           <p>
@@ -125,6 +135,53 @@ function LessonCard({ lesson, number, total, state, onClose }: { lesson: Lesson;
   );
 }
 
+function LockedUnit({ unit }: { unit: Unit }) {
+  const before = UNITS[UNITS.indexOf(unit) - 1]!;
+  return (
+    <section id={`unit-${unit.id}`} className="unit is-locked" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }} aria-label={`Unit ${unit.number}, ${unit.title}, locked`}>
+      <header className="unit-head">
+        <span className="unit-num">
+          <Icon id="lock" size={14} /> Unit {unit.number}
+        </span>
+        <h2>{unit.title}</h2>
+        <p>{unit.about}</p>
+        <span className="unit-count">Finish Unit {before.number}, {before.title}, to open it.</span>
+      </header>
+      <ol className="unit-preview" aria-label={`Lessons in Unit ${unit.number}`}>
+        {unit.lessons.map((l) => (
+          <li key={l.id}>
+            <Picture id={l.icon} size={34} />
+            <span>{l.title}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Jump between units. Shows each unit's color, progress and whether it is open. */
+function UnitNav({ done }: { done: ReadonlySet<string> }) {
+  return (
+    <nav className="unit-nav" aria-label="Units">
+      {UNITS.map((u) => {
+        const open = unitOpen(u, done);
+        const count = u.lessons.filter((l) => done.has(l.id)).length;
+        return (
+          <a key={u.id} href={href.adventure} className={`unit-chip ${open ? '' : 'is-locked'} ${count === u.lessons.length ? 'is-done' : ''}`} style={{ ['--unit' as string]: u.color, ['--unit-deep' as string]: u.deep }} aria-label={`Unit ${u.number}: ${u.title}. ${open ? `${count} of ${u.lessons.length} lessons finished` : 'Locked'}`} onClick={(e) => {
+            e.preventDefault();
+            play('tap');
+            document.getElementById(`unit-${u.id}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+          }}>
+            <b>{open ? u.number : <Icon id="lock" size={14} />}</b>
+            <span className="unit-chip-name">{u.title}</span>
+            <span className="unit-chip-meter" aria-hidden="true"><span style={{ width: `${(count / u.lessons.length) * 100}%` }} /></span>
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
 function UnitPath({ unit, justFinished }: { unit: Unit; justFinished: string | null }) {
   const progress = useProgress();
   const done = new Set(Object.keys(progress.lessons));
@@ -139,10 +196,10 @@ function UnitPath({ unit, justFinished }: { unit: Unit; justFinished: string | n
   const path = points.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `C${points[i - 1]![0]} ${y - ROW / 2} ${x} ${points[i - 1]![1] + ROW / 2} ${x} ${y}`)).join(' ');
 
   return (
-    <section className="unit" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }} aria-labelledby={`unit-${unit.id}`}>
+    <section id={`unit-${unit.id}`} className="unit" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }} aria-labelledby={`unit-title-${unit.id}`}>
       <header className="unit-head">
         <span className="unit-num">Unit {unit.number}</span>
-        <h2 id={`unit-${unit.id}`}>{unit.title}</h2>
+        <h2 id={`unit-title-${unit.id}`}>{unit.title}</h2>
         <p>{unit.about}</p>
         <span className="unit-meter" aria-label={`${count} of ${unit.lessons.length} lessons finished`}>
           <span style={{ width: `${(count / unit.lessons.length) * 100}%` }} />
@@ -222,6 +279,7 @@ export function Adventure() {
   const [book, setBook] = useState(false);
   const [justFinished] = useState(takeJustFinished);
   const root = useRef<HTMLDivElement>(null);
+  const done = new Set(Object.keys(progress.lessons));
   const totalStickers = UNITS.reduce((n, u) => n + u.lessons.length + u.rewards.length, 0);
 
   useLayoutEffect(() => {
@@ -247,9 +305,20 @@ export function Adventure() {
           <span className="sr-only"> of {totalStickers}</span>
         </button>
       </div>
-      {UNITS.map((u) => (
-        <UnitPath key={u.id} unit={u} justFinished={justFinished} />
-      ))}
+      <UnitNav done={done} />
+      {UNITS.map((u) => (unitOpen(u, done) ? <UnitPath key={u.id} unit={u} justFinished={justFinished} /> : <LockedUnit key={u.id} unit={u} />))}
+      {progress.rewards.includes(LAST_REWARD) && (
+        <section className="finale" aria-label="Every unit finished">
+          <Buddy mood="cheer" pose="wave" size={96} scarf />
+          <h2>You finished every unit!</h2>
+          <p>
+            {progress.stickers.length} stickers collected. Every lesson and game stays open to play again.
+          </p>
+          <Button big tone="coral" href={href.arcade} iconAfter="next">
+            Visit the Arcade
+          </Button>
+        </section>
+      )}
       {FUTURE_UNITS.map((u) => (
         <section key={u.id} className="unit is-future" aria-label={`Unit ${u.number}, ${u.title}, coming later`}>
           <header className="unit-head">

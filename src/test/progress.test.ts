@@ -164,7 +164,8 @@ describe('restore codes', () => {
     p.unlockedGames = [...REGISTRY.games];
     p.games['build-a-plate'] = { levels: Object.fromEntries(REGISTRY.levels.map((l, i) => [l, (i % 3) + 1])) };
     const code = makeCode(p);
-    expect(code.length).toBeLessThan(60);
+    // Six units of lessons, stickers and rewards; lesson stickers are implied, so they cost nothing.
+    expect(code.length).toBeLessThan(80);
     const r = readCode(code);
     expect(r.ok && r.progress.games).toEqual(p.games);
     expect(r.ok && r.progress.stickers).toEqual(p.stickers);

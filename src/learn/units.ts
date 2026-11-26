@@ -1,16 +1,15 @@
 import { UNIT_1 } from './unit1';
+import { UNIT_2 } from './unit2';
+import { UNIT_3 } from './unit3';
+import { UNIT_4 } from './unit4';
+import { UNIT_5 } from './unit5';
+import { UNIT_6 } from './unit6';
 import type { FutureUnit, Lesson, RewardStop, Unit } from './types';
 
-export const UNITS: Unit[] = [UNIT_1];
+export const UNITS: Unit[] = [UNIT_1, UNIT_2, UNIT_3, UNIT_4, UNIT_5, UNIT_6];
 
-/** Shown on the path as places still to come. Never buttons. */
-export const FUTURE_UNITS: FutureUnit[] = [
-  { id: 'build-and-move', number: 2, title: 'Build and Move', about: 'More about protein, carbs and being active.' },
-  { id: 'colorful-helpers', number: 3, title: 'Colorful Helpers', about: 'Vitamins, minerals and colorful foods.' },
-  { id: 'snack-detectives', number: 4, title: 'Snack Detectives', about: 'Comparing snacks and drinks.' },
-  { id: 'food-explorers', number: 5, title: 'Food Explorers', about: 'Trying new foods, your own way.' },
-  { id: 'meal-makers', number: 6, title: 'Meal Makers', about: 'Planning meals and reading labels.' },
-];
+/** Every unit is written now; kept so a future unit can be announced without being a button. */
+export const FUTURE_UNITS: FutureUnit[] = [];
 
 export const ALL_LESSONS: Lesson[] = UNITS.flatMap((u) => u.lessons);
 export const ALL_REWARDS: RewardStop[] = UNITS.flatMap((u) => u.rewards);
@@ -23,6 +22,14 @@ export const findLesson = (id: string) => {
   return null;
 };
 
+/** A unit opens when the unit before it is finished (its last lesson done). Unit 1 is always open. */
+export function unitOpen(unit: Unit, done: ReadonlySet<string>): boolean {
+  const i = UNITS.findIndex((u) => u.id === unit.id);
+  if (i <= 0) return true;
+  const before = UNITS[i - 1]!;
+  return done.has(before.lessons[before.lessons.length - 1]!.id);
+}
+
 export type StopState = 'done' | 'next' | 'open' | 'locked';
 
 /**
@@ -31,6 +38,10 @@ export type StopState = 'done' | 'next' | 'open' | 'locked';
  */
 export function lessonStates(unit: Unit, done: ReadonlySet<string>): Record<string, StopState> {
   const out: Record<string, StopState> = {};
+  if (!unitOpen(unit, done)) {
+    unit.lessons.forEach((l) => (out[l.id] = done.has(l.id) ? 'done' : 'locked'));
+    return out;
+  }
   let nextGiven = false;
   unit.lessons.forEach((l, i) => {
     const previousDone = i === 0 || done.has(unit.lessons[i - 1]!.id);
