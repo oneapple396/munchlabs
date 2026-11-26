@@ -72,5 +72,19 @@ Branch `milestone-2c`. Rollback: tag `2b-beta-checkpoint` (= live beta `f356238`
 - [ ] **Pixel-level audit.** Before and after screenshots of the Adventure (desktop and mobile), environments, node states, lessons, diagrams, feedback, completion, Arcade navigation and the 3 launch screens. Explain how the research shaped each decision.
 - Do not copy Duolingo's characters, logo, fonts, illustrations, branding, monetization, streaks or reward clutter.
 
-## Status
-- Phase 0: branch and checkpoint created.
+## Status (update before stopping)
+- [x] Phase 0: branch, checkpoint and this document.
+- [x] Education: units rewritten and the audit recorded (docs/LESSON-AUDIT.md); 10 new verified sources; science art; steps, predict and claim screens.
+- [x] Engine: concepts.ts, learner.ts (BKT plus log-odds), observe.ts, practice for all 25 misconceptions, the #/practice route, evaluation tests, docs/AI-ENGINE.md.
+- [x] Save v3 (xp, learner) with migration; XP curve in progress/xp.ts.
+- [x] Design tokens, tactile buttons and choices (based on duolingo.com measurements).
+- [ ] Arcade: open to all (done in App), launch screens, identity.
+- [ ] Snack Blaster overhaul.
+- [ ] Restaurant Rush overhaul.
+- [ ] Grocery Quest refinements.
+- [ ] Sound library; narration evaluation.
+- [ ] Completion screen with XP; level in header.
+- [ ] Adventure world redesign, with practice nodes on the path.
+- [ ] Design research doc, component showcase, pixel audit and screenshots.
+- [ ] Fix the old app tests (they assume locked games and the old lesson order).
+- [ ] Final report.
