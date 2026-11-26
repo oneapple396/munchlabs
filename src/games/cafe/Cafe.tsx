@@ -11,8 +11,9 @@ import { narrator, useNarration, useStopOnLeave } from '../../narration/narratio
 import { store, useProgress } from '../../progress/store';
 import { Draggable } from '../../ui/drag';
 import { Burst, Button, Dialog, IconButton } from '../../ui/ui';
-import { AVOIDS, CHEF_UNLOCK, CHOPPABLE, COOKABLE, freePlayLevel, GAME_COOKING_NOTE, getLevel, LEVELS, RECIPES, REQUESTS, type Level } from './menu';
-import { cafeReducer, CHOPS, COOK_SECONDS, guestName, isFinished, orderText, startCafe, starsFor, totalGuests, type CafeState, type Guest, type Item, type Mode } from './model';
+import { AVOIDS, CHEF_UNLOCK, CHOPPABLE, COOKABLE, FLIPPABLE, freePlayLevel, GAME_COOKING_NOTE, getLevel, LEVELS, POTTABLE, RECIPES, REQUESTS, type Level } from './menu';
+import { Launch } from '../Launch';
+import { cafeReducer, CHOPS, COOK_SECONDS, guestName, isFinished, judge, orderText, patienceOf, startCafe, starsFor, STIRS, totalGuests, type CafeState, type Guest, type Item, type Mode } from './model';
 
 const GAME = 'build-a-plate';
 
@@ -100,19 +101,22 @@ function Ticket({ guest }: { guest: Guest }) {
   );
 }
 
-type Held = { kind: 'food'; food: string } | { kind: 'board' } | { kind: 'pan' } | { kind: 'plate'; i: number } | null;
+type Held = { kind: 'food'; food: string } | { kind: 'board' } | { kind: 'pan' } | { kind: 'pot' } | { kind: 'plate'; i: number } | null;
 
-const CUES: Partial<Record<CafeState['event']['type'], Cue>> = { served: 'serve', 'not-yet': 'nudge', chop: 'chop', chopped: 'chop', cooked: 'ding', placed: 'pop', arrive: 'tap', blocked: 'nudge' };
+const CUES: Partial<Record<CafeState['event']['type'], Cue>> = { flip: 'toss', stir: 'stir', served: 'serve', 'not-yet': 'nudge', chop: 'chop', chopped: 'chop', cooked: 'ding', placed: 'pop', arrive: 'tap', blocked: 'nudge' };
 
 function hintFor(s: CafeState, held: Held): string {
   if (held?.kind === 'food') {
     const f = held.food;
     if (s.level.board && CHOPPABLE.includes(f)) return `Tap a plate, or the board to chop the ${getFood(f).name.toLowerCase()}.`;
     if (s.level.pan && COOKABLE.includes(f)) return `Tap the pan to cook it, or tap a plate.`;
+    if (s.level.pot && POTTABLE.includes(f)) return `Tap the pot to cook it.`;
     return 'Now tap a plate.';
   }
   if (held?.kind === 'plate') return 'Now tap the guest who ordered it.';
-  if (held?.kind === 'board' || held?.kind === 'pan') return 'Now tap a plate.';
+  if (held?.kind === 'board' || held?.kind === 'pan' || held?.kind === 'pot') return 'Now tap a plate.';
+  if (s.pan && FLIPPABLE.includes(s.pan.food) && !s.flipped && s.pan.prep !== 'cooked' && s.cookedFor >= COOK_SECONDS * 0.35) return 'Flip it now for a perfect cook!';
+  if (s.pot && s.pot.prep !== 'cooked') return 'Stir the pot!';
   if (s.plates.some((p) => p.length)) return 'Ready? Tap a plate, then tap a guest.';
   return 'Tap a food in the pantry.';
 }
@@ -166,7 +170,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
   };
   const toPlate = (i: number) => {
     if (held?.kind === 'food') send({ type: 'add', food: held.food, to: { plate: i } });
-    else if (held?.kind === 'board' || held?.kind === 'pan') send({ type: 'move', from: held.kind, to: { plate: i } });
+    else if (held?.kind === 'board' || held?.kind === 'pan' || held?.kind === 'pot') send({ type: 'move', from: held.kind, to: { plate: i } });
     else {
       take({ kind: 'plate', i });
       return;
@@ -184,16 +188,37 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
     const [kind, n] = target.split('-');
     if (kind === 'plate') {
       if (from.kind === 'food') send({ type: 'add', food: from.food, to: { plate: Number(n) } });
-      else if (from.kind === 'board' || from.kind === 'pan') send({ type: 'move', from: from.kind, to: { plate: Number(n) } });
+      else if (from.kind === 'board' || from.kind === 'pan' || from.kind === 'pot') send({ type: 'move', from: from.kind, to: { plate: Number(n) } });
     } else if (kind === 'seat' && from.kind === 'plate') send({ type: 'serve', plate: from.i, seat: Number(n) });
-    else if ((kind === 'board' || kind === 'pan') && from.kind === 'food') send({ type: 'add', food: from.food, to: kind });
-    else if (kind === 'trash' && (from.kind === 'board' || from.kind === 'pan')) send({ type: 'move', from: from.kind, to: 'trash' });
+    else if ((kind === 'board' || kind === 'pan' || kind === 'pot') && from.kind === 'food') send({ type: 'add', food: from.food, to: kind });
+    else if (kind === 'trash' && (from.kind === 'board' || from.kind === 'pan' || from.kind === 'pot')) send({ type: 'move', from: from.kind, to: 'trash' });
     else if (kind === 'trash' && from.kind === 'plate') send({ type: 'clear-plate', plate: from.i });
     setHeld(null);
   };
 
   const heldFood = held?.kind === 'food' ? held.food : null;
-  const waitingFor = Array.from({ length: level.seats }, (_, i) => s.seats[i]);
+  const waitingFor = s.seats;
+  // Swipe across the board to chop: every pass across the middle is one chop. Tapping Chop works too.
+  const swipe = useRef<{ x: number; side: number } | null>(null);
+  const swipeToChop = {
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!s.board || s.board.prep === 'chopped') return;
+      const r = e.currentTarget.getBoundingClientRect();
+      swipe.current = { x: r.left + r.width / 2, side: Math.sign(e.clientX - (r.left + r.width / 2)) };
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
+      const w = swipe.current;
+      if (!w || !e.buttons) return;
+      const side = Math.sign(e.clientX - w.x);
+      if (side !== 0 && side !== w.side) {
+        w.side = side;
+        send({ type: 'chop' });
+      }
+    },
+    onPointerUp: () => (swipe.current = null),
+  };
+  /** The name of the dish a plate makes, so the player sees what they built. */
+  const dishName = (plate: Item[]) => (plate.length >= 2 ? Object.values(RECIPES).find((r) => judge({ guest: 'pip', recipe: r.id }, plate) === null)?.name ?? null : null);
 
   return (
     <div className="cafe" data-held={held?.kind ?? ''}>
@@ -235,9 +260,9 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
                 {g.note}
               </p>
             )}
-            {g && mode === 'rush' && (
+            {g && (mode === 'rush' || mode === 'normal') && (
               <span className="patience" aria-hidden="true">
-                <span style={{ width: `${Math.max(0, 100 - (g.waited / level.patience) * 100)}%` }} />
+                <span style={{ width: `${Math.max(0, 100 - (g.waited / patienceOf(s)) * 100)}%` }} />
               </span>
             )}
             {s.event.type === 'served' && s.event.seat === i && <Burst show />}
@@ -266,6 +291,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
               onTap={() => toPlate(i)}
               onDrop={p.length ? onDrop({ kind: 'plate', i }) : undefined}
             >
+              {dishName(p) && <span className="dish-name">{dishName(p)}</span>}
               <span className="plate-items">
                 {p.map((it) => (
                   <span key={it.id} className="plate-item">
@@ -284,10 +310,10 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
       </section>
 
       <section className="kitchen">
-        {(level.board || level.pan) && (
+        {(level.board || level.pan || level.pot) && (
           <div className="stations">
             {level.board && (
-              <div className={`station board-station ${heldFood && CHOPPABLE.includes(heldFood) ? 'is-target' : ''}`} data-drop="board">
+              <div className={`station board-station ${heldFood && CHOPPABLE.includes(heldFood) ? 'is-target' : ''}`} data-drop="board" {...swipeToChop}>
                 <button type="button" className="station-drop" aria-label={s.board ? `Cutting board: ${itemWords(s.board)}` : 'Cutting board, empty'} onClick={() => heldFood && (send({ type: 'add', food: heldFood, to: 'board' }), setHeld(null))}>
                   <svg viewBox="0 0 120 70" className="board-art" aria-hidden="true">
                     <rect x={4} y={10} width={112} height={56} rx={14} fill="#B07A47" />
@@ -337,9 +363,45 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
                     <ItemArt item={s.pan} size={64} />
                   </Draggable>
                 )}
+                {s.pan && FLIPPABLE.includes(s.pan.food) && s.pan.prep !== 'cooked' && (
+                  <button type="button" className={`flip-btn ${s.flipped ? 'is-done' : s.cookedFor >= COOK_SECONDS * 0.35 ? 'is-ready' : ''}`} disabled={s.flipped || s.cookedFor < COOK_SECONDS * 0.35} onClick={() => send({ type: 'flip' })}>
+                    {s.flipped ? 'Flipped!' : 'Flip!'}
+                  </button>
+                )}
+                {s.pan?.perfect && <span className="perfect-tag">Perfect!</span>}
                 <span className="cook-ring" aria-hidden="true" style={{ ['--p' as string]: s.pan ? (s.pan.prep === 'cooked' ? 1 : s.cookedFor / COOK_SECONDS) : 0 } as CSSProperties}>
                   <Icon id={s.pan?.prep === 'cooked' ? 'check' : 'flame'} size={18} />
                 </span>
+              </div>
+            )}
+            {level.pot && (
+              <div className={`station pot-station ${heldFood && POTTABLE.includes(heldFood) ? 'is-target' : ''}`} data-drop="pot">
+                <button type="button" className="station-drop" aria-label={s.pot ? `Pot: ${itemWords(s.pot)}${s.pot.prep === 'cooked' ? '' : ', needs stirring'}` : 'Pot, empty'} onClick={() => heldFood && (send({ type: 'add', food: heldFood, to: 'pot' }), setHeld(null))}>
+                  <svg viewBox="0 0 120 80" className="pot-art" aria-hidden="true">
+                    <rect x={14} y={30} width={92} height={44} rx={14} fill="#4A5478" />
+                    <rect x={8} y={24} width={104} height={12} rx={6} fill="#3B4466" />
+                    <ellipse cx={60} cy={30} rx={46} ry={8} fill={s.pot ? '#E9C46A' : '#59648C'} />
+                    <g className={s.event.type === 'stir' ? 'spoon is-stirring' : 'spoon'} key={s.event.n}>
+                      <rect x={66} y={-4} width={6} height={40} rx={3} fill="#D9A46A" transform="rotate(20 69 16)" />
+                    </g>
+                  </svg>
+                  {s.pot && s.pot.prep !== 'cooked' && <span className="bubbles" aria-hidden="true" />}
+                </button>
+                {s.pot && (
+                  <Draggable className={`station-item ${held?.kind === 'pot' ? 'is-held' : ''}`} label={`Pick up the ${itemWords(s.pot)}`} pressed={held?.kind === 'pot'} ghost={<ItemArt item={s.pot} size={70} />} onTap={() => take({ kind: 'pot' })} onDrop={onDrop({ kind: 'pot' })}>
+                    <ItemArt item={s.pot} size={56} />
+                  </Draggable>
+                )}
+                <button type="button" className="chop-btn" disabled={!s.pot || s.pot.prep === 'cooked'} onClick={() => send({ type: 'stir' })}>
+                  Stir
+                  {s.pot && s.pot.prep !== 'cooked' && (
+                    <span className="chop-dots" aria-label={`${s.stirs} of ${STIRS}`}>
+                      {Array.from({ length: STIRS }, (_, k) => (
+                        <i key={k} className={k < s.stirs ? 'is-on' : ''} />
+                      ))}
+                    </span>
+                  )}
+                </button>
               </div>
             )}
           </div>
@@ -515,17 +577,76 @@ function CafeMap() {
 let sessionMode: Mode = 'relaxed';
 
 /** Route: `#/play/build-a-plate` shows the map; `#/play/build-a-plate/cafe-3~rush` plays day 3 in Rush mode. */
+function CafeArt() {
+  return (
+    <div className="ca">
+      <span className="ca-pan" />
+      {['egg', 'tomato', 'broccoli', 'bread'].map((f, i) => (
+        <span key={f} className="ca-food" style={{ ['--i' as string]: i }}>
+          <FoodArt id={f} size={58} />
+        </span>
+      ))}
+      <span className="ca-guest">
+        <Buddy who="momo" mood="happy" size={96} />
+      </span>
+    </div>
+  );
+}
+
+const LAUNCH_MODES: { id: 'easy' | 'normal' | 'hard'; mode: Mode; label: string; about: string }[] = [
+  { id: 'easy', mode: 'relaxed', label: 'Easy', about: 'No timers. Guests wait as long as you need.' },
+  { id: 'normal', mode: 'normal', label: 'Normal', about: 'Guests wait a while. More orders at once.' },
+  { id: 'hard', mode: 'rush', label: 'Hard', about: 'Three guests, quick arrivals, short patience.' },
+];
+
+function CafeLaunch() {
+  const progress = useProgress();
+  const levels = progress.games[GAME]?.levels ?? {};
+  const [pick, setPick] = useState(LAUNCH_MODES.find((m) => m.mode === sessionMode)?.id ?? 'easy');
+  const next = LEVELS.find((l, i) => dayOpen(i, levels, progress.unlockedGames) && !(levels[l.id] ?? 0)) ?? LEVELS[0]!;
+  return (
+    <Launch
+      title="Restaurant Rush"
+      goal={`Chop, cook, stir and serve. Next up: Day ${next.day}, ${next.name}.`}
+      art={<CafeArt />}
+      theme={{ bg: '#ffe9c7', ink: '#3a2a12', accent: '#e8603c', edge: '#a8381c' }}
+      difficulties={LAUNCH_MODES.map((m) => ({ id: m.id, label: m.label, about: m.about }))}
+      value={pick}
+      onChange={(id) => {
+        setPick(id);
+        sessionMode = LAUNCH_MODES.find((m) => m.id === id)!.mode;
+      }}
+      onPlay={() => go(href.play(GAME, `${next.id}~${sessionMode}`))}
+      extras={
+        <>
+          <a className="launch-link" href={href.play(GAME, 'days')}>
+            <Icon id="star" size={18} /> Pick a day
+          </a>
+          {playedDays(levels).length > 0 && (
+            <a className="launch-link" href={href.play(GAME, 'free')}>
+              <Icon id="next" size={18} /> Free play
+            </a>
+          )}
+        </>
+      }
+    />
+  );
+}
+
+/** Routes: `#/play/build-a-plate` launch; `/days` the map; `/free`; `/cafe-3~normal` plays day 3. */
 export function Cafe({ mission }: { mission: string | null }) {
   const [id, m, again] = (mission ?? '').split('~');
   const level = getLevel(id ?? null);
   const progress = useProgress();
   const levels = progress.games[GAME]?.levels ?? {};
+  if (id === 'days') return <CafeMap />;
   if (id === 'free') {
     const days = playedDays(levels);
     if (!days.length) return <CafeMap />;
     return <Shift key={`free-${again ?? ''}`} level={freePlayLevel(days)} mode="free" onExit={() => go(href.play(GAME))} />;
   }
-  if (!level) return <CafeMap />;
+  if (!level) return <CafeLaunch />;
   if (!dayOpen(LEVELS.indexOf(level), levels, progress.unlockedGames)) return <CafeMap />;
-  return <Shift key={`${level.id}-${m}-${again ?? ''}`} level={level} mode={m === 'rush' ? 'rush' : 'relaxed'} onExit={() => go(href.play(GAME))} />;
+  const mode: Mode = m === 'rush' || m === 'normal' ? m : 'relaxed';
+  return <Shift key={`${level.id}-${mode}-${again ?? ''}`} level={level} mode={mode} onExit={() => go(href.play(GAME))} />;
 }
