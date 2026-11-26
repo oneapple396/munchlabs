@@ -11,7 +11,7 @@ import { narrator, useNarration, useStopOnLeave } from '../../narration/narratio
 import { store, useProgress } from '../../progress/store';
 import { Draggable } from '../../ui/drag';
 import { Burst, Button, Dialog, IconButton } from '../../ui/ui';
-import { AVOIDS, CHOPPABLE, COOKABLE, getLevel, LEVELS, RECIPES, REQUESTS, type Level } from './menu';
+import { AVOIDS, CHEF_UNLOCK, CHOPPABLE, COOKABLE, freePlayLevel, GAME_COOKING_NOTE, getLevel, LEVELS, RECIPES, REQUESTS, type Level } from './menu';
 import { cafeReducer, CHOPS, COOK_SECONDS, guestName, isFinished, orderText, startCafe, starsFor, totalGuests, type CafeState, type Guest, type Item, type Mode } from './model';
 
 const GAME = 'build-a-plate';
@@ -200,11 +200,17 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
       <header className="cafe-top">
         <IconButton icon="back" label="Back to the café map" onClick={onExit} />
         <h1 tabIndex={-1} ref={head}>
-          Day {level.day}: {level.name}
+          {mode === 'free' ? 'Free play' : `Day ${level.day}: ${level.name}`}
         </h1>
-        <span className="cafe-score" aria-label={`${s.served} of ${totalGuests(s)} guests served`}>
-          <Icon id="star" size={20} /> {s.served}/{totalGuests(s)}
-        </span>
+        {mode === 'free' ? (
+          <span className="cafe-score" aria-label={`${s.served} guests served`}>
+            <Icon id="star" size={20} /> {s.served}
+          </span>
+        ) : (
+          <span className="cafe-score" aria-label={`${s.served} of ${totalGuests(s)} guests served`}>
+            <Icon id="star" size={20} /> {s.served}/{totalGuests(s)}
+          </span>
+        )}
         <IconButton icon={paused ? 'next' : 'pause'} label={paused ? 'Keep playing' : 'Pause'} onClick={() => setPaused(!paused)} />
       </header>
 
@@ -294,6 +300,13 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
                     <span key={s.board.prep} className={s.event.type === 'chop' ? 'wobble' : ''}>
                       <ItemArt item={s.board} size={64} />
                     </span>
+                    {(s.event.type === 'chop' || s.event.type === 'chopped') && (
+                      <span key={s.event.n} className="chop-bits" aria-hidden="true" style={{ ['--c' as string]: getFood(s.board.food).color === 'red' ? '#ff6b5e' : getFood(s.board.food).color === 'green' ? '#5cc46f' : getFood(s.board.food).color === 'orange' ? '#ff9a3c' : '#ffd166' }}>
+                        {[0, 1, 2, 3, 4, 5].map((k) => (
+                          <i key={k} style={{ ['--k' as string]: k }} />
+                        ))}
+                      </span>
+                    )}
                   </Draggable>
                 )}
                 <button type="button" className="chop-btn" disabled={!s.board || s.board.prep === 'chopped'} onClick={() => send({ type: 'chop' })}>
@@ -359,13 +372,23 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
                 </li>
               </ol>
               <p className="cafe-small">Drag things, or tap one thing and then tap where it goes.</p>
+              {level.pan && <p className="cafe-real">{GAME_COOKING_NOTE}</p>}
             </>
           ) : (
-            <h2>Paused</h2>
+            <>
+              <h2>Paused</h2>
+              {mode === 'free' && <p>You’ve served {s.served} {s.served === 1 ? 'guest' : 'guests'}. Stay as long as you like.</p>}
+              {level.pan && <p className="cafe-real">{GAME_COOKING_NOTE}</p>}
+            </>
           )}
           <Button big tone="coral" onClick={() => (setHelp(false), setPaused(false))}>
             {help ? 'Open the café!' : 'Keep playing'}
           </Button>
+          {paused && !help && (
+            <Button tone="plain" onClick={onExit}>
+              {mode === 'free' ? 'Close the café' : 'Leave this day'}
+            </Button>
+          )}
         </Dialog>
       )}
       {finished && stars !== null && (
@@ -384,7 +407,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
             {best && ' New best!'}
           </p>
           <div className="row center">
-            {LEVELS[LEVELS.indexOf(level) + 1] && (
+            {LEVELS[LEVELS.indexOf(level) + 1] && dayOpen(LEVELS.indexOf(level) + 1, { ...(progress.games[GAME]?.levels ?? {}), [level.id]: Math.max(stars, 1) }, progress.unlockedGames) && (
               <Button big tone="coral" iconAfter="next" onClick={() => go(href.play(GAME, LEVELS[LEVELS.indexOf(level) + 1]!.id))}>
                 Next day
               </Button>
@@ -401,6 +424,14 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
     </div>
   );
 }
+
+/** A day opens after the day before it; the Chef’s kitchen also needs Unit 6 finished. */
+function dayOpen(i: number, levels: Record<string, number>, unlocked: readonly string[]): boolean {
+  if (i === 0) return true;
+  if (LEVELS[i]!.id === 'cafe-9' && !unlocked.includes(CHEF_UNLOCK)) return false;
+  return (levels[LEVELS[i - 1]!.id] ?? 0) > 0;
+}
+const playedDays = (levels: Record<string, number>) => LEVELS.filter((l) => (levels[l.id] ?? 0) > 0);
 
 function CafeMap() {
   const progress = useProgress();
@@ -443,13 +474,22 @@ function CafeMap() {
           </button>
         ))}
       </div>
+      <button type="button" className="free-play" disabled={!playedDays(levels).length} onClick={() => go(href.play(GAME, 'free'))} aria-label={playedDays(levels).length ? 'Free play: endless guests, no timer, using every day you have played' : 'Free play: finish day 1 to open it'}>
+        <Picture id="pot" size={54} />
+        <span>
+          <b>Free play</b>
+          <span>{playedDays(levels).length ? 'Endless guests. No timer. Leave whenever you like.' : 'Finish day 1 to open it.'}</span>
+        </span>
+        <Icon id={playedDays(levels).length ? 'next' : 'lock'} size={22} />
+      </button>
       <ol className="days">
         {LEVELS.map((l, i) => {
           const stars = levels[l.id] ?? 0;
-          const open = i === 0 || (levels[LEVELS[i - 1]!.id] ?? 0) > 0;
+          const open = dayOpen(i, levels, progress.unlockedGames);
+          const needsUnit = l.id === 'cafe-9' && !progress.unlockedGames.includes(CHEF_UNLOCK);
           return (
             <li key={l.id}>
-              <button type="button" className={`day ${open ? '' : 'is-locked'} ${stars ? 'is-done' : ''}`} disabled={!open} onClick={() => go(href.play(GAME, `${l.id}~${mode}`))} aria-label={`Day ${l.day}: ${l.name}. ${open ? (stars ? `${stars} stars` : 'Ready') : 'Finish the day before to open it'}`}>
+              <button type="button" className={`day ${open ? '' : 'is-locked'} ${stars ? 'is-done' : ''}`} disabled={!open} onClick={() => go(href.play(GAME, `${l.id}~${mode}`))} aria-label={`Day ${l.day}: ${l.name}. ${open ? (stars ? `${stars} stars` : 'Ready') : needsUnit ? 'Finish Unit 6 on the Adventure to open it' : 'Finish the day before to open it'}`}>
                 <span className="day-num">{open ? l.day : <Icon id="lock" size={20} />}</span>
                 <b>{l.name}</b>
                 <span className="day-foods" aria-hidden="true">
@@ -480,8 +520,12 @@ export function Cafe({ mission }: { mission: string | null }) {
   const level = getLevel(id ?? null);
   const progress = useProgress();
   const levels = progress.games[GAME]?.levels ?? {};
+  if (id === 'free') {
+    const days = playedDays(levels);
+    if (!days.length) return <CafeMap />;
+    return <Shift key={`free-${again ?? ''}`} level={freePlayLevel(days)} mode="free" onExit={() => go(href.play(GAME))} />;
+  }
   if (!level) return <CafeMap />;
-  const i = LEVELS.indexOf(level);
-  if (i > 0 && !(levels[LEVELS[i - 1]!.id] ?? 0)) return <CafeMap />;
+  if (!dayOpen(LEVELS.indexOf(level), levels, progress.unlockedGames)) return <CafeMap />;
   return <Shift key={`${level.id}-${m}-${again ?? ''}`} level={level} mode={m === 'rush' ? 'rush' : 'relaxed'} onExit={() => go(href.play(GAME))} />;
 }

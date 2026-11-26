@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getFood } from '../foods/foods';
-import { AVOIDS, CHOPPABLE, COOKABLE, LEVELS, MUST_COOK, RECIPES, REQUESTS, type Level, type OrderSpec, type Prep } from '../games/cafe/menu';
-import { cafeReducer, COOK_SECONDS, isFinished, judge, PLATE_MAX, startCafe, starsFor, type CafeAction, type CafeState, type Item } from '../games/cafe/model';
+import { AVOIDS, CHOPPABLE, COOKABLE, freePlayLevel, GAME_COOKING_NOTE, LEVELS, MUST_COOK, RECIPES, REQUESTS, type Level, type OrderSpec, type Prep } from '../games/cafe/menu';
+import { cafeReducer, COOK_SECONDS, isFinished, judge, PLATE_MAX, reshuffle, startCafe, starsFor, type CafeAction, type CafeState, type Item } from '../games/cafe/model';
 
 const run = (s: CafeState, ...actions: CafeAction[]) => actions.reduce(cafeReducer, s);
 const tick = (s: CafeState, seconds: number) => {
@@ -80,8 +80,10 @@ describe('judging a plate', () => {
   it('never serves raw chicken, fish, egg or dry pasta', () => {
     for (const f of Object.keys(MUST_COOK)) expect(judge({ guest: 'bo', request: 'protein' }, [item(f)])).toBe(MUST_COOK[f]);
   });
-  it('respects allergies and dislikes', () => {
-    expect(judge({ guest: 'momo', request: 'protein', avoid: 'nuts' }, [item('almonds')])).toMatch(/allergic to nuts/);
+  it('respects what a guest doesn’t want, and never turns allergies into a pick-it-off game', () => {
+    expect(judge({ guest: 'momo', request: 'protein', avoid: 'nuts' }, [item('almonds')])).toMatch(/No almonds for me/);
+    for (const a of Object.values(AVOIDS)) expect(a.reason).not.toMatch(/allerg/i);
+    expect(LEVELS.find((l) => l.orders.some((o) => o.avoid))!.tip).toMatch(/allergies are more serious/);
     expect(judge({ guest: 'momo', request: 'protein', avoid: 'nuts' }, [item('egg', 'cooked')])).toBeNull();
   });
   it('checks open requests with food data', () => {
@@ -158,5 +160,39 @@ describe('playing a day', () => {
       expect(isFinished(s), l.id).toBe(true);
       expect(s.served, l.id).toBe(l.orders.length);
     }
+  });
+});
+
+describe('free play and new foods', () => {
+  it('free play never ends, nobody leaves, and orders keep coming for a long session', () => {
+    let s = startCafe(freePlayLevel(LEVELS.slice(0, 3)), 'free');
+    let served = 0;
+    for (let minute = 0; minute < 30; minute++) {
+      s = tick(s, 60);
+      expect(isFinished(s)).toBe(false);
+      expect(s.left).toBe(0);
+      // Serve whoever is seated with a plate that matches, made directly.
+      s.seats.forEach((g, seat) => {
+        if (!g?.recipe) return;
+        const plate = RECIPES[g.recipe]!.needs.map((n, k) => item(n.food, n.prep ?? 'raw', 9000 + k));
+        s = { ...s, plates: s.plates.map((p, i) => (i === 0 ? plate : p)) };
+        s = cafeReducer(s, { type: 'serve', plate: 0, seat });
+        served++;
+      });
+    }
+    expect(s.served).toBe(served);
+    expect(served).toBeGreaterThan(20);
+    expect(s.seats.some((g) => g !== null) || s.queue.length > 0).toBe(true);
+  });
+  it('the shuffle is repeatable and keeps every order', () => {
+    const list = LEVELS[7]!.orders;
+    expect(reshuffle(list, 5)).toEqual(reshuffle(list, 5));
+    expect([...reshuffle(list, 5)].map((o) => JSON.stringify(o)).sort()).toEqual(list.map((o) => JSON.stringify(o)).sort());
+  });
+  it('potatoes and frozen fries must be cooked; watermelon and cucumber chop', () => {
+    expect(judge({ guest: 'pip', recipe: 'baked-potato' }, [item('potato'), item('broccoli', 'chopped'), item('cheese')])).toMatch(/cook/i);
+    expect(judge({ guest: 'pip', recipe: 'chicken-fries' }, [item('chicken', 'cooked'), item('french-fries'), item('cucumber', 'chopped')])).toMatch(/frozen/i);
+    expect(judge({ guest: 'pip', recipe: 'watermelon-cup' }, [item('watermelon', 'chopped'), item('grapes')])).toBeNull();
+    expect(GAME_COOKING_NOTE).toMatch(/thermometer/);
   });
 });

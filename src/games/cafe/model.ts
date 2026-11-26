@@ -11,9 +11,10 @@ export const CHOPS = 3;
 export const COOK_SECONDS = 4;
 export const PLATES = 3;
 export const PLATE_MAX = 4;
-export const ARRIVE_GAP = { relaxed: 2.5, rush: 1.5 } as const;
+export const ARRIVE_GAP = { relaxed: 2.5, rush: 1.5, free: 3 } as const;
 
-export type Mode = 'relaxed' | 'rush';
+/** `free` is endless and relaxed: orders keep coming, nobody leaves, nothing is scored. */
+export type Mode = 'relaxed' | 'rush' | 'free';
 export interface Item {
   id: number;
   food: string;
@@ -69,7 +70,7 @@ export function startCafe(level: Level, mode: Mode): CafeState {
   return s;
 }
 
-export const isFinished = (s: CafeState) => s.queue.length === 0 && s.seats.every((x) => x === null);
+export const isFinished = (s: CafeState) => s.mode !== 'free' && s.queue.length === 0 && s.seats.every((x) => x === null);
 export const totalGuests = (s: CafeState) => s.level.orders.length;
 
 /** 1 to 3 stars. Relaxed: finishing is the win. Rush: how many guests got their food in time. */
@@ -164,6 +165,8 @@ export function cafeReducer(s: CafeState, a: CafeAction): CafeState {
         });
       }
       let { queue, nextArrival, nextId } = next;
+      // Free play: deal the orders again in a new order, forever. The shuffle is seeded by how many were served, so tests can replay it.
+      if (s.mode === 'free' && !queue.length) queue = reshuffle(s.level.orders, nextId);
       const free = seats.findIndex((g) => g === null);
       if (free >= 0 && queue.length && time >= nextArrival) {
         const [spec, ...rest] = queue;
@@ -227,6 +230,21 @@ export function cafeReducer(s: CafeState, a: CafeAction): CafeState {
       };
     }
   }
+}
+
+/** A repeatable shuffle (no Math.random), so free play can be replayed exactly in tests. */
+export function reshuffle<T>(list: readonly T[], seed: number): T[] {
+  const out = [...list];
+  let x = (seed * 2654435761) >>> 0 || 1;
+  for (let i = out.length - 1; i > 0; i--) {
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    x >>>= 0;
+    const j = x % (i + 1);
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
 }
 
 export const guestName = (id: BuddyId) => ({ pip: 'Pip', momo: 'Momo', tiko: 'Tiko', sunny: 'Sunny', bo: 'Bo' })[id];
