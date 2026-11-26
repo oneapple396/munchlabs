@@ -1629,6 +1629,7 @@
 
 /* ------------------------------------------------------------ Data chart */
 .chart {
+  --chart-h: 220px;
   width: min(860px, 100%);
   margin: 0;
   display: grid;
@@ -1640,14 +1641,24 @@
   gap: 6px;
 }
 .chart-axis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 220px;
-  text-align: right;
+  position: relative;
+  height: var(--chart-h);
   font: 600 0.82rem/1 var(--display);
   color: var(--ink-soft);
-  transform: translateY(-0.4em);
+}
+.chart-axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  white-space: nowrap;
+}
+.chart-gridlayer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--chart-h);
+  pointer-events: none;
 }
 .chart-bars {
   position: relative;
@@ -1655,7 +1666,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
-  align-items: end;
+  align-items: start;
 }
 .chart-grid {
   position: absolute;
@@ -1665,12 +1676,14 @@
   border-top: 1.5px dashed #dbe4f3;
   pointer-events: none;
 }
-.chart-grid:first-child {
+.chart-grid.is-zero {
   border-top: 2px solid #9fb2d3;
 }
 .chart-col {
   position: relative;
   display: grid;
+  grid-template-rows: var(--chart-h) auto;
+  align-content: start;
   justify-items: center;
   gap: 4px;
   padding-bottom: 4px;
@@ -1685,7 +1698,7 @@
 .chart-bar-wrap {
   position: relative;
   width: 100%;
-  height: 220px;
+  height: var(--chart-h);
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -1950,9 +1963,8 @@
   .chart-plot {
     grid-template-columns: 34px 1fr;
   }
-  .chart-axis,
-  .chart-bar-wrap {
-    height: 170px;
+  .chart {
+    --chart-h: 170px;
   }
   .chart-bars {
     gap: 2px;

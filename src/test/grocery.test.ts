@@ -43,6 +43,11 @@ describe('Grocery Quest store', () => {
       expect(missionDone(m, [])).toBe(false);
     }
   });
+  it('counts different foods, not copies', () => {
+    const fiber = GROCERY_MISSIONS.find((m) => m.id === 'gq-fiber')!;
+    expect(missionDone(fiber, ['popcorn', 'popcorn', 'popcorn'])).toBe(false);
+    expect(missionDone(fiber, ['popcorn', 'lentils', 'apple'])).toBe(true);
+  });
   it('label missions follow the numbers', () => {
     const lunch = GROCERY_MISSIONS.find((m) => m.id === 'gq-lunchbox')!;
     expect(missionDone(lunch, ['water', 'apple'])).toBe(true);

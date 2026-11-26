@@ -203,3 +203,12 @@
     transform: scale(1);
   }
 }
+
+/* Dialogs sit on white: never inherit the dark game screen's white text. */
+.blaster .dialog {
+  color: var(--ink);
+}
+.blaster .dialog .icon-btn {
+  background: #eef2f9;
+  color: var(--ink);
+}

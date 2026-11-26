@@ -116,7 +116,8 @@ export interface GroceryMission {
   check: (cart: readonly string[]) => Check[];
 }
 
-const count = (cart: readonly string[], f: (id: string) => boolean) => cart.filter(f).length;
+/** Different foods only: three bags of popcorn are still one food. */
+const count = (cart: readonly string[], f: (id: string) => boolean) => [...new Set(cart)].filter(f).length;
 const need = (n: number, have: number, what: string): Check => ({ ok: have >= n, text: have >= n ? `${what}: done (${have})` : `${what}: ${have} of ${n}` });
 const inGroup = (g: FoodGroup) => (id: string) => getFood(id).groups.includes(g);
 const deptHas = (d: DeptId) => (id: string) => DEPARTMENTS.find((x) => x.id === d)!.foods.includes(id);

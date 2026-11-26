@@ -74,20 +74,20 @@ export function Chart({ screen, ctl }: Props<'chart'>) {
       <figure className="chart" aria-label={`${word} ${screen.basis === '100g' ? 'per 100 grams' : 'per serving'}`}>
         <div className="chart-plot">
           <div className="chart-axis" aria-hidden="true">
-            {ticks
-              .slice()
-              .reverse()
-              .map((t) => (
-                <span key={t}>
-                  {fmt(t)}
-                  {unit === '%' ? '%' : ''}
-                </span>
-              ))}
+            {ticks.map((t) => (
+              <span key={t} style={{ bottom: `${(t / top) * 100}%` }}>
+                {fmt(t)}
+                {unit === '%' ? '%' : ''}
+              </span>
+            ))}
           </div>
           <div className="chart-bars">
-            {ticks.map((t) => (
-              <i key={t} className="chart-grid" style={{ bottom: `${(t / top) * 100}%` }} aria-hidden="true" />
-            ))}
+            {/* Gridlines share the bars' exact height, so every line sits where its number says. */}
+            <span className="chart-gridlayer" aria-hidden="true">
+              {ticks.map((t) => (
+                <i key={t} className={`chart-grid ${t === 0 ? 'is-zero' : ''}`} style={{ bottom: `${(t / top) * 100}%` }} />
+              ))}
+            </span>
             {screen.foods.map((f, i) => {
               const v = values[i]!;
               const tag = screen.tags?.[f];

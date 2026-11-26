@@ -350,9 +350,9 @@ function Round({ mission, mode, onExit }: { mission: Mission; mode: BlasterMode;
       )}
 
       {done && (
-        <Dialog title="Mission complete" onClose={onExit} className="blaster-done">
+        <Dialog title={done.hearts === 0 ? "Round over" : "Mission complete"} onClose={onExit} className="blaster-done">
           <Burst show />
-          <h2>{mode === 'endless' ? `Score: ${done.score}` : 'Mission complete!'}</h2>
+          <h2>{mode === 'endless' ? `Score: ${done.score}` : done.hearts === 0 ? 'Nice try!' : 'Mission complete!'}</h2>
           {mode !== 'endless' && (
             <p className="stars" aria-label={`${stars} of 3 stars`}>
               {[1, 2, 3].map((n) => (

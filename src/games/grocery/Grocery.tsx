@@ -550,7 +550,7 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
       const box = wrap.current;
       if (!c || !box) return;
       const cssW = box.clientWidth;
-      const cssH = Math.max(280, Math.min(window.innerHeight - box.getBoundingClientRect().top - 10, cssW * 1.1));
+      const cssH = Math.max(280, window.innerHeight - box.getBoundingClientRect().top - 6);
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       c.style.width = `${cssW}px`;
       c.style.height = `${cssH}px`;
@@ -630,7 +630,8 @@ function Trip({ mission, onExit }: { mission: GroceryMission | null; onExit: () 
     }
     world.current = goTo(world.current, target ? slotPoint(target)[0] : x, target ? (tr + 1) * T + T / 2 : y);
     if (target && solid(tc, tr + 1)) world.current = goTo(world.current, slotPoint(target)[0], (tr - 1) * T + T / 2);
-    pending.current = target ? 'inspect' : tileAt(tc, tr) === 'R' ? 'checkout' : null;
+    const nearRegister = REGISTERS.some(([c, r]) => Math.hypot(c * T + T / 2 - x, r * T + T / 2 - y) < T * 1.3);
+    pending.current = target ? 'inspect' : nearRegister ? 'checkout' : null;
     play('tap');
   };
 
