@@ -1,0 +1,60 @@
+# Milestone 2C: plan, requirements and resume notes
+
+Branch `milestone-2c`. Rollback: tag `2b-beta-checkpoint` (= live beta `f356238`). Do not merge to main or deploy without the Project Director's approval. If work stops, update the Status section below before stopping.
+
+## Priorities (in order)
+1. Exceptional educational content.
+2. Genuinely enjoyable arcade games.
+3. Everything else supports these two: the AI, XP, sound, narration and visuals.
+
+## Requirements checklist
+- [ ] **Lesson audit.** Audit every lesson and screen; record findings in `docs/LESSON-AUDIT.md`. Remove, merge or redesign weak content. Lesson counts can change. Keep the 6 units.
+- [ ] **Depth.** Major topics cover:
+  - what it is and where it comes from
+  - how the body processes and uses it, and why it's needed
+  - what happens with consistently too little, explained without fear
+  - food comparisons, links to other concepts, and everyday use
+  - Topics: protein (amino acids, chains, digestion, the body's own proteins, enzymes, immunity), carbs, fats, fiber, water, vitamins, minerals, digestion, energy, labels.
+- [ ] **Science.**
+  - Verified sources, documented.
+  - Serving vs per 100 g kept distinct.
+  - Adult Daily Values never shown as a child's personal target.
+  - No restriction, calories or morality; respect culture, preferences and allergies.
+- [ ] **Questions.**
+  - Remove immediate-recall questions.
+  - Use prediction, comparison, reasoning, transfer to new examples, diagram reading, misconceptions, realistic decisions, cross-lesson links and delayed retrieval.
+  - Distractors must be plausible; scaffolding stays.
+- [ ] **Interactions.** Each one teaches what text alone can't: clear objective, visible consequences, accurate labels. Remove decorative clicking.
+- [ ] **AI Misconception Engine.**
+  - Concept and misconception taxonomy.
+  - Probabilistic learner model (BKT-style), documented.
+  - Never infer a misconception from one wrong answer; diagnostic follow-ups; targeted optional practice with a different explanation; reassess with new examples.
+  - Local only.
+  - Evaluation: synthetic sequences (development set separate from evaluation set) compared with a non-adaptive baseline. Human evaluation plan.
+- [ ] **Two identities.** Adventure is calm and curious; Arcade is energetic. Same brand.
+- [ ] **Launch screens.** Each game gets: big artwork, title, a one-line goal, large visual difficulty choices (Easy, Normal, Hard), and a big Play button. Missions and settings move out of the main flow.
+- [ ] **All 3 games unlocked from the start.** Progression adds content and never blocks the core games.
+- [ ] **VPM tests for every game.** Five-second, thirty-second, replay, educational integration and progression tests.
+- [ ] **Restaurant Rush overhaul.** A physical kitchen:
+  - stations, plus dragging, chopping, stirring, flipping and pouring
+  - visible cooking, appealing dishes, customer preferences, several valid combinations
+  - simultaneous orders at harder levels, and a real relaxed mode
+  - food-safety note kept
+- [ ] **Snack Blaster overhaul.** Formations, impact effects, aiming, combos, interesting power-ups, changing objectives, challenge waves, distinct difficulties, endless mode, a better first 30 seconds, and touch, keyboard and accessibility support.
+- [ ] **Grocery Quest refinement.** No regressions. Add customer requests, flexible missions with many solutions, discoveries, environment interactions, better feedback and first-time guidance.
+- [ ] **Sound.** Replace the harsh sounds with a cohesive, pleasant library, with separate sound and narration controls. Listen to them for real.
+- [ ] **Narration.** Evaluate Kokoro, Piper and local voices; prefer pregenerated, licensed, compressed audio loaded on demand, with a fallback. Report honestly.
+- [ ] **XP and permanent levels.** No streaks, dailies or new achievements. Document the XP curve; keep XP separate from understanding.
+- [ ] **One concise completion screen.** Completion, XP, level progress and sticker together, with one button. Arcade results follow the same rule.
+- [ ] **Technical.**
+  - Save migration (v3) and old restore codes still work.
+  - No accounts, tracking or paid services; lazy-load assets.
+  - Responsive, accessible, reduced motion.
+- [ ] **QA.**
+  - Play every game for real.
+  - Screenshots, performance, console and network checks.
+  - A playtest plan for Michael.
+- [ ] **Report.** Covers all the sections listed in the 2C brief, section 20.
+
+## Status
+- Phase 0: branch and checkpoint created.
