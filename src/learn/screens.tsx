@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { USDA } from '../foods/usda.generated';
-import { BodyMap, Digestion, GlucoseFlow, PlateGroups, ProteinBuild } from './diagrams';
+import { BodyMap, Digestion, GlucoseFlow, ProteinBuild } from './diagrams';
+import { PlateGroups } from './plateDiagram';
 import { play } from '../audio/sound';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
@@ -436,7 +437,7 @@ function Bar({ food, value, max, unit, win }: { food: string; value: number; max
   const shown = value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
   return (
     <div className={`bar ${win ? 'is-win' : ''}`}>
-      <span className="bar-fill" style={{ ['--h' as string]: `${max ? Math.max(3, (value / max) * 100) : 3}%` }} />
+      <span className="bar-fill" style={{ ['--h' as string]: `${max ? (value / max) * 100 : 0}%` }} />
       <span className="bar-label">
         {shown} {unit}
       </span>

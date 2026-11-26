@@ -101,13 +101,13 @@ export const UNIT_1: Unit = {
       objective: 'Recognize the five food groups, that some foods fit more than one, and that meals over a day can mix groups.',
       takeaway: 'There are five food groups, and each one brings different nutrients.',
       learned: ['The five groups: fruits, vegetables, grains, protein foods, and dairy or soy.', 'Beans can count as a vegetable or a protein food.', 'Not every meal needs every group.'],
-      sources: ['groups'],
+      sources: ['groups', 'healthyPlate'],
       screens: [
         {
           kind: 'plate-groups',
           title: 'Meet the five food groups',
           prompt: 'Foods that are alike are put in groups. Tap each part of the plate, and the cup.',
-          note: 'This plate is a guide to eating lots of kinds of food. Not every meal has to look like it.',
+          note: 'Shares come from Harvard’s Kid’s Healthy Eating Plate, a guide for building meals. It is not a rule that every meal must match.',
           groups: {
             fruit: { foods: ['apple', 'mango', 'strawberries', 'kiwi'], text: 'Sweet and juicy. They grow from flowers on plants and trees.' },
             vegetable: { foods: ['carrot', 'broccoli', 'tomato', 'yellow-pepper'], text: 'Roots, leaves, stems and more. Lots of colors and crunches.' },

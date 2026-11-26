@@ -3,8 +3,7 @@ import { play } from '../audio/sound';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
 import { Picture } from '../art/propArt';
-import { getFood, GROUP_INFO } from '../foods/foods';
-import type { FoodGroup } from '../foods/types';
+import { getFood } from '../foods/foods';
 import { prefersReducedMotion } from '../ui/ui';
 import type { Controller } from './screens';
 import type { Screen } from './types';
@@ -44,143 +43,6 @@ function Callout({ id, children, tone }: { id: string | number; children: ReactN
   return (
     <div className="callout" key={id} style={tone ? { ['--tone' as string]: tone } : undefined} aria-live="polite">
       {children}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ The food group plate */
-
-const polar = (cx: number, cy: number, r: number, deg: number) => [cx + r * Math.cos(((deg - 90) * Math.PI) / 180), cy + r * Math.sin(((deg - 90) * Math.PI) / 180)] as const;
-function wedge(cx: number, cy: number, r: number, a0: number, a1: number) {
-  const [x0, y0] = polar(cx, cy, r, a0);
-  const [x1, y1] = polar(cx, cy, r, a1);
-  return `M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}Z`;
-}
-
-const PLATE: { group: Exclude<FoodGroup, 'dairy'>; from: number; to: number }[] = [
-  { group: 'grain', from: 0, to: 95 },
-  { group: 'protein', from: 95, to: 180 },
-  { group: 'vegetable', from: 180, to: 285 },
-  { group: 'fruit', from: 285, to: 360 },
-];
-
-export function PlateGroups({ screen, ctl }: Props<'plate-groups'>) {
-  const [on, setOn] = useState<FoodGroup | null>(null);
-  const [seen, setSeen] = useState<FoodGroup[]>([]);
-  const all = seen.length === 5;
-  useEffect(() => {
-    ctl.setAction({ label: all ? 'Continue' : `Tap ${5 - seen.length} more`, enabled: all, run: () => ctl.next() });
-  }, [ctl, all, seen.length]);
-  const pick = (g: FoodGroup) => {
-    play('pop');
-    setOn(g);
-    setSeen((x) => (x.includes(g) ? x : [...x, g]));
-    const info = screen.groups[g];
-    ctl.say(`${GROUP_INFO[g].name}. ${info.text}`);
-  };
-  const cx = 160;
-  const cy = 170;
-  const info = on ? screen.groups[on] : null;
-  return (
-    <div className="screen diagram-screen">
-      <Head title={screen.title} sub={screen.prompt} />
-      <div className="plate-diagram">
-        <svg viewBox="0 0 400 340" className="plate-svg" role="group" aria-label="Food group plate">
-          <ellipse cx={cx + 6} cy={cy + 10} rx={150} ry={146} fill="#1F2A55" opacity={0.1} />
-          <circle cx={cx} cy={cy} r={150} fill="#fff" />
-          <circle cx={cx} cy={cy} r={150} fill="none" stroke="#DCE6F5" strokeWidth={6} />
-          <circle cx={cx} cy={cy} r={136} fill="#F4F8FF" />
-          {PLATE.map((s) => {
-            const mid = (s.from + s.to) / 2;
-            const [dx, dy] = polar(0, 0, on === s.group ? 14 : 0, mid);
-            const [lx, ly] = polar(cx, cy, on === s.group ? 48 : 74, mid);
-            const active = on === s.group;
-            const g = GROUP_INFO[s.group];
-            return (
-              <g
-                key={s.group}
-                className={`plate-part ${active ? 'is-on' : ''} ${on && !active ? 'is-dim' : ''} ${seen.includes(s.group) ? 'is-seen' : ''}`}
-                style={{ transform: `translate(${dx}px, ${dy}px)`, transformOrigin: `${cx}px ${cy}px` }}
-                role="button"
-                tabIndex={0}
-                aria-pressed={active}
-                aria-label={g.name}
-                onClick={() => pick(s.group)}
-                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(s.group))}
-              >
-                <path d={wedge(cx, cy, 128, s.from + 1.5, s.to - 1.5)} fill={g.color} />
-                <path d={wedge(cx, cy, 128, s.from + 1.5, s.to - 1.5)} fill="#fff" opacity={active ? 0 : 0.18} />
-                <text x={lx} y={ly + 5} textAnchor="middle" className="plate-label">
-                  {g.name.replace(' foods', '')}
-                </text>
-                {active &&
-                  screen.groups[s.group].foods.slice(0, 3).map((f, i) => {
-                    const [fx, fy] = polar(cx, cy, 104, s.from + ((s.to - s.from) * (i + 1)) / 4);
-                    return (
-                      <g key={f} className="plate-food" style={{ animationDelay: `${i * 90}ms` }} transform={`translate(${fx - 20} ${fy - 20})`}>
-                        <FoodArt id={f} size={40} shadow={false} />
-                      </g>
-                    );
-                  })}
-              </g>
-            );
-          })}
-          {(() => {
-            const active = on === 'dairy';
-            const g = GROUP_INFO.dairy;
-            return (
-              <g
-                className={`plate-part cup ${active ? 'is-on' : ''} ${on && !active ? 'is-dim' : ''}`}
-                role="button"
-                tabIndex={0}
-                aria-pressed={active}
-                aria-label={g.name}
-                onClick={() => pick('dairy')}
-                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick('dairy'))}
-                style={{ transform: active ? 'translateY(-8px)' : undefined }}
-              >
-                <ellipse cx={346} cy={112} rx={40} ry={10} fill="#1F2A55" opacity={0.1} />
-                <path d="M312 30h68l-7 78a6 6 0 0 1-6 5h-42a6 6 0 0 1-6-5Z" fill="#fff" stroke="#DCE6F5" strokeWidth={4} />
-                <path d="M315.500 50h61l-5.400 56a5 5 0 0 1-5 4H325.900a5 5 0 0 1-5-4Z" fill={g.color} />
-                <text x={346} y={84} textAnchor="middle" className="plate-label small">
-                  Dairy
-                </text>
-                <text x={346} y={98} textAnchor="middle" className="plate-label small">
-                  and soy
-                </text>
-              </g>
-            );
-          })()}
-        </svg>
-        <div className="plate-side">
-          {info && on ? (
-            <Callout id={on} tone={GROUP_INFO[on].color}>
-              <b className="callout-title">{GROUP_INFO[on].name}</b>
-              <span className="callout-foods">
-                {info.foods.map((f) => (
-                  <span key={f} className="callout-food">
-                    <FoodArt id={f} size={52} />
-                    <small>{getFood(f).name}</small>
-                  </span>
-                ))}
-              </span>
-              <span>{info.text}</span>
-            </Callout>
-          ) : (
-            <div className="callout is-empty">
-              <Icon id="star" size={22} /> Tap a part of the plate, or the cup.
-            </div>
-          )}
-          <p className="plate-note">
-            <Icon id="info" size={18} /> {screen.note}
-          </p>
-          <span className="seen-dots" aria-label={`${seen.length} of 5 groups explored`}>
-            {(['fruit', 'vegetable', 'grain', 'protein', 'dairy'] as FoodGroup[]).map((g) => (
-              <i key={g} className={seen.includes(g) ? 'is-on' : ''} style={{ ['--c' as string]: GROUP_INFO[g].color }} />
-            ))}
-          </span>
-        </div>
-      </div>
     </div>
   );
 }
@@ -331,6 +193,14 @@ export function Digestion({ screen, ctl }: Props<'digestion'>) {
               <path d="M76 160c10-8 34-8 48 0 8 6 0 14-12 12-14-2-30-2-38 4-8 6 2 14 14 12 14-2 28-2 36 4" fill="none" stroke="#F2B0A0" strokeWidth={9} strokeLinecap="round" className={`organ ${stop?.place === 'intestine' ? 'is-on' : ''}`} />
               <path d="M64 120c-6 30-6 54 4 74M136 120c6 30 6 54-4 74" stroke="#E5484D" strokeWidth={3} fill="none" strokeDasharray="5 6" className={`vessel ${stop?.place === 'blood' ? 'is-on' : ''}`} />
               <path d="M92 62q8 6 16 0" stroke={stop?.place === 'mouth' ? '#E5484D' : 'transparent'} strokeWidth={5} strokeLinecap="round" fill="none" />
+              <g className="organ-labels" aria-hidden="true">
+                <path d="M112 64H150M104 96H150M140 134H158M126 174H158M138 190H158" stroke="#9FB2D3" strokeWidth={1.5} />
+                <text x={152} y={67}>mouth</text>
+                <text x={152} y={99}>food tube</text>
+                <text x={160} y={137}>stomach</text>
+                <text x={160} y={177}>small intestine</text>
+                <text x={160} y={193}>blood vessel</text>
+              </g>
             </g>
           </Figure>
           {stop?.place === 'blood' ? (

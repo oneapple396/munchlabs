@@ -1604,3 +1604,25 @@
 .runner {
   overflow-x: clip;
 }
+.plate-share {
+  font: 600 13px var(--display);
+  fill: var(--ink);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.plate-bracket {
+  font: 600 14px var(--display);
+  fill: var(--ink);
+}
+.plate-bracket.small {
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--ink-soft);
+}
+.organ-labels text {
+  font: 600 9px var(--display);
+  fill: var(--ink-soft);
+}
+.bar {
+  background: repeating-linear-gradient(0deg, #eef2fa 0 24px, #e2e8f3 24px 25px);
+}
