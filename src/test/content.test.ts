@@ -148,7 +148,7 @@ describe('lesson structure, all units', () => {
     expect(Object.values(lessonStates(u, new Set()))).toEqual(['next', 'locked', 'locked', 'locked', 'locked', 'locked', 'locked', 'locked']);
     expect(lessonStates(u, new Set(['fuel-why-eat']))['fuel-groups']).toBe('next');
     expect(unlocksAfter('fuel-challenge')).toEqual(['build-a-plate']);
-    expect(GAMES.map((g) => g.after)).toEqual(['fuel-challenge', 'move-challenge']);
+    expect(GAMES.map((g) => g.after)).toEqual(['fuel-challenge', 'move-challenge', 'color-challenge']);
     expect(findLesson('nope')).toBeNull();
   });
 });
