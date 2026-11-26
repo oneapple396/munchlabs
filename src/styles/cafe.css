@@ -822,3 +822,18 @@
   font-size: 0.92rem;
   font-weight: 700;
 }
+
+/* Very narrow phones (320 to 360 px): three pantry columns that can shrink. */
+@media (max-width: 360px) {
+  .pantry {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .crate {
+    min-width: 0;
+  }
+  .crate-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+}

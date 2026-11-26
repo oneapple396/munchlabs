@@ -18,7 +18,7 @@ const LAST_REWARD = LAST_UNIT.rewards[LAST_UNIT.rewards.length - 1]!.id;
 const ROW = 172;
 const MAX_WIDTH = 340;
 /** The path narrows on small screens so no lesson is ever cut off. */
-const pathWidth = () => Math.max(260, Math.min(MAX_WIDTH, (typeof window === 'undefined' ? MAX_WIDTH : window.innerWidth) - 28));
+const pathWidth = () => Math.max(260, Math.min(MAX_WIDTH, (typeof window === 'undefined' ? MAX_WIDTH : window.innerWidth) - 32));
 
 type Stop = { type: 'lesson'; lesson: Lesson; number: number } | { type: 'reward'; reward: RewardStop };
 

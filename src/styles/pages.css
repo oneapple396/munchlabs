@@ -496,7 +496,7 @@
   height: 190px;
 }
 
-@media (max-width: 370px) {
+@media (max-width: 430px) {
   .tab {
     padding: 0 10px;
     gap: 5px;
@@ -504,5 +504,19 @@
   }
   .tab svg {
     width: 20px;
+  }
+}
+
+/* Very narrow phones: the top bar keeps its tabs readable without pushing the page wider. */
+@media (max-width: 360px) {
+  .shell-top {
+    gap: 6px;
+    padding: 8px;
+  }
+  .tab {
+    padding: 0 12px;
+  }
+  .tab svg {
+    display: none;
   }
 }

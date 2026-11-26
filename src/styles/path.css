@@ -562,3 +562,35 @@
 .reward-finale {
   font: 600 1.25rem/1.25 var(--display);
 }
+
+/* Path flags near the right edge must never make the page scroll sideways on phones. clip (not hidden) keeps the sticky unit bar working. */
+.adventure {
+  overflow-x: clip;
+}
+
+@media (max-width: 360px) {
+  .adventure-top {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hello {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  /* Above the chest instead of beside it, so it never pokes past a narrow screen. */
+  .reward .stop-flag {
+    left: 50%;
+    top: auto;
+    bottom: calc(100% - 2px);
+    margin: 0 0 0 -30px;
+  }
+  .reward .stop-flag::after {
+    left: 50%;
+    top: 100%;
+    transform: translateX(-50%);
+    border: 8px solid transparent;
+    border-top-color: var(--ink);
+  }
+}
