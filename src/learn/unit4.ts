@@ -40,6 +40,8 @@ export const UNIT_4: Unit = {
           kind: 'sort',
           title: 'Where does the sugar come from?',
           prompt: 'Sort each drink.',
+          concept: 'sugars',
+          tests: ['natural-same-as-added'],
           bins: [
             { id: 'natural', label: 'Only natural sugar', art: 'tree' },
             { id: 'added', label: 'Has added sugar', art: 'pot' },
@@ -68,10 +70,14 @@ export const UNIT_4: Unit = {
         { kind: 'compare', title: 'Which has more sodium?', prompt: 'A slice of pizza or a slice of bread?', foods: ['pizza', 'bread'], nutrient: 'sodium', why: 'The cheese pizza slice has 639.9 milligrams; the bread has 145.6. Fast foods often have lots of added sodium.' },
         {
           kind: 'choose',
-          title: 'Does your body need any sodium?',
+          title: 'Momo read that lots of snacks have added salt.',
+          speaker: 'momo',
+          claim: '“So the body doesn’t need any sodium at all!”',
+          prompt: 'Is that right?',
+          concept: 'sodium',
           choices: [
-            { label: 'Yes, some', art: 'muscle', correct: true, why: 'Right. Muscles and nerves need some sodium to work.' },
-            { label: 'None at all', art: 'lock', correct: false, why: 'Your body does need some sodium. Many foods already have plenty.' },
+            { label: 'The body needs some sodium', art: 'muscle', correct: true, why: 'Right. Muscles and nerves need some sodium to work. Many prepared foods just have a lot added.' },
+            { label: 'Yes, none at all', art: 'lock', correct: false, why: 'Your body does need some sodium for muscles and nerves.', mis: 'sodium-none-needed' },
           ],
         },
       ],
@@ -97,13 +103,16 @@ export const UNIT_4: Unit = {
         { kind: 'chart', title: 'Total fat per serving', prompt: 'Which has more fat: almonds or cheese?', nutrient: 'fat', basis: 'serving', foods: ['cheese', 'almonds'], guess: 'Tap your guess.', why: 'One ounce of almonds has 14.9 grams of fat. One ounce of cheese has 9.4.' },
         {
           kind: 'choose',
-          title: 'Which fats do experts say to choose more often?',
+          predict: true,
+          title: 'Almonds have more fat than cheese. Which has more saturated fat?',
+          concept: 'fat-kinds',
           choices: [
-            { label: 'Fats from plants', art: 'avocado', correct: true, why: 'Yes. Plant oils have mostly unsaturated fat.' },
-            { label: 'Butter', art: 'cheese', correct: false, why: 'Butter has lots of saturated fat. Experts say to choose plant fats more often.' },
+            { label: 'Almonds, because more fat', art: 'almonds', correct: false, why: 'That seems logical.', mis: 'more-fat-more-saturated' },
+            { label: 'Cheese', art: 'cheese', correct: true, why: 'Yes!' },
           ],
+          reveal: 'The kind of fat matters. Let’s check the numbers.',
         },
-        { kind: 'compare', title: 'Now: which has more saturated fat?', prompt: 'Cheese or almonds?', foods: ['cheese', 'almonds'], nutrient: 'saturatedFat', why: 'Surprise! Cheese has 5.4 grams of saturated fat; the almonds have 1.2. More fat does not mean more saturated fat.' },
+        { kind: 'compare', concept: 'fat-kinds', tests: ['more-fat-more-saturated'], title: 'Now: which has more saturated fat?', prompt: 'Cheese or almonds?', foods: ['cheese', 'almonds'], nutrient: 'saturatedFat', why: 'Surprise! Cheese has 5.4 grams of saturated fat; the almonds have 1.2. More fat does not mean more saturated fat.' },
       ],
     },
     {
@@ -121,6 +130,8 @@ export const UNIT_4: Unit = {
         {
           kind: 'choose',
           title: 'Why do chips have so much more fat?',
+          concept: 'processing',
+          tests: ['processing-same'],
           choices: [
             { label: 'They’re fried in oil', art: 'potato-chips', correct: true, why: 'Yes! Frying soaks oil into the slices.' },
             { label: 'Potatoes are full of fat', art: 'potato', correct: false, why: 'A baked potato has almost no fat. The oil comes from frying.' },
@@ -138,14 +149,18 @@ export const UNIT_4: Unit = {
       sources: ['juice', 'usda'],
       screens: [
         { kind: 'learn', title: 'Fruit and juice', body: 'Juice is the liquid squeezed out of fruit. A whole fruit is the whole thing, and it brings fiber.', art: 'orange+orange-juice' },
-        { kind: 'compare', title: 'Which has more fiber?', prompt: 'An orange or a cup of orange juice?', foods: ['orange', 'orange-juice'], nutrient: 'fiber', why: 'The whole orange has 3.1 grams of fiber. The cup of juice has 0.5.' },
+        { kind: 'compare', concept: 'fair-compare', tests: ['juice-same-as-fruit'], title: 'Which has more fiber?', prompt: 'An orange or a cup of orange juice?', foods: ['orange', 'orange-juice'], nutrient: 'fiber', why: 'The whole orange has 3.1 grams of fiber. The cup of juice has 0.5.' },
         { kind: 'chart', title: 'Sugar in each serving', prompt: 'Which has more sugar?', nutrient: 'totalSugars', basis: 'serving', foods: ['orange', 'orange-juice'], guess: 'Tap your guess.', why: 'A cup of orange juice has 20.8 grams of sugar..' },
         {
           kind: 'choose',
-          title: 'Which do experts favor more often?',
+          title: 'Sunny is packing a snack.',
+          speaker: 'sunny',
+          claim: '“A cup of orange juice is the same as eating an orange.”',
+          prompt: 'What do the numbers say?',
+          concept: 'fair-compare',
           choices: [
-            { label: 'Whole fruit', art: 'orange+apple', correct: true, why: 'Yes. Whole fruit brings fiber and other nutrients.' },
-            { label: 'Fruit juice', art: 'orange-juice', correct: false, why: 'Juice is fine sometimes, but experts favor whole fruit.' },
+            { label: 'The orange has about 6 times the fiber', art: 'orange', correct: true, why: 'Right: 3.1 grams versus 0.5. Juice is fine sometimes, but whole fruit keeps its fiber.' },
+            { label: 'They’re the same', art: 'orange-juice', correct: false, why: 'Juice leaves most of the fiber behind.', mis: 'juice-same-as-fruit' },
           ],
         },
       ],
@@ -161,7 +176,7 @@ export const UNIT_4: Unit = {
       screens: [
         { kind: 'learn', title: 'Two fair ways to compare', body: 'You can compare the same weight of each food, like 100 grams. Or you can compare the servings people really eat. Let’s try both.', art: 'yogurt+fruit-yogurt' },
         { kind: 'chart', title: 'Sugar in 100 grams', prompt: 'Plain yogurt or fruit yogurt?', nutrient: 'totalSugars', basis: '100g', foods: ['yogurt', 'fruit-yogurt'], guess: 'Tap your guess.', why: 'Fruit yogurt has 18.6 grams in 100 grams. Plain yogurt has 4.7.' },
-        { kind: 'compare', title: 'Now compare the servings', prompt: 'A 4 oz cup of fruit yogurt or ¾ cup of plain yogurt?', foods: ['fruit-yogurt', 'yogurt'], nutrient: 'totalSugars', why: 'Even though the cup is smaller, the fruit yogurt has 21.1 grams of sugar. The bigger bowl of plain yogurt has 8.6.' },
+        { kind: 'compare', concept: 'fair-compare', tests: ['smaller-serving-less'], title: 'Now compare the servings', prompt: 'A 4 oz cup of fruit yogurt or ¾ cup of plain yogurt?', foods: ['fruit-yogurt', 'yogurt'], nutrient: 'totalSugars', why: 'Even though the cup is smaller, the fruit yogurt has 21.1 grams of sugar. The bigger bowl of plain yogurt has 8.6.' },
         { kind: 'chart', title: 'Calcium per serving', prompt: 'Do both bring calcium?', nutrient: 'calcium', basis: 'serving', foods: ['yogurt', 'fruit-yogurt'], why: 'Yes. Plain yogurt: 222.3 milligrams. Fruit yogurt: 155.9 milligrams. Both help bones.' },
       ],
     },

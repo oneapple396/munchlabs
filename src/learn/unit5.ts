@@ -123,10 +123,14 @@ export const UNIT_5: Unit = {
         },
         {
           kind: 'choose',
-          title: 'How can a grown-up tell chicken is cooked safely?',
+          title: 'Dad’s chicken looks white all the way through.',
+          speaker: 'bo',
+          claim: '“It’s white inside, so it’s definitely cooked safely.”',
+          prompt: 'What does a careful cook do?',
+          concept: 'food-safety',
           choices: [
-            { label: 'A food thermometer', art: 'thermometer', correct: true, why: 'Yes. Experts say a thermometer is the only way to tell. Chicken must reach 165°F.' },
-            { label: 'By its color', art: 'chicken', correct: false, why: 'Color and texture can’t tell you. A thermometer can.' },
+            { label: 'Check it with a food thermometer', art: 'thermometer', correct: true, why: 'Yes. Experts say a thermometer is the only way to tell. Chicken must reach 165°F.' },
+            { label: 'Trust the color', art: 'chicken', correct: false, why: 'Color and texture can’t tell you. A thermometer can.', mis: 'color-means-cooked' },
           ],
         },
       ],
@@ -297,9 +301,10 @@ export const UNIT_5: Unit = {
         {
           kind: 'choose',
           title: 'Which tells you chicken is cooked safely?',
+          concept: 'food-safety',
           choices: [
             { label: 'A food thermometer', art: 'thermometer', correct: true, why: 'Right! 165°F for chicken.' },
-            { label: 'A timer going off', art: 'clock', correct: false, why: 'A timer helps you remember, but only a thermometer checks the inside.' },
+            { label: 'A timer going off', art: 'clock', correct: false, why: 'A timer helps you remember, but only a thermometer checks the inside.', mis: 'color-means-cooked' },
           ],
         },
       ],

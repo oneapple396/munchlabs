@@ -49,6 +49,9 @@ function solve(s: Screen) {
     case 'learn':
     case 'jobs':
       return go();
+    case 'steps':
+      for (let i = 0; i < s.steps.length; i++) go();
+      return;
     case 'reveal':
       s.cards.forEach((c) => click(new RegExp(`^${c.label}, tap`)));
       return go();

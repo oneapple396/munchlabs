@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
+import { Buddy } from '../art/Buddy';
+import { Steps } from './steps';
+import type { MisconceptionId } from './concepts';
 import { USDA } from '../foods/usda.generated';
 import { BodyMap, Digestion, GlucoseFlow, ProteinBuild } from './diagrams';
 import { PlateGroups } from './plateDiagram';
@@ -30,6 +33,12 @@ export interface Controller {
   say(text: string): void;
   /** The screen is finished and needs no feedback: go on. */
   next(): void;
+  /** Before feedback: which misconception the chosen wrong answer was written for, if any. */
+  pick(mis?: MisconceptionId): void;
+  /** After a prediction: no right or wrong, just what really happens. */
+  reveal(text: string, matched: boolean): void;
+  /** Evidence without any feedback sheet, e.g. a guess on a chart. */
+  note(correct: boolean, prediction: boolean): void;
 }
 
 type Props<K extends Screen['kind']> = { screen: Extract<Screen, { kind: K }>; ctl: Controller };
@@ -152,6 +161,14 @@ export function Choose({ screen, ctl }: Props<'choose'>) {
   const right = screen.choices.map((c, i) => (c.correct ? i : -1)).filter((i) => i >= 0);
   const check = () => {
     const ok = picked.length === right.length && picked.every((i) => right.includes(i));
+    const firstWrong = picked.find((i) => !right.includes(i));
+    ctl.pick(firstWrong === undefined ? undefined : screen.choices[firstWrong]!.mis);
+    if (screen.predict) {
+      setLocked(true);
+      const mine = screen.choices[picked[0]!]!;
+      ctl.reveal(`${ok ? '' : `${mine.why} `}${screen.reveal ?? right.map((i) => screen.choices[i]!.why).join(' ')}`.trim(), ok);
+      return;
+    }
     if (ok) {
       setLocked(true);
       ctl.right(screen.multi ? screen.choices.filter((c) => c.correct).length === screen.choices.length ? `All of them! ${screen.choices.map((c) => c.why).join(' ')}` : right.map((i) => screen.choices[i]!.why).join(' ') : screen.choices[picked[0]!]!.why);
@@ -170,11 +187,18 @@ export function Choose({ screen, ctl }: Props<'choose'>) {
     }
   };
   useEffect(() => {
-    ctl.setAction({ label: 'Check', enabled: picked.length > 0 && !locked, run: check });
+    ctl.setAction({ label: screen.predict ? 'Lock in my guess' : 'Check', enabled: picked.length > 0 && !locked, run: check });
   });
   return (
     <div className="screen">
+      {screen.predict && <span className="predict-tag">Predict first</span>}
       <Title sub={screen.prompt}>{screen.title}</Title>
+      {screen.speaker && screen.claim && (
+        <figure className="claim">
+          <Buddy who={screen.speaker} mood="think" size={92} />
+          <blockquote>{screen.claim}</blockquote>
+        </figure>
+      )}
       {screen.art && (
         <div className="hero-art small">
           <Picture id={screen.art} size={130} />
@@ -190,7 +214,7 @@ export function Choose({ screen, ctl }: Props<'choose'>) {
               role={screen.multi ? 'checkbox' : 'radio'}
               aria-checked={on}
               disabled={locked}
-              className={`choice ${on ? 'is-on' : ''} ${locked && c.correct ? 'is-right' : ''}`}
+              className={`choice ${on ? 'is-on' : ''} ${locked && c.correct ? 'is-right' : ''} ${locked && on && !c.correct && !screen.predict ? 'is-wrong' : ''}`}
               onClick={() => {
                 play('tap');
                 setPicked((p) => (screen.multi ? (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]) : [i]));
@@ -623,4 +647,4 @@ export function PlateScreen({ screen, ctl }: Props<'plate'>) {
   );
 }
 
-export const SCREENS = { learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin } as const;
+export const SCREENS = { learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin, steps: Steps } as const;

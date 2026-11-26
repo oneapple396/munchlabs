@@ -49,10 +49,13 @@ export const UNIT_6: Unit = {
         { kind: 'learn', title: 'Servings per container', body: 'Labels also say how many servings are in the package. A big bag may hold several servings.', art: 'potato-chips' },
         {
           kind: 'choose',
-          title: 'Where is the serving size?',
+          title: 'Max eats a whole bag of chips. The bag holds 3 servings.',
+          prompt: 'One serving has 149 milligrams of sodium. About how much did Max get?',
+          concept: 'labels',
           choices: [
-            { label: 'Near the top', art: 'book', correct: true, why: 'Yes! Look for it first.' },
-            { label: 'It isn’t listed', art: 'lock', correct: false, why: 'Every Nutrition Facts label lists the serving size near the top.' },
+            { label: 'About 450 milligrams', art: 'potato-chips', correct: true, why: 'Yes. Three servings means three times every amount: about 448 milligrams.' },
+            { label: '149 milligrams', art: 'label', correct: false, why: 'That’s for one serving. The whole bag is three servings.', mis: 'label-whole-package' },
+            { label: '50 milligrams', art: 'magnifier', correct: false, why: 'Eating more servings means more, not less.' },
           ],
         },
       ],
@@ -98,11 +101,24 @@ export const UNIT_6: Unit = {
       sources: ['labelUse', 'dailyValues', 'usda'],
       screens: [
         { kind: 'label', title: 'Find the %DV', prompt: 'Tap the glowing parts.', food: 'cheese', spots: [{ id: 'dv', text: '%DV shows how much of a day’s amount one serving gives.' }, { id: 'calcium', text: 'One ounce of cheese has 15% of the Daily Value for calcium.' }], guide: 'Built from USDA data for 1 ounce of cheddar.' },
-        { kind: 'learn', title: 'The 5 and 20 rule', body: 'A quick guide: 5% Daily Value or less is low. 20% or more is high.', art: 'magnifier' },
+        { kind: 'learn', title: 'The 5 and 20 rule', body: 'A quick guide: 5% Daily Value or less is low. 20% or more is high. Daily Values are general reference amounts for comparing foods, not goals for one person.', art: 'magnifier' },
+        {
+          kind: 'choose',
+          title: 'Tiko’s cereal box says 10% Daily Value of iron.',
+          speaker: 'tiko',
+          claim: '“I have to reach exactly 100% of every Daily Value every day, or I’m doing it wrong.”',
+          prompt: 'What is %DV really for?',
+          concept: 'percent-dv',
+          choices: [
+            { label: 'Comparing foods', art: 'magnifier', correct: true, why: 'Right. %DV helps you compare foods: is this a little or a lot? It isn’t a personal target.' },
+            { label: 'A daily score to hit', art: 'trophy', correct: false, why: 'Daily Values are general reference amounts, not a score or a personal goal.', mis: 'dv-is-a-target' },
+          ],
+        },
         {
           kind: 'choose',
           title: 'Milk has 21% of the Daily Value for calcium.',
           prompt: 'Is that low or high?',
+          concept: 'percent-dv',
           choices: [
             { label: 'High', art: 'milk', correct: true, why: 'Yes. 21% is more than 20%.' },
             { label: 'Low', art: 'magnifier', correct: false, why: 'Low is 5% or less. 21% is high.' },
@@ -208,9 +224,10 @@ export const UNIT_6: Unit = {
         {
           kind: 'choose',
           title: 'Jo is allergic to nuts. Can you pick the nuts off a cookie for Jo?',
+          concept: 'different-needs',
           choices: [
             { label: 'No, ask a grown-up', art: 'lock', correct: true, why: 'Right. Tiny bits of nut can stay behind. A grown-up checks labels and keeps foods apart.' },
-            { label: 'Yes, that makes it safe', art: 'cookie', correct: false, why: 'Picking nuts off doesn’t remove every bit. Jo must avoid it.' },
+            { label: 'Yes, that makes it safe', art: 'cookie', correct: false, why: 'Picking nuts off doesn’t remove every bit. Jo must avoid it.', mis: 'pick-off-allergen' },
           ],
         },
         {

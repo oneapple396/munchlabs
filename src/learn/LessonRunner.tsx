@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import type { MisconceptionId } from './concepts';
+import { observationFor } from './observe';
 import { go, href } from '../app/router';
 import { play } from '../audio/sound';
 import { Icon } from '../art/icons';
@@ -11,7 +13,7 @@ import { SCREENS, type Controller } from './screens';
 import type { Lesson, Screen, Unit } from './types';
 import { markJustFinished } from './pathState';
 
-type Sheet = { tone: 'right' | 'try' | 'answer'; text: string } | null;
+type Sheet = { tone: 'right' | 'try' | 'answer' | 'reveal'; text: string; matched?: boolean } | null;
 type Action = { label: string; enabled: boolean } | null;
 
 const PRAISE = ['Nice!', 'You got it!', 'Great thinking!', 'Yes!', 'Brilliant!'];
@@ -107,6 +109,20 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
     store.startLesson(lesson.id);
   }, [lesson.id]);
 
+  // The Misconception Engine sees only the first attempt at each question screen.
+  const chose = useRef<MisconceptionId | undefined>(undefined);
+  const observed = useRef(-1);
+  const record = useCallback(
+    (correct: boolean, prediction = false) => {
+      if (observed.current === index) return;
+      observed.current = index;
+      const o = observationFor(screen, correct, chose.current, prediction);
+      chose.current = undefined;
+      if (o) store.observe(o);
+    },
+    [index, screen],
+  );
+
   useEffect(() => {
     setSheet(null);
     mainRef.current?.querySelector<HTMLElement>('.screen-title')?.focus({ preventScroll: true });
@@ -137,24 +153,39 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
         if (a) run.current = a.run;
         setActionState((old) => (old?.label === a?.label && old?.enabled === a?.enabled ? old : a ? { label: a.label, enabled: a.enabled } : null));
       },
+      note(correct, prediction) {
+        record(correct, prediction);
+      },
+      pick(mis) {
+        chose.current = mis;
+      },
+      reveal(text, matched) {
+        record(matched, true);
+        play(matched ? 'right' : 'flip');
+        setSheet({ tone: 'reveal', text, matched });
+        if (reading.current) narrator.speak(text);
+      },
       right(text) {
+        record(true);
         play('right');
         setSheet({ tone: 'right', text });
         if (reading.current) narrator.speak(text);
       },
       tryAgain(text) {
+        record(false);
         play('nudge');
         setSheet({ tone: 'try', text });
         if (reading.current) narrator.speak(text);
       },
       answer(text) {
+        record(false);
         setSheet({ tone: 'answer', text });
         if (reading.current) narrator.speak(text);
       },
       say,
       next: () => nextRef.current(),
     }),
-    [say],
+    [say, record],
   );
   const nextRef = useRef(next);
   nextRef.current = next;
@@ -173,7 +204,7 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
     );
 
   const View = SCREENS[screen.kind] as ComponentType<{ screen: Screen; ctl: Controller }>;
-  const sheetTitle = sheet?.tone === 'right' ? PRAISE[(praise + index) % PRAISE.length] : sheet?.tone === 'try' ? 'Not quite. Try again!' : 'Here’s the answer';
+  const sheetTitle = sheet?.tone === 'right' ? PRAISE[(praise + index) % PRAISE.length] : sheet?.tone === 'try' ? 'Not quite. Try again!' : sheet?.tone === 'reveal' ? (sheet.matched ? 'Good prediction!' : 'Here’s what really happens') : 'Here’s the answer';
 
   return (
     <div className="runner" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }}>
