@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
+import { practiceLesson, PRACTICE_IDS } from '../learn/practice';
 import { setSoundEnabled } from '../audio/sound';
 import { Icon } from '../art/icons';
 import { Logo } from '../brand/Logo';
 import { BRAND } from '../brand/brand';
 import { GAMES } from '../games/games';
 import { LessonRunner } from '../learn/LessonRunner';
-import { findLesson, lessonStates } from '../learn/units';
+import { findLesson, lessonStates, UNITS } from '../learn/units';
 import { Adventure } from '../pages/Adventure';
 import { Arcade } from '../pages/Arcade';
 import { GrownUps } from '../pages/GrownUps';
@@ -69,7 +70,7 @@ export function App() {
 
   useEffect(() => setSoundEnabled(progress.settings.sound), [progress.settings.sound]);
   useEffect(() => {
-    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', 'grown-ups': 'For grown-ups', gallery: 'Gallery', lesson: 'Lesson', play: 'Play' }[route.page]} · ${BRAND.name}`;
+    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', 'grown-ups': 'For grown-ups', gallery: 'Gallery', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
     if (route.page !== 'adventure') window.scrollTo(0, 0);
   }, [route.page]);
 
@@ -83,9 +84,16 @@ export function App() {
       </Shell>
     );
   }
+  if (route.page === 'practice') {
+    const m = PRACTICE_IDS.find((x) => x === route.id);
+    const home = UNITS.find((u) => u.lessons.some((l) => l.screens.some((sc) => sc.kind === 'choose' && sc.choices.some((c) => c.mis === m)))) ?? UNITS[0]!;
+    if (m) return <LessonRunner key={m} unit={home} lesson={practiceLesson(m)} practice={m} />;
+    return <Shell route={route}><NotYet text="This practice isn’t available." /></Shell>;
+  }
   if (route.page === 'play') {
     const game = GAMES.find((g) => g.id === route.game);
-    if (game && progress.unlockedGames.includes(game.id))
+    // All three games are open from the start (2C): progression adds content inside them, never access.
+    if (game)
       return (
         <Suspense fallback={<div className="loading-game" role="status">Opening {game.name}…</div>}>
           <game.View mission={route.mission} />

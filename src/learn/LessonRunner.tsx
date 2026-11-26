@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { XP } from '../progress/xp';
 import type { MisconceptionId } from './concepts';
 import { observationFor } from './observe';
 import { go, href } from '../app/router';
@@ -89,7 +90,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
   );
 }
 
-export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
+export function LessonRunner({ unit, lesson, practice }: { unit: Unit; lesson: Lesson; practice?: MisconceptionId }) {
   const progress = useProgress();
   const { available } = useNarration();
   const [index, setIndex] = useState(0);
@@ -138,6 +139,11 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
       return;
     }
     narrator.stop();
+    if (practice) {
+      const before = store.finishPractice(practice);
+      setResult({ first: false, sticker: null, unlocked: [], xp: XP.practice, xpBefore: before });
+      return;
+    }
     markJustFinished(lesson.id);
     setResult(store.completeLesson(lesson.id));
   }, [index, last, lesson.id]);
