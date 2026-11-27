@@ -348,9 +348,16 @@ export function Adventure() {
   const currentUnit = [...UNITS].reverse().find((u) => u.lessons.some((l) => done.has(l.id)))?.id;
 
   useLayoutEffect(() => {
-    // Start near where the child is: the next lesson, or the one just finished.
-    const target = root.current?.querySelector<HTMLElement>('.is-unlocking, [data-current], .reward.is-ready') ?? null;
-    target?.scrollIntoView?.({ block: 'center' });
+    // Start where the child is: the lesson just unlocked, else the next lesson, else a ready chest. In that order,
+    // so an unopened chest in an earlier unit never pulls the page back up. Again once fonts and art settle.
+    const find = () =>
+      root.current?.querySelector<HTMLElement>('.is-unlocking') ??
+      [...(root.current?.querySelectorAll<HTMLElement>('[data-current]') ?? [])].pop() ??
+      root.current?.querySelector<HTMLElement>('.reward.is-ready') ??
+      null;
+    find()?.scrollIntoView?.({ block: 'center' });
+    const again = window.setTimeout(() => find()?.scrollIntoView?.({ block: 'center' }), 350);
+    return () => window.clearTimeout(again);
   }, []);
   useEffect(() => {
     if (justFinished) play('unlock');

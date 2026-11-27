@@ -72,8 +72,20 @@ export const UNIT_3: Unit = {
       objective: 'Bones are living tissue that grow in childhood and store calcium; vitamin D helps absorb calcium; calcium comes from dairy, fortified soy drink and tofu made with calcium; a long-term lack of vitamin D or calcium in children can soften bones (rickets).',
       takeaway: 'Calcium builds bones, vitamin D helps you absorb it, and many foods besides milk have it.',
       learned: ['Bones are alive and store calcium.', 'Vitamin D helps your body absorb calcium.', 'Soy drink and tofu can have as much calcium as milk.'],
-      sources: ['calcium', 'vitaminD', 'bodyParts', 'rickets', 'usda'],
+      sources: ['calcium', 'vitaminD', 'bodyParts', 'rickets', 'usda', 'odsCalcium'],
       screens: [
+        {
+          kind: 'learn',
+          title: 'How much calcium do you need?',
+          body: 'Experts suggest 1,000 milligrams a day for kids aged 4 to 8, and 1,300 milligrams for ages 9 to 13, when bones grow fastest.',
+          art: 'milk+yogurt+cheese',
+          notes: [
+            { label: 'Milk', art: 'milk', text: 'A cup of milk has about 280 milligrams of calcium.' },
+            { label: 'Tofu', art: 'tofu', text: 'Half a cup of tofu made with calcium has about 250 milligrams.' },
+            { label: 'Yogurt', art: 'yogurt', text: 'Three quarters of a cup of yogurt has about 220 milligrams.' },
+            { label: 'Cheese', art: 'cheese', text: 'An ounce of cheese has about 200 milligrams.' },
+          ],
+        },
         {
           kind: 'bone',
           title: 'Inside a bone',
@@ -111,8 +123,19 @@ export const UNIT_3: Unit = {
       objective: 'Red blood cells carry oxygen from the lungs using hemoglobin, which needs iron; without enough iron over time, blood carries less oxygen and people may feel tired or weak (iron-deficiency anemia); vitamin C helps the body absorb iron.',
       takeaway: 'Iron helps your blood carry oxygen, and vitamin C helps you absorb iron.',
       learned: ['Hemoglobin in red blood cells carries oxygen.', 'Your body needs iron to make hemoglobin.', 'Vitamin C helps your body absorb iron.'],
-      sources: ['iron', 'blood', 'lungs', 'anemia', 'vitaminC', 'usda'],
+      sources: ['iron', 'blood', 'lungs', 'anemia', 'vitaminC', 'usda', 'odsIron'],
       screens: [
+        {
+          kind: 'learn',
+          title: 'How much iron do you need?',
+          body: 'Experts suggest 10 milligrams a day for kids aged 4 to 8, and 8 milligrams for ages 9 to 13.',
+          art: 'lentils+beef+oatmeal',
+          notes: [
+            { label: 'Lentils', art: 'lentils', text: 'Half a cup of lentils has about 3.3 milligrams of iron.' },
+            { label: 'Beef', art: 'beef', text: 'Three ounces of cooked beef has about 2.6 milligrams.' },
+            { label: 'Oatmeal', art: 'oatmeal', text: 'A cup of oatmeal has about 2.1 milligrams.' },
+          ],
+        },
         {
           kind: 'oxygen',
           title: 'Oxygen’s trip',
@@ -152,8 +175,20 @@ export const UNIT_3: Unit = {
       objective: 'Vitamin C helps make collagen, heal wounds and absorb iron; amounts differ hugely between foods (yellow pepper beats orange); cooking and storage lower it; a severe long-term lack causes scurvy.',
       takeaway: 'Vitamin C helps your body heal, and many fruits and vegetables have it.',
       learned: ['Vitamin C helps heal wounds and absorb iron.', 'A yellow pepper can have more than twice the vitamin C of an orange.', 'Cooking can lower vitamin C.'],
-      sources: ['vitaminC', 'usda'],
+      sources: ['vitaminC', 'usda', 'odsVitC'],
       screens: [
+        {
+          kind: 'learn',
+          title: 'How much vitamin C do you need?',
+          body: 'Experts suggest 25 milligrams a day for kids aged 4 to 8, and 45 milligrams for ages 9 to 13. One fruit can cover it!',
+          art: 'orange+strawberries+yellow-pepper',
+          notes: [
+            { label: 'Orange', art: 'orange', text: 'A medium orange has about 70 milligrams of vitamin C.' },
+            { label: 'Strawberries', art: 'strawberries', text: 'A cup of strawberries has about 89 milligrams.' },
+            { label: 'Yellow pepper', art: 'yellow-pepper', text: 'Half a large yellow pepper has about 170 milligrams.' },
+            { label: 'Broccoli', art: 'broccoli', text: 'A cup of broccoli has about 81 milligrams.' },
+          ],
+        },
         {
           kind: 'choose',
           predict: true,
@@ -185,8 +220,19 @@ export const UNIT_3: Unit = {
       objective: 'Vitamin A promotes good eyesight, especially in low light; compare vitamin A across foods.',
       takeaway: 'Vitamin A helps your eyes see, especially when it is dim.',
       learned: ['Vitamin A helps eyesight, especially in low light.', 'Sweet potatoes and carrots have lots.', 'Some dairy foods have vitamin A too.'],
-      sources: ['vitaminA', 'vitamins', 'usda'],
+      sources: ['vitaminA', 'vitamins', 'usda', 'odsVitA'],
       screens: [
+        {
+          kind: 'learn',
+          title: 'How much vitamin A do you need?',
+          body: 'Experts suggest 400 micrograms a day for kids aged 4 to 8, and 600 micrograms for ages 9 to 13. A microgram is a very tiny amount.',
+          art: 'carrot+sweet-potato+spinach',
+          notes: [
+            { label: 'Carrot', art: 'carrot', text: 'A medium carrot has about 510 micrograms of vitamin A.' },
+            { label: 'Sweet potato', art: 'sweet-potato', text: 'A cooked sweet potato has about 1,100 micrograms.' },
+            { label: 'Spinach', art: 'spinach', text: 'A cup of raw spinach has about 140 micrograms.' },
+          ],
+        },
         {
           kind: 'body',
           title: 'Seeing in the dark',
@@ -215,8 +261,19 @@ export const UNIT_3: Unit = {
       objective: 'More than two-thirds of body weight is water; every cell needs it; water helps control temperature through sweat and cushions joints; some water comes from foods, and some foods are over 90% water.',
       takeaway: 'Your body is mostly water, and you get water from food as well as drinks.',
       learned: ['More than two-thirds of your body’s weight is water.', 'Sweat helps you cool down.', 'Cucumber and watermelon are more than 90% water.'],
-      sources: ['water', 'waterKids', 'usda'],
+      sources: ['water', 'waterKids', 'usda', 'dri'],
       screens: [
+        {
+          kind: 'learn',
+          title: 'How much water do you need?',
+          body: 'Experts suggest about 1.7 liters of water a day for kids aged 4 to 8, about 7 cups. For ages 9 to 13, it’s about 2.4 liters for boys and 2.1 liters for girls. That counts water from drinks and from food together, and you need more when it’s hot or you’re active.',
+          art: 'water+watermelon+milk',
+          notes: [
+            { label: 'Water', art: 'water', text: 'A cup of water is about a quarter of a liter.' },
+            { label: 'Watermelon', art: 'watermelon', text: 'A cup of watermelon holds about 140 grams of water.' },
+            { label: 'Milk', art: 'milk', text: 'A cup of milk is mostly water: about 215 grams.' },
+          ],
+        },
         {
           kind: 'steps',
           title: 'What water does in you',

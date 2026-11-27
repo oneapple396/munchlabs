@@ -224,8 +224,19 @@ export const UNIT_1: Unit = {
       objective: 'Carbohydrates are sugars, starches and fiber; digestion breaks sugars and starches into glucose, which the blood carries to cells for energy; fiber is not broken down; many carb foods are not sweet.',
       takeaway: 'Your body turns sugars and starches into glucose, the fuel your cells use.',
       learned: ['Sugars, starches and fiber are all carbs.', 'Starches and sugars become glucose.', 'Glucose travels in the blood to cells.'],
-      sources: ['carbs', 'carbTypes', 'usda'],
+      sources: ['carbs', 'carbTypes', 'usda', 'dri'],
       screens: [
+        {
+          kind: 'learn',
+          title: 'How many carbs do you need?',
+          body: 'Experts suggest about 130 grams of carbs a day for kids, the same for ages 4 to 13. Your brain and muscles use them for energy.',
+          art: 'banana+rice+bread',
+          notes: [
+            { label: 'Banana', art: 'banana', text: 'A banana has about 27 grams of carbs.' },
+            { label: 'Rice', art: 'rice', text: 'Half a cup of brown rice has about 26 grams.' },
+            { label: 'Bread', art: 'bread', text: 'A slice of whole wheat bread has about 14 grams.' },
+          ],
+        },
         {
           kind: 'choose',
           predict: true,
@@ -310,8 +321,20 @@ export const UNIT_1: Unit = {
       objective: 'Proteins are chains of amino acids; digestion breaks food protein into amino acids; the body links amino acids into its own proteins, which work as enzymes, antibodies, messengers and structures like muscle and skin; some amino acids must come from food; children need protein to grow.',
       takeaway: 'Your body takes food protein apart into amino acids and builds its own proteins from them.',
       learned: ['Proteins are chains of amino acids.', 'Digestion breaks food protein into amino acids.', 'Your body builds enzymes, antibodies, muscle and skin from them.', 'Kids 4 to 8 need about 19 grams of protein a day; kids 9 to 13 about 34 grams.'],
-      sources: ['protein', 'proteinJobs', 'proteinRoles', 'proteinNeeds', 'usda'],
+      sources: ['protein', 'proteinJobs', 'proteinRoles', 'proteinNeeds', 'usda', 'dri'],
       screens: [
+        {
+          kind: 'learn',
+          title: 'How much protein do you need?',
+          body: 'It depends on your age, because bigger, growing bodies need more. Experts suggest about 19 grams a day for kids aged 4 to 8, and about 34 grams a day for kids aged 9 to 13. Most kids already get enough by having some protein at meals and snacks.',
+          art: 'egg+milk+black-beans',
+          notes: [
+            { label: 'Egg', art: 'egg', text: 'One large egg has about 6 grams of protein.' },
+            { label: 'Milk', art: 'milk', text: 'A cup of milk has about 8 grams.' },
+            { label: 'Beans', art: 'black-beans', text: 'Half a cup of beans has about 8 grams.' },
+            { label: 'Chicken', art: 'chicken', text: 'A small piece of chicken, 3 ounces, has about 26 grams.' },
+          ],
+        },
         {
           kind: 'protein',
           title: 'What is a protein?',
@@ -371,18 +394,6 @@ export const UNIT_1: Unit = {
           concept: 'protein-sources',
           tests: ['protein-only-animals'],
           why: 'Lentils have 8.9 grams of protein per half cup. Rice has 2.8. Plants can be great protein foods.',
-        },
-        {
-          kind: 'learn',
-          title: 'How much protein do you need?',
-          body: 'It depends on your age, because bigger, growing bodies need more. Experts suggest about 19 grams a day for kids aged 4 to 8, and about 34 grams a day for kids aged 9 to 13. Most kids already get enough by having some protein at meals and snacks.',
-          art: 'egg+milk+black-beans',
-          notes: [
-            { label: 'Egg', art: 'egg', text: 'One large egg has about 6 grams of protein.' },
-            { label: 'Milk', art: 'milk', text: 'A cup of milk has about 8 grams.' },
-            { label: 'Beans', art: 'black-beans', text: 'Half a cup of beans has about 8 grams.' },
-            { label: 'Chicken', art: 'chicken', text: 'A small piece of chicken, 3 ounces, has about 26 grams.' },
-          ],
         },
         {
           kind: 'choose',

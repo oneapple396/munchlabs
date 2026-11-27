@@ -464,6 +464,7 @@ describe('reduced motion', () => {
     open('#/lesson/fuel-carbs');
     solve(UNIT.lessons[3]!.screens[0]!);
     solve(UNIT.lessons[3]!.screens[1]!);
+    solve(UNIT.lessons[3]!.screens[2]!);
     fireEvent.click(screen.getByRole('button', { name: 'Whole wheat bread' }));
     tick(450);
     expect(document.querySelector('.glucose.stage-4')).not.toBeNull();

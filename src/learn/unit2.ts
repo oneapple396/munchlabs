@@ -171,8 +171,20 @@ export const UNIT_2: Unit = {
       objective: 'Fiber is the part of plant foods the body cannot break down; it travels through the whole gut, helps food move along and helps prevent constipation; it is found only in plant foods.',
       takeaway: 'Fiber comes only from plants and helps food move through your gut.',
       learned: ['Fiber is in plant foods only.', 'Your body can’t break most fiber down.', 'Fiber helps prevent constipation.'],
-      sources: ['carbs', 'fiberDigestion', 'fiberKids', 'usda'],
+      sources: ['carbs', 'fiberDigestion', 'fiberKids', 'usda', 'dri'],
       screens: [
+        {
+          kind: 'learn',
+          title: 'How much fiber do you need?',
+          body: 'It depends on your age. Experts suggest about 25 grams a day for kids aged 4 to 8. For ages 9 to 13, it’s about 31 grams for boys and 26 grams for girls.',
+          art: 'lentils+apple+broccoli',
+          notes: [
+            { label: 'Lentils', art: 'lentils', text: 'Half a cup of lentils has about 8 grams of fiber.' },
+            { label: 'Apple', art: 'apple', text: 'A medium apple has about 4 grams.' },
+            { label: 'Popcorn', art: 'popcorn', text: 'Three cups of popcorn have about 3.5 grams.' },
+            { label: 'Broccoli', art: 'broccoli', text: 'A cup of broccoli has about 2.4 grams.' },
+          ],
+        },
         {
           kind: 'choose',
           predict: true,
@@ -196,7 +208,7 @@ export const UNIT_2: Unit = {
           ],
           time: 'Fiber helps food keep moving, and helps prevent constipation.',
         },
-        { kind: 'chart', title: 'Fiber per serving', prompt: 'Which serving has the most fiber?', nutrient: 'fiber', basis: 'serving', foods: ['milk', 'chicken', 'popcorn', 'apple', 'black-beans', 'lentils'], guess: 'Tap your guess.', concept: 'fiber', why: 'Lentils have the most: 7.8 grams. Milk and chicken have 0, because fiber only comes from plants.' },
+        { kind: 'chart', title: 'Fiber per serving', prompt: 'Which serving has the most fiber?', nutrient: 'fiber', basis: 'serving', foods: ['milk', 'chicken', 'spinach', 'broccoli', 'popcorn', 'apple', 'black-beans', 'lentils'], guess: 'Tap your guess.', concept: 'fiber', why: 'Lentils have the most: 7.8 grams. Vegetables like broccoli have fiber too. Milk and chicken have 0, because fiber only comes from plants.' },
         {
           kind: 'choose',
           title: 'Momo is choosing a snack.',
