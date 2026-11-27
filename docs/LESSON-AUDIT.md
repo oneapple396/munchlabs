@@ -82,6 +82,7 @@ Fair-comparison screens are tagged `smaller-serving-less` and `processing-same`.
 - **Giveaways removed (found by an automated scan):**
   - The right answer was listed first in 81 of 98 two-choice questions and 10 of 12 three-choice ones, and choices were never shuffled. Each question now shows its choices in a fixed shuffled order (`choiceOrder` in screens.tsx): the right answer is first 47 times and second 51 times. A test keeps the split between 35% and 65%.
   - 14 wrong answers (and 2 right ones) used the padlock picture, which means "locked" everywhere else in the app. They now use relevant pictures, and a test forbids the padlock on answers.
+  - **Length giveaways.** The right answer was the longest option in 60 of 110 single-answer questions, close to chance. But 12 questions paired a full explanation with a bare "Sunny is right" or "Fiber". Those wrong answers now state the idea too, for example "Sunny is right: only dairy has calcium", "Glucose, a sugar" and "Look for white meat inside".
 - **Art:** the flavor lesson had used the lungs picture for the nose. A simple nose picture was added and used instead.
 - **Remaining, known:**
   - Some reveal-card screens (Unit 3 "Meet the helpers", Unit 4 "Two kinds of sugar") still show short facts by tapping. They're kept because each card introduces a term that the next activity uses.

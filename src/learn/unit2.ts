@@ -63,7 +63,7 @@ export const UNIT_2: Unit = {
           concept: 'carbs-fuel',
           choices: [
             { label: 'Energy, like glucose', art: 'glucose', correct: true, why: 'Right. Muscle cells use glucose and other fuels for energy.' },
-            { label: 'Only protein', art: 'egg', correct: false, why: 'Protein builds and repairs. Moving uses energy, mostly from carbs and fat.' },
+            { label: 'Only protein, for strong muscles', art: 'egg', correct: false, why: 'Protein builds and repairs. Moving uses energy, mostly from carbs and fat.' },
           ],
         },
       ],
@@ -85,7 +85,7 @@ export const UNIT_2: Unit = {
           prompt: 'What would you tell Tiko?',
           concept: 'protein-sources',
           choices: [
-            { label: 'Tiko is right', art: 'chicken', correct: false, why: 'Lots of plant foods have protein too.', mis: 'protein-only-animals' },
+            { label: 'Tiko is right: protein comes from meat', art: 'chicken', correct: false, why: 'Lots of plant foods have protein too.', mis: 'protein-only-animals' },
             { label: 'Beans, tofu and nuts have protein', art: 'black-beans+tofu+almonds', correct: true, why: 'Right. Over a whole day, plant foods can bring plenty of protein.' },
           ],
         },
@@ -227,7 +227,7 @@ export const UNIT_2: Unit = {
           title: 'Does the fat in food do anything useful?',
           concept: 'fat-jobs',
           choices: [
-            { label: 'Not really', art: 'cell', correct: false, why: 'Lots of people think so.', mis: 'fat-useless' },
+            { label: 'Not much, it mostly adds taste', art: 'cell', correct: false, why: 'Lots of people think so.', mis: 'fat-useless' },
             { label: 'Yes, several jobs', art: 'avocado', correct: true, why: 'Yes!' },
           ],
           reveal: 'Fat has several important jobs. Let’s see them.',

@@ -96,7 +96,7 @@ export const UNIT_3: Unit = {
           prompt: 'What do the numbers say?',
           concept: 'calcium-bones',
           choices: [
-            { label: 'Sunny is right', art: 'milk', correct: false, why: 'The chart showed soy drink and tofu with lots of calcium.', mis: 'calcium-only-dairy' },
+            { label: 'Sunny is right: only dairy has calcium', art: 'milk', correct: false, why: 'The chart showed soy drink and tofu with lots of calcium.', mis: 'calcium-only-dairy' },
             { label: 'Soy drink and tofu have lots too', art: 'soy-drink+tofu', correct: true, why: 'Right. Calcium-fortified soy drink has 298.9 milligrams per cup, and this tofu has 253.3.' },
           ],
         },

@@ -163,7 +163,7 @@ export const UNIT_5: Unit = {
           concept: 'food-safety',
           choices: [
             { label: 'Check it with a food thermometer', art: 'thermometer', correct: true, why: 'Yes. Experts say a thermometer is the only way to tell. Chicken must reach 165°F.' },
-            { label: 'Trust the color', art: 'chicken', correct: false, why: 'Color and texture can’t tell you. A thermometer can.', mis: 'color-means-cooked' },
+            { label: 'Look for white meat inside', art: 'chicken', correct: false, why: 'Color and texture can’t tell you. A thermometer can.', mis: 'color-means-cooked' },
           ],
         },
       ],

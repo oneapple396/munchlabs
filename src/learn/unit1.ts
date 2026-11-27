@@ -177,7 +177,7 @@ export const UNIT_1: Unit = {
           prompt: 'What do you think?',
           concept: 'meal-building',
           choices: [
-            { label: 'Sunny is right', art: 'group:dairy', correct: false, why: 'The plate is a guide, not a rule for every single meal.', mis: 'every-meal-all-groups' },
+            { label: 'Sunny is right: every meal needs every group', art: 'group:dairy', correct: false, why: 'The plate is a guide, not a rule for every single meal.', mis: 'every-meal-all-groups' },
             { label: 'Ana’s breakfast is fine', art: 'bread+banana', correct: true, why: 'Right. Variety over the whole day is what counts. Ana can eat other groups later.' },
           ],
         },

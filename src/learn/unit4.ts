@@ -77,7 +77,7 @@ export const UNIT_4: Unit = {
           concept: 'sodium',
           choices: [
             { label: 'The body needs some sodium', art: 'muscle', correct: true, why: 'Right. Muscles and nerves need some sodium to work. Many prepared foods just have a lot added.' },
-            { label: 'Yes, none at all', art: 'brain', correct: false, why: 'Your body does need some sodium for muscles and nerves.', mis: 'sodium-none-needed' },
+            { label: 'Yes, the body needs none', art: 'brain', correct: false, why: 'Your body does need some sodium for muscles and nerves.', mis: 'sodium-none-needed' },
           ],
         },
       ],
@@ -160,7 +160,7 @@ export const UNIT_4: Unit = {
           concept: 'fair-compare',
           choices: [
             { label: 'The orange has about 6 times the fiber', art: 'orange', correct: true, why: 'Right: 3.1 grams versus 0.5. Juice is fine sometimes, but whole fruit keeps its fiber.' },
-            { label: 'They’re the same', art: 'orange-juice', correct: false, why: 'Juice leaves most of the fiber behind.', mis: 'juice-same-as-fruit' },
+            { label: 'The same: juice is squeezed fruit', art: 'orange-juice', correct: false, why: 'Juice leaves most of the fiber behind.', mis: 'juice-same-as-fruit' },
           ],
         },
       ],

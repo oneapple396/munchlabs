@@ -59,7 +59,7 @@ const P: Record<MisconceptionId, Practice> = {
     explain: { title: 'Protein machines', body: 'Your body is full of protein machines. Enzymes run chemical reactions like digesting food. Antibodies grab germs. Hemoglobin carries oxygen. Muscle is only one of many.', art: 'enzyme+antibody+blood' },
     questions: [
       { title: 'You have a cold, and your body is fighting the germs.', prompt: 'Which proteins help?', choices: [{ label: 'Antibodies', art: 'antibody+germ', correct: true, why: 'Antibodies are proteins that bind to viruses and bacteria.' }, { label: 'Only muscles', art: 'muscle', correct: false, why: 'Antibodies, which are proteins, fight germs.', mis: 'protein-only-muscles' }] },
-      { title: 'What carries oxygen in red blood cells?', choices: [{ label: 'Hemoglobin, a protein', art: 'blood', correct: true, why: 'Yes. Hemoglobin is a protein, and it needs iron.' }, { label: 'Fiber', art: 'peas', correct: false, why: 'Fiber stays in your gut.' }] },
+      { title: 'What carries oxygen in red blood cells?', choices: [{ label: 'Hemoglobin, a protein', art: 'blood', correct: true, why: 'Yes. Hemoglobin is a protein, and it needs iron.' }, { label: 'Glucose, a sugar', art: 'glucose', correct: false, why: 'Blood carries glucose too, but oxygen rides on hemoglobin.' }] },
     ],
   },
   'food-protein-used-whole': {
@@ -115,7 +115,7 @@ const P: Record<MisconceptionId, Practice> = {
     explain: { title: 'A team of specialists', body: 'Peppers are great for vitamin C, sweet potatoes for vitamin A, lentils for iron, milk for calcium. Each food is good at some things. Mixing foods covers more of them.', art: 'yellow-pepper+sweet-potato+lentils+milk' },
     questions: [
       { title: 'Which pair covers more vitamins and minerals?', choices: [{ label: 'Lentils and a yellow pepper', art: 'lentils+yellow-pepper', correct: true, why: 'Lentils bring iron; the pepper brings vitamin C.' }, { label: 'Lentils and more lentils', art: 'lentils', correct: false, why: 'Two of the same food covers the same things.', mis: 'one-food-all-vitamins' }] },
-      { title: 'An ad says one drink has “everything you need”.', prompt: 'What do you think?', choices: [{ label: 'No one food has everything', art: 'magnifier', correct: true, why: 'Right. Variety covers what single foods can’t.' }, { label: 'It must be true', art: 'star', correct: false, why: 'No single food has every nutrient.', mis: 'one-food-all-vitamins' }] },
+      { title: 'An ad says one drink has “everything you need”.', prompt: 'What do you think?', choices: [{ label: 'No one food has everything', art: 'magnifier', correct: true, why: 'Right. Variety covers what single foods can’t.' }, { label: 'It’s true if the ad says so', art: 'star', correct: false, why: 'No single food has every nutrient.', mis: 'one-food-all-vitamins' }] },
     ],
   },
   'color-tells-all': {
@@ -146,7 +146,7 @@ const P: Record<MisconceptionId, Practice> = {
     title: 'Natural and added sugar',
     explain: { title: 'Already there, or put in?', body: 'Milk and fruit have sugar in them naturally. Added sugar is put in while a food is made. Labels list Total Sugars, with Added Sugars underneath.', art: 'milk+cola' },
     questions: [
-      { title: 'Plain milk has 12.3 grams of sugar.', prompt: 'Where does it come from?', choices: [{ label: 'It is natural milk sugar', art: 'milk', correct: true, why: 'Yes. Plain milk’s sugar is natural.' }, { label: 'It was added', art: 'pot', correct: false, why: 'Nothing is added to plain milk.', mis: 'natural-same-as-added' }] },
+      { title: 'Plain milk has 12.3 grams of sugar.', prompt: 'Where does it come from?', choices: [{ label: 'It is natural milk sugar', art: 'milk', correct: true, why: 'Yes. Plain milk’s sugar is natural.' }, { label: 'It was added to sweeten it', art: 'pot', correct: false, why: 'Nothing is added to plain milk.', mis: 'natural-same-as-added' }] },
       { title: 'Which label line shows sugar put in while making a food?', choices: [{ label: 'Added Sugars', art: 'label', correct: true, why: 'Right. It sits under Total Sugars.' }, { label: 'Total Sugars only', art: 'label', correct: false, why: 'Total Sugars counts natural and added together.', mis: 'natural-same-as-added' }] },
     ],
   },
@@ -219,7 +219,7 @@ const P: Record<MisconceptionId, Practice> = {
     explain: { title: 'Taste cells everywhere', body: 'An old picture split the tongue into sweet, salty, sour and bitter areas. Scientists found that taste cells for every basic taste are spread all over the tongue.', art: 'mouth' },
     questions: [
       { title: 'You put a grape on the back of your tongue.', prompt: 'Can you taste that it’s sweet?', choices: [{ label: 'Yes', art: 'grapes', correct: true, why: 'Right. Sweet-sensing cells are all over the tongue.' }, { label: 'No, only the tip tastes sweet', art: 'mouth', correct: false, why: 'That’s the tongue map myth.', mis: 'tongue-map' }] },
-      { title: 'How many basic tastes can taste cells detect?', choices: [{ label: 'Five: sweet, salty, sour, bitter, umami', art: 'mouth', correct: true, why: 'Yes. Umami is a savory taste.' }, { label: 'Just sweet and salty', art: 'pretzels', correct: false, why: 'There are at least five basic tastes.' }] },
+      { title: 'How many basic tastes can taste cells detect?', choices: [{ label: 'Five: sweet, salty, sour, bitter, umami', art: 'mouth', correct: true, why: 'Yes. Umami is a savory taste.' }, { label: 'Two: just sweet and salty', art: 'pretzels', correct: false, why: 'There are at least five basic tastes.' }] },
     ],
   },
   'processing-same': {
