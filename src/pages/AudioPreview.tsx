@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CUES, play, renderCue, type Cue } from '../audio/sound';
+import { CUES, preview, renderCue, soundEnabled, type Cue } from '../audio/sound';
 import { narrationKey } from '../narration/clips';
 import { narrationTexts } from '../narration/texts';
 
@@ -132,6 +132,11 @@ export function AudioPreview() {
         Sound effects are made live with Web Audio. Narration clips were made with Kokoro-82M (Apache-2.0), voice af_heart. Measurements are objective checks only; whether anything sounds pleasant needs a person to listen.
       </p>
       <h3>Sound effects</h3>
+      {!soundEnabled() && (
+        <p className="ap-note" role="status">
+          Sound effects are switched off in this browser’s settings. These buttons play anyway. In lessons and games, turn sound on with the speaker button.
+        </p>
+      )}
       <table className="ap-table">
         <thead>
           <tr>
@@ -156,7 +161,7 @@ export function AudioPreview() {
               <td>{m[c] ? `${m[c]!.length.toFixed(2)} s` : '…'}</td>
               <td>{m[c] ? m[c]!.clipped : '…'}</td>
               <td>
-                <button type="button" className="btn btn-blue" onClick={() => play(c)}>
+                <button type="button" className="btn btn-blue" onClick={() => preview(c)}>
                   Play
                 </button>
               </td>

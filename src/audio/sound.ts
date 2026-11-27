@@ -117,6 +117,16 @@ function hush(o: Out, at: number, length: number, vol: number, low: number, high
 /** C-major pentatonic, so every cue fits with every other. */
 const N = { C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98 };
 
+/** Plays a cue even when sound is switched off: only for the development audio preview. */
+export function preview(cue: Cue) {
+  const was = enabled;
+  enabled = true;
+  play(cue);
+  enabled = was;
+}
+
+export const soundEnabled = () => enabled;
+
 export function play(cue: Cue) {
   const o = audio();
   if (o) renderCue(cue, o);

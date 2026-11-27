@@ -16,6 +16,22 @@ const [, , textsFile, outDir, voice = 'af_heart'] = process.argv;
 const list = JSON.parse(fs.readFileSync(textsFile, 'utf8'));
 fs.mkdirSync(outDir, { recursive: true });
 const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' });
+// Exact pronunciations, swapped in after phonemizing (as single words, dictionary stress). The respellings above
+// get each word into a predictable phoneme form first; spelled-out respellings alone sounded choppy.
+const PHONEMES = [
+  [/ˈɛdə mˈɑː m[ˈˌ]?eɪ/g, 'ˌɛdəmˈɑːmeɪ'], // edamame: ed-uh-MAH-may
+  [/ˈuː mˈɑːmiː?/g, 'uːmˈɑːmi'], // umami: oo-MAH-mee
+  [/kˈiːn wˈɑː/g, 'kˈiːnwɑː'], // quinoa: KEEN-wah
+];
+const tokenize = tts.tokenizer;
+tts.tokenizer = (ph, opts) => {
+  let out = ph;
+  for (const [from, to] of PHONEMES) out = out.replace(from, to);
+  // The phonemizer sometimes joins the respelling to the next word ("may have" -> "meɪhɐv"); split it again.
+  out = out.replace(/(ˌɛdəmˈɑːmeɪ|uːmˈɑːmi|kˈiːnwɑː)(?=[^\s,.?!;:—])/g, '$1 ');
+  if (process.env.SHOW_PHONEMES && out !== ph) fs.appendFileSync('phonemes.log', `${out}\n`);
+  return tokenize(out, opts);
+};
 const manifest = {};
 let done = 0;
 const t0 = Date.now();
@@ -23,7 +39,7 @@ for (const { key, text } of list) {
   const file = path.join(outDir, `${key}.mp3`);
   if (fs.existsSync(file)) { manifest[key] = 1; done++; continue; }
   // Respellings for words the phonemizer gets wrong. The clip key still comes from the on-screen text.
-  const speech = text.replace(/umami/gi, 'oo mahmee').replace(/edamame/gi, 'edda mah may').replace(/quinoa/gi, 'keen wah');
+  const speech = text.replace(/umami/gi, 'oo mahmee').replace(/edamame/gi, 'edda mah may').replace(/quinoa/gi, 'keen wah');
   const audio = await tts.generate(speech, { voice, speed: 0.95 });
   const pcm = audio.audio; // Float32Array, mono
   const int16 = new Int16Array(pcm.length);

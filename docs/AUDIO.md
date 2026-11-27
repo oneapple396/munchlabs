@@ -40,6 +40,13 @@ Measured after the fix, by decoding every clip with the browser's own MP3 decode
 - **Start delay:** about a third of a second of silence at the start of each clip, partly from the encoder. That's noticeable but short; trimming it is a possible later improvement.
 - The audio preview's "Check every clip loads" button checks that each file loads and has a length. It does **not** detect silence; this table came from a separate decoding run.
 
+### Pronunciation fix after the first listen (27 November 2026)
+The Project Director heard edamame pronounced badly. Two causes:
+- **The respellings had never been applied.** An earlier edit turned `` in the generator's patterns into an invisible control character, so "edamame" and "umami" reached the voice unchanged.
+- **Spelled-out respellings sound choppy.** "edda mah may" comes out as three separately stressed words.
+
+**Fix:** the generator respells the word, then swaps the resulting sounds for the dictionary pronunciation as one word: edamame ˌɛdəmˈɑːmeɪ, umami uːmˈɑːmi. It also splits the word off when the phonemizer glues it to the next one ("may have"). All 7 affected clips were re-made, and the phonemes were checked in a log. They still need a listen.
+
 ### Pronunciation
 Checked with the same phonemizer Kokoro uses (espeak-style output, en-us). Words it gets wrong are respelled before speaking; the on-screen text and clip key don't change:
 
