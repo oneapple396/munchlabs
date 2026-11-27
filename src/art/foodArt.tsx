@@ -386,6 +386,141 @@ const ART: Record<string, () => ReactElement> = {
       <Leaf x={78} y={80} r={12} s={0.8} />
     </g>
   ),
+  /** A curly kale leaf. */
+  kale: () => (
+    <g>
+      <path d="M50 92V40" stroke="#2F7D3E" strokeWidth={5} strokeLinecap="round" />
+      <Lit d="M50 14C40 18 30 16 24 26 16 30 14 42 20 50 12 58 18 70 28 72 30 82 42 86 50 80 58 86 70 82 72 72 82 70 88 58 80 50 86 42 84 30 76 26 70 16 60 18 50 14Z" fill="#2F8F4A" shade="#1D6434">
+        <path d="M50 24V78M50 40L34 32M50 40L66 32M50 54L30 48M50 54L70 48M50 68L36 64M50 68L64 64" stroke="#7FD18F" strokeWidth={2.5} strokeLinecap="round" fill="none" opacity={0.8} />
+      </Lit>
+      <Shine x={38} y={30} rx={6} ry={3} o={0.3} />
+    </g>
+  ),
+  /** A round orange pumpkin. */
+  pumpkin: () => (
+    <g>
+      <path d="M50 22C50 14 54 10 60 8" stroke="#6B8E23" strokeWidth={6} strokeLinecap="round" fill="none" />
+      <Lit d={oval(50, 58, 40, 32)} fill="#FF9A3C" shade="#D96D12">
+        <path d="M50 28C40 40 40 76 50 88M50 28C60 40 60 76 50 88M30 32C18 46 20 74 32 86M70 32C82 46 80 74 68 86" stroke="#D96D12" strokeWidth={3} fill="none" opacity={0.7} />
+      </Lit>
+      <Shine x={34} y={42} rx={7} ry={4} o={0.35} />
+      <Leaf x={66} y={22} r={30} s={0.8} />
+    </g>
+  ),
+  /** A cantaloupe wedge. */
+  cantaloupe: () => (
+    <g>
+      <Lit d="M10 46C24 82 76 82 90 46Z" fill="#C9B27A" shade="#A08850" />
+      <Lit d="M16 46C30 74 70 74 84 46Z" fill="#FFAE6B" shade="#F08A3E" />
+      <path d="M16 46H84" stroke="#FFC895" strokeWidth={4} />
+      {[30, 40, 50, 60, 70].map((x) => (
+        <ellipse key={x} cx={x} cy={50} rx={2.4} ry={1.4} fill="#E9C98A" />
+      ))}
+      <path d="M22 62L30 70M40 70L46 76M60 72L64 76M76 62L70 70" stroke="#E7D7A8" strokeWidth={2} />
+      <Shine x={36} y={56} rx={6} ry={3} o={0.35} />
+    </g>
+  ),
+  /** Bok choy: white stalks and dark green leaves. */
+  'bok-choy': () => (
+    <g>
+      {[-14, 0, 14].map((dx, i) => (
+        <g key={i} transform={`rotate(${dx * 0.9} 50 90)`}>
+          <Lit d={`M${46 + dx * 0.3} 90C${44 + dx * 0.3} 70 ${44 + dx * 0.3} 56 ${50 + dx * 0.3} 46C${56 + dx * 0.3} 56 ${56 + dx * 0.3} 70 ${54 + dx * 0.3} 90Z`} fill="#F3FAEF" shade="#CFE5C6" />
+          <Lit d={`M${50 + dx * 0.3} 50C${34 + dx * 0.3} 46 ${30 + dx * 0.3} 22 ${50 + dx * 0.3} 8C${70 + dx * 0.3} 22 ${66 + dx * 0.3} 46 ${50 + dx * 0.3} 50Z`} fill={i === 1 ? '#3FA45B' : '#2F8F4A'} shade="#1D6434" />
+        </g>
+      ))}
+      <Shine x={46} y={24} rx={4} ry={7} o={0.3} />
+    </g>
+  ),
+  /** A big flat collard leaf with pale veins. */
+  'collard-greens': () => (
+    <g>
+      <Lit d="M50 92C26 84 10 60 14 36 18 18 34 8 50 10 66 8 82 18 86 36 90 60 74 84 50 92Z" fill="#3B8C4F" shade="#24663A">
+        <path d="M50 88V16M50 36L30 26M50 36L70 26M50 52L24 44M50 52L76 44M50 68L30 64M50 68L70 64" stroke="#A9DDB2" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+      </Lit>
+      <Shine x={34} y={28} rx={7} ry={4} o={0.3} />
+    </g>
+  ),
+  /** Two sardines in an open tin. */
+  sardines: () => (
+    <g>
+      <Lit d="M8 46C8 38 14 34 22 34H78C86 34 92 38 92 46V66C92 74 86 78 78 78H22C14 78 8 74 8 66Z" fill="#C9D3E2" shade="#9AA8BE" />
+      <path d="M16 44H84V68H16Z" fill="#E8C98A" />
+      {[50, 62].map((y) => (
+        <g key={y}>
+          <Lit d={`M20 ${y}C30 ${y - 7} 62 ${y - 7} 72 ${y}C62 ${y + 6} 30 ${y + 6} 20 ${y}Z`} fill="#AFC1D6" shade="#7D93AE" />
+          <path d={`M72 ${y}L82 ${y - 5}V${y + 5}Z`} fill="#7D93AE" />
+          <circle cx={27} cy={y - 1} r={1.6} fill="#1F2A55" />
+          <path d={`M34 ${y - 1}H64`} stroke="#E5EDF5" strokeWidth={1.6} strokeLinecap="round" />
+        </g>
+      ))}
+      <Shine x={26} y={40} rx={8} ry={2} o={0.5} />
+    </g>
+  ),
+  /** A bowl of chickpeas. */
+  chickpeas: () => (
+    <Bowl fill="#8FC0FB" shade="#5B9BF8" inside="#E3C48F">
+      <g>
+        {Array.from({ length: 20 }, (_, i) => {
+          const row = i < 9 ? 0 : i < 15 ? 1 : 2;
+          const n = [9, 6, 5][row]!;
+          const j = row === 0 ? i : row === 1 ? i - 9 : i - 15;
+          const x = 50 + (j - (n - 1) / 2) * 8;
+          const y = 52 - row * 8 - Math.cos((j - (n - 1) / 2) * 0.35) * 4;
+          return (
+            <g key={i}>
+              <circle cx={x} cy={y} r={4.6} fill={i % 2 ? '#E9C88E' : '#DDB878'} />
+              <circle cx={x - 1.4} cy={y - 1.4} r={1.4} fill="#F7E3BC" />
+            </g>
+          );
+        })}
+      </g>
+    </Bowl>
+  ),
+  /** A bowl of red kidney beans. */
+  'kidney-beans': () => (
+    <Bowl fill="#FFD97D" shade="#E3A92E" inside="#5A1E22">
+      <g>
+        {Array.from({ length: 20 }, (_, i) => {
+          const row = i < 9 ? 0 : i < 15 ? 1 : 2;
+          const n = [9, 6, 5][row]!;
+          const j = row === 0 ? i : row === 1 ? i - 9 : i - 15;
+          const x = 50 + (j - (n - 1) / 2) * 8;
+          const y = 52 - row * 8 - Math.cos((j - (n - 1) / 2) * 0.35) * 4;
+          return (
+            <g key={i} transform={`rotate(${rnd(i) * 80 - 40} ${x} ${y})`}>
+              <path d={`M${x - 5} ${y}C${x - 5} ${y - 4} ${x - 1} ${y - 4} ${x} ${y - 2}C${x + 1} ${y - 4} ${x + 5} ${y - 4} ${x + 5} ${y}C${x + 5} ${y + 4} ${x - 5} ${y + 4} ${x - 5} ${y}Z`} fill={i % 2 ? '#9B2C2C' : '#7E2024'} />
+              <ellipse cx={x - 1.5} cy={y - 1} rx={1.6} ry={0.8} fill="#D9777A" opacity={0.9} />
+            </g>
+          );
+        })}
+      </g>
+    </Bowl>
+  ),
+  /** A spoonful of chia seeds. */
+  'chia-seeds': () => (
+    <g>
+      <path d="M58 58L92 88" stroke="#C9D3E2" strokeWidth={8} strokeLinecap="round" />
+      <Lit d={oval(38, 46, 30, 22)} fill="#DCE4EF" shade="#AEBCCF" />
+      <ellipse cx={38} cy={44} rx={24} ry={16} fill="#F4F7FB" />
+      {Array.from({ length: 40 }, (_, i) => {
+        const a = rnd(i) * Math.PI * 2;
+        const r = Math.sqrt(rnd(i + 99)) * 0.9;
+        return <ellipse key={i} cx={38 + Math.cos(a) * 20 * r} cy={44 + Math.sin(a) * 12 * r} rx={1.6} ry={1.2} fill={i % 3 ? '#4A4A55' : '#9A9AA5'} />;
+      })}
+    </g>
+  ),
+  /** A stick of mozzarella string cheese. */
+  mozzarella: () => (
+    <g>
+      <g transform="rotate(-30 50 50)">
+        <Lit d="M18 40C18 34 22 32 28 32H72C78 32 82 34 82 40V60C82 66 78 68 72 68H28C22 68 18 66 18 60Z" fill="#FFFBF0" shade="#E6DCC3" />
+        <path d="M28 42H74M28 50H74M28 58H74" stroke="#EDE4CC" strokeWidth={2} strokeLinecap="round" />
+        <path d="M18 44C10 46 8 54 18 56" fill="#F5EEDB" />
+      </g>
+      <Shine x={36} y={44} rx={8} ry={3} o={0.5} />
+    </g>
+  ),
   salmon: () => (
     <g>
       <Lit d="M10 60C14 40 40 24 70 26 86 27 94 36 92 48 90 66 70 82 40 86 20 88 7 78 10 60Z" fill="#FF9A7B" shade="#DE6A4D" shift={5}>

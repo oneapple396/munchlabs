@@ -94,6 +94,16 @@ export const FOODS: Food[] = [
   food('french-fries', 'French fries', [], 'yellow', 'Potato sticks cooked in hot oil or a hot oven. A favorite for lots of people.', { kind: 'treat', plural: true }),
   food('potato-chips', 'Potato chips', [], 'yellow', 'Potato sliced very finely and cooked until crispy.', { kind: 'treat', plural: true }),
   food('cola', 'Cola', [], 'white', 'A fizzy drink sweetened with added sugar.', { kind: 'treat' }),
+  food('kale', 'Kale', ['vegetable'], 'green', 'A leafy green with curly leaves. Cooked kale is soft; raw kale is crunchy.'),
+  food('pumpkin', 'Pumpkin', ['vegetable'], 'orange', 'A big orange squash. Its orange color comes from beta-carotene, which becomes vitamin A.'),
+  food('cantaloupe', 'Cantaloupe', ['fruit'], 'orange', 'A melon with a bumpy rind and sweet orange inside.'),
+  food('bok-choy', 'Bok choy', ['vegetable'], 'green', 'A kind of cabbage with white stalks and dark green leaves, often stir-fried.'),
+  food('collard-greens', 'Collard greens', ['vegetable'], 'green', 'Big, flat leafy greens that are usually cooked until soft.', { plural: true }),
+  food('sardines', 'Sardines', ['protein'], 'white', 'Small fish, often sold in a tin. Their soft bones are eaten too.', { plural: true }),
+  food('chickpeas', 'Chickpeas', ['protein', 'vegetable'], 'white', 'Round beans, also called garbanzo beans. Hummus is made from them.', { plural: true, groupMode: 'either' }),
+  food('kidney-beans', 'Kidney beans', ['protein', 'vegetable'], 'red', 'Red beans shaped like a kidney. They go in chili and rice dishes.', { plural: true, groupMode: 'either' }),
+  food('chia-seeds', 'Chia seeds', ['protein'], 'white', 'Tiny seeds that soak up liquid and turn soft. Seeds count with protein foods.', { plural: true }),
+  food('mozzarella', 'Mozzarella', ['dairy'], 'white', 'A soft, mild cheese. String cheese is usually mozzarella.'),
   food('water', 'Water', [], 'white', 'Every part of your body needs water.', { kind: 'drink' }),
 ];
 
