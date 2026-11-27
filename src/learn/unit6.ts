@@ -190,10 +190,12 @@ export const UNIT_6: Unit = {
         { kind: 'learn', title: 'Kitchen jobs', body: 'Kids can wash, stir, mix and build. Grown-ups handle sharp knives, hot stoves, and checking that meat is cooked.', art: 'pot+carrot' },
         {
           kind: 'choose',
-          title: 'Who uses the sharp knife?',
+          title: 'Which job is a great one for a kid helper?',
+          concept: 'food-safety',
           choices: [
-            { label: 'A grown-up', art: 'star', correct: true, why: 'Yes. Grown-ups handle sharp knives.' },
-            { label: 'Anyone', art: 'lock', correct: false, why: 'Sharp knives are a grown-up job.' },
+            { label: 'Rinsing the vegetables', art: 'carrot+water', correct: true, why: 'Yes. Rinsing is a great kid job.' },
+            { label: 'Taking the pan out of the hot oven', art: 'pot', correct: false, why: 'Hot pans can burn. That’s a grown-up job.' },
+            { label: 'Slicing with the sharp knife', art: 'thermometer', correct: false, why: 'Sharp knives are a grown-up job.' },
           ],
         },
         {
@@ -242,11 +244,14 @@ export const UNIT_6: Unit = {
         },
         {
           kind: 'choose',
-          title: 'Your friend doesn’t eat meat.',
-          prompt: 'What’s kind?',
+          title: 'Your friend doesn’t eat meat. You’re sharing snacks.',
+          prompt: 'Which could you offer? Pick every one.',
+          multi: true,
+          concept: 'different-needs',
           choices: [
-            { label: 'Respect it', art: 'heart', correct: true, why: 'Yes. Respecting choices is kind.' },
-            { label: 'Tell them they should', art: 'lock', correct: false, why: 'Everyone decides with their own family. Respect is kind.' },
+            { label: 'Hummus and pita', art: 'hummus+pita', correct: true, why: 'Hummus is made from chickpeas, and pita from wheat. No meat.' },
+            { label: 'Apple slices', art: 'apple', correct: true, why: 'Fruit has no meat.' },
+            { label: 'Chicken wrap', art: 'chicken', correct: false, why: 'Chicken is meat. Respecting your friend means offering something else.' },
           ],
         },
       ],

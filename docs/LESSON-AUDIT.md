@@ -62,3 +62,23 @@ Fair-comparison screens are tagged `smaller-serving-less` and `processing-same`.
 - Glucose stored as glycogen: no reachable source confirmed it.
 - Gut bacteria feeding on fiber: NIDDK says bacteria break down remaining nutrients, but doesn't name fiber.
 - The brain relying mainly on glucose.
+
+## Final quality pass (27 November 2026)
+- **Unit 5 "How flavor works"** (replaces the light senses lesson). It now explains:
+  - **Taste.** Taste buds hold taste cells that detect five basic tastes, including umami, which is explained. Nerves carry the signals to the brain.
+  - **Smell.** Aromas rise from the back of the mouth to the nose. Flavor is taste plus smell plus texture and temperature.
+  - **The tongue map is a myth.**
+  - **People sense tastes differently.** Children may taste some foods more strongly, so this isn't pickiness.
+  - **Interactions:** a new **flavor demonstration** (pinch the nose: strawberry becomes "just sweet and a little sour"), a stepped story, two misconception checks (`flavor-tongue-only`, `tongue-map`, each with a practice session), and a transfer question (a stuffy nose).
+  - **Exploring is a choice.** Tasting is never required, and children never taste allergens or foods their family doesn't eat.
+  - **Sources:** NIDCD taste and smell pages, and KidsHealth "Your Tongue".
+- **Obvious distractors replaced:**
+  - "Sam's soccer snack": water → cheese (filling, but few carbs).
+  - "Why group foods": "only eat one group at a time" → "foods in a group are identical".
+  - "Kind thing to say": "Ew, that's weird" → a multi-select including "take a bite without asking".
+  - "Who uses the knife": "anyone" → "which job suits a kid helper" (rinsing, versus the hot oven or the sharp knife).
+  - "Friend doesn't eat meat": respect it / "tell them they should" → which snacks could you share (hummus and pita, apple slices, but not the chicken wrap).
+  - Removed two throwaway third options ("Nothing changes", "They don't help at all") and replaced "Saying 'yuck' first" with "Eating it even if you don't want to".
+- **Remaining, known:**
+  - Some reveal-card screens (Unit 3 "Meet the helpers", Unit 4 "Two kinds of sugar") still show short facts by tapping. They're kept because each card introduces a term that the next activity uses.
+  - Unit 5 food-origin facts are general knowledge without a single source.

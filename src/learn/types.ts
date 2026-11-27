@@ -58,6 +58,8 @@ export type Screen =
       speaker?: BuddyId;
       claim?: string;
     } & Tagged)
+  /** How flavor works: compare a food with the nose open and pinched. Qualitative only. */
+  | { kind: 'flavor'; title: string; prompt: string; food: string; taste: string; aroma: string; open: string; blocked: string }
   /** A science story told in steps, each with a picture: how something happens, in order. */
   | { kind: 'steps'; title: string; prompt?: string; steps: { art: Art; title: string; text: string }[] }
   /** Put things into groups. An item can belong in more than one bin. */

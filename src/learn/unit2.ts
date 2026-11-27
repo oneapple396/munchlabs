@@ -159,7 +159,7 @@ export const UNIT_2: Unit = {
           concept: 'carbs-fuel',
           choices: [
             { label: 'A banana', art: 'banana', correct: true, why: 'A banana has 27 grams of carbs for energy.' },
-            { label: 'A cup of water', art: 'water', correct: false, why: 'Water is important for your body, but it has no carbs or energy.' },
+            { label: 'A slice of cheese', art: 'cheese', correct: false, why: 'Cheese is filling and has protein, but very few carbs (about 1 gram).' },
           ],
         },
       ],

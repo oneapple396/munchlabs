@@ -50,6 +50,10 @@ function solve(s: Screen) {
     case 'learn':
     case 'jobs':
       return go();
+    case 'flavor':
+      click('Pinch the nose');
+      click('Let go of the nose');
+      return go();
     case 'steps':
       for (let i = 0; i < s.steps.length; i++) go();
       return;

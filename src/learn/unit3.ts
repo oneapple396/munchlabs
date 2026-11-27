@@ -129,7 +129,6 @@ export const UNIT_3: Unit = {
           choices: [
             { label: 'Blood carries less oxygen', art: 'blood', correct: true, why: 'Yes!' },
             { label: 'Bones get softer', art: 'bone', correct: false, why: 'That can happen with too little vitamin D or calcium.' },
-            { label: 'Nothing changes', art: 'lock', correct: false, why: 'Iron has an important job, so things do change.' },
           ],
           reveal: 'Without enough iron, the body can’t make enough hemoglobin, so blood carries less oxygen. People may feel tired or weak. Doctors call it iron-deficiency anemia, and they can help.',
         },
@@ -142,7 +141,6 @@ export const UNIT_3: Unit = {
           choices: [
             { label: 'Their vitamin C helps absorb iron', art: 'yellow-pepper', correct: true, why: 'Yes. Vitamin C helps your body absorb iron, and peppers are full of it.' },
             { label: 'Peppers have more iron', art: 'yellow-pepper', correct: false, why: 'Peppers have little iron. Their vitamin C is the helper.' },
-            { label: 'They don’t help at all', art: 'lock', correct: false, why: 'Vitamin C helps your body absorb iron.' },
           ],
         },
       ],

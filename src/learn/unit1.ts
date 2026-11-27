@@ -188,7 +188,7 @@ export const UNIT_1: Unit = {
           choices: [
             { label: 'To make eating a variety easier', art: 'apple+bread+egg', correct: true, why: 'Yes. Foods in the same group bring similar nutrients, so mixing groups mixes nutrients.' },
             { label: 'Because one group is the best', art: 'trophy', correct: false, why: 'No group is the best. Each brings different things.' },
-            { label: 'So you only eat one group at a time', art: 'lock', correct: false, why: 'The groups are for mixing, not for keeping apart.' },
+            { label: 'Because foods in a group are identical', art: 'apple+orange', correct: false, why: 'Foods in a group are alike in some ways, but each has its own mix of nutrients.' },
           ],
         },
       ],

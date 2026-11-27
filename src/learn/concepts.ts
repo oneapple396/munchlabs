@@ -39,6 +39,7 @@ export const CONCEPTS = [
   { id: 'food-safety', name: 'Cooking safely', needs: [] },
   { id: 'different-needs', name: 'Allergies and different food choices', needs: [] },
   { id: 'meal-building', name: 'Building a varied meal', needs: ['food-groups'] },
+  { id: 'flavor', name: 'How taste and smell make flavor', needs: [] },
 ] as const satisfies readonly Concept[];
 
 export type ConceptId = (typeof CONCEPTS)[number]['id'];
@@ -77,6 +78,8 @@ export const MISCONCEPTIONS = [
   { id: 'dv-is-a-target', concept: 'percent-dv', belief: '%DV is a goal I have to reach every day.', fix: '%DV is a reference for comparing foods: 5% or less is low, 20% or more is high. It is not a personal target.' },
   { id: 'color-means-cooked', concept: 'food-safety', belief: 'You can tell meat is cooked safely by its color or a timer.', fix: 'Only a food thermometer shows that meat is safely cooked. Chicken needs 165°F.' },
   { id: 'pick-off-allergen', concept: 'different-needs', belief: 'Picking an allergen off food makes it safe.', fix: 'Tiny bits stay behind. People with allergies must avoid the food, and a grown-up checks.' },
+  { id: 'flavor-tongue-only', concept: 'flavor', belief: 'All the flavor of food comes from the tongue.', fix: 'Your tongue senses five basic tastes, but much of flavor comes from smell. Chewing sends aromas up to your nose.' },
+  { id: 'tongue-map', concept: 'flavor', belief: 'Each part of the tongue tastes only one taste.', fix: 'That tongue map is a myth. Taste cells for every basic taste are spread all over the tongue.' },
   { id: 'processing-same', concept: 'processing', belief: 'A food stays the same however it is made.', fix: 'Frying, salting and processing change what is in a food. Chips have far more fat and sodium than a baked potato.' },
 ] as const satisfies readonly Misconception[];
 
