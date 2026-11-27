@@ -56,6 +56,7 @@ function solve(s: Screen) {
   switch (s.kind) {
     case 'learn':
     case 'jobs':
+    case 'examples':
       return go();
     case 'flavor':
       click('Pinch the nose');
@@ -460,11 +461,11 @@ describe('sound and reading', () => {
 describe('reduced motion', () => {
   it('diagram animations finish almost at once', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
-    finishLessons(3);
+    finishLessons(4);
     open('#/lesson/fuel-carbs');
-    solve(UNIT.lessons[3]!.screens[0]!);
-    solve(UNIT.lessons[3]!.screens[1]!);
-    solve(UNIT.lessons[3]!.screens[2]!);
+    solve(UNIT.lessons[4]!.screens[0]!);
+    solve(UNIT.lessons[4]!.screens[1]!);
+    solve(UNIT.lessons[4]!.screens[2]!);
     fireEvent.click(screen.getByRole('button', { name: 'Whole wheat bread' }));
     tick(450);
     expect(document.querySelector('.glucose.stage-4')).not.toBeNull();

@@ -73,6 +73,24 @@ const useContinue = (ctl: Controller, enabled: boolean, label = 'Continue') => {
   }, [ctl, enabled, label]);
 };
 
+/** A list of examples: pictures where the app has them, names for the rest. */
+export function Examples({ screen, ctl }: Props<'examples'>) {
+  useContinue(ctl, true);
+  return (
+    <div className="screen screen-examples">
+      <Title sub={screen.body}>{screen.title}</Title>
+      <ul className="examples" aria-label="Examples">
+        {screen.items.map((it) => (
+          <li key={it.label} className={`example ${it.art ? '' : 'is-text'}`}>
+            {it.art && <Picture id={it.art} size={56} />}
+            <span>{it.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function Learn({ screen, ctl }: Props<'learn'>) {
   const [open, setOpen] = useState<number[]>([]);
   useContinue(ctl, true);
@@ -653,4 +671,4 @@ export function PlateScreen({ screen, ctl }: Props<'plate'>) {
   );
 }
 
-export const SCREENS = { learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin, steps: Steps, flavor: Flavor } as const;
+export const SCREENS = { examples: Examples, learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin, steps: Steps, flavor: Flavor } as const;

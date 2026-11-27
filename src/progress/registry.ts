@@ -25,6 +25,7 @@ export const REGISTRY = {
     'move-muscles', 'move-protein', 'move-carbs', 'move-fiber', 'move-fats', 'move-snack', 'move-challenge', 'color-team', 'color-calcium', 'color-iron', 'color-c', 'color-a', 'color-water', 'color-challenge', 'detect-sugar', 'detect-salt', 'detect-fats', 'detect-potato', 'detect-juice', 'detect-yogurt', 'detect-challenge', 'explore-senses', 'explore-texture', 'explore-cooking', 'explore-origin', 'explore-many', 'explore-world', 'explore-challenge', 'meal-label', 'meal-serving', 'meal-dv', 'meal-plate', 'meal-recipe', 'meal-needs', 'meal-final',
     // Milestone 2C.
     'fuel-journey',
+    'fuel-processed',
   ],
   stickers: [
     'sticker-fuel-why-eat', 'sticker-fuel-groups', 'sticker-fuel-carbs', 'sticker-fuel-building', 'sticker-fuel-jobs', 'sticker-fuel-detective', 'sticker-fuel-meal', 'sticker-fuel-challenge',
@@ -33,6 +34,7 @@ export const REGISTRY = {
     'sticker-move-muscles', 'sticker-move-protein', 'sticker-move-carbs', 'sticker-move-fiber', 'sticker-move-fats', 'sticker-move-snack', 'sticker-move-challenge', 'sticker-color-team', 'sticker-color-calcium', 'sticker-color-iron', 'sticker-color-c', 'sticker-color-a', 'sticker-color-water', 'sticker-color-challenge', 'sticker-detect-sugar', 'sticker-detect-salt', 'sticker-detect-fats', 'sticker-detect-potato', 'sticker-detect-juice', 'sticker-detect-yogurt', 'sticker-detect-challenge', 'sticker-explore-senses', 'sticker-explore-texture', 'sticker-explore-cooking', 'sticker-explore-origin', 'sticker-explore-many', 'sticker-explore-world', 'sticker-explore-challenge', 'sticker-meal-label', 'sticker-meal-serving', 'sticker-meal-dv', 'sticker-meal-plate', 'sticker-meal-recipe', 'sticker-meal-needs', 'sticker-meal-final', 'sticker-move-halfway', 'sticker-move-trophy', 'sticker-color-halfway', 'sticker-color-trophy', 'sticker-detect-halfway', 'sticker-detect-trophy', 'sticker-explore-halfway', 'sticker-explore-trophy', 'sticker-meal-halfway', 'sticker-meal-trophy',
     // Milestone 2C.
     'sticker-fuel-journey',
+    'sticker-fuel-processed',
   ],
   rewards: ['fuel-chest', 'fuel-trophy', 'move-chest', 'move-trophy', 'color-chest', 'color-trophy', 'detect-chest', 'detect-trophy', 'explore-chest', 'explore-trophy', 'meal-chest', 'meal-trophy'],
   levels: ['cafe-1', 'cafe-2', 'cafe-3', 'cafe-4', 'cafe-5', 'cafe-6', 'cafe-7', 'cafe-8', 'cafe-9'],

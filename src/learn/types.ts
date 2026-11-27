@@ -61,6 +61,7 @@ export type Screen =
       claim?: string;
     } & Tagged)
   /** How flavor works: compare a food with the nose open and pinched. Qualitative only. */
+  | { kind: 'examples'; title: string; body?: string; items: { label: string; art?: Art }[] }
   | { kind: 'flavor'; title: string; prompt: string; food: string; taste: string; aroma: string; open: string; blocked: string }
   /** A science story told in steps, each with a picture: how something happens, in order. */
   | { kind: 'steps'; title: string; prompt?: string; steps: { art: Art; title: string; text: string }[] }

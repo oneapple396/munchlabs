@@ -13,6 +13,47 @@ const PROPS: Record<string, () => ReactElement> = {
       <Shine x={30} y={32} rx={9} ry={5} />
     </g>
   ),
+  /** A scoop of ice cream in a cone. */
+  'ice-cream': () => (
+    <g>
+      <path d="M30 50L50 94L70 50Z" fill="#E7B36A" stroke="#C98D3F" strokeWidth={2} strokeLinejoin="round" />
+      <path d="M36 56L64 80M64 56L38 80M50 50L60 70M50 50L40 70" stroke="#C98D3F" strokeWidth={2} opacity={0.7} />
+      <Lit d="M24 50C20 34 34 18 50 18 66 18 80 34 76 50 70 56 30 56 24 50Z" fill="#FFF3DC" shade="#EBD6B0" />
+      <path d="M30 50C36 46 42 54 50 50 58 46 64 54 70 50" stroke="#EBD6B0" strokeWidth={3} fill="none" strokeLinecap="round" />
+      <Shine x={38} y={30} rx={7} ry={4} o={0.6} />
+    </g>
+  ),
+  /** A frosted donut with sprinkles. */
+  donut: () => (
+    <g>
+      <Lit d={circle(50, 52, 38)} fill="#E2A260" shade="#B97834" />
+      <path d="M18 50C18 30 34 18 50 18 68 18 82 30 82 50 78 58 72 52 66 58 60 64 54 56 48 62 40 68 34 58 28 62 22 62 18 56 18 50Z" fill="#FF8FB1" />
+      <circle cx={50} cy={50} r={12} fill="#FFFFFF" stroke="#B97834" strokeWidth={3} />
+      {([[32, 32, '#FFD166'], [62, 28, '#5B9BF8'], [70, 42, '#48C78E'], [28, 46, '#9B7BF5'], [44, 26, '#fff'], [60, 60, '#FFD166']] as [number, number, string][]).map(([x, y, c], i) => (
+        <rect key={i} x={x} y={y} width={7} height={3} rx={1.5} fill={c} transform={`rotate(${i * 40} ${x} ${y})`} />
+      ))}
+    </g>
+  ),
+  /** A wrapped candy. */
+  candy: () => (
+    <g>
+      <path d="M26 50L8 36V64Z" fill="#FF8066" stroke="#D9563F" strokeWidth={2} strokeLinejoin="round" />
+      <path d="M74 50L92 36V64Z" fill="#FF8066" stroke="#D9563F" strokeWidth={2} strokeLinejoin="round" />
+      <Lit d={circle(50, 50, 26)} fill="#FF8066" shade="#D9563F" />
+      <path d="M34 34C44 44 56 56 66 66M30 50C40 58 50 66 58 72M42 28C52 36 62 46 72 58" stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.85} />
+      <Shine x={40} y={38} rx={6} ry={3} o={0.6} />
+    </g>
+  ),
+  /** A frosted cupcake. */
+  cupcake: () => (
+    <g>
+      <path d="M24 54H76L68 90H32Z" fill="#9BC3FA" stroke="#5B9BF8" strokeWidth={2} strokeLinejoin="round" />
+      <path d="M36 56L40 88M50 56V88M64 56L60 88" stroke="#5B9BF8" strokeWidth={2} />
+      <Lit d="M20 56C16 44 26 36 34 38 34 26 46 18 56 24 64 18 78 26 74 38 84 40 84 54 76 58 60 60 40 60 20 56Z" fill="#FFB8D0" shade="#F08FB2" />
+      <circle cx={54} cy={20} r={6} fill="#E5484D" />
+      <Shine x={36} y={42} rx={7} ry={3} o={0.6} />
+    </g>
+  ),
   book: () => (
     <g>
       <path d="M50 30C38 20 22 18 8 22V80C22 76 38 78 50 88 62 78 78 76 92 80V22C78 18 62 20 50 30Z" fill="#2F6BD6" />

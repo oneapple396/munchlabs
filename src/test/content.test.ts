@@ -274,10 +274,16 @@ const sourceFiles = (dir: string): string[] => fs.readdirSync(dir, { withFileTyp
 describe('whole project', () => {
   const files = sourceFiles(src).filter((f) => /\.(ts|tsx|css)$/.test(f) && !f.includes(`${path.sep}test${path.sep}`));
   const read = (f: string) => fs.readFileSync(f, 'utf8');
-  const childText = JSON.stringify([UNITS, LEVELS, FOODS.map((f) => f.blurb), HELPERS.map((h) => h.line)]);
+  // The Highly processed foods lesson names some of these words on purpose, to explain calories and to question the
+  // label "junk food" (the Project Director's decision, 27 November 2026). Everything else must avoid them.
+  const PROCESSED = 'fuel-processed';
+  const childText = JSON.stringify([UNITS.map((u) => ({ ...u, lessons: u.lessons.filter((l) => l.id !== PROCESSED) })), LEVELS, FOODS.map((f) => f.blurb), HELPERS.map((h) => h.line)]);
+  const processedText = JSON.stringify(UNITS.flatMap((u) => u.lessons).filter((l) => l.id === PROCESSED));
 
   it('never moralizes about food in anything a child reads', () => {
     expect(childText.replace(/Healthy Eating Plate/g, '')).not.toMatch(/\b(healthy|unhealthy|junk|bad food|good food|guilt|skinny|thin|weight loss|diet|calorie|calories|clean eating|cheat|naughty|superfood)\b/i);
+    expect(processedText.length).toBeGreaterThan(100);
+    expect(processedText).not.toMatch(/\b(bad food|good food|guilt|skinny|thin|weight loss|diet|clean eating|cheat|naughty|superfood)\b/i);
   });
   it('has the product name in one place only', () => {
     expect(files.filter((f) => /MunchLabs/.test(read(f)) && !f.endsWith(`brand${path.sep}brand.ts`))).toEqual([]);
