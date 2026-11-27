@@ -49,6 +49,8 @@ export function introText(s: Screen): string {
       return join(s.title, s.prompt, s.time);
     case 'reveal':
       return join(s.title, s.body, 'Tap each card');
+    case 'ranges':
+      return join(s.title, s.body, ...s.rows.map((r) => `${r.label}: ${r.low.toLocaleString('en-US')} to ${r.high.toLocaleString('en-US')} ${s.unit}`));
     case 'examples':
       return join(s.title, s.body, `Examples: ${s.items.map((i) => i.label).join(', ')}`);
     case 'learn':

@@ -26,6 +26,7 @@ export const REGISTRY = {
     // Milestone 2C.
     'fuel-journey',
     'fuel-processed',
+    'fuel-calories',
   ],
   stickers: [
     'sticker-fuel-why-eat', 'sticker-fuel-groups', 'sticker-fuel-carbs', 'sticker-fuel-building', 'sticker-fuel-jobs', 'sticker-fuel-detective', 'sticker-fuel-meal', 'sticker-fuel-challenge',
@@ -35,6 +36,7 @@ export const REGISTRY = {
     // Milestone 2C.
     'sticker-fuel-journey',
     'sticker-fuel-processed',
+    'sticker-fuel-calories',
   ],
   rewards: ['fuel-chest', 'fuel-trophy', 'move-chest', 'move-trophy', 'color-chest', 'color-trophy', 'detect-chest', 'detect-trophy', 'explore-chest', 'explore-trophy', 'meal-chest', 'meal-trophy'],
   levels: ['cafe-1', 'cafe-2', 'cafe-3', 'cafe-4', 'cafe-5', 'cafe-6', 'cafe-7', 'cafe-8', 'cafe-9'],

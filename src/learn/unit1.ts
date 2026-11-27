@@ -218,13 +218,13 @@ export const UNIT_1: Unit = {
       ],
     },
     {
-      id: 'fuel-processed',
-      title: 'Highly processed foods',
-      icon: 'cookie',
-      objective: 'A calorie measures the energy food gives the body. Highly processed foods often give lots of calories but little fiber, vitamins or minerals, and often have lots of added sugar, sodium or saturated fat. Try to avoid them and save them for special times; choose whole foods, where you can still see what the food was, whenever you can.',
-      takeaway: 'Try to avoid highly processed foods. Choose whole foods whenever you can.',
-      learned: ['A calorie measures how much energy food gives your body.', 'Highly processed foods often have lots of calories, added sugar, salt or saturated fat, and fewer nutrients.', 'Try to avoid them, and choose whole foods whenever you can.'],
-      sources: ['calories', 'processedFood', 'addedSugars', 'sodium', 'fatTypes', 'usda'],
+      id: 'fuel-calories',
+      title: 'Calories',
+      icon: 'banana',
+      objective: 'A calorie is a unit that measures how much energy food gives the body. Foods have different calories per serving, and kids need different amounts a day depending on age, sex and how active they are.',
+      takeaway: 'A calorie measures the energy in food. Kids need about 1,000 to 2,600 calories a day, depending on age and how active they are.',
+      learned: ['A calorie measures how much energy food gives your body.', 'Different foods have different calories.', 'Kids need more calories as they grow, and when they are more active.'],
+      sources: ['calories', 'calorieNeeds', 'usda'],
       screens: [
         {
           kind: 'learn',
@@ -260,6 +260,40 @@ export const UNIT_1: Unit = {
           ],
         },
         {
+          kind: 'ranges',
+          title: 'How many calories do kids need a day?',
+          body: 'It depends on your age, and on how active you are: the low end is for less active kids, the high end for very active kids. Estimates from the US Dietary Guidelines.',
+          unit: 'calories a day',
+          max: 3000,
+          rows: [
+            { label: 'Ages 2–3', low: 1000, high: 1400 },
+            { label: 'Girls 4–8', low: 1200, high: 1800 },
+            { label: 'Boys 4–8', low: 1400, high: 2000 },
+            { label: 'Girls 9–13', low: 1600, high: 2200 },
+            { label: 'Boys 9–13', low: 1800, high: 2600 },
+          ],
+        },
+        {
+          kind: 'choose',
+          title: 'Which gives your body more calories?',
+          concept: 'energy-always',
+          choices: [
+            { label: 'A slice of cheese pizza', art: 'pizza', correct: true, why: 'Right. A slice of cheese pizza has about 285 calories. A banana has about 105.' },
+            { label: 'A banana', art: 'banana', correct: false, why: 'A banana has about 105 calories. A slice of cheese pizza has about 285.' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'fuel-processed',
+      title: 'Highly processed foods',
+      icon: 'cookie',
+      objective: 'Highly processed foods often give lots of calories but little fiber, vitamins or minerals, and often have lots of added sugar, sodium or saturated fat. Try to avoid them and save them for special times; choose whole foods, where you can still see what the food was, whenever you can.',
+      takeaway: 'Try to avoid highly processed foods. Choose whole foods whenever you can.',
+      learned: ['Highly processed foods often have lots of calories, added sugar, salt or saturated fat, and fewer nutrients.', 'Eating a lot of them over many years can lead to diabetes, high blood pressure, high cholesterol and heart disease.', 'Try to avoid them, and choose whole foods whenever you can.'],
+      sources: ['processedFood', 'cdcSugars', 'cdcSodium', 'fatTypes', 'addedSugars', 'usda'],
+      screens: [
+        {
           kind: 'learn',
           title: 'What are highly processed foods?',
           body: 'Highly processed foods are made in factories with a lot of added sugar, salt (sodium) or saturated fat. Many give lots of calories but not much fiber, vitamins or minerals. Some people call them junk food.',
@@ -267,7 +301,7 @@ export const UNIT_1: Unit = {
         },
         {
           kind: 'examples',
-          title: '25 examples of highly processed foods',
+          title: '29 examples of highly processed foods',
           body: 'You probably know lots of these!',
           items: [
             { label: 'Potato chips', art: 'potato-chips' },
@@ -285,6 +319,9 @@ export const UNIT_1: Unit = {
             { label: 'Sugary breakfast cereals' },
             { label: 'Gummy fruit snacks' },
             { label: 'Hot dogs' },
+            { label: 'Bacon' },
+            { label: 'Sausages' },
+            { label: 'Deli meats like ham and salami' },
             { label: 'Fried chicken nuggets' },
             { label: 'Frosted toaster pastries' },
             { label: 'Sugary sports drinks' },
@@ -294,6 +331,7 @@ export const UNIT_1: Unit = {
             { label: 'Corn dogs' },
             { label: 'Instant noodles' },
             { label: 'Sweetened iced tea' },
+            { label: 'Sweetened milk tea and bubble tea' },
             { label: 'Pepperoni pizza', art: 'pizza' },
           ],
         },
@@ -307,6 +345,12 @@ export const UNIT_1: Unit = {
             { art: 'ice-cream', label: 'Ice cream', text: 'Good: calcium and some protein, from milk. Not so good: added sugar and saturated fat.' },
             { art: 'chocolate-milk', label: 'Chocolate milk', text: 'Good: calcium (270 mg) and protein (7 g) in a cup. Not so good: sugar added to make it sweet.' },
           ],
+        },
+        {
+          kind: 'learn',
+          title: 'Why eating them often is a problem',
+          body: 'Eating a lot of highly processed foods over many years can lead to serious health problems. Too much added sugar can lead to type 2 diabetes (high blood sugar) and heart disease. Too much sodium raises blood pressure. Too much saturated fat raises cholesterol, which can clog blood vessels.',
+          art: 'heart+blood',
         },
         {
           kind: 'examples',

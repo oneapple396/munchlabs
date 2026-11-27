@@ -2342,3 +2342,59 @@
 .examples:has(.example:nth-child(20)) {
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
+
+/* Range bar chart (calories a day by age). */
+.ranges {
+  width: min(760px, 100%);
+  margin: 8px auto 0;
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px 8px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 #dfe7f5;
+}
+.range-row {
+  display: grid;
+  grid-template-columns: minmax(84px, 120px) 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.range-label {
+  font: 700 0.95rem/1.15 var(--display);
+  text-align: left;
+}
+.range-track {
+  position: relative;
+  height: 26px;
+  margin-right: 70px;
+  border-radius: 999px;
+  background: #eef3fb;
+}
+.range-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd166, #ff8066);
+}
+.range-value {
+  position: absolute;
+  top: 50%;
+  transform: translate(6px, -50%);
+  white-space: nowrap;
+  font: 700 0.85rem/1 var(--display);
+}
+.range-axis .range-track {
+  background: none;
+  height: 16px;
+  border-top: 2px solid #c9d6ea;
+  border-radius: 0;
+}
+.range-tick {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  opacity: 0.75;
+}

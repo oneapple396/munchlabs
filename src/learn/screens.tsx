@@ -73,6 +73,42 @@ const useContinue = (ctl: Controller, enabled: boolean, label = 'Continue') => {
   }, [ctl, enabled, label]);
 };
 
+/** A bar chart of ranges, such as calories a day by age: each bar runs from the low to the high value. */
+export function Ranges({ screen, ctl }: Props<'ranges'>) {
+  useContinue(ctl, true);
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(screen.max * f));
+  return (
+    <div className="screen screen-ranges">
+      <Title sub={screen.body}>{screen.title}</Title>
+      <div className="ranges" role="table" aria-label={screen.title}>
+        {screen.rows.map((r) => (
+          <div key={r.label} className="range-row" role="row">
+            <span className="range-label" role="rowheader">
+              {r.label}
+            </span>
+            <span className="range-track" role="cell" aria-label={`${r.low.toLocaleString('en-US')} to ${r.high.toLocaleString('en-US')} ${screen.unit}`}>
+              <span className="range-bar" style={{ left: `${(r.low / screen.max) * 100}%`, width: `${((r.high - r.low) / screen.max) * 100}%` }} />
+              <span className="range-value" style={{ left: `${(r.high / screen.max) * 100}%` }}>
+                {r.low.toLocaleString('en-US')}–{r.high.toLocaleString('en-US')}
+              </span>
+            </span>
+          </div>
+        ))}
+        <div className="range-row range-axis" aria-hidden="true">
+          <span className="range-label" />
+          <span className="range-track">
+            {ticks.map((t) => (
+              <span key={t} className="range-tick" style={{ left: `${(t / screen.max) * 100}%` }}>
+                {t.toLocaleString('en-US')}
+              </span>
+            ))}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** A list of examples: pictures where the app has them, names for the rest. */
 export function Examples({ screen, ctl }: Props<'examples'>) {
   useContinue(ctl, true);
@@ -671,4 +707,4 @@ export function PlateScreen({ screen, ctl }: Props<'plate'>) {
   );
 }
 
-export const SCREENS = { examples: Examples, learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin, steps: Steps, flavor: Flavor } as const;
+export const SCREENS = { ranges: Ranges, examples: Examples, learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin, steps: Steps, flavor: Flavor } as const;

@@ -107,7 +107,8 @@ describe('lesson structure, all units', () => {
   it('has 6 to 8 distinct lessons of 4 to 8 screens, each with an objective, takeaway, sources and recap', () => {
     for (const u of UNITS) {
       expect(u.lessons.length).toBeGreaterThanOrEqual(6);
-      expect(u.lessons.length).toBeLessThanOrEqual(10);
+      // Unit 1 has 11 since the Project Director added Calories and Highly processed foods (27 November 2026).
+      expect(u.lessons.length, u.id).toBeLessThanOrEqual(11);
     }
     for (const l of ALL_LESSONS) {
       expect(l.screens.length, l.id).toBeGreaterThanOrEqual(4);
@@ -276,9 +277,9 @@ describe('whole project', () => {
   const read = (f: string) => fs.readFileSync(f, 'utf8');
   // The Highly processed foods lesson names some of these words on purpose, to explain calories and to question the
   // label "junk food" (the Project Director's decision, 27 November 2026). Everything else must avoid them.
-  const PROCESSED = 'fuel-processed';
-  const childText = JSON.stringify([UNITS.map((u) => ({ ...u, lessons: u.lessons.filter((l) => l.id !== PROCESSED) })), LEVELS, FOODS.map((f) => f.blurb), HELPERS.map((h) => h.line)]);
-  const processedText = JSON.stringify(UNITS.flatMap((u) => u.lessons).filter((l) => l.id === PROCESSED));
+  const PROCESSED = ['fuel-processed', 'fuel-calories'];
+  const childText = JSON.stringify([UNITS.map((u) => ({ ...u, lessons: u.lessons.filter((l) => !PROCESSED.includes(l.id)) })), LEVELS, FOODS.map((f) => f.blurb), HELPERS.map((h) => h.line)]);
+  const processedText = JSON.stringify(UNITS.flatMap((u) => u.lessons).filter((l) => PROCESSED.includes(l.id)));
 
   it('never moralizes about food in anything a child reads', () => {
     expect(childText.replace(/Healthy Eating Plate/g, '')).not.toMatch(/\b(healthy|unhealthy|junk|bad food|good food|guilt|skinny|thin|weight loss|diet|calorie|calories|clean eating|cheat|naughty|superfood)\b/i);
