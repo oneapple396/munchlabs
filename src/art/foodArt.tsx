@@ -343,6 +343,49 @@ const ART: Record<string, () => ReactElement> = {
       <Leaf x={30} y={88} r={-12} s={0.8} />
     </g>
   ),
+  /** A steak with a thin edge of fat and grill marks. */
+  beef: () => (
+    <g>
+      <Lit d="M18 34C26 18 52 12 72 18 90 24 94 44 86 60 78 76 56 86 36 82 16 78 8 54 18 34Z" fill="#F3D9C4" shade="#D9B595" />
+      <Lit d="M24 38C30 25 52 20 69 25 83 30 86 45 80 58 73 71 55 78 39 75 22 71 16 52 24 38Z" fill="#B4513C" shade="#86362A">
+        <path d="M34 44L50 36M36 58L62 42M48 68L72 52" stroke="#6E2A20" strokeWidth={4} strokeLinecap="round" opacity={0.7} />
+      </Lit>
+      <Shine x={40} y={34} rx={9} ry={4} o={0.35} />
+      <Leaf x={86} y={82} r={20} s={0.8} />
+    </g>
+  ),
+  /** Three slices of roast pork tenderloin. */
+  pork: () => (
+    <g>
+      {[
+        [30, 58],
+        [50, 48],
+        [70, 58],
+      ].map(([x = 0, y = 0]) => (
+        <g key={x}>
+          <Lit d={oval(x, y, 20, 17)} fill="#C98A64" shade="#A36843" />
+          <Lit d={oval(x, y - 1, 15, 12)} fill="#F1CDB5" shade="#DDAE90" />
+        </g>
+      ))}
+      <Shine x={46} y={42} rx={6} ry={3} o={0.4} />
+      <Leaf x={16} y={84} r={-14} s={0.8} />
+      <Leaf x={86} y={84} r={16} s={0.75} />
+    </g>
+  ),
+  /** A lamb chop with its bone. */
+  lamb: () => (
+    <g>
+      <path d="M58 44L86 18" stroke="#F4EEDF" strokeWidth={10} strokeLinecap="round" />
+      <circle cx={88} cy={14} r={6} fill="#FFF8EC" />
+      <circle cx={92} cy={21} r={6} fill="#F5EAD8" />
+      <Lit d="M14 56C14 40 30 30 48 34 62 37 68 50 64 64 60 78 44 86 30 82 18 78 14 68 14 56Z" fill="#F0D3BD" shade="#D3AD90" />
+      <Lit d="M20 57C21 45 33 38 47 41 58 44 61 54 58 64 55 74 43 79 32 76 23 73 19 66 20 57Z" fill="#B85E4C" shade="#8C4033">
+        <path d="M28 60c6-6 13-9 22-9" stroke="#7A3328" strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.6} />
+      </Lit>
+      <Shine x={32} y={48} rx={7} ry={3} o={0.35} />
+      <Leaf x={78} y={80} r={12} s={0.8} />
+    </g>
+  ),
   salmon: () => (
     <g>
       <Lit d="M10 60C14 40 40 24 70 26 86 27 94 36 92 48 90 66 70 82 40 86 20 88 7 78 10 60Z" fill="#FF9A7B" shade="#DE6A4D" shift={5}>

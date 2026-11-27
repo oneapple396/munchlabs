@@ -114,6 +114,21 @@
       "grams": 85,
       "label": "3 ounces cooked"
     },
+    "beef": {
+      "fdcId": 171794,
+      "grams": 85,
+      "label": "3 ounces cooked"
+    },
+    "pork": {
+      "fdcId": 168250,
+      "grams": 85,
+      "label": "3 ounces cooked"
+    },
+    "lamb": {
+      "fdcId": 172487,
+      "grams": 85,
+      "label": "3 ounces cooked"
+    },
     "salmon": {
       "fdcId": 175168,
       "grams": 85,

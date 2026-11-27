@@ -52,6 +52,9 @@ export const FOODS: Food[] = [
   // Protein foods
   food('egg', 'Egg', ['protein'], 'white', 'You can boil it, scramble it, or bake with it.', use('trail', 'market', 'scanner', 'mixer')),
   food('chicken', 'Chicken', ['protein'], 'white', 'Cooked chicken goes into soups, wraps, rice dishes and more.', use('market', 'scanner', 'mixer')),
+  food('beef', 'Beef', ['protein'], 'red', 'Red meat from cattle. Lean ground beef goes into tacos, pasta sauce and burgers.'),
+  food('pork', 'Pork', ['protein'], 'white', 'Meat from pigs. A lean cut called tenderloin is roasted and sliced.'),
+  food('lamb', 'Lamb', ['protein'], 'red', 'Red meat from young sheep, often roasted or cooked as chops.'),
   food('salmon', 'Salmon', ['protein'], 'orange', 'A fish with pink-orange meat that flakes apart when cooked.', use('scanner', 'market')),
   food('black-beans', 'Black beans', ['protein', 'vegetable'], 'white', 'Beans can count as a vegetable or as a protein food.', { plural: true, groupMode: 'either', ...use('market', 'scanner', 'mixer', 'rainbow') }),
   food('lentils', 'Lentils', ['protein', 'vegetable'], 'white', 'Tiny flat seeds that cook into soups, stews and dal.', { plural: true, groupMode: 'either', ...use('rainbow', 'scanner') }),

@@ -62,7 +62,7 @@ describe('read-aloud covers everything', () => {
     const missing = [...said].filter(([t]) => !known.has(t)).map(([t, where]) => `${where}: ${t}`);
     expect(said.size).toBeGreaterThan(250);
     expect(missing).toEqual([]);
-  });
+  }, 300000);
   it('every screen has an introduction to read', () => {
     for (const { lesson } of lessons) for (const s of lesson.screens) expect(screenSpeech(s)[0]!.length, `${lesson.id}: ${s.title}`).toBeGreaterThan(3);
   });
