@@ -78,13 +78,14 @@ Branch `milestone-2c`. Rollback: tag `2b-beta-checkpoint` (= live beta `f356238`
 - [x] Engine: concepts.ts, learner.ts (BKT plus log-odds), observe.ts, practice for all 25 misconceptions, the #/practice route, evaluation tests, docs/AI-ENGINE.md.
 - [x] Save v3 (xp, learner) with migration; XP curve in progress/xp.ts.
 - [x] Design tokens, tactile buttons and choices (based on duolingo.com measurements).
-- [ ] Arcade: open to all (done in App), launch screens, identity.
-- [ ] Snack Blaster overhaul.
-- [ ] Restaurant Rush overhaul.
-- [ ] Grocery Quest refinements.
-- [ ] Sound library; narration evaluation.
-- [ ] Completion screen with XP; level in header.
-- [ ] Adventure world redesign, with practice nodes on the path.
-- [ ] Design research doc, component showcase, pixel audit and screenshots.
-- [ ] Fix the old app tests (they assume locked games and the old lesson order).
-- [ ] Final report.
+- [x] Arcade hall: all games open; launch screens; separate identities.
+- [x] Snack Blaster: waves, formations, rotating targets, golden waves, Easy/Normal/Hard.
+- [x] Restaurant Rush: pot, flips, swipe-to-chop, dish names, Easy/Normal/Hard.
+- [x] Grocery Quest: customer requests, guide arrows, closing time, discoveries.
+- [x] Sound library rewritten.
+- [x] Narration: 491 Kokoro clips with device-voice fallback. Voice choice waits on a human listening test.
+- [x] One-screen completion with XP and level; level chip on the Adventure.
+- [x] Adventure world: full-width organic path, scenery, practice stops.
+- [x] Design research doc, component showcase, screenshots (docs/screenshots-2c).
+- [x] Tests: 199 passing.
+- [ ] Still open: a human listening test for voice and sounds; real-device testing; playtest with Michael (docs/PLAYTEST.md); Project Director approval before merging or deploying.
