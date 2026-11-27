@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getFood } from '../foods/foods';
-import { AVOIDS, CHOPPABLE, COOKABLE, freePlayLevel, GAME_COOKING_NOTE, LEVELS, MUST_COOK, RECIPES, REQUESTS, type Level, type OrderSpec, type Prep } from '../games/cafe/menu';
-import { cafeReducer, COOK_SECONDS, isFinished, judge, PLATE_MAX, reshuffle, startCafe, starsFor, type CafeAction, type CafeState, type Item } from '../games/cafe/model';
+import { AVOIDS, CHOPPABLE, COOKABLE, POTTABLE, freePlayLevel, GAME_COOKING_NOTE, LEVELS, MUST_COOK, RECIPES, REQUESTS, type Level, type OrderSpec, type Prep } from '../games/cafe/menu';
+import { cafeReducer, COOK_SECONDS, isFinished, judge, patienceOf, PLATE_MAX, reshuffle, startCafe, starsFor, STIRS, type CafeAction, type CafeState, type Item } from '../games/cafe/model';
 
 const run = (s: CafeState, ...actions: CafeAction[]) => actions.reduce(cafeReducer, s);
 const tick = (s: CafeState, seconds: number) => {
@@ -14,7 +14,7 @@ const level = (patch: Partial<Level> = {}): Level => ({ ...LEVELS[2]!, ...patch 
 
 /** Every food that can be served from this pantry, in every state the kitchen can make. */
 const servable = (l: Level): Item[] =>
-  l.pantry.flatMap((f, i) => [item(f, 'raw', i * 3), ...(l.board && CHOPPABLE.includes(f) ? [item(f, 'chopped', i * 3 + 1)] : []), ...(l.pan && COOKABLE.includes(f) ? [item(f, 'cooked', i * 3 + 2)] : [])]);
+  l.pantry.flatMap((f, i) => [item(f, 'raw', i * 3), ...(l.board && CHOPPABLE.includes(f) ? [item(f, 'chopped', i * 3 + 1)] : []), ...((l.pan && COOKABLE.includes(f)) || (l.pot && POTTABLE.includes(f)) ? [item(f, 'cooked', i * 3 + 2)] : [])]);
 function* plates(items: Item[], size: number, from = 0, acc: Item[] = []): Generator<Item[]> {
   if (acc.length) yield acc;
   if (acc.length === size) return;
@@ -32,7 +32,7 @@ describe('menu data', () => {
       for (const n of r.needs) {
         expect(() => getFood(n.food)).not.toThrow();
         if (n.prep === 'chopped') expect(CHOPPABLE, r.id).toContain(n.food);
-        if (n.prep === 'cooked') expect(COOKABLE, r.id).toContain(n.food);
+        if (n.prep === 'cooked') expect([...COOKABLE, ...POTTABLE], r.id).toContain(n.food);
       }
     for (const f of [...CHOPPABLE, ...COOKABLE, ...Object.keys(MUST_COOK), ...Object.values(AVOIDS).map((a) => a.food)]) expect(() => getFood(f)).not.toThrow();
     for (const l of LEVELS) for (const f of l.pantry) expect(() => getFood(f)).not.toThrow();
@@ -194,5 +194,50 @@ describe('free play and new foods', () => {
     expect(judge({ guest: 'pip', recipe: 'chicken-fries' }, [item('chicken', 'cooked'), item('french-fries'), item('cucumber', 'chopped')])).toMatch(/frozen/i);
     expect(judge({ guest: 'pip', recipe: 'watermelon-cup' }, [item('watermelon', 'chopped'), item('grapes')])).toBeNull();
     expect(GAME_COOKING_NOTE).toMatch(/thermometer/);
+  });
+});
+
+describe('2C kitchen: pot, flips and difficulties', () => {
+  const day7 = LEVELS.find((l) => l.id === 'cafe-7')!;
+  const day3 = LEVELS.find((l) => l.id === 'cafe-3')!;
+  it('pasta and lentils cook in the pot by stirring', () => {
+    let s = startCafe(day7, 'relaxed');
+    s = cafeReducer(s, { type: 'add', food: 'pasta', to: 'pan' });
+    expect(s.event.text).toMatch(/goes in the pot/);
+    s = cafeReducer(s, { type: 'add', food: 'pasta', to: 'pot' });
+    for (let i = 0; i < STIRS - 1; i++) s = cafeReducer(s, { type: 'stir' });
+    expect(s.pot!.prep).toBe('raw');
+    s = cafeReducer(s, { type: 'stir' });
+    expect(s.pot!.prep).toBe('cooked');
+    s = cafeReducer(s, { type: 'move', from: 'pot', to: { plate: 0 } });
+    expect(s.plates[0]![0]).toMatchObject({ food: 'pasta', prep: 'cooked' });
+  });
+  it('a flip at the right time makes a perfect cook; too early is refused kindly', () => {
+    let s = startCafe(day3, 'relaxed');
+    s = cafeReducer(s, { type: 'add', food: 'egg', to: 'pan' });
+    s = cafeReducer(s, { type: 'flip' });
+    expect(s.flipped).toBe(false);
+    expect(s.event.text).toMatch(/Too soon/);
+    s = tick(s, COOK_SECONDS * 0.5);
+    s = cafeReducer(s, { type: 'flip' });
+    expect(s.flipped).toBe(true);
+    s = tick(s, COOK_SECONDS);
+    expect(s.pan!).toMatchObject({ prep: 'cooked', perfect: true });
+    expect(s.perfects).toBe(1);
+  });
+  it('without a flip the food still cooks: flipping is a bonus, never a trap', () => {
+    let s = startCafe(day3, 'relaxed');
+    s = cafeReducer(s, { type: 'add', food: 'egg', to: 'pan' });
+    s = tick(s, COOK_SECONDS + 0.5);
+    expect(s.pan!.prep).toBe('cooked');
+    expect(s.pan!.perfect).toBeFalsy();
+  });
+  it('difficulties change seats and patience', () => {
+    const late = LEVELS.find((l) => l.seats === 3)!;
+    expect(startCafe(late, 'relaxed').seats.length).toBe(2);
+    expect(startCafe(late, 'normal').seats.length).toBe(3);
+    expect(startCafe(day3, 'rush').seats.length).toBe(3);
+    expect(patienceOf({ mode: 'relaxed', level: day3 })).toBe(Infinity);
+    expect(patienceOf({ mode: 'normal', level: day3 })).toBeGreaterThan(patienceOf({ mode: 'rush', level: day3 }));
   });
 });

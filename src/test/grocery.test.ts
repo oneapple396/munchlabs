@@ -40,6 +40,8 @@ describe('Grocery Quest store', () => {
         cart.push(pick);
       }
       expect(missionDone(m, cart), `${m.id}: ${cart.join(', ')}`).toBe(true);
+      // Hard mode's small basket (6) must never make a request impossible.
+      expect(cart.length, m.id).toBeLessThanOrEqual(6);
       expect(missionDone(m, [])).toBe(false);
     }
   });

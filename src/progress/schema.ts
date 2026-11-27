@@ -1,5 +1,7 @@
+import { emptyLearner, sanitizeLearner, type LearnerModel } from '../learn/learner';
+
 /** The shape of saved progress, plus safe reading of anything that might be in storage. */
-export const LATEST = 2;
+export const LATEST = 3;
 
 export interface GameProgress {
   /** Best stars (1 to 3) for each finished level. */
@@ -18,6 +20,10 @@ export interface Progress {
   games: Record<string, GameProgress>;
   lastLesson: string | null;
   settings: { readAloud: boolean; sound: boolean };
+  /** Experience points from lessons and games. Only ever goes up. Not a measure of understanding. */
+  xp: number;
+  /** The Misconception Engine's local learner model. Never leaves this browser and is not in restore codes. */
+  learner: LearnerModel;
   /** Milestone 1 progress, kept as it was in case it is ever needed. Not shown. */
   legacy?: Record<string, unknown>;
 }
@@ -32,6 +38,8 @@ export const emptyProgress = (epoch = 0): Progress => ({
   games: {},
   lastLesson: null,
   settings: { readAloud: false, sound: true },
+  xp: 0,
+  learner: emptyLearner(),
 });
 export const emptyGame = (): GameProgress => ({ levels: {} });
 
@@ -62,6 +70,8 @@ export function sanitize(raw: unknown): Progress {
     p.settings.readAloud = raw.settings.readAloud === true;
     p.settings.sound = raw.settings.sound !== false;
   }
+  p.xp = count(raw.xp, 1e7);
+  p.learner = sanitizeLearner(raw.learner);
   if (isObj(raw.legacy)) p.legacy = raw.legacy;
   return p;
 }
@@ -89,9 +99,14 @@ export function merge(a: Progress, b: Progress): Progress {
     games,
     lastLesson: b.lastLesson ?? a.lastLesson,
     settings: { ...a.settings },
+    xp: Math.max(a.xp, b.xp),
+    // The model with more evidence wins; models are not averaged.
+    learner: evidence(b.learner) > evidence(a.learner) ? b.learner : a.learner,
     legacy: a.legacy ?? b.legacy,
   };
 }
+
+const evidence = (l: LearnerModel) => Object.values(l.concepts).reduce((n, c) => n + (c?.n ?? 0), 0);
 
 export type Migration = (old: Record<string, unknown>) => Record<string, unknown>;
 
@@ -109,6 +124,15 @@ export const MIGRATIONS: Record<number, Migration> = {
     settings: { readAloud: isObj(old.settings) && old.settings.readAloud === true, sound: true },
     legacy: { chapters: old.chapters, games: old.games, currentChapter: old.currentChapter },
   }),
+  /**
+   * 2B -> 2C. Everything is kept. XP starts from what was already done (see `xp.ts` for the amounts), so
+   * nobody starts at level 1 after finishing lessons; the learner model starts empty.
+   */
+  2: (old) => {
+    const lessons = isObj(old.lessons) ? Object.keys(old.lessons).length : 0;
+    const levels = isObj(old.games) ? Object.values(old.games).reduce((n: number, g) => n + (isObj(g) && isObj(g.levels) ? Object.keys(g.levels).length : 0), 0) : 0;
+    return { ...old, version: 3, xp: lessons * 20 + levels * 10, learner: emptyLearner() };
+  },
 };
 
 export type LoadResult = { status: 'new' | 'ok' | 'migrated' | 'broken' | 'newer'; progress: Progress };

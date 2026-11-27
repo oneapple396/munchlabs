@@ -1,16 +1,18 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
+import { checkLesson, practiceLesson, PRACTICE_IDS } from '../learn/practice';
 import { setSoundEnabled } from '../audio/sound';
 import { Icon } from '../art/icons';
 import { Logo } from '../brand/Logo';
 import { BRAND } from '../brand/brand';
 import { GAMES } from '../games/games';
 import { LessonRunner } from '../learn/LessonRunner';
-import { findLesson, lessonStates } from '../learn/units';
+import { findLesson, lessonStates, UNITS } from '../learn/units';
 import { Adventure } from '../pages/Adventure';
 import { Arcade } from '../pages/Arcade';
 import { GrownUps } from '../pages/GrownUps';
 import { store, useProgress } from '../progress/store';
 import { Button } from '../ui/ui';
+import { LoadGuard } from './LoadGuard';
 import { href, parseRoute, useHash, type Route } from './router';
 
 // Development only. The condition is false in production builds, so the page is left out entirely.
@@ -69,27 +71,40 @@ export function App() {
 
   useEffect(() => setSoundEnabled(progress.settings.sound), [progress.settings.sound]);
   useEffect(() => {
-    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', 'grown-ups': 'For grown-ups', gallery: 'Gallery', lesson: 'Lesson', play: 'Play' }[route.page]} · ${BRAND.name}`;
+    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', 'grown-ups': 'For grown-ups', gallery: 'Gallery', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
     if (route.page !== 'adventure') window.scrollTo(0, 0);
   }, [route.page]);
 
   if (route.page === 'lesson') {
     const found = findLesson(route.chapter);
     const state = found && lessonStates(found.unit, new Set(Object.keys(progress.lessons)))[found.lesson.id];
-    if (found && state !== 'locked') return <LessonRunner key={found.lesson.id} unit={found.unit} lesson={found.lesson} />;
+    // Development builds can open a lesson at a given screen (#/lesson/id/3) for checking layouts.
+    // In development, a screen link (#/lesson/id/N) opens even a locked lesson, for layout checks.
+    if (found && (state !== 'locked' || (import.meta.env.DEV && route.scene !== null))) return <LessonRunner key={found.lesson.id} unit={found.unit} lesson={found.lesson} start={import.meta.env.DEV ? (route.scene ?? 0) : 0} />;
     return (
       <Shell route={route}>
         <NotYet text={found ? 'Finish the lessons before this one to open it.' : 'This part of the path is still being built.'} />
       </Shell>
     );
   }
+  if (route.page === 'practice') {
+    const [pid, kind] = route.id.split('~');
+    const m = PRACTICE_IDS.find((x) => x === pid);
+    const home = UNITS.find((u) => u.lessons.some((l) => l.screens.some((sc) => sc.kind === 'choose' && sc.choices.some((c) => c.mis === m)))) ?? UNITS[0]!;
+    if (m && kind === 'check') return <LessonRunner key={`${m}-check`} unit={home} lesson={checkLesson(m)} practice={m} check />;
+    if (m) return <LessonRunner key={m} unit={home} lesson={practiceLesson(m)} practice={m} />;
+    return <Shell route={route}><NotYet text="This practice isn’t available." /></Shell>;
+  }
   if (route.page === 'play') {
     const game = GAMES.find((g) => g.id === route.game);
-    if (game && progress.unlockedGames.includes(game.id))
+    // All three games are open from the start (2C): progression adds content inside them, never access.
+    if (game)
       return (
-        <Suspense fallback={<div className="loading-game" role="status">Opening {game.name}…</div>}>
-          <game.View mission={route.mission} />
-        </Suspense>
+        <LoadGuard name={game.name} back={href.arcade}>
+          <Suspense fallback={<div className="loading-game" role="status">Opening {game.name}…</div>}>
+            <game.View mission={route.mission} />
+          </Suspense>
+        </LoadGuard>
       );
     return (
       <Shell route={route}>

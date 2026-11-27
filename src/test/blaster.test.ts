@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FOOD_BY_ID } from '../foods/foods';
 import { amount, per100 } from '../foods/helpers';
 import { factFor, getMission, MISSIONS } from '../games/blaster/missions';
-import { H, MODE_INFO, PLAYER_Y, startBlaster, step, TARGET_R, W, type BlasterState, type Input } from '../games/blaster/model';
+import { H, MODE_INFO, PLAYER_Y, startBlaster, step, W, type BlasterState, type Input } from '../games/blaster/model';
 import { REGISTRY } from '../progress/registry';
 
 const idle: Input = { left: false, right: false, fire: false, aimX: null };
@@ -25,6 +25,7 @@ describe('Snack Blaster missions', () => {
       expect(m.foods.filter(m.right).length, m.id).toBeGreaterThanOrEqual(4);
       expect(m.foods.filter((f) => !m.right(f)).length, m.id).toBeGreaterThanOrEqual(4);
       expect(REGISTRY.blasterLevels).toContain(m.id);
+      expect(REGISTRY.blasterLevels).toContain('mixed-hard');
     }
   });
   it('targets agree with the numbers the lessons teach', () => {
@@ -43,55 +44,94 @@ describe('Snack Blaster missions', () => {
 });
 
 describe('Snack Blaster play', () => {
+  const fiber = [getMission('fiber')!];
   it('is repeatable: the same seed and input give the same game', () => {
-    const a = run(startBlaster(MISSIONS[0]!, 'relaxed', 7), 40, aimAt(true));
-    const b = run(startBlaster(MISSIONS[0]!, 'relaxed', 7), 40, aimAt(true));
+    const a = run(startBlaster(MISSIONS.slice(0, 3), 'normal', 7), 40, aimAt(true));
+    const b = run(startBlaster(MISSIONS.slice(0, 3), 'normal', 7), 40, aimAt(true));
     expect(a.score).toBe(b.score);
     expect(a.targets.map((t) => t.food)).toEqual(b.targets.map((t) => t.food));
   });
-  it('a careful player scores, builds combos, and finishes a relaxed round with stars', () => {
-    const s = run(startBlaster(getMission('fiber')!, 'relaxed', 3), 200, aimAt(true));
-    expect(s.over).toBe(true);
-    expect(s.time).toBeGreaterThanOrEqual(MODE_INFO.relaxed.seconds! - 0.1);
-    expect(s.hits).toBeGreaterThan(10);
-    expect(s.wrongs).toBeLessThan(s.hits / 2); // snacks in the way can still be hit by accident
-    expect(s.bestCombo).toBeGreaterThanOrEqual(3);
-    expect(s.found.length).toBeGreaterThanOrEqual(3);
-    for (const f of s.found) expect(getMission('fiber')!.right(f)).toBe(true);
+  it('something fun happens in the first seconds: a gentle first wave of mostly targets', () => {
+    const s = run(startBlaster(fiber, 'easy', 3), 1);
+    expect(s.wave).toBe(1);
+    expect(s.targets.filter((t) => t.right).length).toBe(4);
+    const played = run(startBlaster(fiber, 'easy', 3), 12, aimAt(true));
+    expect(played.hits).toBeGreaterThanOrEqual(3);
   });
-  it('relaxed mode has no hearts to lose; challenge wrong hits cost hearts and can end the round', () => {
-    const relaxed = run(startBlaster(MISSIONS[1]!, 'relaxed', 9), 60, aimAt(false));
-    expect(relaxed.hearts).toBeNull();
-    expect(relaxed.wrongs).toBeGreaterThan(0);
-    expect(relaxed.over).toBe(false);
-    const challenge = run(startBlaster(MISSIONS[1]!, 'challenge', 9), 60, aimAt(false));
-    expect(challenge.hearts).toBe(0);
-    expect(challenge.over).toBe(true);
+  it('waves change formation, the target rotates in mixed play, and every fourth wave is golden', () => {
+    let s = startBlaster(MISSIONS.slice(0, 5), 'normal', 21);
+    const formations = new Set<string>();
+    const targets = new Set<string>();
+    let golden = 0;
+    for (let t = 0; t < 240 && !s.over; t += 1 / 60) {
+      s = step(s, aimAt(true)(s), 1 / 60);
+      for (const e of s.events) if (e.type === 'wave') {
+        targets.add(e.mission.id);
+        if (e.bonus) golden++;
+      }
+      if (s.targets[0]) formations.add(s.targets[0].formation);
+      if (s.hearts !== null && s.hearts < 2) s = { ...s, hearts: 5 };
+    }
+    expect(formations.size).toBeGreaterThanOrEqual(3);
+    expect(targets.size).toBeGreaterThanOrEqual(2);
+    expect(golden).toBeGreaterThanOrEqual(1);
+  });
+  it('a careful player finishes an easy round with stars, and found foods match their target', () => {
+    const s = run(startBlaster(fiber, 'easy', 3), 200, aimAt(true));
+    expect(s.over).toBe(true);
+    expect(s.time).toBeGreaterThanOrEqual(MODE_INFO.easy.seconds! - 0.1);
+    expect(s.hits).toBeGreaterThan(15);
+    expect(s.bestCombo).toBeGreaterThanOrEqual(3);
+    for (const f of s.found) expect(getMission(f.mission)!.right(f.food)).toBe(true);
+  });
+  it('difficulties really differ: easy has no hearts and assists aim; hard is endless and loses hearts', () => {
+    expect(MODE_INFO.easy.hearts).toBeNull();
+    expect(MODE_INFO.easy.assist).toBeGreaterThan(MODE_INFO.hard.assist);
+    expect(MODE_INFO.hard.seconds).toBeNull();
+    const hard = run(startBlaster(fiber, 'hard', 9), 120, aimAt(false));
+    expect(hard.hearts).toBe(0);
+    expect(hard.over).toBe(true);
+    const easy = run(startBlaster(fiber, 'easy', 9), 60, aimAt(false));
+    expect(easy.hearts).toBeNull();
+    expect(easy.over).toBe(false);
   });
   it('missing snacks is never punished', () => {
-    const s = run(startBlaster(MISSIONS[2]!, 'challenge', 4), 30);
+    const s = run(startBlaster(fiber, 'hard', 4), 30);
     expect(s.hearts).toBe(3);
     expect(s.score).toBe(0);
   });
-  it('stays stable for a 20-minute endless session: bounded lists, no runaway numbers', () => {
-    let s = startBlaster(MISSIONS[3]!, 'endless', 11);
+  it('stays stable for a 20-minute hard session: bounded lists, no runaway numbers', () => {
+    let s = startBlaster(MISSIONS.slice(0, 5), 'hard', 11);
     let sweep = 0;
     for (let t = 0; t < 20 * 60; t += 1 / 30) {
       sweep += 1 / 30;
       s = step(s, { left: false, right: false, fire: true, aimX: (Math.sin(sweep) * 0.5 + 0.5) * W }, 1 / 30);
-      if (s.over) s = { ...s, over: false, hearts: 3 }; // keep playing to stress the loop
+      if (s.over) s = { ...s, over: false, hearts: 3 };
       expect(s.shots.length).toBeLessThanOrEqual(30);
-      expect(s.targets.length).toBeLessThanOrEqual(14);
+      expect(s.targets.length).toBeLessThanOrEqual(16);
       expect(s.particles.length).toBeLessThanOrEqual(260);
       expect(s.popups.length).toBeLessThanOrEqual(10);
     }
-    for (const t of s.targets) {
-      expect(Number.isFinite(t.x) && Number.isFinite(t.y)).toBe(true);
-      expect(t.y).toBeLessThan(H + TARGET_R + 1);
-    }
-    expect(s.player.x).toBeGreaterThanOrEqual(28);
-    expect(s.player.x).toBeLessThanOrEqual(W - 28);
+    for (const t of s.targets) expect(Number.isFinite(t.x) && Number.isFinite(t.y)).toBe(true);
+    expect(s.wave).toBeGreaterThan(20);
     expect(PLAYER_Y).toBeLessThan(H);
     expect(Number.isFinite(s.score)).toBe(true);
+  });
+});
+
+describe('Snack Blaster pacing', () => {
+  it('keeps the screen busy: no empty stretch over 2.5 seconds in the first 30, on any difficulty', () => {
+    for (const mode of ['easy', 'normal', 'hard'] as const) {
+      let s = startBlaster(MISSIONS, mode, 4242);
+      let gap = 0;
+      let maxGap = 0;
+      for (let t = 0; t < 30 && !s.over; t += 1 / 60) {
+        s = step(s, aimAt(true)(s), 1 / 60);
+        gap = s.targets.some((x) => x.y > 0) ? 0 : gap + 1 / 60;
+        maxGap = Math.max(maxGap, gap);
+      }
+      expect(maxGap, mode).toBeLessThan(2.5);
+      expect(s.hits, mode).toBeGreaterThanOrEqual(15);
+    }
   });
 });

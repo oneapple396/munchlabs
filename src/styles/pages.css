@@ -65,8 +65,10 @@
   display: inline-block;
   padding: 8px 12px;
 }
+/* minmax(0, 1fr): a page can never be wider than the window, even with a visible desktop scrollbar. */
 .shell-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* Adventure */
@@ -519,4 +521,274 @@
   .tab svg {
     display: none;
   }
+}
+
+/* ---- 2C Arcade hall: energetic, game-first ---- */
+.arcade-hall {
+  min-height: 100%;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px 16px 48px;
+  background: radial-gradient(circle at 20% 0%, #3a2f86 0, transparent 45%), radial-gradient(circle at 90% 30%, #26306e 0, transparent 40%), #171d47;
+  color: #fff;
+}
+.arcade-head {
+  text-align: center;
+}
+.arcade-head h1 {
+  font-size: clamp(2.4rem, 7vw, 3.6rem);
+  color: #fff;
+  letter-spacing: 0.01em;
+}
+.arcade-head p {
+  font-weight: 700;
+  opacity: 0.85;
+}
+.game-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  width: min(1100px, 100%);
+}
+.game-card-link {
+  display: grid;
+  grid-template-rows: 190px auto;
+  height: 100%;
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  background: #fff;
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: 0 6px 0 var(--gc-edge);
+  transition: transform var(--fast) ease-out, box-shadow var(--fast) ease-out;
+}
+.game-card-link:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 0 var(--gc-edge);
+}
+.game-card-link:active {
+  transform: translateY(6px);
+  box-shadow: 0 0 0 var(--gc-edge);
+}
+.game-card-link:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+}
+.game-card-art {
+  position: relative;
+  overflow: hidden;
+}
+.game-card-text {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px 18px;
+}
+.game-card-tag {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gc-accent) 16%, #fff);
+  color: var(--gc-edge);
+  font: 800 0.78rem/1.2 var(--body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.game-card-text h2 {
+  font-size: 1.7rem;
+}
+.game-card-text p {
+  color: var(--text-soft);
+  font-weight: 700;
+}
+.game-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.game-card-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 22px;
+  border-radius: var(--radius-m);
+  background: var(--gc-accent);
+  color: #fff;
+  font: 600 1.25rem/1 var(--display);
+  box-shadow: 0 4px 0 var(--gc-edge);
+}
+.game-card-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  color: #b5690c;
+}
+/* Card art pieces. */
+.gc-awning {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40px;
+  background: repeating-linear-gradient(90deg, #ff8066 0 36px, #fff 36px 72px);
+  border-radius: 0 0 50% 50% / 0 0 30% 30%;
+}
+.gc-pan {
+  position: absolute;
+  left: 18%;
+  bottom: 18px;
+  width: 150px;
+  height: 46px;
+  border-radius: 50%;
+  background: #3b4466;
+}
+.gc-food {
+  position: absolute;
+}
+.gc-food.a {
+  left: 24%;
+  bottom: 40px;
+  animation: gc-hop 1.4s ease-in-out infinite;
+}
+.gc-food.b {
+  left: 40%;
+  bottom: 44px;
+  animation: gc-hop 1.4s ease-in-out -0.7s infinite;
+}
+.gc-buddy {
+  position: absolute;
+  right: 6%;
+  bottom: 0;
+}
+.gc-bubble {
+  position: absolute;
+  top: calc(14px + (var(--i) % 2) * 40px);
+  left: calc(8% + var(--i) * 21%);
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  animation: gc-float 2.6s ease-in-out calc(var(--i) * -0.5s) infinite alternate;
+}
+.gc-cannon {
+  position: absolute;
+  left: calc(50% - 30px);
+  bottom: 0;
+  width: 60px;
+  height: 36px;
+  border-radius: 30px 30px 14px 14px;
+  background: #9b7bf5;
+  box-shadow: inset 0 -6px 0 #7352d6;
+}
+.gc-aisle {
+  position: absolute;
+  left: 6%;
+  right: 34%;
+  top: 22px;
+  height: 140px;
+  border-radius: 12px;
+  background: linear-gradient(#ffffff 0 46%, #8fd0a9 46% 52%, #ffffff 52% 94%, #8fd0a9 94%);
+}
+.gc-aisle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-items: end;
+  justify-items: center;
+  padding: 8px 10px;
+}
+.gc-shelf-food {
+  display: grid;
+  place-items: center;
+}
+@keyframes gc-hop {
+  50% {
+    transform: translateY(-14px) rotate(-8deg);
+  }
+}
+@keyframes gc-float {
+  to {
+    transform: translateY(18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gc-food.a,
+  .gc-food.b,
+  .gc-bubble {
+    animation: none;
+  }
+}
+
+/* ---- Dev showcase ---- */
+.showcase {
+  display: grid;
+  gap: 14px;
+  padding: 16px 0 32px;
+  border-bottom: 2px dashed var(--neutral-edge);
+}
+.sc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.sc-choices {
+  max-width: 760px;
+}
+.sc-nodes {
+  list-style: none;
+  display: flex;
+  gap: 36px;
+  padding: 24px 0;
+  flex-wrap: wrap;
+}
+.sc-nodes .stop {
+  position: static;
+  transform: none;
+}
+.sc-launch {
+  min-height: 0;
+  padding: 20px;
+  border-radius: 24px;
+}
+
+.audio-preview {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-bottom: 2px dashed var(--neutral-edge);
+}
+.ap-note {
+  color: var(--text-soft);
+  font-weight: 700;
+  max-width: 760px;
+}
+.ap-table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ap-table th,
+.ap-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.ap-clips {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ap-clips li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }

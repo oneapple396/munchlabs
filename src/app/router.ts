@@ -7,13 +7,15 @@ export type Route =
   | { page: 'grown-ups' }
   | { page: 'gallery' }
   | { page: 'lesson'; chapter: string; scene: number | null }
-  | { page: 'play'; game: string; mission: string | null };
+  | { page: 'play'; game: string; mission: string | null }
+  | { page: 'practice'; id: string };
 
 export function parseRoute(hash: string): Route {
   const [page, a, b] = hash.replace(/^#\/?/, '').split('/');
   if (page === 'arcade' || page === 'grown-ups' || page === 'gallery') return { page };
   if (page === 'lesson' && a) return { page, chapter: a, scene: b && /^\d{1,3}$/.test(b) ? Number(b) - 1 : null };
   if (page === 'play' && a) return { page, game: a, mission: b || null };
+  if (page === 'practice' && a) return { page, id: a };
   return { page: 'adventure' };
 }
 
@@ -23,6 +25,7 @@ export const href = {
   grownUps: '#/grown-ups',
   lesson: (chapter: string, scene?: number) => `#/lesson/${chapter}${scene === undefined ? '' : `/${scene + 1}`}`,
   play: (game: string, mission?: string) => `#/play/${game}${mission ? `/${mission}` : ''}`,
+  practice: (id: string) => `#/practice/${id}`,
 };
 
 const subscribe = (fn: () => void) => {

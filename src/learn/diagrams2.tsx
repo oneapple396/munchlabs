@@ -64,6 +64,7 @@ export function Chart({ screen, ctl }: Props<'chart'>) {
   const pick = (f: string) => {
     if (shown) return;
     setGuess(f);
+    ctl.note(f === winner, true);
     play(f === winner ? 'right' : 'flip');
     ctl.say(f === winner ? `Yes! ${screen.why}` : `Good guess! ${screen.why}`);
   };

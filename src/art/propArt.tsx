@@ -3,6 +3,7 @@ import { Buddy, type BuddyId, type Mood, type Pose } from './Buddy';
 import { FoodArt, FOOD_ART_IDS } from './foodArt';
 import { Icon } from './icons';
 import { Lit, Shine, circle, rrect } from './Lit';
+import { SCIENCE } from './scienceArt';
 
 /** Non-food illustrations used by lessons and rewards, each in a 0–100 box. Same light as the foods. */
 const PROPS: Record<string, () => ReactElement> = {
@@ -280,6 +281,8 @@ for (const [name, [a, b]] of Object.entries(BEADS))
       <Shine x={38} y={36} rx={10} ry={6} />
     </g>
   );
+
+Object.assign(PROPS, SCIENCE);
 
 const ICON_ART = ['bolt', 'grow', 'bone', 'tummy', 'skin', 'check', 'star', 'eye', 'heart-icon'];
 const GROUP_FOOD: Record<string, string> = { fruit: 'apple', vegetable: 'carrot', grain: 'bread', protein: 'egg', dairy: 'milk' };

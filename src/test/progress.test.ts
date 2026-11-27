@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { RULES } from '../app/setup';
 import { makeCode, makeFormat1Code, readCode } from '../progress/codes';
 import { REGISTRY } from '../progress/registry';
-import { emptyProgress, merge, parseSave, sanitize, type Progress } from '../progress/schema';
+import { emptyProgress, LATEST, merge, parseSave, sanitize, type Progress } from '../progress/schema';
 import { ProgressStore, type StorageLike } from '../progress/store';
+import { statusOf, toCheck } from '../learn/learner';
 
 const KEY = 'k';
 const memory = (start: Record<string, string> = {}) => {
@@ -44,7 +45,7 @@ describe('migration from Milestone 1', () => {
   it('keeps the unlocked game, the reading setting and the old records', () => {
     const r = parseSave(JSON.stringify(v1Save));
     expect(r.status).toBe('migrated');
-    expect(r.progress.version).toBe(2);
+    expect(r.progress.version).toBe(LATEST);
     expect(r.progress.unlockedGames).toEqual(['build-a-plate']);
     expect(r.progress.settings).toEqual({ readAloud: true, sound: true });
     expect(r.progress.legacy).toMatchObject({ chapters: v1Save.chapters, games: v1Save.games });
@@ -54,9 +55,23 @@ describe('migration from Milestone 1', () => {
     const s = memory({ [KEY]: JSON.stringify(v1Save) });
     const store = make(s);
     expect(store.loadStatus).toBe('migrated');
-    expect(JSON.parse(s.data[KEY]!).version).toBe(2);
-    expect(s.data[`${KEY}.before-v2`]).toBe(JSON.stringify(v1Save));
+    expect(JSON.parse(s.data[KEY]!).version).toBe(LATEST);
+    expect(s.data[`${KEY}.before-v${LATEST}`]).toBe(JSON.stringify(v1Save));
     expect(make(s).get().unlockedGames).toEqual(['build-a-plate']);
+  });
+  it('a beta (v2) save keeps everything and starts XP from what was already done', () => {
+    const v2 = { version: 2, epoch: 'e1', lessons: { 'fuel-why-eat': 1, 'fuel-journey': 2 }, stickers: ['sticker-fuel-why-eat'], rewards: {}, unlockedGames: ['build-a-plate'], games: { 'build-a-plate': { levels: { 'cafe-1': 3, 'cafe-2': 1 } } }, settings: { readAloud: false, sound: true } };
+    const s = memory({ [KEY]: JSON.stringify(v2) });
+    const p = make(s).get();
+    expect(p.version).toBe(3);
+    expect(p.xp).toBe(2 * 20 + 2 * 10);
+    expect(p.lessons).toEqual(v2.lessons);
+    // Kept, plus any sticker owed for a finished lesson.
+    expect(p.stickers).toEqual(expect.arrayContaining(v2.stickers));
+    expect(p.games['build-a-plate']?.levels).toEqual({ 'cafe-1': 3, 'cafe-2': 1 });
+    expect(p.learner).toEqual({ concepts: {}, mis: {}, practiced: {} });
+    expect(s.data[`${KEY}.before-v3`]).toBe(JSON.stringify(v2));
+    expect(make(s).get().xp).toBe(60);
   });
   it('runs a chain of steps, and fails safely when one is missing or throws', () => {
     const steps = { 1: (o: Record<string, unknown>) => ({ ...o, a: 1 }), 2: (o: Record<string, unknown>) => ({ ...o, lastLesson: o.a === 1 ? 'fuel-groups' : null }) };
@@ -67,12 +82,28 @@ describe('migration from Milestone 1', () => {
 });
 
 describe('store', () => {
+  it('keeps the learner model, quick checks and practice after a reload', () => {
+    const s = memory();
+    const store = make(s);
+    const o = { concept: 'protein-sources' as const, tests: ['protein-only-animals' as const], correct: false, chose: 'protein-only-animals' as const, options: 3 };
+    store.observe(o);
+    expect(toCheck(make(s).get().learner)).toContain('protein-only-animals');
+    store.finishCheck('protein-only-animals');
+    expect(store.get().xp).toBe(5);
+    store.observe(o);
+    const after = make(s).get();
+    expect(toCheck(after.learner)).not.toContain('protein-only-animals');
+    expect(statusOf(after.learner, 'protein-only-animals')).toBe('suspected');
+    store.finishPractice('protein-only-animals');
+    expect(make(s).get().learner.practiced['protein-only-animals']).toBe(1);
+    expect(make(s).get().xp).toBe(store.get().xp);
+  });
   it('a new player has nothing, and a lesson gives its sticker once', () => {
     const s = memory();
     const store = make(s);
     expect(store.get().unlockedGames).toEqual([]);
-    expect(store.completeLesson('fuel-why-eat')).toEqual({ first: true, sticker: 'sticker-fuel-why-eat', unlocked: [] });
-    expect(store.completeLesson('fuel-why-eat')).toEqual({ first: false, sticker: null, unlocked: [] });
+    expect(store.completeLesson('fuel-why-eat')).toEqual({ first: true, sticker: 'sticker-fuel-why-eat', unlocked: [], xp: 20, xpBefore: 0 });
+    expect(store.completeLesson('fuel-why-eat')).toEqual({ first: false, sticker: null, unlocked: [], xp: 5, xpBefore: 20 });
     const again = make(s).get();
     expect(again.lessons['fuel-why-eat']).toBe(2);
     expect(again.stickers).toEqual(['sticker-fuel-why-eat']);

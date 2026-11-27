@@ -9,21 +9,50 @@ import { takeJustFinished } from '../learn/pathState';
 import type { Lesson, RewardStop, Unit } from '../learn/types';
 import { FUTURE_UNITS, lessonStates, rewardReady, unitOpen, UNITS, type StopState } from '../learn/units';
 import { store, useProgress } from '../progress/store';
+import { levelOf } from '../progress/xp';
+import { misconceptionById, type MisconceptionId } from '../learn/concepts';
+import { suspected, toCheck } from '../learn/learner';
+import { practiceLesson } from '../learn/practice';
 import { Burst, Button, Dialog } from '../ui/ui';
 import { Sticker } from '../ui/Sticker';
 
-const SWAY = [0, 58, 88, 58, 0, -58, -88, -58];
 const LAST_UNIT = UNITS[UNITS.length - 1]!;
 const LAST_REWARD = LAST_UNIT.rewards[LAST_UNIT.rewards.length - 1]!.id;
-const ROW = 172;
-const MAX_WIDTH = 340;
-/** The path narrows on small screens so no lesson is ever cut off. */
-const pathWidth = () => Math.max(260, Math.min(MAX_WIDTH, (typeof window === 'undefined' ? MAX_WIDTH : window.innerWidth) - 32));
+const ROW = 168;
+const MAX_WIDTH = 1040;
+/** The path uses the width it has: narrow on phones, a wide world on desktops. Never wider than the page. */
+const pathWidth = () => Math.max(260, Math.min(MAX_WIDTH, (typeof window === 'undefined' ? 800 : window.innerWidth) - 32));
 
-type Stop = { type: 'lesson'; lesson: Lesson; number: number } | { type: 'reward'; reward: RewardStop };
+/**
+ * Where stop i sits across the path, from −1 (left) to 1 (right). Two waves with different lengths, shifted per
+ * unit, give long organic bends instead of a repeating left-right zigzag.
+ */
+export const swing = (i: number, unitNumber: number) => {
+  const ph = unitNumber * 1.9;
+  return Math.max(-1, Math.min(1, 0.72 * Math.sin(i * 0.78 + ph) + 0.28 * Math.sin(i * 1.93 + ph * 1.6)));
+};
 
-const stopsOf = (unit: Unit): Stop[] =>
-  unit.lessons.flatMap((lesson, i) => [{ type: 'lesson' as const, lesson, number: i + 1 }, ...unit.rewards.filter((r) => r.after === lesson.id).map((reward) => ({ type: 'reward' as const, reward }))]);
+/** Decorations for each unit's world, placed in the open space beside the path. */
+const SCENERY: Record<string, string[]> = {
+  fuel: ['tree', 'wheat', 'apple', 'bread', 'heart', 'banana', 'pot'],
+  move: ['ball', 'muscle', 'egg', 'water', 'banana', 'star', 'lentils'],
+  color: ['tree', 'plant', 'carrot', 'orange', 'strawberries', 'spinach', 'water'],
+  detect: ['magnifier', 'label', 'pretzels', 'orange-juice', 'yogurt', 'potato', 'milk'],
+  explore: ['cow', 'hen', 'wheat', 'mill', 'sushi', 'taco', 'tree'],
+  meal: ['pot', 'thermometer', 'book', 'pita', 'broccoli', 'rice', 'label'],
+};
+
+type Stop = { type: 'lesson'; lesson: Lesson; number: number } | { type: 'reward'; reward: RewardStop } | { type: 'practice'; id: MisconceptionId; check?: boolean };
+
+/** Lessons and reward stops in order; optional practice stops join right after the last lesson finished in this unit. */
+const stopsOf = (unit: Unit, done: ReadonlySet<string>, practice: { id: MisconceptionId; check?: boolean }[]): Stop[] => {
+  const lastDone = [...unit.lessons].reverse().find((l) => done.has(l.id))?.id;
+  return unit.lessons.flatMap((lesson, i) => [
+    { type: 'lesson' as const, lesson, number: i + 1 },
+    ...unit.rewards.filter((r) => r.after === lesson.id).map((reward) => ({ type: 'reward' as const, reward })),
+    ...(lesson.id === lastDone ? practice.map((p) => ({ type: 'practice' as const, ...p })) : []),
+  ]);
+};
 
 export function StickerBook({ onClose }: { onClose: () => void }) {
   const { stickers } = useProgress();
@@ -182,18 +211,26 @@ function UnitNav({ done }: { done: ReadonlySet<string> }) {
   );
 }
 
-function UnitPath({ unit, justFinished }: { unit: Unit; justFinished: string | null }) {
+function UnitPath({ unit, justFinished, practice }: { unit: Unit; justFinished: string | null; practice: { id: MisconceptionId; check?: boolean }[] }) {
   const progress = useProgress();
   const done = new Set(Object.keys(progress.lessons));
   const states = lessonStates(unit, done);
-  const stops = stopsOf(unit);
+  const stops = stopsOf(unit, done, practice);
   const [openStop, setOpenStop] = useState<string | null>(null);
   const [claiming, setClaiming] = useState<RewardStop | null>(null);
   const count = unit.lessons.filter((l) => done.has(l.id)).length;
   const unlocking = justFinished ? unit.lessons[unit.lessons.findIndex((l) => l.id === justFinished) + 1]?.id : undefined;
   const [WIDTH] = useState(pathWidth);
-  const points = stops.map((_, i) => [WIDTH / 2 + (SWAY[i % SWAY.length]! * (WIDTH - 140)) / (MAX_WIDTH - 140), i * ROW + ROW / 2] as const);
+  // On wide screens the path wanders across a broad band; on phones it keeps a gentle bend.
+  const reach = Math.max(40, Math.min(WIDTH / 2 - 90, WIDTH * 0.3));
+  const points = stops.map((_, i) => [WIDTH / 2 + swing(i, unit.number) * reach, i * ROW + ROW / 2] as const);
   const path = points.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `C${points[i - 1]![0]} ${y - ROW / 2} ${x} ${points[i - 1]![1] + ROW / 2} ${x} ${y}`)).join(' ');
+  // Scenery sits on the open side of each bend, only where there is real room for it.
+  const scenery = WIDTH < 560 ? [] : points.flatMap(([x, y], i) => {
+    const side = x > WIDTH / 2 ? -1 : 1;
+    const sx = WIDTH / 2 + side * Math.min(WIDTH / 2 - 70, reach + 150);
+    return Math.abs(sx - x) > 190 ? [{ x: sx + (i % 2 ? 40 : -20), y: y + 10, art: SCENERY[unit.id]![i % SCENERY[unit.id]!.length]!, big: i % 3 === 0 }] : [];
+  });
 
   return (
     <section id={`unit-${unit.id}`} className="unit" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }} aria-labelledby={`unit-title-${unit.id}`}>
@@ -209,6 +246,12 @@ function UnitPath({ unit, justFinished }: { unit: Unit; justFinished: string | n
         </span>
       </header>
       <ol className="path" style={{ height: stops.length * ROW, width: WIDTH }}>
+        {scenery.map((d, i) => (
+          <li key={`s${i}`} className={`scenery ${d.big ? 'is-big' : ''}`} style={{ left: d.x, top: d.y }} aria-hidden="true">
+            <span className="scenery-ground" />
+            <Picture id={d.art} size={d.big ? 96 : 66} />
+          </li>
+        ))}
         <svg className="path-line" viewBox={`0 0 ${WIDTH} ${stops.length * ROW}`} aria-hidden="true">
           <path d={path} fill="none" stroke="color-mix(in srgb, var(--unit) 22%, #fff)" strokeWidth={20} strokeLinecap="round" />
           <path d={path} fill="none" stroke="var(--unit)" strokeWidth={7} strokeDasharray="1 18" strokeLinecap="round" opacity={0.85} />
@@ -216,6 +259,20 @@ function UnitPath({ unit, justFinished }: { unit: Unit; justFinished: string | n
         {stops.map((stop, i) => {
           const [x, y] = points[i]!;
           const style = { left: x, top: y };
+          if (stop.type === 'practice') {
+            const m = misconceptionById(stop.id)!;
+            return (
+              <li key={`p-${stop.id}`} className={`stop practice ${stop.check ? 'is-check' : ''}`} style={style}>
+                <a className="node practice-node" href={href.practice(stop.check ? `${stop.id}~check` : stop.id)} aria-label={stop.check ? 'Optional quick check: one question' : `Optional practice: ${practiceLesson(stop.id).title}`}>
+                  <span className="node-plate">
+                    <Picture id="magnifier" size={44} />
+                  </span>
+                </a>
+                <span className="node-name">{stop.check ? 'Quick check' : `Practice: ${practiceLesson(stop.id).title}`}</span>
+                <span className="practice-why" title={m.fix}>{stop.check ? 'Optional · 1 question' : 'Optional · 1 minute'}</span>
+              </li>
+            );
+          }
           if (stop.type === 'reward') {
             const r = stop.reward;
             const ready = rewardReady(r, done);
@@ -281,6 +338,14 @@ export function Adventure() {
   const root = useRef<HTMLDivElement>(null);
   const done = new Set(Object.keys(progress.lessons));
   const totalStickers = UNITS.reduce((n, u) => n + u.lessons.length + u.rewards.length, 0);
+  // At most two practice offers at a time, never ones just finished, so practice never piles up.
+  const practice = [
+    ...suspected(progress.learner).filter((m) => !(progress.learner.practiced[m] ?? 0)).slice(0, 2).map((id) => ({ id })),
+    ...toCheck(progress.learner).slice(0, 1).map((id) => ({ id, check: true })),
+  ];
+  const lv = levelOf(progress.xp);
+  // Practice joins the path only in the unit the child is working in now.
+  const currentUnit = [...UNITS].reverse().find((u) => u.lessons.some((l) => done.has(l.id)))?.id;
 
   useLayoutEffect(() => {
     // Start near where the child is: the next lesson, or the one just finished.
@@ -299,6 +364,12 @@ export function Adventure() {
           <p>
             <b>Welcome, explorer!</b> Pick a lesson on the path.
           </p>
+          <span className="level-chip" aria-label={`Level ${lv.level}: ${lv.into} of ${lv.need} XP to the next level`}>
+            <b>Level {lv.level}</b>
+            <span className="level-bar" aria-hidden="true">
+              <span style={{ width: `${(lv.into / lv.need) * 100}%` }} />
+            </span>
+          </span>
         </div>
         <button type="button" className="book-btn" onClick={() => setBook(true)}>
           <Icon id="star" size={22} /> Stickers <b>{progress.stickers.length}</b>
@@ -306,7 +377,7 @@ export function Adventure() {
         </button>
       </div>
       <UnitNav done={done} />
-      {UNITS.map((u) => (unitOpen(u, done) ? <UnitPath key={u.id} unit={u} justFinished={justFinished} /> : <LockedUnit key={u.id} unit={u} />))}
+      {UNITS.map((u) => (unitOpen(u, done) ? <UnitPath key={u.id} unit={u} justFinished={justFinished} practice={u.id === currentUnit ? practice : []} /> : <LockedUnit key={u.id} unit={u} />))}
       {progress.rewards.includes(LAST_REWARD) && (
         <section className="finale" aria-label="Every unit finished">
           <Buddy mood="cheer" pose="wave" size={96} scarf />

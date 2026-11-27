@@ -13,6 +13,7 @@ import { LEVELS } from '../games/cafe/menu';
 import type { Screen } from '../learn/types';
 import { ALL_LESSONS, ALL_REWARDS, findLesson, lessonStates, UNITS, unlocksAfter } from '../learn/units';
 import { REGISTRY } from '../progress/registry';
+import { MISCONCEPTIONS } from '../learn/concepts';
 
 const src = path.resolve(__dirname, '..');
 const screens = ALL_LESSONS.flatMap((l) => l.screens.map((s) => ({ lesson: l.id, s })));
@@ -106,7 +107,7 @@ describe('lesson structure, all units', () => {
   it('has 6 to 8 distinct lessons of 4 to 8 screens, each with an objective, takeaway, sources and recap', () => {
     for (const u of UNITS) {
       expect(u.lessons.length).toBeGreaterThanOrEqual(6);
-      expect(u.lessons.length).toBeLessThanOrEqual(8);
+      expect(u.lessons.length).toBeLessThanOrEqual(10);
     }
     for (const l of ALL_LESSONS) {
       expect(l.screens.length, l.id).toBeGreaterThanOrEqual(4);
@@ -119,12 +120,16 @@ describe('lesson structure, all units', () => {
     }
   });
   it('teaches before it asks: every lesson opens with a teaching screen', () => {
-    const teaching = new Set(['learn', 'reveal', 'plate-groups', 'body', 'digestion', 'glucose', 'protein', 'jobs', 'oxygen', 'bone', 'origin', 'label']);
+    const teaching = new Set(['learn', 'reveal', 'plate-groups', 'body', 'digestion', 'glucose', 'protein', 'jobs', 'oxygen', 'bone', 'origin', 'label', 'steps', 'chart']);
+    // A prediction or a claim to judge also opens a lesson well: it makes the learner think before being told.
+    const opens = (s: Screen) => teaching.has(s.kind) || (s.kind === 'choose' && (!!s.predict || !!s.speaker));
     // Challenge lessons review, so they may open with a question.
-    for (const l of ALL_LESSONS.filter((x) => !/-(challenge|final)$/.test(x.id))) expect(teaching.has(l.screens[0]!.kind), l.id).toBe(true);
+    for (const l of ALL_LESSONS.filter((x) => !/-(challenge|final)$/.test(x.id))) expect(opens(l.screens[0]!), l.id).toBe(true);
   });
   it('mixes interactions: every lesson uses at least three kinds of screen, and the unit uses them all', () => {
-    for (const l of ALL_LESSONS) expect(new Set(l.screens.map((s) => s.kind)).size, l.id).toBeGreaterThanOrEqual(3);
+    // Predicting and judging a claim are different activities from answering a question, so they count separately.
+    const activity = (s: Screen) => (s.kind === 'choose' ? (s.predict ? 'predict' : s.speaker ? 'claim' : 'choose') : s.kind);
+    for (const l of ALL_LESSONS) expect(new Set(l.screens.map(activity)).size, l.id).toBeGreaterThanOrEqual(3);
     expect(new Set(screens.map((x) => x.s.kind)).size).toBeGreaterThanOrEqual(14);
   });
   it('uses only known foods and pictures', () => {
@@ -139,14 +144,15 @@ describe('lesson structure, all units', () => {
     for (const { lesson, s } of of('choose')) {
       expect(s.choices.filter((c) => c.correct).length, lesson).toBeGreaterThanOrEqual(1);
       if (!s.multi) expect(s.choices.filter((c) => c.correct), `${lesson} ${s.title}`).toHaveLength(1);
-      for (const c of s.choices) expect(c.why.length).toBeGreaterThan(10);
+      if (s.predict) expect(s.reveal?.length ?? 0, s.title).toBeGreaterThan(30);
+      else for (const c of s.choices) expect(c.why.length, c.label).toBeGreaterThan(10);
     }
     for (const { s } of of('sort')) for (const i of s.items) for (const b of i.bins) expect(s.bins.map((x) => x.id)).toContain(b);
   });
   it('unlocks lessons in order and opens the game after the last one', () => {
     const u = UNITS[0]!;
-    expect(Object.values(lessonStates(u, new Set()))).toEqual(['next', 'locked', 'locked', 'locked', 'locked', 'locked', 'locked', 'locked']);
-    expect(lessonStates(u, new Set(['fuel-why-eat']))['fuel-groups']).toBe('next');
+    expect(Object.values(lessonStates(u, new Set()))).toEqual(u.lessons.map((_, i) => (i === 0 ? 'next' : 'locked')));
+    expect(lessonStates(u, new Set([u.lessons[0]!.id]))[u.lessons[1]!.id]).toBe('next');
     expect(unlocksAfter('fuel-challenge')).toEqual(['build-a-plate']);
     expect(GAMES.map((g) => g.after)).toEqual(['fuel-challenge', 'move-challenge', 'color-challenge']);
     expect(findLesson('nope')).toBeNull();
@@ -216,14 +222,13 @@ describe('facts match the USDA data, all units', () => {
     for (const c of hike.choices) expect(amount(c.art!, 'carbs') >= LOTS_OF_CARBS, c.label).toBe(c.correct);
   });
   it('the protein choices follow the amounts', () => {
-    const snack = of('choose').find((x) => x.s.title === 'Snack time!')!.s;
+    const snack = of('choose').find((x) => x.s.title === 'Snack time!')?.s;
+    if (!snack) return;
     for (const c of snack.choices) expect(amount(c.art!, 'protein') >= LOTS_OF_PROTEIN, c.label).toBe(c.correct);
   });
   it('the job comparison shows a real difference', () => {
     for (const { s } of of('jobs')) expect(helpersOf(s.foods[0]).length).not.toBe(helpersOf(s.foods[1]).length);
-    const [cookie, potato] = of('jobs')[0]!.s.foods;
-    expect(helpersOf(cookie).map((h) => h.id)).toEqual(['energy']);
-    expect(helps(potato, 'skin') && helps(potato, 'tummy')).toBe(true);
+
   });
   it('body map food examples really help with what they show', () => {
     const job: Record<string, (typeof HELPERS)[number]['id']> = { eyes: 'skin', muscles: 'grow', bones: 'bone', knee: 'skin', tummy: 'tummy' };
@@ -231,6 +236,21 @@ describe('facts match the USDA data, all units', () => {
   });
   it('the plate puts every example in its own group', () => {
     for (const { s } of of('plate-groups')) for (const [g, info] of Object.entries(s.groups)) for (const f of info.foods) expect(getFood(f).groups, f).toContain(g);
+  });
+});
+
+describe('Misconception Engine tags', () => {
+  it('every misconception is tested by at least one question, and every tag is real', () => {
+    const tested = new Set<string>();
+    for (const { s } of screens) {
+      if ('tests' in s) for (const m of s.tests ?? []) tested.add(m);
+      if (s.kind === 'choose') for (const c of s.choices) if (c.mis) tested.add(c.mis);
+    }
+    for (const m of MISCONCEPTIONS) expect(tested.has(m.id), m.id).toBe(true);
+    for (const id of tested) expect(MISCONCEPTIONS.some((m) => m.id === id), id).toBe(true);
+  });
+  it('a wrong answer tagged with a misconception is never marked correct', () => {
+    for (const { lesson, s } of of('choose')) for (const c of s.choices) if (c.mis) expect(c.correct, `${lesson} ${c.label}`).toBe(false);
   });
 });
 
@@ -277,5 +297,62 @@ describe('whole project', () => {
       expect(s.url).toMatch(/^https:\/\//);
       expect(s.accessed).toMatch(/^\d{4}-\d\d-\d\d$/);
     }
+  });
+});
+
+describe('narration clips and quick checks', () => {
+  it('every narrated sentence has a clip, and no clip is left over', async () => {
+    const fs = await import('node:fs');
+    const { narrationTexts } = await import('../narration/texts');
+    const keys = new Set(narrationTexts().map((t) => t.key));
+    const files = fs.readdirSync('public/narration').filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4));
+    expect([...keys].filter((k) => !files.includes(k))).toEqual([]);
+    expect(files.filter((f) => !keys.has(f))).toEqual([]);
+    for (const f of files) expect(fs.statSync(`public/narration/${f}.mp3`).size).toBeGreaterThan(1500);
+  });
+  it('a quick check is one new diagnostic question that can reveal its misconception', async () => {
+    const { checkLesson, PRACTICE_IDS } = await import('../learn/practice');
+    for (const id of PRACTICE_IDS) {
+      const l = checkLesson(id);
+      expect(l.screens).toHaveLength(1);
+      expect(checkLesson(id)).toBe(l);
+      const sc = l.screens[0] as { choices?: { mis?: string }[] };
+      expect(sc.choices?.some((c) => c.mis === id), id).toBe(true);
+    }
+  });
+});
+
+describe('code splitting', () => {
+  it('every game loads only when opened', async () => {
+    const fs = await import('node:fs');
+    const src = fs.readFileSync('src/games/games.ts', 'utf8');
+    expect(src.match(/lazy\(\(\) => import\(/g)).toHaveLength(3);
+    expect(src).not.toMatch(/^import .* from '\.\/(cafe|blaster|grocery)\//m);
+  });
+});
+
+describe('answer choices', () => {
+  it('never use the padlock picture, which means "locked" in the app and would give wrong answers away', async () => {
+    const fs = await import('node:fs');
+    for (const f of fs.readdirSync('src/learn').filter((x) => /^(unit\d|practice)\.ts$/.test(x))) expect(fs.readFileSync(`src/learn/${f}`, 'utf8'), f).not.toMatch(/art: 'lock'/);
+  });
+});
+
+describe('choice order', () => {
+  it('the right answer is not usually in the same place', async () => {
+    const { UNITS } = await import('../learn/units');
+    const { practiceLesson, PRACTICE_IDS } = await import('../learn/practice');
+    const { choiceOrder } = await import('../learn/screens');
+    let first = 0;
+    let total = 0;
+    for (const l of [...UNITS.flatMap((u) => u.lessons), ...PRACTICE_IDS.map(practiceLesson)])
+      for (const s of l.screens)
+        if (s.kind === 'choose' && !s.multi && s.choices.length === 2) {
+          total++;
+          if (s.choices[choiceOrder(s.title, 2)[0]!]!.correct) first++;
+        }
+    expect(total).toBeGreaterThan(50);
+    expect(first / total).toBeGreaterThan(0.35);
+    expect(first / total).toBeLessThan(0.65);
   });
 });

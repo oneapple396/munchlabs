@@ -1,3 +1,4 @@
+import { practiceLesson } from '../learn/practice';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../app/App';
@@ -12,6 +13,13 @@ import { narrator } from '../narration/narration';
 import { makeCode, makeFormat1Code } from '../progress/codes';
 import { emptyProgress } from '../progress/schema';
 import { reloadStore, store } from '../progress/store';
+
+// Restaurant Rush is code-split in the app. These tests drive it synchronously, so they use it directly.
+vi.mock('../games/games', async (original) => {
+  const real = await original<typeof import('../games/games')>();
+  const { Cafe } = await import('../games/cafe/Cafe');
+  return { ...real, GAMES: real.GAMES.map((g) => (g.id === 'build-a-plate' ? { ...g, View: Cafe } : g)) };
+});
 
 const UNIT = UNITS[0]!;
 const goTo = (hash: string) =>
@@ -49,6 +57,13 @@ function solve(s: Screen) {
     case 'learn':
     case 'jobs':
       return go();
+    case 'flavor':
+      click('Pinch the nose');
+      click('Let go of the nose');
+      return go();
+    case 'steps':
+      for (let i = 0; i < s.steps.length; i++) go();
+      return;
     case 'reveal':
       s.cards.forEach((c) => click(new RegExp(`^${c.label}, tap`)));
       return go();
@@ -142,12 +157,13 @@ describe('routes', () => {
 });
 
 describe('a new child', () => {
-  it('sees one place to start, locked lessons, future units, and an empty arcade', () => {
+  it('sees one place to start, locked lessons, every unit, and all three games open', () => {
     open('#/adventure');
     expect(screen.getByRole('heading', { name: 'Fuel Your Body' })).toBeInTheDocument();
     expect(screen.getByText('Start here!')).toBeInTheDocument();
     expect(btn(/Lesson 1: Why do we eat\?\. Ready/)).toBeInTheDocument();
-    expect(btn(/Lesson 2: Meet the food groups\. Locked/)).toBeInTheDocument();
+    expect(btn(/Lesson 2: The food journey\. Locked/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Level 1/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Unit 2, Build and Move, locked/)).toBeInTheDocument();
     expect(screen.getByText(/Finish Unit 1, Fuel Your Body, to open it/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Lesson 1: Muscles on the move/ })).toBeNull();
@@ -157,14 +173,15 @@ describe('a new child', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Adventure', 'Arcade']);
     goTo('#/arcade');
-    expect(screen.getByText('Your shelf is ready')).toBeInTheDocument();
-    expect(screen.getByText(/Restaurant Rush/)).toBeInTheDocument();
+    for (const name of ['Restaurant Rush', 'Snack Blaster', 'Grocery Quest']) expect(screen.getByRole('link', { name: new RegExp(`^Play ${name}`) })).toHaveAttribute('href', expect.stringContaining('#/play/'));
   });
-  it('cannot open a locked lesson or a game early', () => {
+  it('cannot open a locked lesson, but every game opens from the start', () => {
     open('#/lesson/fuel-carbs');
     expect(screen.getByText(/Finish the lessons before this one/)).toBeInTheDocument();
     goTo('#/play/build-a-plate');
-    expect(screen.getByText(/find this game along the Adventure/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Restaurant Rush' })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: 'Difficulty' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Play/ })).toBeInTheDocument();
   });
   it('opens a lesson from its node', () => {
     open('#/adventure');
@@ -219,37 +236,43 @@ describe('every Unit 1 lesson, played through', () => {
       expect(screen.getByText(/New in the Arcade/)).toBeInTheDocument();
       expect(saved().unlockedGames).toEqual(['build-a-plate']);
     }
-    fireEvent.click(screen.getByRole('button', { name: /Back to the path/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     goTo('#/adventure');
     if (UNIT.lessons[i + 1]) expect(btn(new RegExp(`Lesson ${i + 2}: .*Ready`))).toBeInTheDocument();
   });
 });
 
 describe('inside a lesson', () => {
-  it('a wrong answer gets a kind hint, a retry, then the answer; nothing is lost', () => {
-    finishLessons(1);
+  it('a wrong answer gets a kind hint, a retry, then the answer; nothing is lost; the engine notes the first try only', () => {
+    finishLessons(2);
     open('#/lesson/fuel-groups');
-    solve(UNIT.lessons[1]!.screens[0]!);
-    solve(UNIT.lessons[1]!.screens[1]!);
-    go();
-    fireEvent.click(screen.getByRole('radio', { name: /No, it needs all five/ }));
+    solve(UNIT.lessons[2]!.screens[0]!);
+    solve(UNIT.lessons[2]!.screens[1]!);
+    fireEvent.click(screen.getByRole('radio', { name: /Sunny is right/ }));
     go();
     expect(screen.getByText('Not quite. Try again!')).toBeInTheDocument();
+    expect(store.get().learner.mis['every-meal-all-groups']?.hits).toBe(1);
     click('Try again');
-    fireEvent.click(screen.getByRole('radio', { name: /No, it needs all five/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Sunny is right/ }));
     go();
     expect(screen.getByText('Here’s the answer')).toBeInTheDocument();
-    expect(screen.getByText(/Not every meal needs every group/)).toBeInTheDocument();
-    sheetGo();
-    expect(screen.getByRole('heading', { name: 'Lesson complete!' })).toBeInTheDocument();
+    expect(screen.getByText(/The plate is a guide, not a rule/)).toBeInTheDocument();
+    expect(store.get().learner.mis['every-meal-all-groups']?.hits).toBe(1);
+  });
+  it('a prediction is welcomed either way and explained', () => {
+    open('#/lesson/fuel-why-eat');
+    fireEvent.click(screen.getByRole('radio', { name: /Only when I run and play/ }));
+    go();
+    expect(screen.getByText('Here’s what really happens')).toBeInTheDocument();
+    expect(screen.getByText(/Your body uses energy every moment/)).toBeInTheDocument();
   });
   it('a sorting mistake is explained and the item stays to try again', () => {
-    finishLessons(1);
+    finishLessons(2);
     open('#/lesson/fuel-groups');
-    solve(UNIT.lessons[1]!.screens[0]!);
+    solve(UNIT.lessons[2]!.screens[0]!);
     click('Pick up Mango');
     click('Put Mango in Grains');
-    expect(screen.getByText(/Not that one\. A mango is a fruit/)).toBeInTheDocument();
+    expect(screen.getByText(/Not that one\. A mango grows from a flower/)).toBeInTheDocument();
     expect(btn('Pick up Mango')).toBeInTheDocument();
   });
   it('checking twice in a row, or tapping fast, never finishes twice', () => {
@@ -258,7 +281,7 @@ describe('inside a lesson', () => {
     lesson.screens.slice(0, -1).forEach(solve);
     const last = lesson.screens.at(-1)!;
     if (last.kind !== 'choose') throw new Error('expected a question');
-    fireEvent.click(screen.getByRole('radio', { name: /No, all day long/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /No, a body uses energy all day/ }));
     go();
     const finish = btn('Finish');
     fireEvent.click(finish);
@@ -279,7 +302,7 @@ describe('inside a lesson', () => {
     expect(screen.getByRole('link', { name: 'Leave this lesson' })).toHaveAttribute('href', '#/adventure');
   });
   it('the plate diagram works from the keyboard', () => {
-    finishLessons(1);
+    finishLessons(2);
     open('#/lesson/fuel-groups');
     const part = screen.getByRole('button', { name: /^Grains/ });
     fireEvent.keyDown(part, { key: 'Enter' });
@@ -291,9 +314,10 @@ describe('inside a lesson', () => {
 describe('rewards on the path', () => {
   it('the chest opens once, after lesson 4, and gives its sticker', () => {
     finishLessons(3);
+    // Lesson 4 in Unit 1 is now Carbs; the halfway chest follows it.
     open('#/adventure');
     expect(btn(/Halfway treat: locked/)).toBeDisabled(); // only Unit 1 is open, so only its chest is on the page
-    act(() => void store.completeLesson('fuel-building'));
+    act(() => void store.completeLesson('fuel-carbs'));
     click(/Halfway treat: ready to open/);
     expect(screen.getByRole('dialog', { name: 'Halfway treat' })).toBeInTheDocument();
     tick(800);
@@ -313,10 +337,12 @@ describe('rewards on the path', () => {
 });
 
 describe('Restaurant Rush', () => {
-  beforeEach(() => finishLessons(8));
 
-  it('shows the café map with day 1 open and later days locked', () => {
+  it('launches in one tap from Easy, Normal or Hard, and the day map shows day 1 open and later days locked', () => {
     open('#/play/build-a-plate');
+    fireEvent.click(screen.getByRole('radio', { name: /Hard/ }));
+    expect(screen.getByRole('radio', { name: /Hard/ })).toHaveAttribute('aria-checked', 'true');
+    goTo('#/play/build-a-plate/days');
     expect(btn(/Day 1: Opening day\. Ready/)).toBeEnabled();
     expect(btn(/Day 2: Chop chop\. Finish the day before/)).toBeDisabled();
     fireEvent.click(screen.getByRole('radio', { name: /Rush/ }));
@@ -343,7 +369,7 @@ describe('Restaurant Rush', () => {
     expect(screen.getByLabelText('3 of 3 stars')).toBeInTheDocument();
     expect(store.game('build-a-plate').levels['cafe-1']).toBe(3);
     click('Café map');
-    goTo('#/play/build-a-plate');
+    goTo('#/play/build-a-plate/days');
     expect(btn(/Day 2: Chop chop\. Ready/)).toBeEnabled();
   });
   it('explains a wrong plate kindly and keeps the food', () => {
@@ -368,7 +394,7 @@ describe('Restaurant Rush', () => {
   it('stays in the Arcade after reopening the page', () => {
     reloadStore();
     open('#/arcade');
-    expect(screen.getByRole('link', { name: 'Play Restaurant Rush' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Play Restaurant Rush/ })).toBeInTheDocument();
   });
 });
 
@@ -418,13 +444,13 @@ describe('sound and reading', () => {
     const stop = vi.spyOn(narrator, 'stop');
     open('#/lesson/fuel-why-eat');
     click('Listen');
-    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Your body is always busy'));
+    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('When is your body using energy'));
     click('Reading aloud is off');
     expect(store.get().settings.readAloud).toBe(true);
     const before = stop.mock.calls.length;
     solve(UNIT.lessons[0]!.screens[0]!);
     expect(stop.mock.calls.length).toBeGreaterThan(before);
-    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Which of these use energy'));
+    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('The busy body'));
     const left = stop.mock.calls.length;
     goTo('#/adventure');
     expect(stop.mock.calls.length).toBeGreaterThan(left);
@@ -434,12 +460,44 @@ describe('sound and reading', () => {
 describe('reduced motion', () => {
   it('diagram animations finish almost at once', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
-    finishLessons(2);
+    finishLessons(3);
     open('#/lesson/fuel-carbs');
-    go();
+    solve(UNIT.lessons[3]!.screens[0]!);
+    solve(UNIT.lessons[3]!.screens[1]!);
     fireEvent.click(screen.getByRole('button', { name: 'Whole wheat bread' }));
     tick(450);
     expect(document.querySelector('.glucose.stage-4')).not.toBeNull();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('targeted practice', () => {
+  it('plays a practice session to the end with feedback on every answer, gives XP and records it', () => {
+    open('#/practice/protein-only-animals');
+    const lesson = practiceLesson('protein-only-animals');
+    for (const s of lesson.screens) solve(s);
+    expect(screen.getByRole('heading', { name: 'Practice done!' })).toBeInTheDocument();
+    expect(store.get().learner.practiced['protein-only-animals']).toBe(1);
+    expect(store.get().xp).toBe(15);
+    expect(store.get().lessons['practice-protein-only-animals']).toBeUndefined();
+  });
+});
+
+describe('a game that fails to download', () => {
+  it('shows a kind message with Try again, not a blank page', async () => {
+    const { LoadGuard } = await import('../app/LoadGuard');
+    const Broken = () => {
+      throw new TypeError('Failed to fetch dynamically imported module');
+    };
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <LoadGuard name="Snack Blaster" back="#/arcade">
+        <Broken />
+      </LoadGuard>,
+    );
+    quiet.mockRestore();
+    expect(screen.getByRole('alert')).toHaveTextContent('Snack Blaster couldn’t open');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '#/arcade');
   });
 });

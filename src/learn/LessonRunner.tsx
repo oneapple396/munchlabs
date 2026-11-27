@@ -1,4 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { spokenScreen } from '../narration/clips';
+import { levelOf } from '../progress/xp';
+import { Picture } from '../art/propArt';
+import { XP } from '../progress/xp';
+import type { MisconceptionId } from './concepts';
+import { observationFor } from './observe';
 import { go, href } from '../app/router';
 import { play } from '../audio/sound';
 import { Icon } from '../art/icons';
@@ -11,19 +17,24 @@ import { SCREENS, type Controller } from './screens';
 import type { Lesson, Screen, Unit } from './types';
 import { markJustFinished } from './pathState';
 
-type Sheet = { tone: 'right' | 'try' | 'answer'; text: string } | null;
+type Sheet = { tone: 'right' | 'try' | 'answer' | 'reveal'; text: string; matched?: boolean } | null;
 type Action = { label: string; enabled: boolean } | null;
 
 const PRAISE = ['Nice!', 'You got it!', 'Great thinking!', 'Yes!', 'Brilliant!'];
 
 /** What the screen says aloud: its title and main words. */
-const spoken = (s: Screen) => [s.title, 'body' in s ? s.body : '', 'prompt' in s ? s.prompt : ''].filter(Boolean).join('. ');
+const spoken = spokenScreen;
 
 function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesson; result: LessonResult; onAgain: () => void }) {
   const progress = useProgress();
   const done = unit.lessons.filter((l) => (progress.lessons[l.id] ?? 0) > 0).length;
   const before = result.first ? done - 1 : done;
   const [fill, setFill] = useState(before);
+  const isPractice = lesson.id.startsWith('practice-') || lesson.id.startsWith('check-');
+  const isCheck = lesson.id.startsWith('check-');
+  const from = levelOf(result.xpBefore);
+  const to = levelOf(result.xpBefore + result.xp);
+  const [xpShown, setXpShown] = useState(from);
   const head = useRef<HTMLHeadingElement>(null);
   const games = GAMES.filter((g) => result.unlocked.includes(g.id));
   useEffect(() => {
@@ -31,7 +42,9 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
     play('complete');
     const t1 = window.setTimeout(() => {
       setFill(done);
-      if (result.sticker) play('sticker');
+      setXpShown(to);
+      if (to.level > from.level) play('levelup');
+      else if (result.sticker) play('sticker');
     }, 700);
     if (progress.settings.readAloud) narrator.speak(`Lesson complete! You learned: ${lesson.learned.join(' ')}`);
     return () => {
@@ -45,12 +58,19 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
       <Burst show />
       <div className="complete-card">
         <div className="complete-sticker">
-          <Sticker id={`sticker-${lesson.id}`} art={lesson.icon} label={lesson.title} fresh={!!result.sticker} size={150} />
+          {isPractice ? <Picture id='magnifier' size={130} /> : <Sticker id={`sticker-${lesson.id}`} art={lesson.icon} label={lesson.title} fresh={!!result.sticker} size={150} />}
         </div>
         <h1 tabIndex={-1} ref={head}>
-          Lesson complete!
+          {isCheck ? 'Thanks for checking!' : isPractice ? 'Practice done!' : 'Lesson complete!'}
         </h1>
-        <p className="complete-sub">{result.sticker ? 'New sticker for your book!' : 'You played it again. Nice practice!'}</p>
+        <p className="complete-sub">{isPractice ? 'Thanks for taking a second look.' : result.sticker ? 'New sticker for your book!' : 'You played it again. Nice practice!'}</p>
+        <div className="xp-row" aria-label={`Plus ${result.xp} XP. Level ${to.level}.`}>
+          <span className="xp-gain">+{result.xp} XP</span>
+          <span className="xp-level">{to.level > from.level ? `Level ${to.level}!` : `Level ${xpShown.level}`}</span>
+          <span className="level-bar wide" aria-hidden="true">
+            <span style={{ width: `${(xpShown.into / xpShown.need) * 100}%` }} />
+          </span>
+        </div>
         <div className="learned">
           <b>You learned</b>
           <ul>
@@ -76,7 +96,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
         ))}
         <div className="complete-actions">
           <Button big tone="coral" iconAfter="next" onClick={() => go(href.adventure)}>
-            Back to the path
+            Continue
           </Button>
           <Button tone="plain" icon="replay" onClick={onAgain}>
             Play again
@@ -87,10 +107,10 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
   );
 }
 
-export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
+export function LessonRunner({ unit, lesson, practice, check = false, start = 0 }: { unit: Unit; lesson: Lesson; practice?: MisconceptionId; check?: boolean; start?: number }) {
   const progress = useProgress();
   const { available } = useNarration();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(Math.min(start, lesson.screens.length - 1));
   const [sheet, setSheet] = useState<Sheet>(null);
   const [action, setActionState] = useState<Action>(null);
   const [result, setResult] = useState<LessonResult | null>(null);
@@ -107,6 +127,20 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
     store.startLesson(lesson.id);
   }, [lesson.id]);
 
+  // The Misconception Engine sees only the first attempt at each question screen.
+  const chose = useRef<MisconceptionId | undefined>(undefined);
+  const observed = useRef(-1);
+  const record = useCallback(
+    (correct: boolean, prediction = false) => {
+      if (observed.current === index) return;
+      observed.current = index;
+      const o = observationFor(screen, correct, chose.current, prediction);
+      chose.current = undefined;
+      if (o) store.observe(o);
+    },
+    [index, screen],
+  );
+
   useEffect(() => {
     setSheet(null);
     mainRef.current?.querySelector<HTMLElement>('.screen-title')?.focus({ preventScroll: true });
@@ -122,6 +156,11 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
       return;
     }
     narrator.stop();
+    if (practice) {
+      const before = check ? store.finishCheck(practice) : store.finishPractice(practice);
+      setResult({ first: false, sticker: null, unlocked: [], xp: check ? 5 : XP.practice, xpBefore: before });
+      return;
+    }
     markJustFinished(lesson.id);
     setResult(store.completeLesson(lesson.id));
   }, [index, last, lesson.id]);
@@ -137,24 +176,39 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
         if (a) run.current = a.run;
         setActionState((old) => (old?.label === a?.label && old?.enabled === a?.enabled ? old : a ? { label: a.label, enabled: a.enabled } : null));
       },
+      note(correct, prediction) {
+        record(correct, prediction);
+      },
+      pick(mis) {
+        chose.current = mis;
+      },
+      reveal(text, matched) {
+        record(matched, true);
+        play(matched ? 'right' : 'flip');
+        setSheet({ tone: 'reveal', text, matched });
+        if (reading.current) narrator.speak(text);
+      },
       right(text) {
+        record(true);
         play('right');
         setSheet({ tone: 'right', text });
         if (reading.current) narrator.speak(text);
       },
       tryAgain(text) {
+        record(false);
         play('nudge');
         setSheet({ tone: 'try', text });
         if (reading.current) narrator.speak(text);
       },
       answer(text) {
+        record(false);
         setSheet({ tone: 'answer', text });
         if (reading.current) narrator.speak(text);
       },
       say,
       next: () => nextRef.current(),
     }),
-    [say],
+    [say, record],
   );
   const nextRef = useRef(next);
   nextRef.current = next;
@@ -173,7 +227,7 @@ export function LessonRunner({ unit, lesson }: { unit: Unit; lesson: Lesson }) {
     );
 
   const View = SCREENS[screen.kind] as ComponentType<{ screen: Screen; ctl: Controller }>;
-  const sheetTitle = sheet?.tone === 'right' ? PRAISE[(praise + index) % PRAISE.length] : sheet?.tone === 'try' ? 'Not quite. Try again!' : 'Here’s the answer';
+  const sheetTitle = sheet?.tone === 'right' ? PRAISE[(praise + index) % PRAISE.length] : sheet?.tone === 'try' ? 'Not quite. Try again!' : sheet?.tone === 'reveal' ? (sheet.matched ? 'Good prediction!' : 'Here’s what really happens') : 'Here’s the answer';
 
   return (
     <div className="runner" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }}>

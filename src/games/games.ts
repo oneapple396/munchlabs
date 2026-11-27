@@ -1,8 +1,8 @@
 import { lazy, type ComponentType } from 'react';
 import type { GameId } from '../foods/types';
-import { Cafe } from './cafe/Cafe';
 
-/** The canvas games load only when opened, so the Adventure stays quick to load. */
+/** Every game loads only when opened, so the Adventure stays quick to load. */
+const Cafe = lazy(() => import('./cafe/Cafe').then((m) => ({ default: m.Cafe })));
 const Blaster = lazy(() => import('./blaster/Blaster').then((m) => ({ default: m.Blaster })));
 const Grocery = lazy(() => import('./grocery/Grocery').then((m) => ({ default: m.Grocery })));
 
