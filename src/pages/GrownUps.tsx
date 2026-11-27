@@ -136,6 +136,12 @@ export function GrownUps() {
           ))}
         </ul>
       </section>
+      <section>
+        <h2>Credits</h2>
+        <p>
+          Read-aloud voice: Kokoro-82M (Apache-2.0 license), voice af_heart, recorded ahead of time so nothing is sent anywhere. Fonts: Fredoka and Nunito (SIL Open Font License). Sound effects are made in the browser.
+        </p>
+      </section>
       <p>
         <a href={href.adventure}>Back to the Adventure</a>
       </p>
