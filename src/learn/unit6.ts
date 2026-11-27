@@ -228,7 +228,7 @@ export const UNIT_6: Unit = {
           title: 'Jo is allergic to nuts. Can you pick the nuts off a cookie for Jo?',
           concept: 'different-needs',
           choices: [
-            { label: 'No, ask a grown-up', art: 'lock', correct: true, why: 'Right. Tiny bits of nut can stay behind. A grown-up checks labels and keeps foods apart.' },
+            { label: 'No, ask a grown-up', art: 'heart', correct: true, why: 'Right. Tiny bits of nut can stay behind. A grown-up checks labels and keeps foods apart.' },
             { label: 'Yes, that makes it safe', art: 'cookie', correct: false, why: 'Picking nuts off doesn’t remove every bit. Jo must avoid it.', mis: 'pick-off-allergen' },
           ],
         },

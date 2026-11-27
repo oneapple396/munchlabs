@@ -91,6 +91,7 @@ Branch `milestone-2c`. Rollback: tag `2b-beta-checkpoint` (= live beta `f356238`
 - [x] **Final quality pass (26 November 2026)**, details in docs/LESSON-AUDIT.md, docs/AI-ENGINE.md and docs/AUDIO.md:
   - Unit 5 "How flavor works" lesson with a nose-pinch demonstration; obvious distractors replaced; 27 misconceptions, each with practice.
   - Engine: one-question diagnostic **quick check** when the evidence is uncertain. On fresh held-out simulated learners, recall rose from 63% to 76% while false alarms stayed at 0.6%. Earlier held-out seeds were retired because they had been seen.
+  - Fixed: the right answer was usually listed first, and padlock pictures marked wrong answers. Choices are now shuffled per question.
   - Fixed: quick checks could never confirm a misconception (the question had no tagged answer).
   - Fixed: **every narration clip was silent.** lamejs at 24 kHz and 32 kbps writes empty frames for speech. All 517 clips were re-made at 48 kbps and checked by decoding the waveforms.
   - Fixed: umami, edamame and quinoa are respelled for the voice; 13 orphan clips removed.

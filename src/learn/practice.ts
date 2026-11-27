@@ -35,7 +35,7 @@ const P: Record<MisconceptionId, Practice> = {
     explain: { title: 'Think of a whole day', body: 'Picture breakfast, lunch, snack and dinner side by side. Together they can cover all five groups, even if each meal only has two or three.', art: 'group:fruit+group:grain+group:protein' },
     questions: [
       { title: 'Lunch was a cheese sandwich. Dinner will be rice, beans and broccoli.', prompt: 'Did lunch need all five groups?', choices: [{ label: 'No, the day brings variety', art: 'bread+cheese', correct: true, why: 'Right. Lunch and dinner together cover lots of groups.' }, { label: 'Yes, every meal needs all five', art: 'group:dairy', correct: false, why: 'Variety across the day is what counts.', mis: 'every-meal-all-groups' }] },
-      { title: 'A snack of apple slices. Is that okay?', choices: [{ label: 'Yes, snacks can be one food', art: 'apple', correct: true, why: 'Yes. A single fruit is a fine snack.' }, { label: 'No, it needs every group', art: 'lock', correct: false, why: 'A snack doesn’t need every group.', mis: 'every-meal-all-groups' }] },
+      { title: 'A snack of apple slices. Is that okay?', choices: [{ label: 'Yes, snacks can be one food', art: 'apple', correct: true, why: 'Yes. A single fruit is a fine snack.' }, { label: 'No, it needs every group', art: 'clock', correct: false, why: 'A snack doesn’t need every group.', mis: 'every-meal-all-groups' }] },
     ],
   },
   'carbs-are-sugar': {
@@ -74,8 +74,8 @@ const P: Record<MisconceptionId, Practice> = {
     title: 'What fat does',
     explain: { title: 'Every cell has a fat wall', body: 'Around every one of your cells is a thin wall, and fat helps build it. Fat also helps you absorb vitamins A, D, E and K, and it is a backup energy store.', art: 'cell+avocado' },
     questions: [
-      { title: 'Which vitamin needs fat to be absorbed?', choices: [{ label: 'Vitamin A', art: 'carrot', correct: true, why: 'Yes. Vitamins A, D, E and K need fat.' }, { label: 'None of them', art: 'lock', correct: false, why: 'Vitamins A, D, E and K need fat.', mis: 'fat-useless' }] },
-      { title: 'Which part of your body does fat help build?', choices: [{ label: 'Cell walls and the brain', art: 'cell+brain', correct: true, why: 'Right. Fat helps build cell membranes and nerve tissue.' }, { label: 'Nothing, fat just sits there', art: 'lock', correct: false, why: 'Fat has real building jobs.', mis: 'fat-useless' }] },
+      { title: 'Which vitamin needs fat to be absorbed?', choices: [{ label: 'Vitamin A', art: 'carrot', correct: true, why: 'Yes. Vitamins A, D, E and K need fat.' }, { label: 'None of them', art: 'magnifier', correct: false, why: 'Vitamins A, D, E and K need fat.', mis: 'fat-useless' }] },
+      { title: 'Which part of your body does fat help build?', choices: [{ label: 'Cell walls and the brain', art: 'cell+brain', correct: true, why: 'Right. Fat helps build cell membranes and nerve tissue.' }, { label: 'Nothing, fat just sits there', art: 'stomach', correct: false, why: 'Fat has real building jobs.', mis: 'fat-useless' }] },
     ],
   },
   'more-fat-more-saturated': {
@@ -122,7 +122,7 @@ const P: Record<MisconceptionId, Practice> = {
     title: 'Color is a clue',
     explain: { title: 'You can’t see vitamins', body: 'Orange foods often have vitamin A, but white milk has calcium, green spinach has vitamin A, and pale potatoes have vitamin C. Color can hint, but numbers tell.', art: 'milk+spinach+potato' },
     questions: [
-      { title: 'Which white food has lots of calcium?', choices: [{ label: 'Milk', art: 'milk', correct: true, why: 'A cup of milk has 275.7 milligrams of calcium.' }, { label: 'None, only colorful foods', art: 'lock', correct: false, why: 'Color doesn’t show calcium.', mis: 'color-tells-all' }] },
+      { title: 'Which white food has lots of calcium?', choices: [{ label: 'Milk', art: 'milk', correct: true, why: 'A cup of milk has 275.7 milligrams of calcium.' }, { label: 'None, only colorful foods', art: 'magnifier', correct: false, why: 'Color doesn’t show calcium.', mis: 'color-tells-all' }] },
       { title: 'How can you be sure what is in a food?', choices: [{ label: 'Look at real numbers', art: 'label', correct: true, why: 'Right. Labels and food data tell you.' }, { label: 'Look at its color', art: 'eye', correct: false, why: 'Color is only a clue.', mis: 'color-tells-all' }] },
     ],
   },
@@ -131,7 +131,7 @@ const P: Record<MisconceptionId, Practice> = {
     explain: { title: 'Check the numbers', body: 'Calcium is added to many soy drinks, and some tofu is made with calcium. A cup of fortified soy drink can have as much calcium as a cup of milk.', art: 'soy-drink+tofu' },
     questions: [
       { title: 'Which has more calcium per serving?', choices: [{ label: 'Fortified soy drink', art: 'soy-drink', correct: true, why: '298.9 milligrams per cup, a little more than milk.' }, { label: 'Milk, always', art: 'milk', correct: false, why: 'Milk has 275.7; this soy drink has 298.9.', mis: 'calcium-only-dairy' }] },
-      { title: 'A friend doesn’t eat dairy.', prompt: 'Can they get calcium?', choices: [{ label: 'Yes, from tofu or soy drink', art: 'tofu', correct: true, why: 'Right. Both can be full of calcium.' }, { label: 'No, only dairy has calcium', art: 'lock', correct: false, why: 'Other foods have calcium too.', mis: 'calcium-only-dairy' }] },
+      { title: 'A friend doesn’t eat dairy.', prompt: 'Can they get calcium?', choices: [{ label: 'Yes, from tofu or soy drink', art: 'tofu', correct: true, why: 'Right. Both can be full of calcium.' }, { label: 'No, only dairy has calcium', art: 'cow', correct: false, why: 'Other foods have calcium too.', mis: 'calcium-only-dairy' }] },
     ],
   },
   'orange-most-vitamin-c': {
@@ -154,7 +154,7 @@ const P: Record<MisconceptionId, Practice> = {
     title: 'A little sodium',
     explain: { title: 'Some is needed', body: 'Nerves and muscles use sodium to send signals. Your body needs some. Many prepared foods already have a lot added, which is why labels show it.', art: 'muscle+brain' },
     questions: [
-      { title: 'Why does your body need some sodium?', choices: [{ label: 'For nerves and muscles', art: 'muscle', correct: true, why: 'Yes.' }, { label: 'It doesn’t need any', art: 'lock', correct: false, why: 'Some sodium is needed.', mis: 'sodium-none-needed' }] },
+      { title: 'Why does your body need some sodium?', choices: [{ label: 'For nerves and muscles', art: 'muscle', correct: true, why: 'Yes.' }, { label: 'It doesn’t need any', art: 'brain', correct: false, why: 'Some sodium is needed.', mis: 'sodium-none-needed' }] },
       { title: 'Which has more sodium per serving?', choices: [{ label: 'Pretzels', art: 'pretzels', correct: true, why: 'An ounce of pretzels has 351.5 milligrams.' }, { label: 'A baked potato', art: 'potato', correct: false, why: 'The potato has 17.3 milligrams.' }] },
     ],
   },
@@ -202,7 +202,7 @@ const P: Record<MisconceptionId, Practice> = {
     title: 'Allergies need avoiding',
     explain: { title: 'Tiny bits matter', body: 'For someone with an allergy, even tiny bits of the food can cause a reaction. Picking pieces off leaves bits behind, so the food must be avoided, and a grown-up checks.', art: 'heart+lock' },
     questions: [
-      { title: 'A friend is allergic to sesame. A bun has sesame seeds on top.', prompt: 'What should happen?', choices: [{ label: 'Avoid the bun, ask a grown-up', art: 'lock', correct: true, why: 'Right. Brushing seeds off leaves bits behind.' }, { label: 'Brush the seeds off', art: 'bread', correct: false, why: 'Bits stay behind.', mis: 'pick-off-allergen' }] },
+      { title: 'A friend is allergic to sesame. A bun has sesame seeds on top.', prompt: 'What should happen?', choices: [{ label: 'Avoid the bun, ask a grown-up', art: 'heart', correct: true, why: 'Right. Brushing seeds off leaves bits behind.' }, { label: 'Brush the seeds off', art: 'bread', correct: false, why: 'Bits stay behind.', mis: 'pick-off-allergen' }] },
       { title: 'Who should check food for an allergy?', choices: [{ label: 'A grown-up', art: 'heart', correct: true, why: 'Yes. They read labels and keep foods apart.' }, { label: 'Anyone, by looking', art: 'eye', correct: false, why: 'You can’t always see allergens.', mis: 'pick-off-allergen' }] },
     ],
   },
@@ -218,7 +218,7 @@ const P: Record<MisconceptionId, Practice> = {
     title: 'The tongue map myth',
     explain: { title: 'Taste cells everywhere', body: 'An old picture split the tongue into sweet, salty, sour and bitter areas. Scientists found that taste cells for every basic taste are spread all over the tongue.', art: 'mouth' },
     questions: [
-      { title: 'You put a grape on the back of your tongue.', prompt: 'Can you taste that it’s sweet?', choices: [{ label: 'Yes', art: 'grapes', correct: true, why: 'Right. Sweet-sensing cells are all over the tongue.' }, { label: 'No, only the tip tastes sweet', art: 'lock', correct: false, why: 'That’s the tongue map myth.', mis: 'tongue-map' }] },
+      { title: 'You put a grape on the back of your tongue.', prompt: 'Can you taste that it’s sweet?', choices: [{ label: 'Yes', art: 'grapes', correct: true, why: 'Right. Sweet-sensing cells are all over the tongue.' }, { label: 'No, only the tip tastes sweet', art: 'mouth', correct: false, why: 'That’s the tongue map myth.', mis: 'tongue-map' }] },
       { title: 'How many basic tastes can taste cells detect?', choices: [{ label: 'Five: sweet, salty, sour, bitter, umami', art: 'mouth', correct: true, why: 'Yes. Umami is a savory taste.' }, { label: 'Just sweet and salty', art: 'pretzels', correct: false, why: 'There are at least five basic tastes.' }] },
     ],
   },

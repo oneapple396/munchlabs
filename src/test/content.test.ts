@@ -330,3 +330,29 @@ describe('code splitting', () => {
     expect(src).not.toMatch(/^import .* from '\.\/(cafe|blaster|grocery)\//m);
   });
 });
+
+describe('answer choices', () => {
+  it('never use the padlock picture, which means "locked" in the app and would give wrong answers away', async () => {
+    const fs = await import('node:fs');
+    for (const f of fs.readdirSync('src/learn').filter((x) => /^(unit\d|practice)\.ts$/.test(x))) expect(fs.readFileSync(`src/learn/${f}`, 'utf8'), f).not.toMatch(/art: 'lock'/);
+  });
+});
+
+describe('choice order', () => {
+  it('the right answer is not usually in the same place', async () => {
+    const { UNITS } = await import('../learn/units');
+    const { practiceLesson, PRACTICE_IDS } = await import('../learn/practice');
+    const { choiceOrder } = await import('../learn/screens');
+    let first = 0;
+    let total = 0;
+    for (const l of [...UNITS.flatMap((u) => u.lessons), ...PRACTICE_IDS.map(practiceLesson)])
+      for (const s of l.screens)
+        if (s.kind === 'choose' && !s.multi && s.choices.length === 2) {
+          total++;
+          if (s.choices[choiceOrder(s.title, 2)[0]!]!.correct) first++;
+        }
+    expect(total).toBeGreaterThan(50);
+    expect(first / total).toBeGreaterThan(0.35);
+    expect(first / total).toBeLessThan(0.65);
+  });
+});

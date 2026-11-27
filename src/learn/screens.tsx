@@ -155,7 +155,24 @@ export function Reveal({ screen, ctl }: Props<'reveal'>) {
   );
 }
 
+/**
+ * The order choices are shown in. Lessons are written with the right answer first, so without this a child could
+ * learn to tap the first button. Fixed per question (the same every time), so narration, retries and replays agree.
+ */
+export function choiceOrder(title: string, n: number): number[] {
+  let h = 2166136261;
+  for (const ch of title) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const out = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+    const j = h % (i + 1);
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
 export function Choose({ screen, ctl }: Props<'choose'>) {
+  const order = useMemo(() => choiceOrder(screen.title, screen.choices.length), [screen]);
   const [picked, setPicked] = useState<number[]>([]);
   const [tries, setTries] = useState(0);
   const [locked, setLocked] = useState(false);
@@ -206,7 +223,8 @@ export function Choose({ screen, ctl }: Props<'choose'>) {
         </div>
       )}
       <div className={`choices n${screen.choices.length}`} role={screen.multi ? 'group' : 'radiogroup'} aria-label={screen.title}>
-        {screen.choices.map((c, i) => {
+        {order.map((i) => {
+          const c = screen.choices[i]!;
           const on = picked.includes(i);
           return (
             <button

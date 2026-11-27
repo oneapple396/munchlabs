@@ -77,7 +77,7 @@ export const UNIT_4: Unit = {
           concept: 'sodium',
           choices: [
             { label: 'The body needs some sodium', art: 'muscle', correct: true, why: 'Right. Muscles and nerves need some sodium to work. Many prepared foods just have a lot added.' },
-            { label: 'Yes, none at all', art: 'lock', correct: false, why: 'Your body does need some sodium for muscles and nerves.', mis: 'sodium-none-needed' },
+            { label: 'Yes, none at all', art: 'brain', correct: false, why: 'Your body does need some sodium for muscles and nerves.', mis: 'sodium-none-needed' },
           ],
         },
       ],

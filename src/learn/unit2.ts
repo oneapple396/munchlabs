@@ -227,7 +227,7 @@ export const UNIT_2: Unit = {
           title: 'Does the fat in food do anything useful?',
           concept: 'fat-jobs',
           choices: [
-            { label: 'Not really', art: 'lock', correct: false, why: 'Lots of people think so.', mis: 'fat-useless' },
+            { label: 'Not really', art: 'cell', correct: false, why: 'Lots of people think so.', mis: 'fat-useless' },
             { label: 'Yes, several jobs', art: 'avocado', correct: true, why: 'Yes!' },
           ],
           reveal: 'Fat has several important jobs. Let’s see them.',
@@ -250,7 +250,7 @@ export const UNIT_2: Unit = {
           choices: [
             { label: 'It helps absorb the vitamin A', art: 'carrot', correct: true, why: 'Yes. Vitamin A needs fat to be absorbed, and carrots are full of it.' },
             { label: 'It adds vitamin C', art: 'orange', correct: false, why: 'Olive oil has no vitamin C. Its fat helps with vitamins A, D, E and K.' },
-            { label: 'Oil doesn’t do anything', art: 'lock', correct: false, why: 'Fat helps your body absorb vitamin A from the carrots.', mis: 'fat-useless' },
+            { label: 'Oil doesn’t do anything', art: 'stomach', correct: false, why: 'Fat helps your body absorb vitamin A from the carrots.', mis: 'fat-useless' },
           ],
         },
         { kind: 'chart', title: 'Fat per serving', prompt: 'Which serving has the most fat?', nutrient: 'fat', basis: 'serving', foods: ['apple', 'rice', 'avocado', 'peanut-butter', 'salmon', 'almonds'], guess: 'Tap your guess.', concept: 'fat-jobs', why: 'Almonds have the most: 14.9 grams in one ounce. Apples and rice have less than 1 gram.' },

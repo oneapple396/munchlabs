@@ -87,7 +87,7 @@ export const UNIT_5: Unit = {
           concept: 'flavor',
           choices: [
             { label: 'People sense tastes differently', art: 'brain', correct: true, why: 'Right. Small differences in our bodies change how strong tastes seem, and some foods taste stronger to kids.' },
-            { label: 'Alex is being picky', art: 'lock', correct: false, why: 'Tasting things more strongly is real, not pickiness.' },
+            { label: 'Alex is being picky', art: 'mouth', correct: false, why: 'Tasting things more strongly is real, not pickiness.' },
             { label: 'The greens are different', art: 'spinach', correct: false, why: 'Same greens. Their senses are different.' },
           ],
         },
@@ -297,7 +297,7 @@ export const UNIT_5: Unit = {
           choices: [
             { label: 'Ask what it’s called', art: 'magnifier', correct: true, why: 'Being curious is kind, and you learn something.' },
             { label: 'Notice how it smells and looks', art: 'eye', correct: true, why: 'Looking and smelling are real ways to explore.' },
-            { label: 'Take a bite without asking', art: 'lock', correct: false, why: 'Always ask first. It’s their lunch, and you need to know what’s in it.' },
+            { label: 'Take a bite without asking', art: 'mouth', correct: false, why: 'Always ask first. It’s their lunch, and you need to know what’s in it.' },
           ],
         },
       ],
@@ -330,7 +330,7 @@ export const UNIT_5: Unit = {
           choices: [
             { label: 'Smelling it', art: 'pineapple', correct: true, why: 'Yes! Every sense counts.' },
             { label: 'Looking closely', art: 'eye', correct: true, why: 'Yes! Looking counts too.' },
-            { label: 'Eating it even if you don’t want to', art: 'lock', correct: false, why: 'Exploring never means you have to eat it. Looking and smelling count.' },
+            { label: 'Eating it even if you don’t want to', art: 'mouth', correct: false, why: 'Exploring never means you have to eat it. Looking and smelling count.' },
           ],
         },
         {
