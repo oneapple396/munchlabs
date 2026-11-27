@@ -87,7 +87,7 @@ Branch `milestone-2c`. Rollback: tag `2b-beta-checkpoint` (= live beta `f356238`
 - [x] One-screen completion with XP and level; level chip on the Adventure.
 - [x] Adventure world: full-width organic path, scenery, practice stops.
 - [x] Design research doc, component showcase, screenshots (docs/screenshots-2c).
-- [x] Tests: see the final pass below.
+- [x] Tests: 210 passing; production build passes.
 - [x] **Final quality pass (26 November 2026)**, details in docs/LESSON-AUDIT.md, docs/AI-ENGINE.md and docs/AUDIO.md:
   - Unit 5 "How flavor works" lesson with a nose-pinch demonstration; obvious distractors replaced; 27 misconceptions, each with practice.
   - Engine: one-question diagnostic **quick check** when the evidence is uncertain. On fresh held-out simulated learners, recall rose from 63% to 76% while false alarms stayed at 0.6%. Earlier held-out seeds were retired because they had been seen.
@@ -100,6 +100,6 @@ Branch `milestone-2c`. Rollback: tag `2b-beta-checkpoint` (= live beta `f356238`
   - Fixed: Restaurant Rush hints now say when food is ready to plate.
   - Fixed: a game that fails to download shows "Try again" instead of a blank page.
   - Fixed: the quietest sound cues (stir, flip, whoosh) were made audible.
-  - Restaurant Rush is code-split like the other games: main bundle 166.5 → 155.8 KB gzipped.
+  - Restaurant Rush is code-split like the other games: main bundle 166.5 → 156.4 KB gzipped.
   - Playtest checklists for the Project Director and Michael (docs/PLAYTEST.md); before/after screenshots (docs/screenshots-2c-final).
 - [ ] Still open: a human listening test for voice and sounds; real-device testing; playtest with Michael (docs/PLAYTEST.md); Project Director approval before merging or deploying.

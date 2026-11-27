@@ -23,7 +23,22 @@ The first 491 clips were encoded at 32 kbps. When the clips were decoded in the 
 All clips were re-made at 48 kbps. The live public beta never had clips, so it was not affected. The narrator had been treating silent clips as playing, so the device-voice fallback never started.
 
 ### Waveform measurements (all 517 clips, decoded in the browser)
-CLIP_MEASUREMENTS
+Measured after the fix, by decoding every clip with the browser's own MP3 decoder:
+
+| Measure | Lowest | Median | Highest |
+|---|---|---|---|
+| Length | 1.44 s | 4.61 s | 18.19 s |
+| Peak level | −9.1 dBFS | −5.6 dBFS | −0.5 dBFS |
+| Loudness (RMS) | −24.9 dBFS | −23.6 dBFS | −22.9 dBFS |
+| Silence before speech | 0.33 s | 0.37 s | 0.45 s |
+| Silence after speech | 0.43 s | 0.52 s | 0.64 s |
+
+- **Clipping:** 0 clipped samples in all 517 clips.
+- **Silence:** no silent clips.
+- **Consistency:** loudness varies by only 2 dB between clips, so one clip won't sound much louder than the next.
+- **Total:** 51 minutes of speech, 17.5 MB. Each lesson screen downloads only its own clip.
+- **Start delay:** about a third of a second of silence at the start of each clip, partly from the encoder. That's noticeable but short; trimming it is a possible later improvement.
+- The audio preview's "Check every clip loads" button checks that each file loads and has a length. It does **not** detect silence; this table came from a separate decoding run.
 
 ### Pronunciation
 Checked with the same phonemizer Kokoro uses (espeak-style output, en-us). Words it gets wrong are respelled before speaking; the on-screen text and clip key don't change:
