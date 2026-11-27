@@ -938,12 +938,13 @@ function StoreFront() {
 function GroceryArt() {
   return (
     <div className="ga">
-      <span className="ga-shelf" />
-      {['apple', 'carrot', 'milk', 'bread', 'watermelon', 'broccoli'].map((f, i) => (
-        <span key={f} className="ga-food" style={{ ['--i' as string]: i }}>
-          <FoodArt id={f} size={46} shadow={false} />
-        </span>
-      ))}
+      <span className="ga-shelf">
+        {['apple', 'carrot', 'milk', 'bread', 'watermelon', 'broccoli'].map((f) => (
+          <span key={f} className="ga-food">
+            <FoodArt id={f} size={46} shadow={false} />
+          </span>
+        ))}
+      </span>
       <span className="ga-shopper">
         <Buddy who="sunny" mood="happy" size={88} />
       </span>

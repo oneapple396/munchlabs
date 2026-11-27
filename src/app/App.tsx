@@ -77,7 +77,8 @@ export function App() {
   if (route.page === 'lesson') {
     const found = findLesson(route.chapter);
     const state = found && lessonStates(found.unit, new Set(Object.keys(progress.lessons)))[found.lesson.id];
-    if (found && state !== 'locked') return <LessonRunner key={found.lesson.id} unit={found.unit} lesson={found.lesson} />;
+    // Development builds can open a lesson at a given screen (#/lesson/id/3) for checking layouts.
+    if (found && state !== 'locked') return <LessonRunner key={found.lesson.id} unit={found.unit} lesson={found.lesson} start={import.meta.env.DEV ? (route.scene ?? 0) : 0} />;
     return (
       <Shell route={route}>
         <NotYet text={found ? 'Finish the lessons before this one to open it.' : 'This part of the path is still being built.'} />

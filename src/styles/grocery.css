@@ -382,13 +382,16 @@
   border-radius: 14px;
   background: linear-gradient(#bfe8cf 0 48%, #8fd0a9 48% 52%, #bfe8cf 52% 96%, #8fd0a9 96%);
 }
-.ga-food {
-  position: absolute;
-  left: calc(11% + (var(--i) % 3) * 18%);
-  top: calc(34px + (var(--i) / 3) * 0px + (var(--i) >= 3) * 0px);
+.ga-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  justify-items: center;
+  padding: 6px 10px;
 }
-.ga-food:nth-child(n + 5) {
-  top: 94px;
+.ga-food {
+  display: grid;
+  place-items: center;
 }
 .ga-shopper {
   position: absolute;

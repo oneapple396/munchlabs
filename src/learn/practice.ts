@@ -216,8 +216,15 @@ const P: Record<MisconceptionId, Practice> = {
   },
 };
 
-/** The practice session for a misconception, shaped like a lesson so the lesson runner can play it. */
+const made = new Map<MisconceptionId, Lesson>();
+
+/**
+ * The practice session for a misconception, shaped like a lesson so the lesson runner can play it.
+ * Built once and kept: the runner treats a new lesson object as a new screen and would clear its feedback.
+ */
 export function practiceLesson(id: MisconceptionId): Lesson {
+  const cached = made.get(id);
+  if (cached) return cached;
   const p = P[id];
   const m = misconceptionById(id)!;
   const concept = m.concept as ConceptId;
@@ -225,7 +232,9 @@ export function practiceLesson(id: MisconceptionId): Lesson {
     { kind: 'learn', title: p.explain.title, body: p.explain.body, art: p.explain.art },
     ...p.questions.map((q): Screen => ({ kind: 'choose', title: q.title, prompt: q.prompt, multi: q.multi, choices: q.choices, concept, tests: [id] })),
   ];
-  return { id: `practice-${id}`, title: p.title, icon: 'magnifier', objective: m.fix, takeaway: m.fix, learned: [m.fix], sources: ['usda'], screens };
+  const lesson: Lesson = { id: `practice-${id}`, title: p.title, icon: 'magnifier', objective: m.fix, takeaway: m.fix, learned: [m.fix], sources: ['usda'], screens };
+  made.set(id, lesson);
+  return lesson;
 }
 
 export const PRACTICE_IDS = Object.keys(P) as MisconceptionId[];

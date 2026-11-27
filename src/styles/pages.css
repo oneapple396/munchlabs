@@ -693,13 +693,16 @@
   border-radius: 12px;
   background: linear-gradient(#ffffff 0 46%, #8fd0a9 46% 52%, #ffffff 52% 94%, #8fd0a9 94%);
 }
-.gc-shelf-food {
-  position: absolute;
-  left: calc(10% + (var(--i) % 2) * 26%);
-  top: calc(26px + (var(--i) >= 2) * 0px);
+.gc-aisle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-items: end;
+  justify-items: center;
+  padding: 8px 10px;
 }
-.gc-shelf-food:nth-child(n + 4) {
-  top: 96px;
+.gc-shelf-food {
+  display: grid;
+  place-items: center;
 }
 @keyframes gc-hop {
   50% {

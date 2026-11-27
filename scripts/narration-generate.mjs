@@ -1,0 +1,42 @@
+// Pregenerates narration clips with Kokoro-82M (Apache-2.0) and encodes them as 32 kbps mono MP3.
+// Usage: node gen.mjs <texts.json> <outDir> <voice>
+import { KokoroTTS } from 'kokoro-js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+// lamejs 1.2.1's module build breaks on modern Node; its single-file bundle works when run in a VM context.
+const vm = require('node:vm');
+const ctx = {};
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(new URL('./node_modules/lamejs/lame.all.js', import.meta.url), 'utf8') + ';this.lamejs=lamejs;', ctx);
+const lamejs = ctx.lamejs;
+const [, , textsFile, outDir, voice = 'af_heart'] = process.argv;
+const list = JSON.parse(fs.readFileSync(textsFile, 'utf8'));
+fs.mkdirSync(outDir, { recursive: true });
+const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' });
+const manifest = {};
+let done = 0;
+const t0 = Date.now();
+for (const { key, text } of list) {
+  const file = path.join(outDir, `${key}.mp3`);
+  if (fs.existsSync(file)) { manifest[key] = 1; done++; continue; }
+  const audio = await tts.generate(text, { voice, speed: 0.95 });
+  const pcm = audio.audio; // Float32Array, mono
+  const int16 = new Int16Array(pcm.length);
+  for (let i = 0; i < pcm.length; i++) int16[i] = Math.max(-32768, Math.min(32767, Math.round(pcm[i] * 32767)));
+  const enc = new lamejs.Mp3Encoder(1, audio.sampling_rate, 32);
+  const chunks = [];
+  for (let i = 0; i < int16.length; i += 1152) {
+    const b = enc.encodeBuffer(int16.subarray(i, i + 1152));
+    if (b.length) chunks.push(Buffer.from(b));
+  }
+  const end = enc.flush();
+  if (end.length) chunks.push(Buffer.from(end));
+  fs.writeFileSync(file, Buffer.concat(chunks));
+  manifest[key] = 1;
+  done++;
+  if (done % 20 === 0) console.log(`${done}/${list.length} in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+}
+fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify({ voice, model: 'Kokoro-82M-v1.0 (q8)', clips: Object.keys(manifest) }));
+console.log('DONE', done, 'clips', ((Date.now() - t0) / 60000).toFixed(1), 'min');

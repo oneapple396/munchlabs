@@ -52,12 +52,13 @@ const LOOK: Record<string, { tag: string; bg: string; accent: string; edge: stri
     edge: '#1f7a43',
     art: () => (
       <>
-        <span className="gc-aisle" />
-        {['apple', 'carrot', 'bread', 'watermelon'].map((f, i) => (
-          <span key={f} className="gc-shelf-food" style={{ ['--i' as string]: i }}>
-            <FoodArt id={f} size={42} shadow={false} />
-          </span>
-        ))}
+        <span className="gc-aisle">
+          {['apple', 'carrot', 'bread', 'watermelon'].map((f) => (
+            <span key={f} className="gc-shelf-food">
+              <FoodArt id={f} size={42} shadow={false} />
+            </span>
+          ))}
+        </span>
         <span className="gc-buddy">
           <Buddy who="sunny" mood="happy" pose="wave" size={96} />
         </span>

@@ -1,3 +1,4 @@
+import { practiceLesson } from '../learn/practice';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../app/App';
@@ -456,5 +457,17 @@ describe('reduced motion', () => {
     tick(450);
     expect(document.querySelector('.glucose.stage-4')).not.toBeNull();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('targeted practice', () => {
+  it('plays a practice session to the end with feedback on every answer, gives XP and records it', () => {
+    open('#/practice/protein-only-animals');
+    const lesson = practiceLesson('protein-only-animals');
+    for (const s of lesson.screens) solve(s);
+    expect(screen.getByRole('heading', { name: 'Practice done!' })).toBeInTheDocument();
+    expect(store.get().learner.practiced['protein-only-animals']).toBe(1);
+    expect(store.get().xp).toBe(15);
+    expect(store.get().lessons['practice-protein-only-animals']).toBeUndefined();
   });
 });

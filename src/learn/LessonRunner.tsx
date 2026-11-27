@@ -106,10 +106,10 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
   );
 }
 
-export function LessonRunner({ unit, lesson, practice }: { unit: Unit; lesson: Lesson; practice?: MisconceptionId }) {
+export function LessonRunner({ unit, lesson, practice, start = 0 }: { unit: Unit; lesson: Lesson; practice?: MisconceptionId; start?: number }) {
   const progress = useProgress();
   const { available } = useNarration();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(Math.min(start, lesson.screens.length - 1));
   const [sheet, setSheet] = useState<Sheet>(null);
   const [action, setActionState] = useState<Action>(null);
   const [result, setResult] = useState<LessonResult | null>(null);
