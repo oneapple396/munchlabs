@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { MISCONCEPTIONS } from '../learn/concepts';
+import { UNITS } from '../learn/units';
 import { probabilityOf, statusOf, suspected, toCheck } from '../learn/learner';
 import { store, useProgress } from '../progress/store';
 import { setJudgeOpenAll, useJudgeOpenAll } from '../app/judge';
@@ -18,6 +20,8 @@ function runDemo() {
 export function Judges() {
   const progress = useProgress();
   const openAll = useJudgeOpenAll();
+  // Judges can open any lesson without finishing the ones before it: on as soon as this page is visited.
+  useEffect(() => setJudgeOpenAll(true), []);
   const model = progress.learner;
   const seen = MISCONCEPTIONS.filter((m) => model.mis[m.id]).sort((a, b) => probabilityOf(model, b.id) - probabilityOf(model, a.id));
   const flagged = suspected(model);
@@ -57,7 +61,7 @@ export function Judges() {
         <ol>
           <li>
             <label className="judges-switch">
-              <input type="checkbox" checked={openAll} onChange={(e) => setJudgeOpenAll(e.target.checked)} /> Open every lesson in this browser, so you can jump anywhere
+              <input type="checkbox" checked={openAll} onChange={(e) => setJudgeOpenAll(e.target.checked)} /> Every lesson is open in this browser (turned on when you opened this page), so you can jump anywhere
             </label>
           </li>
           <li>
@@ -79,6 +83,26 @@ export function Judges() {
             <b>Try a lesson with read-aloud</b> (the speaker button at the top of a lesson) and a game from the <a href={href.arcade}>Arcade</a>.
           </li>
         </ol>
+      </section>
+
+      <section className="judges-card">
+        <h2>Jump to any lesson</h2>
+        <div className="judges-units">
+          {UNITS.map((u) => (
+            <div key={u.id} className="judges-unit" style={{ ['--unit' as string]: u.color }}>
+              <h3>
+                Unit {u.number}: {u.title}
+              </h3>
+              <ol>
+                {u.lessons.map((l) => (
+                  <li key={l.id}>
+                    <a href={href.lesson(l.id)}>{l.title}</a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="judges-card">

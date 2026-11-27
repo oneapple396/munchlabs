@@ -508,7 +508,8 @@ describe('for the judges', () => {
     const { setJudgeOpenAll } = await import('../app/judge');
     open('#/judges');
     expect(screen.getByRole('heading', { name: 'For the judges' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Open every lesson/ }));
+    expect(screen.getByRole('checkbox', { name: /Every lesson is open/ })).toBeChecked();
+    expect(screen.getByRole('link', { name: 'Water inside you' })).toHaveAttribute('href', '#/lesson/color-water');
     fireEvent.click(screen.getByRole('button', { name: /Answer like a child/ }));
     expect(screen.getByText('Practice offered')).toBeInTheDocument();
     goTo('#/lesson/color-water');
