@@ -64,15 +64,31 @@ async function measure(cue: Cue): Promise<Measure> {
   return { peak: db(peak), rms: db(Math.sqrt(sum / Math.max(1, last))), length: last / rate, clipped };
 }
 
-/** Sentences worth hearing first: scientific words and the longest explanations. */
-const SAMPLE_WORDS = /amino|hemoglobin|enzyme|antibod|umami|edamame|quinoa|glucose|carbohydrate|collagen|esophagus|scurvy|rickets|anemia|saturated|intestine|pancreas/i;
+/**
+ * The listening test: a short, fixed set of clips that covers the hard parts. Each says what to listen for.
+ * (Quinoa and esophagus are never read aloud, so they are not here.)
+ */
+const LISTEN: { find: RegExp; check: string }[] = [
+  { find: /^Five basic tastes/, check: 'Umami should sound like “oo-MAH-mee”.' },
+  { find: /edamame/i, check: 'Edamame should sound like “ed-uh-MAH-may”.' },
+  { find: /hemoglobin/i, check: 'Hemoglobin (HEE-muh-gloh-bin). Also a long, serious sentence: calm, not scary?' },
+  { find: /^What is a protein?/, check: 'Amino acids (uh-MEE-no). Does it sound like a friendly teacher?' },
+  { find: /^Proteins at work/, check: 'Enzymes, antibodies: clear at normal speed?' },
+  { find: /^Why the body needs it. Vitamin C/, check: 'The longest clip (about 18 s), with collagen and scurvy. Does it drag?' },
+  { find: /165°F/, check: 'Numbers and symbols: “165 degrees Fahrenheit”.' },
+  { find: /at least 10%/, check: 'Percent: “10 percent”.' },
+  { find: /^Pinch your nose/, check: 'An instruction. Easy to follow by ear?' },
+  { find: /strawberry” part comes from smell/, check: 'Quoted words read naturally?' },
+  { find: /^Lesson complete!/, check: 'Celebration: warm, not flat?' },
+  { find: /^Right. Muscle cells/, check: 'Short feedback after a right answer.' },
+];
 
 export function AudioPreview() {
   const [m, setM] = useState<Partial<Record<Cue, Measure>>>({});
   const [check, setCheck] = useState<{ ok: number; bad: string[]; total: number } | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const all = narrationTexts();
-  const samples = all.filter((t) => SAMPLE_WORDS.test(t.text)).slice(0, 24);
+  const samples = LISTEN.map((l) => ({ ...l, clip: all.find((t) => l.find.test(t.text)) })).filter((l) => l.clip);
 
   useEffect(() => {
     if (typeof OfflineAudioContext === 'undefined') return;
@@ -148,17 +164,22 @@ export function AudioPreview() {
           ))}
         </tbody>
       </table>
-      <h3>Narration samples ({samples.length} of {all.length} clips)</h3>
-      <ul className="ap-clips">
-        {samples.map((t) => (
-          <li key={t.key}>
-            <button type="button" className="btn btn-violet" onClick={() => playClip(t.text)}>
+      <h3>Listening test: {samples.length} narration clips (of {all.length})</h3>
+      <p className="ap-note">Play each one and note anything that sounds wrong, robotic, too fast or unfriendly.</p>
+      <ol className="ap-clips">
+        {samples.map(({ clip, check }) => (
+          <li key={clip!.key}>
+            <button type="button" className="btn btn-violet" onClick={() => playClip(clip!.text)}>
               Play
             </button>
-            <span>{t.text}</span>
+            <span>
+              <b>{check}</b>
+              <br />
+              {clip!.text}
+            </span>
           </li>
         ))}
-      </ul>
+      </ol>
       <button type="button" className="btn btn-plain" onClick={() => void checkAll()}>
         Check every clip loads
       </button>

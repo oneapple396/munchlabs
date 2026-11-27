@@ -36,7 +36,7 @@ Tick each box, or write what went wrong and on which screen. "Not sure" is a use
 
 ### 5. Sound and voice (needs a person listening)
 - [ ] Open `#/gallery` (development build only) and scroll to **Audio preview**. Press Play on every sound effect. Mark any that are annoying, too loud, too quiet or harsh:
-- [ ] Press Play on the narration samples. Is the af_heart voice pleasant and clear? Are these pronounced correctly: **umami, edamame, quinoa, amino acids, hemoglobin, esophagus**?
+- [ ] Work through the **Listening test** (12 clips, each says what to listen for). Is the af_heart voice pleasant and clear? Are **umami, edamame, hemoglobin, amino acids, 165°F and 10%** read correctly?
 - [ ] Press **Check every clip loads**. It should report all clips loading.
 - [ ] In a lesson, turn read-aloud on. Leaving the screen stops the voice. Voices never overlap.
 
