@@ -502,3 +502,21 @@ describe('a game that fails to download', () => {
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '#/arcade');
   });
 });
+
+describe('for the judges', () => {
+  it('the judges page explains the AI, opens every lesson and shows the engine working', async () => {
+    const { setJudgeOpenAll } = await import('../app/judge');
+    open('#/judges');
+    expect(screen.getByRole('heading', { name: 'For the judges' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Open every lesson/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Answer like a child/ }));
+    expect(screen.getByText('Practice offered')).toBeInTheDocument();
+    goTo('#/lesson/color-water');
+    expect(screen.queryByText(/Finish the lessons before this one/)).toBeNull();
+    setJudgeOpenAll(false);
+  });
+  it('every page outside lessons and games has the judges tab', () => {
+    open('#/arcade');
+    expect(screen.getByRole('link', { name: /For judges/ })).toHaveAttribute('href', '#/judges');
+  });
+});

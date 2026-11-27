@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Judges } from '../pages/Judges';
 import { checkLesson, practiceLesson, PRACTICE_IDS } from '../learn/practice';
 import { setSoundEnabled } from '../audio/sound';
 import { Icon } from '../art/icons';
@@ -49,6 +50,12 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
       <div className="shell-main" tabIndex={-1} ref={main}>
         {children}
       </div>
+      {route.page !== 'judges' && (
+        <a className="judges-tab" href={href.judges}>
+          <span className="judges-tab-small">AI competition</span>
+          <span>For judges: click here</span>
+        </a>
+      )}
       <footer className="shell-foot">
         <a href={href.grownUps}>For grown-ups</a>
       </footer>
@@ -71,7 +78,7 @@ export function App() {
 
   useEffect(() => setSoundEnabled(progress.settings.sound), [progress.settings.sound]);
   useEffect(() => {
-    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', 'grown-ups': 'For grown-ups', gallery: 'Gallery', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
+    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', 'grown-ups': 'For grown-ups', gallery: 'Gallery', judges: 'For judges', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
     if (route.page !== 'adventure') window.scrollTo(0, 0);
   }, [route.page]);
 
@@ -118,5 +125,5 @@ export function App() {
         <Gallery />
       </Suspense>
     );
-  return <Shell route={route}>{route.page === 'arcade' ? <Arcade /> : route.page === 'grown-ups' ? <GrownUps /> : <Adventure />}</Shell>;
+  return <Shell route={route}>{route.page === 'arcade' ? <Arcade /> : route.page === 'grown-ups' ? <GrownUps /> : route.page === 'judges' ? <Judges /> : <Adventure />}</Shell>;
 }

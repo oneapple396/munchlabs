@@ -5,6 +5,7 @@ export type Route =
   | { page: 'adventure' }
   | { page: 'arcade' }
   | { page: 'grown-ups' }
+  | { page: 'judges' }
   | { page: 'gallery' }
   | { page: 'lesson'; chapter: string; scene: number | null }
   | { page: 'play'; game: string; mission: string | null }
@@ -12,7 +13,7 @@ export type Route =
 
 export function parseRoute(hash: string): Route {
   const [page, a, b] = hash.replace(/^#\/?/, '').split('/');
-  if (page === 'arcade' || page === 'grown-ups' || page === 'gallery') return { page };
+  if (page === 'arcade' || page === 'grown-ups' || page === 'gallery' || page === 'judges') return { page };
   if (page === 'lesson' && a) return { page, chapter: a, scene: b && /^\d{1,3}$/.test(b) ? Number(b) - 1 : null };
   if (page === 'play' && a) return { page, game: a, mission: b || null };
   if (page === 'practice' && a) return { page, id: a };
@@ -23,6 +24,7 @@ export const href = {
   adventure: '#/adventure',
   arcade: '#/arcade',
   grownUps: '#/grown-ups',
+  judges: '#/judges',
   lesson: (chapter: string, scene?: number) => `#/lesson/${chapter}${scene === undefined ? '' : `/${scene + 1}`}`,
   play: (game: string, mission?: string) => `#/play/${game}${mission ? `/${mission}` : ''}`,
   practice: (id: string) => `#/practice/${id}`,

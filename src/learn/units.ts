@@ -1,3 +1,4 @@
+import { judgeOpenAll } from '../app/judge';
 import { UNIT_1 } from './unit1';
 import { UNIT_2 } from './unit2';
 import { UNIT_3 } from './unit3';
@@ -25,7 +26,7 @@ export const findLesson = (id: string) => {
 /** A unit opens when the unit before it is finished (its last lesson done). Unit 1 is always open. */
 export function unitOpen(unit: Unit, done: ReadonlySet<string>): boolean {
   const i = UNITS.findIndex((u) => u.id === unit.id);
-  if (i <= 0) return true;
+  if (i <= 0 || judgeOpenAll()) return true;
   const before = UNITS[i - 1]!;
   return done.has(before.lessons[before.lessons.length - 1]!.id);
 }
@@ -44,7 +45,7 @@ export function lessonStates(unit: Unit, done: ReadonlySet<string>): Record<stri
   }
   let nextGiven = false;
   unit.lessons.forEach((l, i) => {
-    const previousDone = i === 0 || done.has(unit.lessons[i - 1]!.id);
+    const previousDone = i === 0 || done.has(unit.lessons[i - 1]!.id) || judgeOpenAll();
     if (done.has(l.id)) out[l.id] = 'done';
     else if (previousDone && !nextGiven) {
       out[l.id] = 'next';
