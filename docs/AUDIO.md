@@ -45,7 +45,9 @@ The Project Director heard edamame pronounced badly. Two causes:
 - **The respellings had never been applied.** An earlier edit turned `` in the generator's patterns into an invisible control character, so "edamame" and "umami" reached the voice unchanged.
 - **Spelled-out respellings sound choppy.** "edda mah may" comes out as three separately stressed words.
 
-**Fix:** the generator respells the word, then swaps the resulting sounds for the dictionary pronunciation as one word: edamame ˌɛdəmˈɑːmeɪ, umami uːmˈɑːmi. It also splits the word off when the phonemizer glues it to the next one ("may have"). All 7 affected clips were re-made, and the phonemes were checked in a log. They still need a listen.
+**Fix:** the generator respells the word, then swaps the resulting sounds for the dictionary pronunciation as one word: edamame ˌɛdəmˈɑːmeɪ, umami uːmˈɑːmi. It also splits the word off when the phonemizer glues it to the next one ("may have"). All 7 affected clips were re-made, and the phonemes were checked in a log.
+
+**Human listening (27 November 2026):** the Project Director listened to the corrected edamame clip and the sound effects in the audio preview and said they sound good. The rest of the 12-clip listening test has not been reported clip by clip.
 
 ### Pronunciation
 Checked with the same phonemizer Kokoro uses (espeak-style output, en-us). Words it gets wrong are respelled before speaking; the on-screen text and clip key don't change:
