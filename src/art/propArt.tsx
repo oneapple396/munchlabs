@@ -13,6 +13,41 @@ const PROPS: Record<string, () => ReactElement> = {
       <Shine x={30} y={32} rx={9} ry={5} />
     </g>
   ),
+  /** A hamburger: bun, lettuce, cheese and patty. */
+  burger: () => (
+    <g>
+      <Lit d="M14 46C14 26 30 14 50 14 70 14 86 26 86 46Z" fill="#F2B45C" shade="#D08A2E" />
+      {([[34, 26], [50, 22], [64, 28], [42, 36], [58, 36]] as [number, number][]).map(([x, y], i) => (
+        <ellipse key={i} cx={x} cy={y} rx={2.6} ry={1.4} fill="#FFF3D6" />
+      ))}
+      <path d="M12 50C20 44 26 54 34 48 42 54 50 44 58 50 66 54 74 44 88 50V54H12Z" fill="#5FB75A" />
+      <path d="M14 54H86L80 62H20Z" fill="#FFD166" />
+      <Lit d="M12 60C12 56 16 54 20 54H80C84 54 88 56 88 60V64C88 68 84 70 80 70H20C16 70 12 68 12 64Z" fill="#7A4630" shade="#5A3020" />
+      <Lit d="M14 72H86C86 82 78 88 68 88H32C22 88 14 82 14 72Z" fill="#E8A24E" shade="#C4802E" />
+      <Shine x={34} y={22} rx={8} ry={4} o={0.4} />
+    </g>
+  ),
+  /** A hot dog in a bun with a line of mustard. */
+  'hot-dog': () => (
+    <g transform="rotate(-18 50 50)">
+      <Lit d="M10 56C10 46 18 42 26 42H74C82 42 90 46 90 56 90 66 82 72 74 72H26C18 72 10 66 10 56Z" fill="#F2B45C" shade="#D08A2E" />
+      <Lit d="M6 50C6 44 10 40 16 40H84C90 40 94 44 94 50 94 56 90 60 84 60H16C10 60 6 56 6 50Z" fill="#D9573F" shade="#A93A26" />
+      <path d="M16 48C24 44 28 54 36 48 44 44 48 54 56 48 64 44 68 54 76 48 80 46 84 48 86 50" stroke="#FFD166" strokeWidth={3.5} strokeLinecap="round" fill="none" />
+      <Shine x={30} y={44} rx={10} ry={2} o={0.4} />
+    </g>
+  ),
+  /** Fried chicken nuggets in a little box. */
+  nuggets: () => (
+    <g>
+      <path d="M18 54H82L76 92H24Z" fill="#FF8066" stroke="#D9563F" strokeWidth={2} strokeLinejoin="round" />
+      <path d="M34 54L36 92M50 54V92M66 54L64 92" stroke="#FFB4A6" strokeWidth={3} />
+      {([[30, 46, 13, 10, -12], [50, 40, 14, 11, 8], [70, 47, 13, 10, 14], [42, 54, 12, 9, 0], [60, 55, 12, 9, -6]] as [number, number, number, number, number][]).map(([x, y, rx, ry, r], i) => (
+        <g key={i} transform={`rotate(${r} ${x} ${y})`}>
+          <Lit d={`M${x - rx} ${y}C${x - rx} ${y - ry} ${x - rx / 3} ${y - ry - 2} ${x + rx / 2} ${y - ry}C${x + rx} ${y - ry + 2} ${x + rx + 2} ${y + ry / 2} ${x + rx / 2} ${y + ry}C${x - rx / 3} ${y + ry + 2} ${x - rx} ${y + ry / 2} ${x - rx} ${y}Z`} fill="#E8A24E" shade="#C4802E" />
+        </g>
+      ))}
+    </g>
+  ),
   /** A cup of bubble milk tea with tapioca pearls and a straw. */
   'milk-tea': () => (
     <g>
