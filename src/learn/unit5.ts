@@ -175,7 +175,7 @@ export const UNIT_5: Unit = {
       objective: 'Trace foods back to plants and animals: wheat to flour to bread, cows to milk, hens to eggs, trees to apples, soybeans to tofu.',
       takeaway: 'Every food starts with a plant or an animal.',
       learned: ['Bread starts as wheat.', 'Tofu starts as soybeans.', 'Milk comes from cows, and eggs from hens.'],
-      sources: ['groups'],
+      sources: ['groups', 'pasteurize', 'tofu'],
       screens: [
         {
           kind: 'origin',
@@ -224,7 +224,7 @@ export const UNIT_5: Unit = {
       objective: 'One ingredient becomes many foods: wheat, corn, soybeans, milk and potatoes.',
       takeaway: 'One plant or animal food can become lots of different dishes.',
       learned: ['Wheat becomes bread, pasta and pita.', 'Soybeans become tofu, edamame and soy drink.', 'Corn becomes tortillas and popcorn.'],
-      sources: ['groups'],
+      sources: ['groups', 'pasteurize', 'tofu'],
       screens: [
         { kind: 'learn', title: 'One food, many forms', body: 'One crop or one animal food can become lots of different dishes.', art: 'wheat+bread+pasta' },
         {

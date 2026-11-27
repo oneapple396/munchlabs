@@ -11,7 +11,7 @@ React 18, strict TypeScript and Vite. Run-time dependencies: `react`, `react-dom
 | `src/games/cafe` | Restaurant Rush: menu data, rules (`model.ts`, with no drawing code) and the view |
 | `src/plate` | The plate board used by the "Make a team meal" screen |
 | `src/progress` | Saving, migrations, merging and restore codes |
-| `src/narration`, `src/audio` | Reading aloud with device voices, and generated sound effects |
+| `src/narration`, `src/audio` | Reading aloud with pre-recorded Kokoro clips (device voice as fallback; see docs/AUDIO.md), and generated sound effects |
 | `src/art`, `src/ui` | Drawings, buttons, dialog, dragging and stickers |
 
 ## Learning structure

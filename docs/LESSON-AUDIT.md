@@ -86,4 +86,4 @@ Fair-comparison screens are tagged `smaller-serving-less` and `processing-same`.
 - **Art:** the flavor lesson had used the lungs picture for the nose. A simple nose picture was added and used instead.
 - **Remaining, known:**
   - Some reveal-card screens (Unit 3 "Meet the helpers", Unit 4 "Two kinds of sugar") still show short facts by tapping. They're kept because each card introduces a term that the next activity uses.
-  - Unit 5 food-origin facts are general knowledge without a single source.
+  - Unit 5 food-origin facts: pasteurization (FDA) and tofu from soymilk (a peer-reviewed article on PubMed Central) are now sourced. The rest (wheat to flour, hens lay eggs) is everyday knowledge.

@@ -41,10 +41,23 @@ for (const { key, text } of list) {
   // Respellings for words the phonemizer gets wrong. The clip key still comes from the on-screen text.
   const speech = text.replace(/umami/gi, 'oo mahmee').replace(/edamame/gi, 'edda mah may').replace(/quinoa/gi, 'keen wah');
   const audio = await tts.generate(speech, { voice, speed: 0.95 });
-  const pcm = audio.audio; // Float32Array, mono
+  // Trim the model's silence so speech starts almost as soon as the clip plays: keep 50 ms before the first
+  // sound and 200 ms after the last, with 10 ms fades so the cut never clicks.
+  const raw = audio.audio; // Float32Array, mono
+  const sr = audio.sampling_rate;
+  let first = raw.findIndex((v) => Math.abs(v) > 0.01);
+  let last = raw.length - 1;
+  while (last > 0 && Math.abs(raw[last]) <= 0.01) last--;
+  if (first < 0) first = 0;
+  const pcm = raw.slice(Math.max(0, first - Math.round(sr * 0.05)), Math.min(raw.length, last + Math.round(sr * 0.2)));
+  const fade = Math.round(sr * 0.01);
+  for (let i = 0; i < fade && i < pcm.length; i++) {
+    pcm[i] *= i / fade;
+    pcm[pcm.length - 1 - i] *= i / fade;
+  }
   const int16 = new Int16Array(pcm.length);
   for (let i = 0; i < pcm.length; i++) int16[i] = Math.max(-32768, Math.min(32767, Math.round(pcm[i] * 32767)));
-  const enc = new lamejs.Mp3Encoder(1, audio.sampling_rate, 48);
+  const enc = new lamejs.Mp3Encoder(1, sr, 48);
   const chunks = [];
   for (let i = 0; i < int16.length; i += 1152) {
     const b = enc.encodeBuffer(int16.subarray(i, i + 1152));

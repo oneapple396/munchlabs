@@ -21,7 +21,7 @@ Tick each box, or write what went wrong and on which screen. "Not sure" is a use
 - [ ] Wrong answers are believable. You can't guess the answer just because the others are silly.
 - [ ] No question just repeats a sentence shown a moment earlier.
 - [ ] Nothing pressures a child to taste food. Allergies and family choices are respected.
-- [ ] Anything that sounds wrong or too advanced for ages 8–10 (write down the screen):
+- [ ] Anything that sounds wrong or too advanced for ages 5–10 (write down the screen):
 
 ### 3. The Misconception Engine
 - [ ] Answer two questions on one idea the "wrong" way on purpose, for example "protein only comes from meat". A **practice stop** should appear on the path.
