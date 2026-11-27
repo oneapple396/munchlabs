@@ -796,45 +796,52 @@
   align-items: center;
 }
 
-/* For the competition judges: a tab fixed to the right edge, and the judges' page. */
+/* For the competition judges: a link in the top bar, next to the Arcade tab. */
+.shell-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .judges-tab {
-  position: fixed;
-  right: 0;
-  top: 50%;
-  z-index: 40;
-  transform: translateY(-50%);
   display: grid;
-  gap: 2px;
-  max-width: 132px;
-  padding: 12px 12px 12px 14px;
-  border-radius: var(--radius-m, 16px) 0 0 var(--radius-m, 16px);
+  gap: 1px;
+  padding: 6px 12px;
+  border-radius: 14px;
   background: #6d4ae0;
   color: #fff;
-  font: 700 0.95rem/1.15 var(--display);
+  font: 700 0.9rem/1.1 var(--display);
   text-align: left;
   text-decoration: none;
-  box-shadow: -2px 4px 0 #4a2fb0, 0 6px 18px rgba(31, 42, 85, 0.25);
+  box-shadow: 0 3px 0 #4a2fb0;
+  white-space: nowrap;
 }
 .judges-tab:hover,
-.judges-tab:focus-visible {
+.judges-tab:focus-visible,
+.judges-tab[aria-current='page'] {
   background: #5b36c9;
   outline: 3px solid #ffd166;
   outline-offset: 2px;
 }
 .judges-tab-small {
-  font: 700 0.72rem/1 var(--body);
+  font: 700 0.66rem/1 var(--body);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   opacity: 0.85;
 }
-@media (max-width: 600px) {
+@media (max-width: 640px) {
+  .shell-top {
+    flex-wrap: wrap;
+  }
+  .shell-right {
+    gap: 6px;
+    margin-left: auto;
+  }
   .judges-tab {
-    top: auto;
-    bottom: 84px;
-    transform: none;
-    max-width: 108px;
-    padding: 8px 10px;
-    font-size: 0.82rem;
+    padding: 5px 9px;
+    font-size: 0.78rem;
+  }
+  .judges-tab-small {
+    font-size: 0.58rem;
   }
 }
 .judges {
