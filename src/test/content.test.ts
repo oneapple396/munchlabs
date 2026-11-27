@@ -321,3 +321,12 @@ describe('narration clips and quick checks', () => {
     }
   });
 });
+
+describe('code splitting', () => {
+  it('every game loads only when opened', async () => {
+    const fs = await import('node:fs');
+    const src = fs.readFileSync('src/games/games.ts', 'utf8');
+    expect(src.match(/lazy\(\(\) => import\(/g)).toHaveLength(3);
+    expect(src).not.toMatch(/^import .* from '\.\/(cafe|blaster|grocery)\//m);
+  });
+});

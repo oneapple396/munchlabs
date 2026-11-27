@@ -38,7 +38,14 @@ On a busy machine run `npx vitest run --no-file-parallelism`.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it fits together, and how to add chapters, foods, missions and games
 - [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md): colors, type, artwork, motion and layout rules
 - [docs/EDUCATION.md](docs/EDUCATION.md): objectives, every claim with its source, safety rules and open points
+- [docs/LESSON-AUDIT.md](docs/LESSON-AUDIT.md): what each lesson teaches and what changed in 2C
+- [docs/AI-ENGINE.md](docs/AI-ENGINE.md): the Misconception Engine, its evaluation and limitations
+- [docs/AUDIO.md](docs/AUDIO.md): narration clips, sound effects, measurements and licensing
+- [docs/PLAYTEST.md](docs/PLAYTEST.md): checklists for the Project Director and a child playtest
+- [docs/2C-PLAN.md](docs/2C-PLAN.md): Milestone 2C requirements and status
 
 ## Before public release
 
-The name has not been cleared (an unrelated Miami food hall is called Munch Labs). Check trademark records and whether a free Vercel subdomain is available. Nothing has been deployed.
+The name has not been cleared (an unrelated Miami food hall is called Munch Labs). The public beta (Milestone 2B, tag beta-1.1) is live at munchlabs.vercel.app. Milestone 2C is on the milestone-2c branch and has not been merged or deployed.
+
+**Audio preview (development only):** run `npm run dev` and open `#/gallery`, then scroll to "Audio preview" to play every sound effect and sample narration clips, and check that every clip loads.

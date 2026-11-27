@@ -117,6 +117,8 @@ function hintFor(s: CafeState, held: Held): string {
   if (held?.kind === 'board' || held?.kind === 'pan' || held?.kind === 'pot') return 'Now tap a plate.';
   if (s.pan && FLIPPABLE.includes(s.pan.food) && !s.flipped && s.pan.prep !== 'cooked' && s.cookedFor >= COOK_SECONDS * 0.35) return 'Flip it now for a perfect cook!';
   if (s.pot && s.pot.prep !== 'cooked') return 'Stir the pot!';
+  if (s.board && s.board.prep !== 'chopped') return 'Tap Chop to chop it!';
+  if (s.board?.prep === 'chopped' || s.pan?.prep === 'cooked' || s.pot?.prep === 'cooked') return 'Food’s ready! Tap it, then tap a plate.';
   if (s.plates.some((p) => p.length)) return 'Ready? Tap a plate, then tap a guest.';
   return 'Tap a food in the pantry.';
 }

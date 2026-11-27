@@ -5,11 +5,13 @@
   background: linear-gradient(#ffe9c7 0 300px, #fff4e3 300px);
   display: grid;
   grid-template-rows: auto auto auto auto 1fr;
+  /* Never wider than the screen: children shrink instead (found at 360 px in the 2C final pass). */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
 }
 .cafe-top {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
   padding: 10px clamp(12px, 3vw, 28px);
@@ -976,5 +978,30 @@
 @media (prefers-reduced-motion: reduce) {
   .ca-food {
     animation: none;
+  }
+}
+
+/* Narrow phones (2C final pass): the three stations share the width instead of pushing past the screen edge. */
+@media (max-width: 520px) {
+  .kitchen {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .stations {
+    gap: 8px;
+  }
+  .station {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    padding: 6px;
+  }
+  .station > * {
+    max-width: 100%;
+  }
+  .station svg {
+    max-width: 100%;
+    height: auto;
   }
 }

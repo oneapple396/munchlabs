@@ -225,7 +225,7 @@ function startWave(s: BlasterState) {
       food: power ? null : right ? pick(s, rightFoods) : pick(s, otherFoods),
       right: power ? false : right,
       x: f === 'rain' ? 40 + rand(s) * (W - 80) : s.fx + ox,
-      y: f === 'rain' ? -40 - i * 70 : s.fy + oy,
+      y: f === 'rain' ? -30 - i * 30 : s.fy + oy,
       ox,
       oy,
       formation: f,
@@ -307,10 +307,12 @@ export function step(prev: BlasterState, input: Input, dtIn: number): BlasterSta
   s.shots = s.shots.filter((sh) => sh.y > -20 && sh.x > -20 && sh.x < W + 20);
 
   // The formation moves as one; rain snacks fall on their own. Snacks that float away simply leave.
-  const t0 = s.targets[0];
+  // A new formation glides in quickly to where it can be played, then drifts at its own pace.
+  const t0 = s.targets.find((t) => !t.leaving);
   const f = t0?.formation;
   if (f && f !== 'rain') {
-    s.fy += (f === 'orbit' ? 26 : f === 'sweep' ? 14 : 34) * speed * dt;
+    const entering = s.fy < (f === 'orbit' ? 120 : 70);
+    s.fy += (entering ? 170 : f === 'orbit' ? 26 : f === 'sweep' ? 14 : 34) * speed * dt;
     if (f === 'sweep') s.fx = W / 2 + Math.sin(s.time * 0.9 * speed) * (W / 2 - 160);
     else s.fx = W / 2 + Math.sin(s.time * 0.6) * 40;
   }
@@ -389,12 +391,12 @@ export function step(prev: BlasterState, input: Input, dtIn: number): BlasterSta
   // Every target hit: the others float away and the next wave comes sooner.
   if (s.targets.length && !s.targets.some((t) => t.right && !t.leaving)) for (const t of s.targets) t.leaving = true;
 
-  // Next wave once this one is cleared or has floated away.
-  if (s.targets.length === 0) {
+  // Next wave once this one is cleared (the rest may still be floating away) or has gone: a short breather, no long wait.
+  if (!s.targets.some((t) => !t.leaving)) {
     s.nextWaveIn -= dt;
     if (s.nextWaveIn <= 0) {
       startWave(s);
-      s.nextWaveIn = 1.1;
+      s.nextWaveIn = 0.8;
     }
   }
 

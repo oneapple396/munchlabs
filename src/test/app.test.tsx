@@ -14,6 +14,13 @@ import { makeCode, makeFormat1Code } from '../progress/codes';
 import { emptyProgress } from '../progress/schema';
 import { reloadStore, store } from '../progress/store';
 
+// Restaurant Rush is code-split in the app. These tests drive it synchronously, so they use it directly.
+vi.mock('../games/games', async (original) => {
+  const real = await original<typeof import('../games/games')>();
+  const { Cafe } = await import('../games/cafe/Cafe');
+  return { ...real, GAMES: real.GAMES.map((g) => (g.id === 'build-a-plate' ? { ...g, View: Cafe } : g)) };
+});
+
 const UNIT = UNITS[0]!;
 const goTo = (hash: string) =>
   act(() => {
@@ -473,5 +480,24 @@ describe('targeted practice', () => {
     expect(store.get().learner.practiced['protein-only-animals']).toBe(1);
     expect(store.get().xp).toBe(15);
     expect(store.get().lessons['practice-protein-only-animals']).toBeUndefined();
+  });
+});
+
+describe('a game that fails to download', () => {
+  it('shows a kind message with Try again, not a blank page', async () => {
+    const { LoadGuard } = await import('../app/LoadGuard');
+    const Broken = () => {
+      throw new TypeError('Failed to fetch dynamically imported module');
+    };
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <LoadGuard name="Snack Blaster" back="#/arcade">
+        <Broken />
+      </LoadGuard>,
+    );
+    quiet.mockRestore();
+    expect(screen.getByRole('alert')).toHaveTextContent('Snack Blaster couldn’t open');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '#/arcade');
   });
 });

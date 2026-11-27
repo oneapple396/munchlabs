@@ -133,9 +133,9 @@ export function renderCue(cue: Cue, o: Out) {
     case 'pop':
       return voice(o, 360, 0, 0.11, { vol: 0.05, to: 720, cutoff: 2400 });
     case 'flip':
-      return hush(o, 0, 0.09, 0.018, 700, 2600);
+      return hush(o, 0, 0.09, 0.03, 700, 2600);
     case 'whoosh':
-      return hush(o, 0, 0.22, 0.016, 400, 1600);
+      return hush(o, 0, 0.22, 0.026, 400, 1600);
     case 'right':
       bell(o, N.G5, 0, 0.35, 0.05);
       return bell(o, N.C6, 0.09, 0.5, 0.055);
@@ -163,7 +163,7 @@ export function renderCue(cue: Cue, o: Out) {
       voice(o, 220, 0, 0.07, { type: 'triangle', vol: 0.07, to: 120, cutoff: 900 });
       return hush(o, 0, 0.05, 0.03, 300, 1400);
     case 'stir':
-      return hush(o, 0, 0.18, 0.012, 200, 900);
+      return hush(o, 0, 0.18, 0.04, 200, 900);
     case 'toss':
       return voice(o, 300, 0, 0.16, { vol: 0.04, to: 600, cutoff: 1600 });
     case 'sizzle':

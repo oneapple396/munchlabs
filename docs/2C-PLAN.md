@@ -83,9 +83,22 @@ Branch `milestone-2c`. Rollback: tag `2b-beta-checkpoint` (= live beta `f356238`
 - [x] Restaurant Rush: pot, flips, swipe-to-chop, dish names, Easy/Normal/Hard.
 - [x] Grocery Quest: customer requests, guide arrows, closing time, discoveries.
 - [x] Sound library rewritten.
-- [x] Narration: 491 Kokoro clips with device-voice fallback. Voice choice waits on a human listening test.
+- [x] Narration: 517 Kokoro clips (48 kbps) with device-voice fallback. Voice choice waits on a human listening test.
 - [x] One-screen completion with XP and level; level chip on the Adventure.
 - [x] Adventure world: full-width organic path, scenery, practice stops.
 - [x] Design research doc, component showcase, screenshots (docs/screenshots-2c).
-- [x] Tests: 199 passing.
+- [x] Tests: see the final pass below.
+- [x] **Final quality pass (26 November 2026)**, details in docs/LESSON-AUDIT.md, docs/AI-ENGINE.md and docs/AUDIO.md:
+  - Unit 5 "How flavor works" lesson with a nose-pinch demonstration; obvious distractors replaced; 27 misconceptions, each with practice.
+  - Engine: one-question diagnostic **quick check** when the evidence is uncertain. On fresh held-out simulated learners, recall rose from 63% to 76% while false alarms stayed at 0.6%. Earlier held-out seeds were retired because they had been seen.
+  - Fixed: quick checks could never confirm a misconception (the question had no tagged answer).
+  - Fixed: **every narration clip was silent.** lamejs at 24 kHz and 32 kbps writes empty frames for speech. All 517 clips were re-made at 48 kbps and checked by decoding the waveforms.
+  - Fixed: umami, edamame and quinoa are respelled for the voice; 13 orphan clips removed.
+  - Fixed: sideways scroll and cut-off content at 360 px (Adventure, café), and a 15 px sideways scroll on desktops with visible scrollbars.
+  - Fixed: Snack Blaster waited too long between waves (empty screen up to 6.3 s; now under 1.8 s).
+  - Fixed: Restaurant Rush hints now say when food is ready to plate.
+  - Fixed: a game that fails to download shows "Try again" instead of a blank page.
+  - Fixed: the quietest sound cues (stir, flip, whoosh) were made audible.
+  - Restaurant Rush is code-split like the other games: main bundle 166.5 → 155.8 KB gzipped.
+  - Playtest checklists for the Project Director and Michael (docs/PLAYTEST.md); before/after screenshots (docs/screenshots-2c-final).
 - [ ] Still open: a human listening test for voice and sounds; real-device testing; playtest with Michael (docs/PLAYTEST.md); Project Director approval before merging or deploying.

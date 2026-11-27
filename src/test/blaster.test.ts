@@ -118,3 +118,20 @@ describe('Snack Blaster play', () => {
     expect(Number.isFinite(s.score)).toBe(true);
   });
 });
+
+describe('Snack Blaster pacing', () => {
+  it('keeps the screen busy: no empty stretch over 2.5 seconds in the first 30, on any difficulty', () => {
+    for (const mode of ['easy', 'normal', 'hard'] as const) {
+      let s = startBlaster(MISSIONS, mode, 4242);
+      let gap = 0;
+      let maxGap = 0;
+      for (let t = 0; t < 30 && !s.over; t += 1 / 60) {
+        s = step(s, aimAt(true)(s), 1 / 60);
+        gap = s.targets.some((x) => x.y > 0) ? 0 : gap + 1 / 60;
+        maxGap = Math.max(maxGap, gap);
+      }
+      expect(maxGap, mode).toBeLessThan(2.5);
+      expect(s.hits, mode).toBeGreaterThanOrEqual(15);
+    }
+  });
+});

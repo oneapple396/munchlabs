@@ -65,8 +65,10 @@
   display: inline-block;
   padding: 8px 12px;
 }
+/* minmax(0, 1fr): a page can never be wider than the window, even with a visible desktop scrollbar. */
 .shell-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* Adventure */
@@ -769,6 +771,9 @@
 .ap-table {
   border-collapse: collapse;
   font-size: 0.9rem;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 .ap-table th,
 .ap-table td {

@@ -50,7 +50,7 @@ export function Flavor({ screen, ctl }: { screen: Extract<Screen, { kind: 'flavo
           <li className={`flavor-part ${blocked ? 'is-off' : ''}`}>
             <span className="flavor-label">Nose</span>
             <span className="flavor-icon">
-              <Picture id="lungs" size={54} />
+              <Picture id="nose" size={54} />
               {blocked && <span className="flavor-x" aria-hidden="true" />}
             </span>
             <span className={`flavor-signal ${blocked ? '' : 'is-on'}`}>{blocked ? 'Smell: blocked' : `Smell: ${screen.aroma}`}</span>

@@ -53,7 +53,7 @@ export const UNIT_5: Unit = {
             { art: 'mouth', title: 'Taste buds', text: 'Your tongue is covered with taste buds. Each one holds taste cells.' },
             { art: 'grapes+pretzels', title: 'Five basic tastes', text: 'Taste cells detect sweet, salty, sour, bitter and umami, a savory taste.' },
             { art: 'brain', title: 'Signals to the brain', text: 'Taste nerves carry signals to your brain.' },
-            { art: 'lungs', title: 'Smell joins in', text: 'Chewing releases aromas that travel up the back of your mouth into your nose.' },
+            { art: 'nose', title: 'Smell joins in', text: 'Chewing releases aromas that travel up the back of your mouth into your nose.' },
             { art: 'popcorn+water', title: 'Touch and temperature', text: 'Crunchy or creamy, cold or warm: your brain adds these too. Together they make flavor.' },
           ],
         },
@@ -75,7 +75,7 @@ export const UNIT_5: Unit = {
           prompt: 'Why?',
           concept: 'flavor',
           choices: [
-            { label: 'The aromas can’t reach Kai’s nose', art: 'lungs', correct: true, why: 'Yes. Without smell, foods taste bland.' },
+            { label: 'The aromas can’t reach Kai’s nose', art: 'nose', correct: true, why: 'Yes. Without smell, foods taste bland.' },
             { label: 'Colds turn off taste buds', art: 'mouth', correct: false, why: 'Kai can still taste sweet and salty. Smell is what’s missing.', mis: 'flavor-tongue-only' },
             { label: 'The lunch changed', art: 'bread', correct: false, why: 'The food is the same. Kai’s smell is blocked.' },
           ],

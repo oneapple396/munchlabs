@@ -59,6 +59,20 @@ describe('migration from Milestone 1', () => {
     expect(s.data[`${KEY}.before-v${LATEST}`]).toBe(JSON.stringify(v1Save));
     expect(make(s).get().unlockedGames).toEqual(['build-a-plate']);
   });
+  it('a beta (v2) save keeps everything and starts XP from what was already done', () => {
+    const v2 = { version: 2, epoch: 'e1', lessons: { 'fuel-why-eat': 1, 'fuel-journey': 2 }, stickers: ['sticker-fuel-why-eat'], rewards: {}, unlockedGames: ['build-a-plate'], games: { 'build-a-plate': { levels: { 'cafe-1': 3, 'cafe-2': 1 } } }, settings: { readAloud: false, sound: true } };
+    const s = memory({ [KEY]: JSON.stringify(v2) });
+    const p = make(s).get();
+    expect(p.version).toBe(3);
+    expect(p.xp).toBe(2 * 20 + 2 * 10);
+    expect(p.lessons).toEqual(v2.lessons);
+    // Kept, plus any sticker owed for a finished lesson.
+    expect(p.stickers).toEqual(expect.arrayContaining(v2.stickers));
+    expect(p.games['build-a-plate']?.levels).toEqual({ 'cafe-1': 3, 'cafe-2': 1 });
+    expect(p.learner).toEqual({ concepts: {}, mis: {}, practiced: {} });
+    expect(s.data[`${KEY}.before-v3`]).toBe(JSON.stringify(v2));
+    expect(make(s).get().xp).toBe(60);
+  });
   it('runs a chain of steps, and fails safely when one is missing or throws', () => {
     const steps = { 1: (o: Record<string, unknown>) => ({ ...o, a: 1 }), 2: (o: Record<string, unknown>) => ({ ...o, lastLesson: o.a === 1 ? 'fuel-groups' : null }) };
     expect(parseSave('{"version":1}', steps, 3).progress.lastLesson).toBe('fuel-groups');

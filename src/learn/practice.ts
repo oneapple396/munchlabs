@@ -211,7 +211,7 @@ const P: Record<MisconceptionId, Practice> = {
     explain: { title: 'Two senses in one bite', body: 'Your tongue senses five basic tastes. When you chew, aromas drift up the back of your mouth into your nose. Your brain mixes both into flavor. That is why food tastes bland with a cold.', art: 'mouth+brain' },
     questions: [
       { title: 'Strawberries and grapes are both sweet.', prompt: 'How can you tell them apart with your eyes closed?', choices: [{ label: 'Their different smells', art: 'strawberries+grapes', correct: true, why: 'Right. Both taste sweet; their aromas are what make them different.' }, { label: 'The tongue tastes "strawberry"', art: 'mouth', correct: false, why: 'The tongue senses sweet. The strawberry part comes from smell.', mis: 'flavor-tongue-only' }] },
-      { title: 'Why does food taste bland when your nose is stuffed up?', choices: [{ label: 'Aromas can’t reach your nose', art: 'lungs', correct: true, why: 'Yes. Without smell, foods taste bland.' }, { label: 'Your taste buds stop working', art: 'mouth', correct: false, why: 'Your taste buds still work. Smell is what’s missing.', mis: 'flavor-tongue-only' }] },
+      { title: 'Why does food taste bland when your nose is stuffed up?', choices: [{ label: 'Aromas can’t reach your nose', art: 'nose', correct: true, why: 'Yes. Without smell, foods taste bland.' }, { label: 'Your taste buds stop working', art: 'mouth', correct: false, why: 'Your taste buds still work. Smell is what’s missing.', mis: 'flavor-tongue-only' }] },
     ],
   },
   'tongue-map': {

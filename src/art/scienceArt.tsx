@@ -71,6 +71,15 @@ export const SCIENCE: Record<string, () => ReactElement> = {
       <path d="M50 22V82M30 36c8 2 12 8 10 16M70 36c-8 2-12 8-10 16M28 62c8-4 14-2 18 4M72 62c-8-4-14-2-18 4" stroke="#E57AA0" strokeWidth={4} strokeLinecap="round" fill="none" />
     </g>
   ),
+  /** A friendly nose in profile, with aroma wisps drifting in: for smell and flavor. */
+  nose: () => (
+    <g>
+      <path d="M14 30c8-6 14 2 8 8s0 12 8 8M10 52c8-6 14 2 8 8s0 12 8 8" stroke="#C9A7F5" strokeWidth={4} strokeLinecap="round" fill="none" />
+      <Lit d="M62 8C58 26 50 44 40 62 34 72 40 84 52 84H70C80 84 86 76 84 68 82 60 76 58 72 60L74 8Z" fill="#FFC9A8" shade="#EFA27C" />
+      <path d="M56 76C60 72 66 72 70 76" stroke="#D98462" strokeWidth={4} strokeLinecap="round" fill="none" />
+      <Shine x={64} y={30} rx={4} ry={10} />
+    </g>
+  ),
   lungs: () => (
     <g>
       <path d="M50 10V44M50 44L40 52M50 44L60 52" stroke="#C7D3E8" strokeWidth={7} strokeLinecap="round" fill="none" />
