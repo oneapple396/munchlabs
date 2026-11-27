@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { spokenScreen } from '../narration/clips';
 import { levelOf } from '../progress/xp';
 import { Picture } from '../art/propArt';
 import { XP } from '../progress/xp';
@@ -22,7 +23,7 @@ type Action = { label: string; enabled: boolean } | null;
 const PRAISE = ['Nice!', 'You got it!', 'Great thinking!', 'Yes!', 'Brilliant!'];
 
 /** What the screen says aloud: its title and main words. */
-const spoken = (s: Screen) => [s.title, 'body' in s ? s.body : '', 'prompt' in s ? s.prompt : ''].filter(Boolean).join('. ');
+const spoken = spokenScreen;
 
 function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesson; result: LessonResult; onAgain: () => void }) {
   const progress = useProgress();

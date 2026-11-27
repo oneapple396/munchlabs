@@ -718,3 +718,36 @@
     animation: none;
   }
 }
+
+/* ---- Dev showcase ---- */
+.showcase {
+  display: grid;
+  gap: 14px;
+  padding: 16px 0 32px;
+  border-bottom: 2px dashed var(--neutral-edge);
+}
+.sc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.sc-choices {
+  max-width: 760px;
+}
+.sc-nodes {
+  list-style: none;
+  display: flex;
+  gap: 36px;
+  padding: 24px 0;
+  flex-wrap: wrap;
+}
+.sc-nodes .stop {
+  position: static;
+  transform: none;
+}
+.sc-launch {
+  min-height: 0;
+  padding: 20px;
+  border-radius: 24px;
+}

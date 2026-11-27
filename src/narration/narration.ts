@@ -1,18 +1,32 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { narrationKey } from './clips';
 
 /**
- * Reading aloud with the device's own voices. Only voices marked as local are used, so no text is sent
- * to a speech service. There is one speaker for the whole app: starting a new reading stops the old one.
+ * Reading aloud. Fixed lesson sentences play pregenerated clips (Kokoro-82M, made during development and served
+ * from this site, loaded only when played). Anything else, or any clip that fails to load, falls back to the
+ * device's own local voices, so no text is ever sent to a speech service.
+ * There is one speaker for the whole app: starting a new reading stops the old one.
  */
 export type NarrationState = { available: boolean; speaking: boolean; text: string | null };
 
 interface Env {
   synth: SpeechSynthesis | undefined;
   make: (text: string) => SpeechSynthesisUtterance;
+  /** A player for a pregenerated clip, or null where clips are not used (tests). */
+  clip?: (key: string) => HTMLAudioElement | null;
 }
 const browserEnv = (): Env => ({
   synth: typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : undefined,
   make: (text) => new SpeechSynthesisUtterance(text),
+  clip:
+    typeof document === 'undefined' || /jsdom/i.test(navigator.userAgent)
+      ? undefined
+      : (key) => {
+          const a = document.createElement('audio');
+          a.preload = 'auto';
+          a.src = `narration/${key}.mp3`;
+          return a;
+        },
 });
 
 export class Narrator {
@@ -20,6 +34,7 @@ export class Narrator {
   private listeners = new Set<() => void>();
   private voice: SpeechSynthesisVoice | null = null;
   private turn = 0;
+  private audio: HTMLAudioElement | null = null;
 
   constructor(private env: Env) {
     this.pickVoice();
@@ -29,8 +44,10 @@ export class Narrator {
   private pickVoice = () => {
     const voices = this.env.synth?.getVoices?.() ?? [];
     const local = voices.filter((v) => v.localService && /^en([-_]|$)/i.test(v.lang));
-    this.voice = local.find((v) => /^en[-_]us/i.test(v.lang)) ?? local[0] ?? null;
-    this.set({ available: this.voice !== null });
+    // Prefer the better-sounding local voices some devices ship ("Natural", "Enhanced", "Premium"), then US English.
+    const better = (v: SpeechSynthesisVoice) => /natural|enhanced|premium|neural/i.test(v.name);
+    this.voice = local.find((v) => better(v) && /^en[-_]us/i.test(v.lang)) ?? local.find(better) ?? local.find((v) => /^en[-_]us/i.test(v.lang)) ?? local[0] ?? null;
+    this.set({ available: this.voice !== null || !!this.env.clip });
   };
   private set(patch: Partial<NarrationState>) {
     const next = { ...this.state, ...patch };
@@ -45,9 +62,27 @@ export class Narrator {
   };
 
   speak(text: string) {
-    const { synth } = this.env;
-    if (!synth || !this.voice || !text.trim()) return;
+    if (!text.trim()) return;
+    const a = this.env.clip?.(narrationKey(text)) ?? null;
+    if (!a && (!this.env.synth || !this.voice)) return;
     const turn = ++this.turn;
+    this.audio?.pause();
+    if (a) {
+      this.env.synth?.cancel();
+      this.audio = a;
+      const done = () => turn === this.turn && this.set({ speaking: false, text: null });
+      a.onended = done;
+      a.onerror = () => turn === this.turn && this.device(text, turn);
+      this.set({ speaking: true, text });
+      a.play().catch(() => turn === this.turn && this.device(text, turn));
+      return;
+    }
+    this.device(text, turn);
+  }
+  /** The device voice, used when there is no clip. */
+  private device(text: string, turn: number) {
+    const { synth } = this.env;
+    if (!synth || !this.voice) return this.set({ speaking: false, text: null });
     synth.cancel();
     const u = this.env.make(text);
     u.voice = this.voice;
@@ -64,6 +99,7 @@ export class Narrator {
   stop() {
     this.turn++;
     this.env.synth?.cancel();
+    this.audio?.pause();
     this.set({ speaking: false, text: null });
   }
 }

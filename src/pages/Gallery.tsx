@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Showcase } from './Showcase';
 import { Buddy, BUDDIES, type BuddyId, type Mood, type Pose } from '../art/Buddy';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
@@ -20,6 +21,7 @@ export default function Gallery() {
   return (
     <main className="gallery">
       <h1>Gallery (development only)</h1>
+      <Showcase />
       <label>
         Size <input type="range" min={32} max={260} value={size} onChange={(e) => setSize(Number(e.target.value))} /> {size}px
       </label>
