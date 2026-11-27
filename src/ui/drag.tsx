@@ -62,6 +62,7 @@ export function Draggable({ label, onTap, onDrop, ghost, children, className, st
         onPointerDown={(e) => {
           if (disabled || !onDrop || e.button !== 0) return;
           start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+          window.getSelection?.()?.removeAllRanges();
           dragged.current = false;
           // Capture now, so even a very quick flick keeps sending its moves here.
           e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -74,6 +75,10 @@ export function Draggable({ label, onTap, onDrop, ghost, children, className, st
             dragged.current = true;
           }
           setAt({ x: e.clientX, y: e.clientY });
+          // Near the top or bottom edge, scroll so boxes off screen can still be reached.
+          const edge = 70;
+          if (e.clientY < edge) window.scrollBy(0, -Math.ceil((edge - e.clientY) / 4));
+          else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, Math.ceil((e.clientY - (window.innerHeight - edge)) / 4));
           const hit = targetAt(e.clientX, e.clientY);
           if (hit !== over.current) {
             clearOver();
@@ -88,6 +93,9 @@ export function Draggable({ label, onTap, onDrop, ghost, children, className, st
           end();
         }}
         onPointerCancel={end}
+        // Never let the browser start its own drag (of selected text or a picture): that would cancel this one.
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
         onClick={() => {
           if (dragged.current) {
             dragged.current = false;

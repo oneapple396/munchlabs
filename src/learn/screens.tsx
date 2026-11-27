@@ -19,7 +19,7 @@ import { PlateBoard } from '../plate/PlateBoard';
 import { Draggable } from '../ui/drag';
 import { GroupBadge } from '../ui/ui';
 import type { Screen } from './types';
-import { chooseFeedback, choiceOrder, compareMissed, detectAnswer, detectHint, labelled, MATCH_DONE, ORDER_DONE, ORDER_FIRST, orderAfter, plateServed, plateShort, SORT_DONE, sortWrong } from './speech';
+import { SORT_MISSED, chooseFeedback, choiceOrder, compareMissed, detectAnswer, detectHint, labelled, MATCH_DONE, ORDER_DONE, ORDER_FIRST, orderAfter, plateServed, plateShort, SORT_DONE, sortWrong } from './speech';
 
 export { choiceOrder };
 
@@ -366,7 +366,11 @@ export function Sort({ screen, ctl }: Props<'sort'>) {
                 play('tap');
                 setHeld(held === i ? null : i);
               }}
-              onDrop={(t) => t && drop(i, t)}
+              onDrop={(t) => {
+                if (t) return drop(i, t);
+                play('nudge');
+                setNote(SORT_MISSED);
+              }}
             >
               <Picture id={it.art} size={64} />
               <span className="item-name">{it.label}</span>

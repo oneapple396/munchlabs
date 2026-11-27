@@ -85,6 +85,8 @@ export function chooseFeedback(s: Extract<Screen, { kind: 'choose' }>, picked: r
 
 export const sortWrong = (why: string) => `Not that one. ${why}`;
 export const SORT_DONE = 'You sorted them all!';
+/** Shown, not spoken: a drag that ended outside every box. */
+export const SORT_MISSED = 'Drop it inside one of the boxes.';
 export const MATCH_DONE = 'All matched!';
 export const ORDER_DONE = 'That’s the journey your food takes!';
 export const ORDER_FIRST = 'Not yet! What happens first, when food goes in?';

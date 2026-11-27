@@ -2398,3 +2398,18 @@
   font-size: 0.75rem;
   opacity: 0.75;
 }
+
+/* Sorting with many foods: the boxes stay pinned at the top while the foods scroll under them. */
+.bins {
+  position: sticky;
+  top: 8px;
+  z-index: 4;
+}
+.bins::before {
+  content: '';
+  position: absolute;
+  inset: -8px -12px -6px;
+  z-index: -1;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--paper, #fff8f2) 92%, transparent);
+}
