@@ -133,7 +133,7 @@ export const UNIT_1: Unit = {
       objective: 'Foods that are alike are grouped (fruits, vegetables, grains, protein foods, dairy and soy) so it is easier to eat a variety; some foods count in two groups; variety across the day matters, not every meal.',
       takeaway: 'Food groups help you eat a variety, over the whole day.',
       learned: ['There are five food groups.', 'Beans count as a vegetable or a protein food.', 'Not every meal needs every group.', 'Lots of different foods across the week help your body get everything it needs.'],
-      sources: ['groups', 'healthyPlate', 'minerals'],
+      sources: ['groups', 'healthyPlate', 'minerals', 'dri'],
       screens: [
         {
           kind: 'plate-groups',
@@ -704,7 +704,7 @@ export const UNIT_1: Unit = {
       objective: 'Combine foods from different groups so a meal brings energy, building materials and helpers; many different meals work; families eat in many ways.',
       takeaway: 'There are lots of great meals. Mixing groups mixes nutrients.',
       learned: ['A meal from several groups brings several kinds of nutrients.', 'Many different meals can work.', 'Families eat in many ways.'],
-      sources: ['groups', 'healthyPlate', 'newFoods'],
+      sources: ['groups', 'healthyPlate', 'newFoods', 'dri'],
       screens: [
         {
           kind: 'plate-groups',

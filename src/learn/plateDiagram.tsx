@@ -36,8 +36,9 @@ function arc(a0: number, a1: number, r: number) {
 const PARTS: { group: Exclude<FoodGroup, 'dairy'>; from: number; to: number; share: string }[] = [
   { group: 'grain', from: 0, to: 90, share: 'about ¼' },
   { group: 'protein', from: 90, to: 180, share: 'about ¼' },
-  { group: 'vegetable', from: 180, to: 270, share: '' },
-  { group: 'fruit', from: 270, to: 360, share: '' },
+  // Fruits and vegetables share half the plate; the source gives no exact split between them.
+  { group: 'vegetable', from: 180, to: 270, share: '½ with fruits' },
+  { group: 'fruit', from: 270, to: 360, share: '½ with veggies' },
 ];
 
 export function PlateGroups({ screen, ctl }: Props) {
@@ -140,6 +141,16 @@ export function PlateGroups({ screen, ctl }: Props) {
           </text>
           <text x={383} y={298} textAnchor="middle" className="plate-share">
             drink of choice
+          </text>
+          {/* Daily water for kids, counting drinks and food (Dietary Reference Intakes). */}
+          <text x={383} y={318} textAnchor="middle" className="plate-share plate-water">
+            Ages 4–8: about 7 cups a day
+          </text>
+          <text x={383} y={334} textAnchor="middle" className="plate-share plate-water">
+            Ages 9–13: about 9–10 cups
+          </text>
+          <text x={383} y={350} textAnchor="middle" className="plate-share">
+            (from drinks and food)
           </text>
         </svg>
         <div className="plate-side">

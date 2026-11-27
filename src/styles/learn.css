@@ -2413,3 +2413,7 @@
   border-radius: 18px;
   background: color-mix(in srgb, var(--paper, #fff8f2) 92%, transparent);
 }
+
+.plate-water {
+  font-weight: 800;
+}
