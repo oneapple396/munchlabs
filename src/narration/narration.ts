@@ -2,9 +2,11 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { narrationKey } from './clips';
 
 /**
- * Reading aloud. Fixed lesson sentences play pregenerated clips (Kokoro-82M, made during development and served
- * from this site, loaded only when played). Anything else, or any clip that fails to load, falls back to the
- * device's own local voices, so no text is ever sent to a speech service.
+ * Reading aloud. In the browser every sentence plays its pregenerated clip (Kokoro-82M, made during development
+ * and served from this site, loaded only when played); `narrationTexts` lists them all and a test checks the app
+ * speaks nothing else. The device's own voice is never mixed in: if a clip can't load, that sentence is skipped.
+ * The device voice is used only where clips don't exist at all (the test environment). Nothing is ever sent to a
+ * speech service.
  * There is one speaker for the whole app: starting a new reading stops the old one.
  */
 export type NarrationState = { available: boolean; speaking: boolean; text: string | null };
@@ -72,11 +74,12 @@ export class Narrator {
       this.audio = a;
       const done = () => turn === this.turn && this.set({ speaking: false, text: null });
       a.onended = done;
-      a.onerror = () => turn === this.turn && this.device(text, turn);
+      a.onerror = done;
       this.set({ speaking: true, text });
-      a.play().catch(() => turn === this.turn && this.device(text, turn));
+      a.play().catch(done);
       return;
     }
+    if (this.env.clip) return;
     this.device(text, turn);
   }
   /** The device voice, used when there is no clip. */

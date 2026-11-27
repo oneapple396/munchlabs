@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { chartGuess, trailText } from './speech';
 import { play } from '../audio/sound';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
@@ -66,7 +67,7 @@ export function Chart({ screen, ctl }: Props<'chart'>) {
     setGuess(f);
     ctl.note(f === winner, true);
     play(f === winner ? 'right' : 'flip');
-    ctl.say(f === winner ? `Yes! ${screen.why}` : `Good guess! ${screen.why}`);
+    ctl.say(chartGuess(f === winner, screen.why));
   };
   const ticks = [0, top / 4, top / 2, (3 * top) / 4, top];
   return (
@@ -414,7 +415,7 @@ export function Origin({ screen, ctl }: Props<'origin'>) {
     setOn(i);
     setSeen((s) => (s.includes(i) ? s : [...s, i]));
     const t = screen.trails[i]!;
-    ctl.say(t.steps.map((s) => s.text).join(' '));
+    ctl.say(trailText(t.steps));
   };
   const t = on === null ? null : screen.trails[on]!;
   return (

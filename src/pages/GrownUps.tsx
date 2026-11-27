@@ -58,7 +58,7 @@ export function GrownUps() {
       </section>
       <section>
         <h2>Privacy</h2>
-        <p>There are no accounts, ads or trackers, and no personal information is asked for. Progress stays in this browser. Reading aloud plays recordings that come with the site, made ahead of time. If one can’t play, the device’s own voice is used instead. Either way, no text is sent away to be spoken.</p>
+        <p>There are no accounts, ads or trackers, and no personal information is asked for. Progress stays in this browser. Reading aloud plays recordings that come with the site, made ahead of time, so no text is sent away to be spoken.</p>
       </section>
       <section>
         <h2>Back up or move progress</h2>

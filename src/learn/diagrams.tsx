@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { labelled } from './speech';
 import { play } from '../audio/sound';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
@@ -104,7 +105,7 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
     play('pop');
     setOn(i);
     setSeen((x) => (x.includes(i) ? x : [...x, i]));
-    ctl.say(`${screen.spots[i]!.label}. ${screen.spots[i]!.text}`);
+    ctl.say(labelled(screen.spots[i]!.label, screen.spots[i]!.text));
   };
   return (
     <div className="screen diagram-screen">
@@ -177,7 +178,7 @@ export function Digestion({ screen, ctl }: Props<'digestion'>) {
     play(next === 0 ? 'chop' : 'whoosh');
     setMoving(true);
     setAt(next);
-    run([[650, () => (setMoving(false), ctl.say(`${stop.label}. ${stop.text}`))]]);
+    run([[650, () => (setMoving(false), ctl.say(labelled(stop.label, stop.text)))]]);
   };
   const stop = at >= 0 ? screen.stops[at]! : null;
   const pos = stop ? GUT[stop.place] : ([100, 18] as const);

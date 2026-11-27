@@ -41,7 +41,7 @@ for (const { key, text } of list) {
   // Respellings for words the phonemizer gets wrong. The clip key still comes from the on-screen text.
   const speech = text.replace(/umami/gi, 'oo mahmee').replace(/edamame/gi, 'edda mah may').replace(/quinoa/gi, 'keen wah');
   const audio = await tts.generate(speech, { voice, speed: 0.95 });
-  // Trim the model's silence so speech starts almost as soon as the clip plays: keep 50 ms before the first
+  // Trim the model's silence so speech starts almost as soon as the clip plays: keep 150 ms before the first (about 0.2 s once encoded)
   // sound and 200 ms after the last, with 10 ms fades so the cut never clicks.
   const raw = audio.audio; // Float32Array, mono
   const sr = audio.sampling_rate;
@@ -49,7 +49,7 @@ for (const { key, text } of list) {
   let last = raw.length - 1;
   while (last > 0 && Math.abs(raw[last]) <= 0.01) last--;
   if (first < 0) first = 0;
-  const pcm = raw.slice(Math.max(0, first - Math.round(sr * 0.05)), Math.min(raw.length, last + Math.round(sr * 0.2)));
+  const pcm = raw.slice(Math.max(0, first - Math.round(sr * 0.15)), Math.min(raw.length, last + Math.round(sr * 0.2)));
   const fade = Math.round(sr * 0.01);
   for (let i = 0; i < fade && i < pcm.length; i++) {
     pcm[i] *= i / fade;

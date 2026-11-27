@@ -1,4 +1,5 @@
 import { useRef, useState, type Dispatch, type ReactNode } from 'react';
+import { boardAdd, boardBack, boardFull, boardSwap } from '../learn/speech';
 import { FoodArt } from '../art/foodArt';
 import { Lit, circle, rrect } from '../art/Lit';
 import { FOODS, getFood, GROUP_INFO } from '../foods/foods';
@@ -81,7 +82,7 @@ export function PlateBoard({ plate, dispatch, foods, max, surface = 'plate', can
     const old = items.find((i) => i.key === key);
     if (!old) return;
     dispatch({ type: 'replace', key, food });
-    say(`${getFood(old.food).name} out, ${getFood(food).name.toLowerCase()} in!`);
+    say(boardSwap(food));
     clearPick();
     // The button that was used is gone, so keep the keyboard at the plate.
     box.current?.focus({ preventScroll: true });
@@ -89,17 +90,17 @@ export function PlateBoard({ plate, dispatch, foods, max, surface = 'plate', can
   const add = (food: string, at?: number) => {
     if (swapping && picked) return replace(picked.key, food);
     if (full) {
-      say(`The ${surface === 'lunchbox' ? 'lunchbox' : 'plate'} is full. Tap a food on it to swap it or take it off.`);
+      say(boardFull(surface === 'lunchbox' ? 'lunchbox' : 'plate'));
       return;
     }
     dispatch({ type: 'add', food, max, at });
     clearPick();
-    say(`${getFood(food).name}!`);
+    say(boardAdd(food));
   };
   const remove = (key: number, food: string) => {
     dispatch({ type: 'remove', key });
     clearPick();
-    say(`${getFood(food).name} is back on the shelf.`);
+    say(boardBack(food));
     box.current?.focus({ preventScroll: true });
   };
 

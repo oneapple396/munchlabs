@@ -311,7 +311,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
         ))}
       </section>
 
-      <section className="kitchen">
+      <section className={`kitchen ${level.board || level.pan || level.pot ? '' : 'no-stations'}`}>
         {(level.board || level.pan || level.pot) && (
           <div className="stations">
             {level.board && (

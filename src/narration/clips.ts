@@ -1,11 +1,8 @@
+import { introText } from '../learn/speech';
 import type { Screen } from '../learn/types';
 
-/** What the narrator reads for a screen: its title, then body or prompt. */
-export const spokenScreen = (s: Screen) =>
-  [s.title, 'body' in s ? s.body : '', 'prompt' in s ? s.prompt : '']
-    .filter((x): x is string => !!x)
-    .map((x) => (/[.!?…”]$/.test(x.trim()) ? x.trim() : `${x.trim()}.`))
-    .join(' ');
+/** What the narrator reads for a screen when it opens: see `introText` in learn/speech.ts. */
+export const spokenScreen = (s: Screen) => introText(s);
 
 /** A short, stable key for a sentence (FNV-1a, 32-bit), used to find its pregenerated clip. */
 export function narrationKey(text: string): string {

@@ -11,7 +11,7 @@ import { play } from '../audio/sound';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
 import { Picture } from '../art/propArt';
-import { getFood, GROUP_INFO, groupsCovered, listWords } from '../foods/foods';
+import { getFood, groupsCovered } from '../foods/foods';
 import { amount, HELPERS, helps, helpersOf, NUTRIENT_WORDS } from '../foods/helpers';
 import { GROUPS } from '../foods/types';
 import { makePlate, plateReducer } from '../plate/model';
@@ -19,6 +19,9 @@ import { PlateBoard } from '../plate/PlateBoard';
 import { Draggable } from '../ui/drag';
 import { GroupBadge } from '../ui/ui';
 import type { Screen } from './types';
+import { chooseFeedback, choiceOrder, compareMissed, detectAnswer, detectHint, labelled, MATCH_DONE, ORDER_DONE, ORDER_FIRST, orderAfter, plateServed, plateShort, SORT_DONE, sortWrong } from './speech';
+
+export { choiceOrder };
 
 /** How a screen talks to the lesson around it. */
 export interface Controller {
@@ -131,7 +134,7 @@ export function Reveal({ screen, ctl }: Props<'reveal'>) {
               onClick={() => {
                 play('flip');
                 setOpen((o) => (o.includes(i) ? o : [...o, i]));
-                ctl.say(`${c.label}. ${c.text}`);
+                ctl.say(labelled(c.label, c.text));
               }}
             >
               <span className="flip-inner">
@@ -155,22 +158,6 @@ export function Reveal({ screen, ctl }: Props<'reveal'>) {
   );
 }
 
-/**
- * The order choices are shown in. Lessons are written with the right answer first, so without this a child could
- * learn to tap the first button. Fixed per question (the same every time), so narration, retries and replays agree.
- */
-export function choiceOrder(title: string, n: number): number[] {
-  let h = 2166136261;
-  for (const ch of title) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  const out = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-    const j = h % (i + 1);
-    [out[i], out[j]] = [out[j]!, out[i]!];
-  }
-  return out;
-}
-
 export function Choose({ screen, ctl }: Props<'choose'>) {
   const order = useMemo(() => choiceOrder(screen.title, screen.choices.length), [screen]);
   const [picked, setPicked] = useState<number[]>([]);
@@ -178,27 +165,25 @@ export function Choose({ screen, ctl }: Props<'choose'>) {
   const [locked, setLocked] = useState(false);
   const right = screen.choices.map((c, i) => (c.correct ? i : -1)).filter((i) => i >= 0);
   const check = () => {
-    const ok = picked.length === right.length && picked.every((i) => right.includes(i));
+    const fb = chooseFeedback(screen, picked);
+    const ok = fb.ok;
     const firstWrong = picked.find((i) => !right.includes(i));
     ctl.pick(firstWrong === undefined ? undefined : screen.choices[firstWrong]!.mis);
     if (screen.predict) {
       setLocked(true);
-      const mine = screen.choices[picked[0]!]!;
-      ctl.reveal(`${ok ? '' : `${mine.why} `}${screen.reveal ?? right.map((i) => screen.choices[i]!.why).join(' ')}`.trim(), ok);
+      ctl.reveal(fb.reveal, ok);
       return;
     }
     if (ok) {
       setLocked(true);
-      ctl.right(screen.multi ? screen.choices.filter((c) => c.correct).length === screen.choices.length ? `All of them! ${screen.choices.map((c) => c.why).join(' ')}` : right.map((i) => screen.choices[i]!.why).join(' ') : screen.choices[picked[0]!]!.why);
+      ctl.right(fb.right);
       return;
     }
-    const wrong = picked.filter((i) => !right.includes(i));
-    const missing = right.filter((i) => !picked.includes(i));
-    const hint = wrong.length ? screen.choices[wrong[0]!]!.why : `Nearly! There ${missing.length === 1 ? 'is one more' : 'are more'} to find.`;
+    const hint = fb.hint;
     if (tries >= 1) {
       setLocked(true);
       setPicked(right);
-      ctl.answer(`${hint} The answer: ${listWords(right.map((i) => screen.choices[i]!.label))}.`);
+      ctl.answer(fb.answer);
     } else {
       setTries(tries + 1);
       ctl.tryAgain(hint);
@@ -266,8 +251,8 @@ export function Sort({ screen, ctl }: Props<'sort'>) {
     if (!item.bins.includes(bin)) {
       play('nudge');
       setShake(`item-${i}`);
-      setNote(`Not that one. ${item.why}`);
-      ctl.say(`Not that one. ${item.why}`);
+      setNote(sortWrong(item.why));
+      ctl.say(sortWrong(item.why));
       return;
     }
     play('pop');
@@ -277,7 +262,7 @@ export function Sort({ screen, ctl }: Props<'sort'>) {
     ctl.say(item.why);
     if (Object.keys(next).length === screen.items.length) {
       play('right');
-      ctl.right('You sorted them all!');
+      ctl.right(SORT_DONE);
     }
   };
   return (
@@ -377,7 +362,7 @@ export function Match({ screen, ctl }: Props<'match'>) {
     ctl.say(screen.pairs[r]!.why);
     if (next.length === screen.pairs.length) {
       play('right');
-      ctl.right('All matched!');
+      ctl.right(MATCH_DONE);
     }
   };
   return (
@@ -454,16 +439,18 @@ export function Order({ screen, ctl }: Props<'order'>) {
                 if (i !== count) {
                   play('nudge');
                   setShake(`s${i}`);
-                  setNote(count === 0 ? 'Not yet! What happens first, when food goes in?' : `Not yet. What comes after the ${screen.steps[count - 1]!.label.toLowerCase()}?`);
+                  const nudge = count === 0 ? ORDER_FIRST : orderAfter(screen.steps[count - 1]!.label);
+                  setNote(nudge);
+                  ctl.say(nudge);
                   return;
                 }
                 play('pop');
                 setCount(count + 1);
                 setNote(screen.steps[i]!.text);
-                ctl.say(`${screen.steps[i]!.label}. ${screen.steps[i]!.text}`);
+                ctl.say(labelled(screen.steps[i]!.label, screen.steps[i]!.text));
                 if (count + 1 === screen.steps.length) {
                   play('right');
-                  ctl.right('That’s the journey your food takes!');
+                  ctl.right(ORDER_DONE);
                 }
               }}
             >
@@ -505,7 +492,7 @@ export function Compare({ screen, ctl }: Props<'compare'>) {
     setChosen(i);
     play(i === winner ? 'right' : 'flip');
     if (i === winner) ctl.right(screen.why);
-    else ctl.answer(`Good guess! The bars show it. ${screen.why}`);
+    else ctl.answer(compareMissed(screen.why));
   };
   const max = Math.max(...values);
   return (
@@ -578,11 +565,11 @@ export function Detect({ screen, ctl }: Props<'detect'>) {
       return;
     }
     const wrong = picked.find((f) => !answer.includes(f));
-    const hint = wrong ? `${getFood(wrong).name} has only a little of that. Look again!` : 'There are more to find!';
+    const hint = detectHint(wrong);
     if (tries >= 1) {
       setChecked(true);
       setPicked(answer);
-      ctl.answer(`${screen.why} (${listWords(answer.map((f) => getFood(f).name))})`);
+      ctl.answer(detectAnswer(screen.why, answer));
     } else {
       setTries(1);
       ctl.tryAgain(hint);
@@ -639,8 +626,8 @@ export function PlateScreen({ screen, ctl }: Props<'plate'>) {
       run: () => {
         if (covered.length >= screen.groups) {
           served.current = true;
-          ctl.right(`${listWords(covered.map((g) => GROUP_INFO[g].name.toLowerCase()))}. What a team!`);
-        } else ctl.tryAgain(`That plate has ${covered.length} ${covered.length === 1 ? 'group' : 'groups'}. Try adding a food from another group.`);
+          ctl.right(plateServed(covered));
+        } else ctl.tryAgain(plateShort(covered.length));
       },
     });
   });

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { groupLine } from './speech';
 import { play } from '../audio/sound';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
@@ -50,7 +51,7 @@ export function PlateGroups({ screen, ctl }: Props) {
     play('pop');
     setOn(g);
     setSeen((x) => (x.includes(g) ? x : [...x, g]));
-    ctl.say(`${GROUP_INFO[g].name}. ${screen.groups[g].text}`);
+    ctl.say(groupLine(g, screen.groups[g].text));
   };
   const keys = (g: FoodGroup) => (e: React.KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(g));
   const info = on ? screen.groups[on] : null;

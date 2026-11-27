@@ -1005,3 +1005,8 @@
     height: auto;
   }
 }
+
+/* Days with no board, pan or pot: the pantry gets the whole width, in rows. */
+.kitchen.no-stations {
+  grid-template-columns: minmax(0, 1fr);
+}

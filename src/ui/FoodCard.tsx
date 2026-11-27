@@ -1,4 +1,5 @@
 import { FoodArt } from '../art/foodArt';
+import { foodCardText } from '../learn/speech';
 import { Icon } from '../art/icons';
 import { getFood, GROUP_INFO, listWords } from '../foods/foods';
 import { helpersOf } from '../foods/helpers';
@@ -34,7 +35,7 @@ export function FoodCard({ id, onClose }: { id: string; onClose: () => void }) {
           </li>
         ))}
       </ul>
-      <Listen text={`${f.name}. ${f.blurb} ${groupSentence(id)} It helps with ${listWords(helpers.map((h) => h.name.toLowerCase()))}.`} />
+      <Listen text={foodCardText(id, groupSentence(id))} />
     </Dialog>
   );
 }
