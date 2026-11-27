@@ -253,4 +253,17 @@ export function practiceLesson(id: MisconceptionId): Lesson {
   return lesson;
 }
 
+const checks = new Map<MisconceptionId, Lesson>();
+/** A one-question diagnostic follow-up: a new example, no explanation first, so the answer is real evidence. */
+export function checkLesson(id: MisconceptionId): Lesson {
+  const cached = checks.get(id);
+  if (cached) return cached;
+  const full = practiceLesson(id);
+  // The last question with an answer written for this misconception, so a matching answer is real evidence for it.
+  const asks = full.screens.slice(1).filter((s) => s.kind === 'choose' && s.choices.some((c) => c.mis === id));
+  const lesson: Lesson = { ...full, id: `check-${id}`, title: 'Quick check', screens: [asks[asks.length - 1]!] };
+  checks.set(id, lesson);
+  return lesson;
+}
+
 export const PRACTICE_IDS = Object.keys(P) as MisconceptionId[];

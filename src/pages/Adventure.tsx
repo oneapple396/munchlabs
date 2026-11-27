@@ -11,7 +11,7 @@ import { FUTURE_UNITS, lessonStates, rewardReady, unitOpen, UNITS, type StopStat
 import { store, useProgress } from '../progress/store';
 import { levelOf } from '../progress/xp';
 import { misconceptionById, type MisconceptionId } from '../learn/concepts';
-import { suspected } from '../learn/learner';
+import { suspected, toCheck } from '../learn/learner';
 import { practiceLesson } from '../learn/practice';
 import { Burst, Button, Dialog } from '../ui/ui';
 import { Sticker } from '../ui/Sticker';
@@ -42,15 +42,15 @@ const SCENERY: Record<string, string[]> = {
   meal: ['pot', 'thermometer', 'book', 'pita', 'broccoli', 'rice', 'label'],
 };
 
-type Stop = { type: 'lesson'; lesson: Lesson; number: number } | { type: 'reward'; reward: RewardStop } | { type: 'practice'; id: MisconceptionId };
+type Stop = { type: 'lesson'; lesson: Lesson; number: number } | { type: 'reward'; reward: RewardStop } | { type: 'practice'; id: MisconceptionId; check?: boolean };
 
 /** Lessons and reward stops in order; optional practice stops join right after the last lesson finished in this unit. */
-const stopsOf = (unit: Unit, done: ReadonlySet<string>, practice: MisconceptionId[]): Stop[] => {
+const stopsOf = (unit: Unit, done: ReadonlySet<string>, practice: { id: MisconceptionId; check?: boolean }[]): Stop[] => {
   const lastDone = [...unit.lessons].reverse().find((l) => done.has(l.id))?.id;
   return unit.lessons.flatMap((lesson, i) => [
     { type: 'lesson' as const, lesson, number: i + 1 },
     ...unit.rewards.filter((r) => r.after === lesson.id).map((reward) => ({ type: 'reward' as const, reward })),
-    ...(lesson.id === lastDone ? practice.map((id) => ({ type: 'practice' as const, id })) : []),
+    ...(lesson.id === lastDone ? practice.map((p) => ({ type: 'practice' as const, ...p })) : []),
   ]);
 };
 
@@ -211,7 +211,7 @@ function UnitNav({ done }: { done: ReadonlySet<string> }) {
   );
 }
 
-function UnitPath({ unit, justFinished, practice }: { unit: Unit; justFinished: string | null; practice: MisconceptionId[] }) {
+function UnitPath({ unit, justFinished, practice }: { unit: Unit; justFinished: string | null; practice: { id: MisconceptionId; check?: boolean }[] }) {
   const progress = useProgress();
   const done = new Set(Object.keys(progress.lessons));
   const states = lessonStates(unit, done);
@@ -262,14 +262,14 @@ function UnitPath({ unit, justFinished, practice }: { unit: Unit; justFinished: 
           if (stop.type === 'practice') {
             const m = misconceptionById(stop.id)!;
             return (
-              <li key={`p-${stop.id}`} className="stop practice" style={style}>
-                <a className="node practice-node" href={href.practice(stop.id)} aria-label={`Optional practice: ${practiceLesson(stop.id).title}`}>
+              <li key={`p-${stop.id}`} className={`stop practice ${stop.check ? 'is-check' : ''}`} style={style}>
+                <a className="node practice-node" href={href.practice(stop.check ? `${stop.id}~check` : stop.id)} aria-label={stop.check ? 'Optional quick check: one question' : `Optional practice: ${practiceLesson(stop.id).title}`}>
                   <span className="node-plate">
                     <Picture id="magnifier" size={44} />
                   </span>
                 </a>
-                <span className="node-name">Practice: {practiceLesson(stop.id).title}</span>
-                <span className="practice-why" title={m.fix}>Optional · 1 minute</span>
+                <span className="node-name">{stop.check ? 'Quick check' : `Practice: ${practiceLesson(stop.id).title}`}</span>
+                <span className="practice-why" title={m.fix}>{stop.check ? 'Optional · 1 question' : 'Optional · 1 minute'}</span>
               </li>
             );
           }
@@ -339,7 +339,10 @@ export function Adventure() {
   const done = new Set(Object.keys(progress.lessons));
   const totalStickers = UNITS.reduce((n, u) => n + u.lessons.length + u.rewards.length, 0);
   // At most two practice offers at a time, never ones just finished, so practice never piles up.
-  const practice = suspected(progress.learner).filter((m) => !(progress.learner.practiced[m] ?? 0)).slice(0, 2);
+  const practice = [
+    ...suspected(progress.learner).filter((m) => !(progress.learner.practiced[m] ?? 0)).slice(0, 2).map((id) => ({ id })),
+    ...toCheck(progress.learner).slice(0, 1).map((id) => ({ id, check: true })),
+  ];
   const lv = levelOf(progress.xp);
   // Practice joins the path only in the unit the child is working in now.
   const currentUnit = [...UNITS].reverse().find((u) => u.lessons.some((l) => done.has(l.id)))?.id;

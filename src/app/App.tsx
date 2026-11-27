@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { practiceLesson, PRACTICE_IDS } from '../learn/practice';
+import { checkLesson, practiceLesson, PRACTICE_IDS } from '../learn/practice';
 import { setSoundEnabled } from '../audio/sound';
 import { Icon } from '../art/icons';
 import { Logo } from '../brand/Logo';
@@ -86,8 +86,10 @@ export function App() {
     );
   }
   if (route.page === 'practice') {
-    const m = PRACTICE_IDS.find((x) => x === route.id);
+    const [pid, kind] = route.id.split('~');
+    const m = PRACTICE_IDS.find((x) => x === pid);
     const home = UNITS.find((u) => u.lessons.some((l) => l.screens.some((sc) => sc.kind === 'choose' && sc.choices.some((c) => c.mis === m)))) ?? UNITS[0]!;
+    if (m && kind === 'check') return <LessonRunner key={`${m}-check`} unit={home} lesson={checkLesson(m)} practice={m} check />;
     if (m) return <LessonRunner key={m} unit={home} lesson={practiceLesson(m)} practice={m} />;
     return <Shell route={route}><NotYet text="This practice isn’t available." /></Shell>;
   }

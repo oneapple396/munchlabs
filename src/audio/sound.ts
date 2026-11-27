@@ -39,7 +39,7 @@ export const setSoundEnabled = (on: boolean) => {
   enabled = on;
 };
 
-type Out = { a: AudioContext; out: AudioNode };
+export type Out = { a: BaseAudioContext; out: AudioNode };
 
 function audio(): Out | null {
   if (!enabled || typeof window === 'undefined') return null;
@@ -119,7 +119,14 @@ const N = { C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5
 
 export function play(cue: Cue) {
   const o = audio();
-  if (!o) return;
+  if (o) renderCue(cue, o);
+}
+
+/** Every cue, for the development audio preview. */
+export const CUES: Cue[] = ['tap', 'pop', 'flip', 'whoosh', 'right', 'nudge', 'complete', 'sticker', 'unlock', 'levelup', 'cheer', 'chop', 'stir', 'toss', 'sizzle', 'serve', 'ding', 'scan', 'blast', 'combo', 'power'];
+
+/** Schedules a cue on any audio context (a live one, or an offline one for measuring). */
+export function renderCue(cue: Cue, o: Out) {
   switch (cue) {
     case 'tap':
       return voice(o, 900, 0, 0.05, { vol: 0.025, to: 700, cutoff: 2000 });

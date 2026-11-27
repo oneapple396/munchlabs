@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MISCONCEPTIONS, type MisconceptionId } from '../learn/concepts';
-import { emptyLearner, observe, PARAMS, probabilityOf, statusOf, suspected, type LearnerModel, type Observation } from '../learn/learner';
+import { emptyLearner, observe, PARAMS, probabilityOf, statusOf, suspected, toCheck, type LearnerModel, type Observation } from '../learn/learner';
 import { PRACTICE_IDS, practiceLesson } from '../learn/practice';
 
 const M: MisconceptionId = 'protein-only-animals';
@@ -70,64 +70,96 @@ function rng(seed: number) {
   };
 }
 
-/** How a simulated learner answers a 3-option diagnostic question. */
+/**
+ * Assumptions (stated in docs/AI-ENGINE.md): 30% of learners hold the misconception. Holders choose its answer
+ * 75% of the time and the right answer 15%; others answer right 80%, choose the misconception's answer 10%
+ * (careless slips) and another wrong answer 10%. Each learner meets 2 to 4 diagnostic questions in lessons.
+ */
 const behavior = { holds: { right: 0.15, mis: 0.75 }, not: { right: 0.8, mis: 0.1 } };
+type Policy = 'engine' | 'engine+check' | 'baseline';
+interface Matrix { tp: number; fp: number; fn: number; tn: number }
 
-interface Result {
-  detection: number;
-  falseAlarms: number;
-  baselineDetection: number;
-  baselineFalseAlarms: number;
+function answer(r: () => number, holds: boolean): 'right' | 'mis' | 'other' {
+  const b = holds ? behavior.holds : behavior.not;
+  const x = r();
+  return x < b.right ? 'right' : x < b.right + b.mis ? 'mis' : 'other';
 }
 
-/** Simulates learners; each meets between 2 and 4 diagnostic questions for one misconception. */
-function evaluate(seed: number, learners = 4000): Result {
+export function evaluate(seed: number, policy: Policy, learners = 4000): Matrix {
   const r = rng(seed);
-  let holders = 0;
-  let others = 0;
-  let caught = 0;
-  let false_ = 0;
-  let baseCaught = 0;
-  let baseFalse = 0;
+  const m: Matrix = { tp: 0, fp: 0, fn: 0, tn: 0 };
   for (let i = 0; i < learners; i++) {
     const holds = r() < 0.3;
-    const b = holds ? behavior.holds : behavior.not;
     const n = 2 + Math.floor(r() * 3);
     let model = emptyLearner();
-    let baselineFlag = false;
+    let baseline = false;
     for (let k = 0; k < n; k++) {
-      const x = r();
-      const answer = x < b.right ? 'right' : x < b.right + b.mis ? 'mis' : 'other';
-      model = observe(model, q(answer));
-      if (answer === 'mis') baselineFlag = true; // baseline: flag on the first matching wrong answer
+      const a = answer(r, holds);
+      model = observe(model, q(a));
+      if (a === 'mis') baseline = true;
     }
-    const flagged = statusOf(model, M) === 'suspected';
-    if (holds) {
-      holders++;
-      if (flagged) caught++;
-      if (baselineFlag) baseCaught++;
-    } else {
-      others++;
-      if (flagged) false_++;
-      if (baselineFlag) baseFalse++;
-    }
+    // One diagnostic follow-up on a new example while the evidence is uncertain.
+    if (policy === 'engine+check' && toCheck(model).includes(M)) model = observe(model, q(answer(r, holds)));
+    const flagged = policy === 'baseline' ? baseline : statusOf(model, M) === 'suspected';
+    if (holds) flagged ? m.tp++ : m.fn++;
+    else flagged ? m.fp++ : m.tn++;
   }
-  return { detection: caught / holders, falseAlarms: false_ / others, baselineDetection: baseCaught / holders, baselineFalseAlarms: baseFalse / others };
+  return m;
 }
+const rates = (m: Matrix) => ({ ...m, n: m.tp + m.fp + m.fn + m.tn, recall: m.tp / (m.tp + m.fn), precision: m.tp / Math.max(1, m.tp + m.fp), fpr: m.fp / (m.fp + m.tn) });
+const sum = (ms: Matrix[]) => ms.reduce((a, b) => ({ tp: a.tp + b.tp, fp: a.fp + b.fp, fn: a.fn + b.fn, tn: a.tn + b.tn }), { tp: 0, fp: 0, fn: 0, tn: 0 });
+
+// Development seeds: the only ones looked at while designing. Held-out seeds: run once, after the design was fixed.
+// (Seeds 777777, then 424242/515151/909090, were each seen once with earlier designs, so they are retired.)
+const DEV = [1001, 1002, 1003];
+const HELD_OUT = [2718281, 3141592, 1618033];
 
 describe('Misconception Engine: synthetic evaluation', () => {
-  // Parameters were set by hand while looking only at the development seed; the evaluation seed is reported separately.
-  const dev = evaluate(1001);
-  const test = evaluate(777777);
-  it('development set', () => {
-    console.log('ENGINE dev', JSON.stringify(dev));
-    expect(dev.falseAlarms).toBeLessThan(dev.baselineFalseAlarms / 3);
+  it('development set: the follow-up check raises recall without raising false alarms much', () => {
+    const plain = rates(sum(DEV.map((s) => evaluate(s, 'engine'))));
+    const check = rates(sum(DEV.map((s) => evaluate(s, 'engine+check'))));
+    console.log('ENGINE dev plain', JSON.stringify(plain));
+    console.log('ENGINE dev check', JSON.stringify(check));
+    expect(check.recall).toBeGreaterThan(plain.recall + 0.08);
+    expect(check.fpr).toBeLessThan(0.03);
   });
-  it('held-out evaluation set: far fewer false alarms than the one-answer baseline, most real misconceptions caught when evidence repeats', () => {
-    console.log('ENGINE eval', JSON.stringify(test));
-    expect(test.falseAlarms).toBeLessThan(0.05);
-    expect(test.baselineFalseAlarms).toBeGreaterThan(0.15);
-    // Requiring two matching answers caps detection when a learner meets only 2 questions (0.75² ≈ 0.56); see docs/AI-ENGINE.md.
-    expect(test.detection).toBeGreaterThan(0.6);
+  it('held-out set: far fewer false alarms than the one-answer baseline, most real misconceptions caught', () => {
+    const results = (['engine', 'engine+check', 'baseline'] as Policy[]).map((p) => [p, rates(sum(HELD_OUT.map((s) => evaluate(s, p))))] as const);
+    for (const [p, r] of results) console.log('ENGINE held-out', p, JSON.stringify(r));
+    const engine = results[1]![1];
+    const baseline = results[2]![1];
+    expect(engine.n).toBe(12000);
+    expect(engine.fpr).toBeLessThan(0.03);
+    expect(baseline.fpr).toBeGreaterThan(0.15);
+    expect(engine.recall).toBeGreaterThan(0.7);
+    expect(engine.precision).toBeGreaterThan(baseline.precision);
+  });
+  it('is reproducible: the same seed gives the same confusion matrix', () => {
+    expect(evaluate(2718281, 'engine+check')).toEqual(evaluate(2718281, 'engine+check'));
+  });
+  it('after practice, flags clear for learners whose idea changed and stay for those whose did not', () => {
+    const r = rng(31337);
+    let cleared = 0;
+    let changed = 0;
+    let kept = 0;
+    let unchanged = 0;
+    for (let i = 0; i < 2000; i++) {
+      let model = observe(observe(emptyLearner(), q('mis')), q('mis'));
+      // Assumption: practice changes the idea for 60% of learners.
+      const holdsAfter = r() >= 0.6;
+      for (let k = 0; k < 2; k++) model = observe(model, q(answer(r, holdsAfter)));
+      const still = statusOf(model, M) === 'suspected';
+      if (holdsAfter) {
+        unchanged++;
+        if (still) kept++;
+      } else {
+        changed++;
+        if (!still) cleared++;
+      }
+    }
+    console.log('ENGINE practice', JSON.stringify({ changed, clearedRate: cleared / changed, unchanged, keptRate: kept / unchanged }));
+    // Measured 0.80 on seed 31337: a single slip right after practice can keep the flag for one more round.
+    expect(cleared / changed).toBeGreaterThan(0.75);
+    expect(kept / unchanged).toBeGreaterThan(0.6);
   });
 });

@@ -21,7 +21,9 @@ const t0 = Date.now();
 for (const { key, text } of list) {
   const file = path.join(outDir, `${key}.mp3`);
   if (fs.existsSync(file)) { manifest[key] = 1; done++; continue; }
-  const audio = await tts.generate(text, { voice, speed: 0.95 });
+  // Respellings for words the phonemizer gets wrong. The clip key still comes from the on-screen text.
+  const speech = text.replace(/umami/gi, 'oomahmee').replace(/edamame/gi, 'edda mah may').replace(/quinoa/gi, 'keen wah');
+  const audio = await tts.generate(speech, { voice, speed: 0.95 });
   const pcm = audio.audio; // Float32Array, mono
   const int16 = new Int16Array(pcm.length);
   for (let i = 0; i < pcm.length; i++) int16[i] = Math.max(-32768, Math.min(32767, Math.round(pcm[i] * 32767)));

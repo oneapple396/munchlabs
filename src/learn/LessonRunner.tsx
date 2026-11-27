@@ -30,7 +30,8 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
   const done = unit.lessons.filter((l) => (progress.lessons[l.id] ?? 0) > 0).length;
   const before = result.first ? done - 1 : done;
   const [fill, setFill] = useState(before);
-  const isPractice = lesson.id.startsWith('practice-');
+  const isPractice = lesson.id.startsWith('practice-') || lesson.id.startsWith('check-');
+  const isCheck = lesson.id.startsWith('check-');
   const from = levelOf(result.xpBefore);
   const to = levelOf(result.xpBefore + result.xp);
   const [xpShown, setXpShown] = useState(from);
@@ -60,7 +61,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
           {isPractice ? <Picture id='magnifier' size={130} /> : <Sticker id={`sticker-${lesson.id}`} art={lesson.icon} label={lesson.title} fresh={!!result.sticker} size={150} />}
         </div>
         <h1 tabIndex={-1} ref={head}>
-          {isPractice ? 'Practice done!' : 'Lesson complete!'}
+          {isCheck ? 'Thanks for checking!' : isPractice ? 'Practice done!' : 'Lesson complete!'}
         </h1>
         <p className="complete-sub">{isPractice ? 'Thanks for taking a second look.' : result.sticker ? 'New sticker for your book!' : 'You played it again. Nice practice!'}</p>
         <div className="xp-row" aria-label={`Plus ${result.xp} XP. Level ${to.level}.`}>
@@ -106,7 +107,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
   );
 }
 
-export function LessonRunner({ unit, lesson, practice, start = 0 }: { unit: Unit; lesson: Lesson; practice?: MisconceptionId; start?: number }) {
+export function LessonRunner({ unit, lesson, practice, check = false, start = 0 }: { unit: Unit; lesson: Lesson; practice?: MisconceptionId; check?: boolean; start?: number }) {
   const progress = useProgress();
   const { available } = useNarration();
   const [index, setIndex] = useState(Math.min(start, lesson.screens.length - 1));
@@ -156,8 +157,8 @@ export function LessonRunner({ unit, lesson, practice, start = 0 }: { unit: Unit
     }
     narrator.stop();
     if (practice) {
-      const before = store.finishPractice(practice);
-      setResult({ first: false, sticker: null, unlocked: [], xp: XP.practice, xpBefore: before });
+      const before = check ? store.finishCheck(practice) : store.finishPractice(practice);
+      setResult({ first: false, sticker: null, unlocked: [], xp: check ? 5 : XP.practice, xpBefore: before });
       return;
     }
     markJustFinished(lesson.id);

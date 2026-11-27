@@ -58,6 +58,8 @@ export interface LearnerModel {
   mis: Partial<Record<MisconceptionId, MisconceptionState>>;
   /** Practice sessions finished, by misconception id. */
   practiced: Partial<Record<MisconceptionId, number>>;
+  /** Diagnostic follow-ups already asked, so each is asked once. */
+  checked?: Partial<Record<MisconceptionId, number>>;
 }
 
 export const emptyLearner = (): LearnerModel => ({ concepts: {}, mis: {}, practiced: {} });
@@ -148,8 +150,24 @@ export function suspected(model: LearnerModel): MisconceptionId[] {
     .sort((a, b) => probabilityOf(model, b) - probabilityOf(model, a));
 }
 
+/**
+ * Misconceptions worth a one-question diagnostic follow-up: at least one matching answer, still uncertain (not yet
+ * suspected, not unlikely), and not yet checked. Another matching answer usually confirms it (then practice is
+ * offered); a right answer makes it unlikely. Chosen on development seeds only; see docs/AI-ENGINE.md.
+ */
+export function toCheck(model: LearnerModel): MisconceptionId[] {
+  return MISCONCEPTIONS.map((m) => m.id).filter((id) => {
+    const s = model.mis[id];
+    return !!s && s.hits >= 1 && statusOf(model, id) === 'uncertain' && !(model.checked ?? {})[id];
+  });
+}
+
 /** Concepts with demonstrated understanding (enough evidence, high mastery). */
 export const mastered = (model: LearnerModel, c: ConceptId) => (model.concepts[c]?.n ?? 0) >= 2 && (model.concepts[c]?.p ?? 0) >= PARAMS.masteredAt;
+
+export function noteChecked(model: LearnerModel, m: MisconceptionId): LearnerModel {
+  return { ...model, checked: { ...(model.checked ?? {}), [m]: 1 } };
+}
 
 export function notePracticed(model: LearnerModel, m: MisconceptionId): LearnerModel {
   return { ...model, practiced: { ...model.practiced, [m]: (model.practiced[m] ?? 0) + 1 } };
@@ -171,6 +189,7 @@ export function sanitizeLearner(raw: unknown): LearnerModel {
     if (lo === null) continue;
     (out.mis as Record<string, MisconceptionState>)[k] = { lo, hits: Math.round(num(v?.hits, 0, 1e6) ?? 0), clears: Math.round(num(v?.clears, 0, 1e6) ?? 0) };
   }
+  for (const [k, v] of Object.entries((r.checked ?? {}) as Record<string, unknown>)) if (v === 1) (out.checked ??= {})[k as MisconceptionId] = 1;
   for (const [k, v] of Object.entries((r.practiced ?? {}) as Record<string, unknown>)) {
     const n = num(v, 0, 1e6);
     if (n !== null) (out.practiced as Record<string, number>)[k] = Math.round(n);

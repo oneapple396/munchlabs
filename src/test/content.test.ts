@@ -299,3 +299,25 @@ describe('whole project', () => {
     }
   });
 });
+
+describe('narration clips and quick checks', () => {
+  it('every narrated sentence has a clip, and no clip is left over', async () => {
+    const fs = await import('node:fs');
+    const { narrationTexts } = await import('../narration/texts');
+    const keys = new Set(narrationTexts().map((t) => t.key));
+    const files = fs.readdirSync('public/narration').filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4));
+    expect([...keys].filter((k) => !files.includes(k))).toEqual([]);
+    expect(files.filter((f) => !keys.has(f))).toEqual([]);
+    for (const f of files) expect(fs.statSync(`public/narration/${f}.mp3`).size).toBeGreaterThan(1500);
+  });
+  it('a quick check is one new diagnostic question that can reveal its misconception', async () => {
+    const { checkLesson, PRACTICE_IDS } = await import('../learn/practice');
+    for (const id of PRACTICE_IDS) {
+      const l = checkLesson(id);
+      expect(l.screens).toHaveLength(1);
+      expect(checkLesson(id)).toBe(l);
+      const sc = l.screens[0] as { choices?: { mis?: string }[] };
+      expect(sc.choices?.some((c) => c.mis === id), id).toBe(true);
+    }
+  });
+});

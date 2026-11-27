@@ -4,6 +4,7 @@ import { makeCode, makeFormat1Code, readCode } from '../progress/codes';
 import { REGISTRY } from '../progress/registry';
 import { emptyProgress, LATEST, merge, parseSave, sanitize, type Progress } from '../progress/schema';
 import { ProgressStore, type StorageLike } from '../progress/store';
+import { statusOf, toCheck } from '../learn/learner';
 
 const KEY = 'k';
 const memory = (start: Record<string, string> = {}) => {
@@ -67,6 +68,22 @@ describe('migration from Milestone 1', () => {
 });
 
 describe('store', () => {
+  it('keeps the learner model, quick checks and practice after a reload', () => {
+    const s = memory();
+    const store = make(s);
+    const o = { concept: 'protein-sources' as const, tests: ['protein-only-animals' as const], correct: false, chose: 'protein-only-animals' as const, options: 3 };
+    store.observe(o);
+    expect(toCheck(make(s).get().learner)).toContain('protein-only-animals');
+    store.finishCheck('protein-only-animals');
+    expect(store.get().xp).toBe(5);
+    store.observe(o);
+    const after = make(s).get();
+    expect(toCheck(after.learner)).not.toContain('protein-only-animals');
+    expect(statusOf(after.learner, 'protein-only-animals')).toBe('suspected');
+    store.finishPractice('protein-only-animals');
+    expect(make(s).get().learner.practiced['protein-only-animals']).toBe(1);
+    expect(make(s).get().xp).toBe(store.get().xp);
+  });
   it('a new player has nothing, and a lesson gives its sticker once', () => {
     const s = memory();
     const store = make(s);

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { BRAND } from '../brand/brand';
 import type { MisconceptionId } from '../learn/concepts';
-import { notePracticed, observe, type Observation } from '../learn/learner';
+import { noteChecked, notePracticed, observe, type Observation } from '../learn/learner';
 import { emptyGame, emptyProgress, merge, parseSave, type LoadResult, type Progress } from './schema';
 import { XP } from './xp';
 
@@ -167,6 +167,13 @@ export class ProgressStore {
   /** Records one first-attempt answer in the local learner model. */
   observe(o: Observation) {
     this.set({ ...this.state, learner: observe(this.state.learner, o) });
+  }
+
+  /** A one-question check was answered. */
+  finishCheck(m: MisconceptionId): number {
+    const before = this.state.xp;
+    this.set({ ...this.state, xp: before + 5, learner: noteChecked(this.state.learner, m) });
+    return before;
   }
 
   /** A targeted practice session was finished. */
