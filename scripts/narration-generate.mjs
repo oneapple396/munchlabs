@@ -50,6 +50,10 @@ for (const { key, text } of list) {
   while (last > 0 && Math.abs(raw[last]) <= 0.01) last--;
   if (first < 0) first = 0;
   const pcm = raw.slice(Math.max(0, first - Math.round(sr * 0.15)), Math.min(raw.length, last + Math.round(sr * 0.2)));
+  // Never let a loud syllable clip: scale the whole clip down if any sample goes above 0.9.
+  let top = 0;
+  for (const v of pcm) top = Math.max(top, Math.abs(v));
+  if (top > 0.9) for (let i = 0; i < pcm.length; i++) pcm[i] *= 0.9 / top;
   const fade = Math.round(sr * 0.01);
   for (let i = 0; i < fade && i < pcm.length; i++) {
     pcm[i] *= i / fade;

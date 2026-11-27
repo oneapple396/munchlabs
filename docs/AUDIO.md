@@ -22,23 +22,20 @@ The first 491 clips were encoded at 32 kbps. When the clips were decoded in the 
 
 All clips were re-made at 48 kbps. The live public beta never had clips, so it was not affected. The narrator had been treating silent clips as playing, so the device-voice fallback never started.
 
-### Waveform measurements (all 517 clips, decoded in the browser)
-Measured after the fix, by decoding every clip with the browser's own MP3 decoder:
+### Waveform measurements (final set, 27 November 2026)
+Every sentence the app can read aloud now has a clip: 1,509 clips, 139 minutes, 51 MB, loaded one at a time when played. Each clip was decoded with the browser's own MP3 decoder and checked.
 
 | Measure | Lowest | Median | Highest |
 |---|---|---|---|
-| Length | 1.44 s | 4.61 s | 18.19 s |
-| Peak level | −9.1 dBFS | −5.6 dBFS | −0.5 dBFS |
-| Loudness (RMS) | −24.9 dBFS | −23.6 dBFS | −22.9 dBFS |
-| Silence before speech | 0.33 s | 0.37 s | 0.45 s |
-| Silence after speech | 0.43 s | 0.52 s | 0.64 s |
+| Length | 0.82 s | 4.44 s | 26.98 s |
+| Silence before speech | 0.18 s | 0.20 s | 0.27 s |
+| Silence after speech | 0.10 s | 0.22 s | 0.37 s |
+| Longest pause inside a clip | 0.20 s | 0.40 s | 0.74 s |
+| Loudness (RMS) | −24.0 dBFS | −23.1 dBFS | −21.4 dBFS |
 
-- **Clipping:** 0 clipped samples in all 517 clips.
-- **Silence:** no silent clips.
-- **Consistency:** loudness varies by only 2 dB between clips, so one clip won't sound much louder than the next.
-- **Total:** 51 minutes of speech, 17.5 MB. Each lesson screen downloads only its own clip.
-- **Start delay:** about a third of a second of silence at the start of each clip, partly from the encoder. That's noticeable but short; trimming it is a possible later improvement.
-- The audio preview's "Check every clip loads" button checks that each file loads and has a length. It does **not** detect silence; this table came from a separate decoding run.
+- **Start pause:** about 0.2 s before speech, as the Project Director asked. The generator keeps 150 ms of the model's silence, which comes to about 0.2 s once encoded.
+- **Clipping:** one clip touched full scale; it was re-made with a limiter that keeps every clip under 0.9. No clip now clips.
+- **Coverage:** a test plays through every lesson screen and checks that everything spoken has a clip. In browsers, the robotic device voice is never used.
 
 ### Pronunciation fix after the first listen (27 November 2026)
 The Project Director heard edamame pronounced badly. Two causes:

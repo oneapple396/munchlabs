@@ -13,6 +13,18 @@ const PROPS: Record<string, () => ReactElement> = {
       <Shine x={30} y={32} rx={9} ry={5} />
     </g>
   ),
+  /** A cup of bubble milk tea with tapioca pearls and a straw. */
+  'milk-tea': () => (
+    <g>
+      <path d="M58 6L54 30" stroke="#FF8066" strokeWidth={6} strokeLinecap="round" />
+      <path d="M26 26H74" stroke="#C9D3E2" strokeWidth={6} strokeLinecap="round" />
+      <Lit d="M28 28H72L66 90C66 93 63 95 60 95H40C37 95 34 93 34 90Z" fill="#E7C9A5" shade="#C9A47A" />
+      {[[40, 82], [48, 86], [56, 82], [62, 87], [44, 74], [54, 76], [60, 72]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={4} fill="#3A2D3B" />
+      ))}
+      <Shine x={36} y={44} rx={3} ry={10} o={0.5} />
+    </g>
+  ),
   /** A scoop of ice cream in a cone. */
   'ice-cream': () => (
     <g>
