@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { foodsRichIn } from './richIn';
 import { labelled } from './speech';
 import { play } from '../audio/sound';
 import { FoodArt } from '../art/foodArt';
@@ -128,9 +129,9 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
                 <Icon id={spot.icon} size={22} /> {spot.label}
               </b>
               <span>{spot.text}</span>
-              {spot.foods && (
-                <span className="callout-foods">
-                  {spot.foods.map((f) => (
+              {(spot.nutrient || spot.foods) && (
+                <span className="callout-foods" aria-label="Foods with lots of it">
+                  {(spot.nutrient ? foodsRichIn(spot.nutrient) : spot.foods!).map((f) => (
                     <span key={f} className="callout-food">
                       <FoodArt id={f} size={46} />
                       <small>{getFood(f).name}</small>

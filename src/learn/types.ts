@@ -13,6 +13,8 @@ export interface BodySpot {
   icon: string;
   text: string;
   foods?: string[];
+  /** Show the foods in the app with lots of this nutrient (worked out from USDA data) instead of `foods`. */
+  nutrient?: 'vitaminA' | 'protein' | 'calcium' | 'vitaminC' | 'fiber' | 'iron';
 }
 
 /**

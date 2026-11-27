@@ -192,7 +192,7 @@ export const UNIT_3: Unit = {
           title: 'Seeing in the dark',
           prompt: 'Tap the eyes.',
           need: 1,
-          spots: [{ label: 'Eyes', x: 100, y: 48, part: 'eyes', color: '#FF9447', icon: 'eye', text: 'Vitamin A helps your eyes see, especially in low light.', foods: ['sweet-potato', 'carrot', 'spinach'] }],
+          spots: [{ label: 'Eyes', x: 100, y: 48, part: 'eyes', color: '#FF9447', icon: 'eye', text: 'Vitamin A helps your eyes see, especially in low light.', nutrient: 'vitaminA' }],
         },
         { kind: 'compare', title: 'Which has more vitamin A?', prompt: 'A carrot or an apple?', foods: ['carrot', 'apple'], nutrient: 'vitaminA', why: 'The carrot has 509.4 micrograms of vitamin A. The apple has 5.5.' },
         { kind: 'learn', title: 'Seeing in dim light', body: 'Your eyes use vitamin A to see when it is dim. Not getting enough vitamin A raises the risk of eye problems such as night blindness, which can get better with enough vitamin A.', art: 'eye+moon' },

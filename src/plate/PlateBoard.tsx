@@ -9,6 +9,35 @@ import { Icon } from '../art/icons';
 import { FoodCard } from '../ui/FoodCard';
 import { arrange, nearest, type PlateAction, type PlateState, type SurfaceId } from './model';
 
+/** The four plate sections, matching "Meet the five food groups": fruits and vegetables on the left half. */
+const SECTIONS: { g: FoodGroup; d: string; lx: number; ly: number }[] = [
+  { g: 'fruit', d: 'M100 100V27A73 73 0 0 0 27 100Z', lx: 62, ly: 46 },
+  { g: 'grain', d: 'M100 100V27A73 73 0 0 1 173 100Z', lx: 138, ly: 46 },
+  { g: 'vegetable', d: 'M100 100H27A73 73 0 0 0 100 173Z', lx: 62, ly: 160 },
+  { g: 'protein', d: 'M100 100H173A73 73 0 0 1 100 173Z', lx: 138, ly: 160 },
+];
+const HOME: Record<FoodGroup | 'mixed', [number, number]> = { fruit: [33, 34], grain: [67, 34], vegetable: [33, 66], protein: [67, 66], dairy: [90, 13], mixed: [50, 50] };
+const groupOf = (food: string): FoodGroup | 'mixed' => {
+  const f = getFood(food);
+  return f.kind === 'single' && f.groups[0] ? f.groups[0] : 'mixed';
+};
+/** Each food sits in its own group's section (dairy and soy in the cup); foods that mix groups sit in the middle. */
+function byGroup(foods: readonly string[]) {
+  const total: Record<string, number> = {};
+  for (const f of foods) total[groupOf(f)] = (total[groupOf(f)] ?? 0) + 1;
+  const seen: Record<string, number> = {};
+  const OFF: [number, number][][] = [[[0, 0]], [[-8, -4], [8, 5]], [[-9, -6], [9, -4], [0, 8]], [[-8, -8], [8, -8], [-8, 8], [8, 8]], [[-9, -8], [9, -8], [0, 0], [-9, 8], [9, 8]]];
+  return foods.map((f) => {
+    const g = groupOf(f);
+    const n = total[g]!;
+    const k = (seen[g] = (seen[g] ?? 0) + 1) - 1;
+    const [hx, hy] = HOME[g];
+    const [ox, oy] = OFF[Math.min(n, 5) - 1]![Math.min(k, 4)]!;
+    const size = g === 'dairy' ? (n > 1 ? 13 : 16) : n === 1 ? 27 : n === 2 ? 21 : 17;
+    return { x: hx + (g === 'dairy' ? ox / 2 : ox), y: hy + (g === 'dairy' ? oy / 2 : oy), size };
+  });
+}
+
 function Surface({ id }: { id: SurfaceId }) {
   return id === 'plate' ? (
     <svg viewBox="0 0 200 200" className="surface-art" aria-hidden="true">
@@ -17,7 +46,22 @@ function Surface({ id }: { id: SurfaceId }) {
       <circle cx={100} cy={100} r={86} fill="none" stroke="#8FC0FB" strokeWidth={5} />
       <circle cx={100} cy={100} r={76} fill="#EEF4FC" />
       <circle cx={98} cy={98} r={73} fill="#FAFCFF" />
-      <path d="M38 64C50 44 68 32 90 28" stroke="#fff" strokeWidth={7} strokeLinecap="round" fill="none" />
+      {SECTIONS.map(({ g, d, lx, ly }) => (
+        <g key={g}>
+          <path d={d} fill={GROUP_INFO[g].color} opacity={0.2} />
+          <text x={lx} y={ly} textAnchor="middle" className="section-label" fill={GROUP_INFO[g].deep}>
+            {GROUP_INFO[g].name.replace(' foods', '')}
+          </text>
+        </g>
+      ))}
+      <path d="M100 27V173M27 100H173" stroke="#fff" strokeWidth={3} />
+      <g>
+        <path d="M166 6H196L192 40H170Z" fill="#fff" stroke="#8FC0FB" strokeWidth={3} strokeLinejoin="round" />
+        <path d="M168 16H194L191 38H171Z" fill={GROUP_INFO.dairy.color} opacity={0.35} />
+        <text x={181} y={50} textAnchor="middle" className="section-label" fill={GROUP_INFO.dairy.deep}>
+          Dairy
+        </text>
+      </g>
     </svg>
   ) : (
     <svg viewBox="0 0 200 200" className="surface-art" aria-hidden="true">
@@ -65,7 +109,7 @@ export function PlateBoard({ plate, dispatch, foods, max, surface = 'plate', can
   const [filter, setFilter] = useState<Filter>('all');
 
   const items = plate.items;
-  const places = arrange(surface, items.length);
+  const places = surface === 'plate' ? byGroup(items.map((i) => i.food)) : arrange(surface, items.length);
   const full = items.length >= max;
   const picked = items.find((i) => i.key === selected) ?? null;
 

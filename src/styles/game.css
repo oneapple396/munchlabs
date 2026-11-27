@@ -723,3 +723,9 @@
   font: 600 1.3rem var(--display);
   color: var(--ink-soft);
 }
+
+/* Five-group plate (final 2C polish): section names drawn on the plate. */
+.surface-art .section-label {
+  font: 700 9px var(--display);
+  opacity: 0.75;
+}
