@@ -46,6 +46,6 @@ On a busy machine run `npx vitest run --no-file-parallelism`.
 
 ## Before public release
 
-The name has not been cleared (an unrelated Miami food hall is called Munch Labs). The public beta (Milestone 2B, tag beta-1.1) is live at munchlabs.vercel.app. Milestone 2C is on the milestone-2c branch and has not been merged or deployed.
+The name has not been cleared (an unrelated Miami food hall is called Munch Labs). Milestone 2C is live at munchlabs.vercel.app (deployed 27 November 2026 from main a73a6b8, with the Project Director's approval). To roll back to the 2B beta, deploy tag `pre-2c` (also `beta-1.1`).
 
 **Audio preview (development only):** run `npm run dev` and open `#/gallery`, then scroll to "Audio preview" to play every sound effect and sample narration clips, and check that every clip loads.

@@ -102,4 +102,5 @@ Branch `milestone-2c`. Rollback: tag `2b-beta-checkpoint` (= live beta `f356238`
   - Fixed: the quietest sound cues (stir, flip, whoosh) were made audible.
   - Restaurant Rush is code-split like the other games: main bundle 166.5 → 156.4 KB gzipped.
   - Playtest checklists for the Project Director and Michael (docs/PLAYTEST.md); before/after screenshots (docs/screenshots-2c-final).
-- [ ] Still open: a human listening test for voice and sounds; real-device testing; playtest with Michael (docs/PLAYTEST.md); Project Director approval before merging or deploying.
+- [x] **Released 27 November 2026.** The Project Director approved after listening. Merged into main (a73a6b8) and deployed to munchlabs.vercel.app; rollback tag `pre-2c`. Live check: all three games and the grown-ups page load; 517 clips are served and decode; no outside requests; no console errors; a real beta save upgraded with all 43 lessons kept; no sideways scroll at 390 px.
+- [ ] Still open: a human listening test for voice and sounds; real-device testing; playtest with Michael (docs/PLAYTEST.md); testing on a real phone; the session with Michael.
