@@ -756,7 +756,7 @@
 .sc-launch {
   min-height: 0;
   padding: 20px;
-  border-radius: 24px;
+  border-radius: var(--r-l);
 }
 
 .audio-preview {
@@ -806,7 +806,7 @@
   display: grid;
   gap: 1px;
   padding: 6px 12px;
-  border-radius: 14px;
+  border-radius: var(--r-s);
   background: #6d4ae0;
   color: #fff;
   font: 700 0.9rem/1.1 var(--display);
@@ -923,4 +923,230 @@
 }
 .judges-unit li {
   margin: 3px 0;
+}
+
+/* Pip concept board (development gallery). */
+.pip-board { display: grid; gap: 18px; }
+.pip-concept { background: #fff; border-radius: 16px; padding: 16px 20px; box-shadow: 0 1px 3px rgb(23 43 77 / 0.08); }
+.pip-hero { display: flex; gap: 20px; align-items: center; text-align: left; }
+.pip-hero h3 { margin: 0 0 4px; font: 700 1.3rem/1.2 var(--display); }
+.pip-hero p { margin: 0 0 10px; max-width: 48ch; }
+.pip-small { display: flex; gap: 14px; align-items: end; }
+.pip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pip-row figure { margin: 0; text-align: center; font-size: 0.85rem; }
+
+/* ---- Pip's suggestions (2D): the AI's voice, in the reserved AI colour ---- */
+.pip-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: 16px 18px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid #ddd3fb;
+  border-left: 4px solid var(--ai);
+  border-radius: var(--r-m);
+  box-shadow: var(--lift);
+  animation: pip-card-in var(--mid) var(--ease) both;
+}
+.pip-card-pip {
+  flex: none;
+}
+.pip-card-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pip-card-eyebrow {
+  margin: 0;
+  font: 700 0.72rem/1 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ai-text);
+}
+.pip-card-title {
+  margin: 0;
+  font: 700 1.2rem/1.2 var(--display);
+  letter-spacing: var(--track);
+  color: var(--ink);
+}
+.pip-card-body {
+  margin: 0;
+  color: var(--text-soft);
+}
+.pip-card-why {
+  margin: 2px 0 0;
+  padding: 6px 10px;
+  border-radius: var(--r-xs);
+  background: var(--ai-soft);
+  font-size: 0.85rem;
+  color: var(--ai-text);
+}
+.pip-card-why span {
+  font-weight: 700;
+}
+.pip-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.pip-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: var(--ai);
+  box-shadow: 0 var(--depth) 0 #4b2fb0;
+  color: #fff;
+  font: 700 1rem/1 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.pip-btn:hover {
+  background: var(--ai-hover);
+}
+.pip-btn:active {
+  transform: translateY(var(--depth));
+  box-shadow: none;
+}
+.pip-later {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  color: var(--text-soft);
+  font: 700 0.95rem/1 var(--body);
+  cursor: pointer;
+}
+.pip-btn:focus-visible,
+.pip-later:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+/* On the Adventure, Pip waits in the corner: visible wherever the path has scrolled, never blocking it. */
+.pip-float {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 30;
+  width: min(440px, calc(100vw - 32px));
+}
+.pip-float .pip-card {
+  box-shadow: var(--float);
+}
+@keyframes pip-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 520px) {
+  .pip-card {
+    padding: 12px;
+    gap: 10px;
+  }
+  .pip-card-pip {
+    width: 52px;
+    height: 52px;
+  }
+  .pip-float {
+    right: 8px;
+    left: 8px;
+    bottom: 8px;
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pip-card {
+    animation: none;
+  }
+}
+
+/* ---- Judges page (2D): evidence labels, decision steps, evidence log ---- */
+.judges-head {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.judges-head h1,
+.judges-head .judges-lead {
+  text-align: left;
+}
+.judges-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: var(--r-xs);
+  font: 700 0.72rem/1.2 var(--body);
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.judges-tag.is-demo {
+  background: #fff4e0;
+  color: #8a5200;
+}
+.judges-tag.is-eval {
+  background: var(--accent-soft);
+  color: #1f4fa8;
+}
+.judges-tag.is-real {
+  background: var(--ai-soft);
+  color: var(--ai-text);
+}
+.judges-kinds {
+  list-style: none;
+  padding: 0;
+}
+.judges-kinds .judges-tag {
+  margin: 0 6px 0 0;
+}
+.judges-steps li {
+  margin: 10px 0;
+}
+.judges-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.judges-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.judges-sub {
+  margin: 16px 0 6px;
+  font: 700 1.05rem/1.2 var(--display);
+}
+.judges-log tr.is-match td:last-child {
+  color: var(--ai-text);
+  font-weight: 600;
+}
+.judges .pip-card {
+  margin: 4px 0 8px;
+}
+@media (max-width: 600px) {
+  .judges-head {
+    flex-direction: column;
+    text-align: center;
+  }
+  .judges-head h1,
+  .judges-head .judges-lead {
+    text-align: center;
+  }
 }

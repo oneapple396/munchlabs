@@ -197,7 +197,7 @@
   right: 0;
   top: calc(100% - 4px);
   padding: 8px 12px;
-  border-radius: 14px;
+  border-radius: var(--r-s);
   background: #fff3cc;
   box-shadow: 0 4px 10px rgba(31, 42, 85, 0.14);
   font: 500 0.98rem/1.3 var(--display);
@@ -427,7 +427,7 @@
   justify-items: center;
   gap: 2px;
   padding: 8px 4px 6px;
-  border-radius: 14px;
+  border-radius: var(--r-s);
   background: linear-gradient(#fff 0 62%, #e2b27a 62% 66%, #f0cf9f 66%);
   box-shadow: 0 4px 0 #c99a5e;
   transition: transform 0.15s var(--spring);

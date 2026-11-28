@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react';
 import { BRAND } from '../brand/brand';
 import type { MisconceptionId } from '../learn/concepts';
-import { noteChecked, notePracticed, observe, type Observation } from '../learn/learner';
+import { LOG_MAX, noteChecked, notePracticed, observe, type Observation } from '../learn/learner';
 import { emptyGame, emptyProgress, merge, parseSave, type LoadResult, type Progress } from './schema';
 import { XP } from './xp';
+import { noteCelebrated, noteDismissed, noteShown } from '../learn/coach';
 
 export interface StorageLike {
   getItem(k: string): string | null;
@@ -165,8 +166,30 @@ export class ProgressStore {
   }
 
   /** Records one first-attempt answer in the local learner model. */
-  observe(o: Observation) {
-    this.set({ ...this.state, learner: observe(this.state.learner, o) });
+  observe(o: Observation, now = Date.now(), demo = false) {
+    const learner = observe(this.state.learner, o);
+    // Keep the latest answers as evidence for the judges' view (local only, never sent anywhere).
+    const entry = { t: now, correct: o.correct, ...(o.concept ? { concept: o.concept } : {}), ...(o.chose ? { chose: o.chose } : {}), ...(o.tests?.length ? { tests: o.tests } : {}), ...(o.prediction ? { prediction: true } : {}), ...(demo ? { demo: true } : {}) };
+    learner.log = [...(learner.log ?? []), entry].slice(-LOG_MAX);
+    this.set({ ...this.state, learner });
+  }
+
+  /** Pip showed a suggestion. */
+  nudgeShown(id: string, now = Date.now()) {
+    this.set({ ...this.state, learner: { ...this.state.learner, coach: noteShown(this.state.learner.coach, id, now) } });
+  }
+  /** The learner put a suggestion off ("Not now"). */
+  nudgeDismissed(id: string, now = Date.now()) {
+    this.set({ ...this.state, learner: { ...this.state.learner, coach: noteDismissed(this.state.learner.coach, id, now) } });
+  }
+  /** Pip celebrated an improvement, so it won't celebrate the same one again. */
+  nudgeCelebrated(mis: MisconceptionId) {
+    this.set({ ...this.state, learner: { ...this.state.learner, coach: noteCelebrated(this.state.learner.coach, mis) } });
+  }
+
+  /** Forgets Pip's suggestion history (judges' demo), so a suggestion can be shown again. */
+  resetCoach() {
+    this.set({ ...this.state, learner: { ...this.state.learner, coach: undefined } });
   }
 
   /** A one-question check was answered. */

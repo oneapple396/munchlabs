@@ -11,8 +11,9 @@ import type { Screen } from './types';
 /**
  * The food-group plate, drawn to the proportions of Harvard's Kid's Healthy Eating Plate:
  * vegetables and fruits fill half the plate (stated exactly); grains and protein share the other half (the
- * guide says "split", so each is drawn as a quarter and labeled "about"). The guide gives no split between
- * vegetables and fruits, so they are drawn as one half with a dashed divider and labeled together.
+ * guide says "split", so each is drawn as a quarter and labeled "about"). The guide gives no exact split between
+ * vegetables and fruits; as in its picture (and MyPlate's), vegetables are drawn a little larger, the half is labeled
+ * once outside the plate, and the wedges say only "more" and "less" so no one reads either as a half.
  * Dairy is a cup beside the plate ("smaller amounts"), and water is the drink of choice.
  */
 type Props = { screen: Extract<Screen, { kind: 'plate-groups' }>; ctl: Controller };
@@ -37,8 +38,8 @@ const PARTS: { group: Exclude<FoodGroup, 'dairy'>; from: number; to: number; sha
   { group: 'grain', from: 0, to: 90, share: 'about ¼' },
   { group: 'protein', from: 90, to: 180, share: 'about ¼' },
   // Fruits and vegetables share half the plate; the source gives no exact split between them.
-  { group: 'vegetable', from: 180, to: 270, share: '½ with fruits' },
-  { group: 'fruit', from: 270, to: 360, share: '½ with veggies' },
+  { group: 'vegetable', from: 180, to: 288, share: 'a bit more' },
+  { group: 'fruit', from: 288, to: 360, share: 'a bit less' },
 ];
 
 export function PlateGroups({ screen, ctl }: Props) {
@@ -98,7 +99,7 @@ export function PlateGroups({ screen, ctl }: Props) {
             );
           })}
           {/* the vegetables-and-fruits half, with no stated split */}
-          <path d={`M${CX - R} ${CY}H${CX}`} stroke="#fff" strokeWidth={3} strokeDasharray="6 6" pointerEvents="none" />
+          <path d={`M${CX} ${CY}L${polar(R, 288)[0]} ${polar(R, 288)[1]}`} stroke="#fff" strokeWidth={3} strokeDasharray="6 6" pointerEvents="none" />
           <path d={`M${CX} ${CY - R}V${CY + R}`} stroke="#fff" strokeWidth={5} pointerEvents="none" />
           {/* bracket labels outside the plate */}
           <path d={arc(182, 358, 162)} fill="none" stroke="#FF8066" strokeWidth={4} strokeLinecap="round" />
@@ -142,15 +143,15 @@ export function PlateGroups({ screen, ctl }: Props) {
           <text x={383} y={298} textAnchor="middle" className="plate-share">
             drink of choice
           </text>
-          {/* Daily water for kids, counting drinks and food (Dietary Reference Intakes). */}
+          {/* Daily water from drinks (Dietary Reference Intakes: 1.2 L ages 4–8; 1.6–1.8 L ages 9–13). Food adds more. */}
           <text x={383} y={318} textAnchor="middle" className="plate-share plate-water">
-            Ages 4–8: about 7 cups a day
+            Ages 4–8: about 5 cups
           </text>
           <text x={383} y={334} textAnchor="middle" className="plate-share plate-water">
-            Ages 9–13: about 9–10 cups
+            Ages 9–13: about 7–8 cups
           </text>
           <text x={383} y={350} textAnchor="middle" className="plate-share">
-            (from drinks and food)
+            of drinks a day, plus food
           </text>
         </svg>
         <div className="plate-side">

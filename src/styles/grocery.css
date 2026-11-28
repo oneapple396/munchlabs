@@ -379,7 +379,7 @@
   right: 30%;
   top: 30px;
   height: 120px;
-  border-radius: 14px;
+  border-radius: var(--r-s);
   background: linear-gradient(#bfe8cf 0 48%, #8fd0a9 48% 52%, #bfe8cf 52% 96%, #8fd0a9 96%);
 }
 .ga-shelf {

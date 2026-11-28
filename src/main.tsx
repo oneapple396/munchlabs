@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './app/setup';
-import '@fontsource-variable/fredoka';
-import '@fontsource-variable/nunito';
+import '@fontsource-variable/outfit';
+import '@fontsource-variable/plus-jakarta-sans';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/pages.css';
@@ -12,6 +12,7 @@ import './styles/game.css';
 import './styles/cafe.css';
 import './styles/blaster.css';
 import './styles/grocery.css';
+import './styles/system.css';
 import { App } from './app/App';
 
 createRoot(document.getElementById('root')!).render(

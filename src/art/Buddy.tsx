@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Lit } from './Lit';
+import { Pip, type PipExpression } from './Pip';
 
 /**
  * Pip and friends: one character rig with different colours, ears and faces.
@@ -97,6 +98,11 @@ const ARMS: Record<Pose, [string, string]> = {
 };
 
 export function Buddy({ who = 'pip', mood = 'happy', pose = 'rest', size = 120, scarf = false, label, className, style }: { who?: BuddyId; mood?: Mood; pose?: Pose; size?: number | string; scarf?: boolean; label?: string; className?: string; style?: CSSProperties }) {
+  // Pip is the Flask (Milestone 2D); the other friends keep the shared rig.
+  if (who === 'pip') {
+    const map: Record<Mood, PipExpression> = { happy: 'calm', wow: 'wow', chew: 'encourage', sleep: 'think', think: 'think', cheer: 'celebrate' };
+    return <Pip expression={map[mood]} motion={mood === 'cheer' ? 'cheer' : 'idle'} size={size} label={label} className={className} style={style} />;
+  }
   const c = BUDDIES[who];
   const [left, right] = ARMS[pose];
   return (

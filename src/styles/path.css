@@ -231,7 +231,7 @@
   place-items: center;
   width: 104px;
   height: 104px;
-  border-radius: 28px;
+  border-radius: var(--r-l);
   transition: transform 0.2s var(--spring);
 }
 .reward.is-ready .reward-btn {

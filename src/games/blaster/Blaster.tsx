@@ -127,7 +127,7 @@ function draw(ctx: CanvasRenderingContext2D, s: BlasterState, scale: number, cal
       ctx.fill();
     }
   ctx.globalAlpha = 1;
-  ctx.font = '700 14px Nunito Variable, Segoe UI, sans-serif';
+  ctx.font = '700 14px Plus Jakarta Sans Variable, Segoe UI, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (const q of s.popups) {

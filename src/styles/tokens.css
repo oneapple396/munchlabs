@@ -13,20 +13,25 @@
 
   --ink: #1f2a55;
   --ink-soft: #475280;
-  --sky: #e9f3ff;
+  /* 2D: a cool neutral page, white surfaces, quiet lines (Team Sync / Nourish discipline). */
+  --sky: #f2f5fb;
   --paper: #ffffff;
-  --line: #cfdcf2;
+  --line: #dde4f0;
 
-  --display: 'Fredoka Variable', 'Trebuchet MS', sans-serif;
-  --body: 'Nunito Variable', 'Segoe UI', sans-serif;
+  /* 2D type: Outfit for headings (from Nourish), Plus Jakarta Sans for interface text (from Team Sync). */
+  --display: 'Outfit Variable', 'Segoe UI', sans-serif;
+  --body: 'Plus Jakarta Sans Variable', 'Segoe UI', sans-serif;
 
-  --r-s: 14px;
-  --r-m: 22px;
-  --r-l: 34px;
-  --tap: 52px;
+  /* 2D radius scale: 8 / 12 / 16 / 20. The older names map onto it so every screen follows. */
+  --r-xs: 8px;
+  --r-s: 12px;
+  --r-m: 16px;
+  --r-l: 20px;
+  --tap: 48px;
 
-  --lift: 0 4px 0 rgba(31, 42, 85, 0.14);
-  --float: 0 10px 28px rgba(31, 42, 85, 0.16);
+  /* Surfaces: a hairline and a near-invisible shadow; floats only for dialogs and sheets. */
+  --lift: 0 1px 2px rgba(23, 43, 77, 0.05), 0 2px 6px rgba(23, 43, 77, 0.05);
+  --float: 0 18px 44px -18px rgba(23, 43, 77, 0.3);
   --spring: cubic-bezier(0.34, 1.5, 0.5, 1);
   --ease: cubic-bezier(0.25, 0.8, 0.35, 1);
 }
@@ -36,10 +41,10 @@
   /* Radii: rounded rectangles feel like objects; pills read as web chrome. */
   --radius-s: 12px;
   --radius-m: 16px;
-  --radius-l: 24px;
+  --radius-l: 20px;
   /* Depth: a solid bottom edge in a darker shade of the same hue. No blur on interactive things. */
-  --depth: 4px;
-  --depth-big: 5px;
+  --depth: 3px;
+  --depth-big: 4px;
   /* Spacing scale. */
   --s1: 4px;
   --s2: 8px;
@@ -66,4 +71,20 @@
   --mid: 220ms;
   --slow: 420ms;
   --focus: 0 0 0 3px #fff, 0 0 0 6px #24305e;
+}
+
+/* ---- 2D: semantic surface and AI tokens ---- */
+:root {
+  --surface: #ffffff;
+  --surface-2: #f6f8fc;
+  --line-strong: #c9d3e5;
+  --accent: #2f6fe4;
+  --accent-hover: #2459c4;
+  --accent-soft: #e8f0fd;
+  /* Pip and the adaptive engine: used only for AI moments, the way Team Sync reserves one colour for its AI. */
+  --ai: #6d4ae0;
+  --ai-hover: #5a38c9;
+  --ai-soft: #f0ebff;
+  --ai-text: #4f2fbd;
+  --track: -0.02em;
 }
