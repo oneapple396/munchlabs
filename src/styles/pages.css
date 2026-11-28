@@ -756,7 +756,7 @@
 .sc-launch {
   min-height: 0;
   padding: 20px;
-  border-radius: 24px;
+  border-radius: var(--r-l);
 }
 
 .audio-preview {
@@ -806,7 +806,7 @@
   display: grid;
   gap: 1px;
   padding: 6px 12px;
-  border-radius: 14px;
+  border-radius: var(--r-s);
   background: #6d4ae0;
   color: #fff;
   font: 700 0.9rem/1.1 var(--display);
@@ -924,3 +924,13 @@
 .judges-unit li {
   margin: 3px 0;
 }
+
+/* Pip concept board (development gallery). */
+.pip-board { display: grid; gap: 18px; }
+.pip-concept { background: #fff; border-radius: 16px; padding: 16px 20px; box-shadow: 0 1px 3px rgb(23 43 77 / 0.08); }
+.pip-hero { display: flex; gap: 20px; align-items: center; text-align: left; }
+.pip-hero h3 { margin: 0 0 4px; font: 700 1.3rem/1.2 var(--display); }
+.pip-hero p { margin: 0 0 10px; max-width: 48ch; }
+.pip-small { display: flex; gap: 14px; align-items: end; }
+.pip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pip-row figure { margin: 0; text-align: center; font-size: 0.85rem; }

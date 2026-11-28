@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Showcase } from './Showcase';
 import { AudioPreview } from './AudioPreview';
+import { PipConceptBoard } from '../art/pipConcepts';
 import { Buddy, BUDDIES, type BuddyId, type Mood, type Pose } from '../art/Buddy';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
@@ -22,6 +23,7 @@ export default function Gallery() {
   return (
     <main className="gallery">
       <h1>Gallery (development only)</h1>
+      <PipConceptBoard />
       <AudioPreview />
       <Showcase />
       <label>

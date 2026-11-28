@@ -551,3 +551,11 @@ h1:focus-visible,
     transition: none;
   }
 }
+
+/* 2D headline discipline: one geometric face, tight tracking. */
+h1,
+h2,
+h3,
+.screen-title {
+  letter-spacing: var(--track);
+}
