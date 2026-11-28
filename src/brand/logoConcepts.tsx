@@ -107,7 +107,47 @@ const SproutM = ({ size = 44, dark }: MarkProps) =>
     </>,
   );
 
+/**
+ * F. Combined (A + B + D): A's app tile and corner bite, D's plate chart inside it, B's orbit around the plate.
+ * The green piece lifts toward the bite: the piece you are learning now. White on blue, so it works on any background.
+ */
+const Combined = ({ size = 44 }: MarkProps) => {
+  const C = { x: 31, y: 34, r: 13.5 };
+  // The ring is tilted 18°; the clip keeps the half in front of the plate (below the tilted centre line).
+  const t = Math.tan((18 * Math.PI) / 180) * 42;
+  const piece = (a0: number, a1: number, dx = 0, dy = 0) => {
+    const p = (a: number) => [C.x + dx + C.r * Math.cos(((a - 90) * Math.PI) / 180), C.y + dy + C.r * Math.sin(((a - 90) * Math.PI) / 180)].map((v) => v.toFixed(2)).join(' ');
+    return `M${C.x + dx} ${C.y + dy}L${p(a0)}A${C.r} ${C.r} 0 0 1 ${p(a1)}Z`;
+  };
+  const ring = { cx: C.x, cy: C.y, rx: 25, ry: 8.5, transform: `rotate(-18 ${C.x} ${C.y})`, fill: 'none' };
+  return svg(
+    size,
+    <>
+      <defs>
+        <mask id="lc-f-bite">
+          <rect width={64} height={64} fill="#fff" />
+          <circle cx={63} cy={1} r={13} fill="#000" />
+        </mask>
+        <clipPath id="lc-f-front">
+          <path d={`M-10 ${(C.y + t).toFixed(2)} L74 ${(C.y - t).toFixed(2)} L74 74 L-10 74Z`} />
+        </clipPath>
+      </defs>
+      <rect width={64} height={64} rx={16} fill={BLUE} mask="url(#lc-f-bite)" />
+      <ellipse {...ring} stroke="#fff" strokeWidth={3.5} opacity={0.6} />
+      <path d={piece(92, 178)} fill="#fff" />
+      <path d={piece(182, 268)} fill="#fff" />
+      <path d={piece(272, 358)} fill="#fff" />
+      <path d={piece(2, 88, 3.5, -3.5)} fill="#3DDC97" />
+      <g clipPath="url(#lc-f-front)">
+        <ellipse {...ring} stroke={BLUE} strokeWidth={7.5} />
+        <ellipse {...ring} stroke="#fff" strokeWidth={3.5} />
+      </g>
+    </>,
+  );
+};
+
 export const CONCEPTS: Concept[] = [
+  { id: 'F', name: 'Combined: A + B + D', idea: 'A’s app tile and bite, D’s plate chart inside it, B’s orbit around the plate. The green piece lifts toward the bite: the part you are learning now.', Mark: Combined },
   { id: 'A', name: 'Bite tile', idea: 'An app-icon tile with a geometric M and one clean bite. Reads instantly as a tech product; the bite says food.', Mark: BiteTile },
   { id: 'B', name: 'Orbit', idea: 'A fruit-round with a leaf inside an orbit: food meets science and discovery, in three simple shapes.', Mark: Orbit },
   { id: 'C', name: 'Flask bite', idea: 'Keeps the flask people know, reduced to one silhouette with a bite and a bubble. The calmest step from today.', Mark: FlaskBite },
