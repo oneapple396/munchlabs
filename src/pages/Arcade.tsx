@@ -32,8 +32,8 @@ const LOOK: Record<string, { tag: string; bg: string; accent: string; edge: stri
   'snack-blaster': {
     tag: 'Aim and blast',
     bg: 'radial-gradient(circle at 70% 20%, #4a5fb8, #18245a 70%)',
-    accent: '#9b7bf5',
-    edge: '#5b36c9',
+    accent: '#0b7f95',
+    edge: '#075a6a',
     art: () => (
       <>
         {['apple', 'lentils', 'milk', 'broccoli'].map((f, i) => (

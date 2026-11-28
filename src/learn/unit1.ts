@@ -221,9 +221,9 @@ export const UNIT_1: Unit = {
       id: 'fuel-calories',
       title: 'Calories',
       icon: 'banana',
-      objective: 'A calorie is a unit that measures how much energy food gives the body. Foods have different calories per serving, and kids need different amounts a day depending on age, sex and how active they are.',
-      takeaway: 'A calorie measures the energy in food. Kids need about 1,000 to 2,600 calories a day, depending on age and how active they are.',
-      learned: ['A calorie measures how much energy food gives your body.', 'Different foods have different calories.', 'Kids need more calories as they grow, and when they are more active.'],
+      objective: 'A calorie is a unit that measures how much energy food gives the body. Foods have different calories per serving; more calories means more energy, not better or worse food. Energy needs differ from person to person with age, growth, body size and activity, and the published ranges are estimates for groups, not targets for children to count.',
+      takeaway: 'A calorie measures the energy in food. Every body needs a different amount, and your body helps you tell: hunger and fullness.',
+      learned: ['A calorie measures how much energy food gives your body.', 'Different foods have different calories. More calories means more energy, not a better or worse food.', 'Energy needs are different for everyone, and grow as you grow. They are not numbers to count.'],
       sources: ['calories', 'calorieNeeds', 'usda'],
       screens: [
         {
@@ -235,7 +235,7 @@ export const UNIT_1: Unit = {
         {
           kind: 'examples',
           title: 'Calories in 20 common foods',
-          body: 'One serving of each, from USDA FoodData Central. A bigger number means more energy.',
+          body: 'One serving of each, from USDA FoodData Central. A bigger number means more energy, not a better or worse food: almonds have more calories than chips, and lots of nutrients too.',
           items: [
             { label: 'Banana, 1 medium: 105 calories', art: 'banana' },
             { label: 'Apple, 1 medium: 95 calories', art: 'apple' },
@@ -261,8 +261,8 @@ export const UNIT_1: Unit = {
         },
         {
           kind: 'ranges',
-          title: 'How many calories do kids need a day?',
-          body: 'It depends on your age, and on how active you are: the low end is for less active kids, the high end for very active kids. Estimates from the US Dietary Guidelines.',
+          title: 'How much energy do growing bodies use?',
+          body: 'Scientists estimate ranges for groups of kids, from the US Dietary Guidelines. Each person is different: age, growth spurts, body size and how active you are all change it. These are not numbers for kids to count. Your body tells you with hunger and fullness, and grown-ups plan the meals.',
           unit: 'calories a day',
           max: 3000,
           rows: [
@@ -278,8 +278,8 @@ export const UNIT_1: Unit = {
           title: 'Which gives your body more calories?',
           concept: 'energy-always',
           choices: [
-            { label: 'A slice of cheese pizza', art: 'pizza', correct: true, why: 'Right. A slice of cheese pizza has about 285 calories. A banana has about 105.' },
-            { label: 'A banana', art: 'banana', correct: false, why: 'A banana has about 105 calories. A slice of cheese pizza has about 285.' },
+            { label: 'A slice of cheese pizza', art: 'pizza', correct: true, why: 'Right. A slice of cheese pizza has about 285 calories, a banana about 105. That tells you only the energy. What else comes with it matters too, like fiber and vitamins.' },
+            { label: 'A banana', art: 'banana', correct: false, why: 'A banana has about 105 calories, and a slice of cheese pizza about 285. More calories just means more energy, not a better or worse food.' },
           ],
         },
       ],
@@ -288,16 +288,31 @@ export const UNIT_1: Unit = {
       id: 'fuel-processed',
       title: 'Highly processed foods',
       icon: 'cookie',
-      objective: 'Highly processed foods often give lots of calories but little fiber, vitamins or minerals, and often have lots of added sugar, sodium or saturated fat. Try to avoid them and save them for special times; choose whole foods, where you can still see what the food was, whenever you can.',
-      takeaway: 'Try to avoid highly processed foods. Choose whole foods whenever you can.',
-      learned: ['Highly processed foods often have lots of calories, added sugar, salt or saturated fat, and fewer nutrients.', 'Eating a lot of them over many years can lead to diabetes, high blood pressure, high cholesterol and heart disease.', 'Try to avoid them, and choose whole foods whenever you can.'],
+      objective: 'Processing means changing food from how it grew, and many processed foods are nutritious (frozen peas, canned beans, plain yogurt). Highly processed foods go through many steps and often have lots of added sugar, sodium or saturated fat, and little fiber. What matters for health is the pattern over years: mostly whole and lightly processed foods, with highly processed foods as sometimes foods.',
+      takeaway: 'Choose whole foods most of the time. Highly processed foods are sometimes foods.',
+      learned: ['Processed is not the same as unhealthy: frozen peas and canned beans are full of nutrients.', 'Highly processed foods often have lots of added sugar, salt or saturated fat, and fewer nutrients.', 'What you eat most days, over years, matters most. Choose whole foods most of the time.'],
       sources: ['processedFood', 'cdcSugars', 'cdcSodium', 'fatTypes', 'addedSugars', 'usda'],
       screens: [
         {
           kind: 'learn',
           title: 'What are highly processed foods?',
-          body: 'Highly processed foods are made in factories with a lot of added sugar, salt (sodium) or saturated fat. Many give lots of calories but not much fiber, vitamins or minerals. Some people call them junk food.',
+          body: 'Processing means changing food from how it grew: washing, cutting, freezing, cooking. Highly processed foods go through many steps, usually with lots of added sugar, salt (sodium) or fat. Many give lots of calories but not much fiber, vitamins or minerals. Some people call them sometimes foods.',
           art: 'potato-chips+cookie+cola',
+        },
+        {
+          kind: 'examples',
+          title: 'Processed is not the same as unhealthy',
+          body: 'Lots of foods are processed a little and are still full of nutrients. Freezing, canning and pasteurizing keep food safe and ready to eat.',
+          items: [
+            { label: 'Frozen peas and frozen berries', art: 'peas' },
+            { label: 'Canned beans', art: 'black-beans' },
+            { label: 'Plain yogurt', art: 'yogurt' },
+            { label: 'Milk', art: 'milk' },
+            { label: 'Whole wheat bread', art: 'bread' },
+            { label: 'Canned tuna' },
+            { label: 'Peanut butter', art: 'peanut-butter' },
+            { label: 'Oatmeal', art: 'oatmeal' },
+          ],
         },
         {
           kind: 'examples',
@@ -348,14 +363,14 @@ export const UNIT_1: Unit = {
         },
         {
           kind: 'learn',
-          title: 'Why eating them often is a problem',
-          body: 'Eating a lot of highly processed foods over many years can lead to serious health problems. Too much added sugar can lead to type 2 diabetes (high blood sugar) and heart disease. Too much sodium raises blood pressure. Too much saturated fat raises cholesterol, which can clog blood vessels.',
+          title: 'What matters is the pattern',
+          body: 'No single food makes you healthy or sick. What counts is what you eat most days, over many years. Eating patterns with lots of added sugar, sodium and saturated fat, year after year, raise the chances of health problems later in life, like type 2 diabetes, high blood pressure, high cholesterol and heart disease. Eating mostly whole foods helps keep those chances low.',
           art: 'heart+blood',
         },
         {
           kind: 'examples',
-          title: 'Try to avoid them. Choose whole foods',
-          body: 'Highly processed foods aren’t poison, but they aren’t good for your body to eat often. Try to avoid them, and save them for special times, like a birthday party. Instead, eat whole foods whenever you can: foods where you can still see what the food was. Here are 20 better swaps. If you have an allergy, pick a different one.',
+          title: 'Everyday swaps: choose whole foods',
+          body: 'Highly processed foods are sometimes foods, for special times like a birthday party. Most days, choose whole foods: foods where you can still see what the food was. Here are 20 tasty swaps. If you have an allergy, pick a different one.',
           items: [
             { label: 'Instead of a donut: apple slices with peanut butter', art: 'apple' },
             { label: 'Instead of potato chips: plain popcorn', art: 'popcorn' },
@@ -424,7 +439,7 @@ export const UNIT_1: Unit = {
           concept: 'processing',
           choices: [
             { label: 'Choose whole foods like fruit, vegetables and beans', art: 'apple+carrot', correct: true, why: 'Right. A party treat is a special time. Most days, whole foods are the best choice.' },
-            { label: 'Have a cupcake every day', art: 'cupcake', correct: false, why: 'Cupcakes are highly processed, with lots of sugar and few vitamins. Save them for special times.' },
+            { label: 'Have a cupcake every day', art: 'cupcake', correct: false, why: 'Cupcakes are highly processed, with lots of added sugar and few vitamins. They are sometimes foods, for special times.' },
             { label: 'Feel bad about the cupcake', art: 'cookie', correct: false, why: 'No need to feel bad. Just choose whole foods most of the time.' },
           ],
         },

@@ -12,6 +12,7 @@ import './styles/game.css';
 import './styles/cafe.css';
 import './styles/blaster.css';
 import './styles/grocery.css';
+import './styles/system.css';
 import { App } from './app/App';
 
 createRoot(document.getElementById('root')!).render(

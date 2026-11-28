@@ -241,7 +241,7 @@ function draw(ctx: CanvasRenderingContext2D, w: World, view: { scale: number; cs
   for (const th of things) th.draw();
 
   // Signs hang above everything.
-  ctx.font = '700 13px Nunito Variable, Segoe UI, sans-serif';
+  ctx.font = '700 13px Plus Jakarta Sans Variable, Segoe UI, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const signed = new Set<string>();

@@ -1,0 +1,418 @@
+/*
+ * The 2D design system: the component layer.
+ * Tokens live in tokens.css; the rules and their reasons are in docs/2d/DESIGN-SYSTEM.md.
+ * Loaded after every other stylesheet so each screen follows one system. Arcade game worlds keep their own
+ * energetic styling (game.css, cafe.css, blaster.css, grocery.css); only shared controls are unified there.
+ */
+
+/* ---------- Page and type ---------- */
+body {
+  background: var(--sky);
+  color: var(--text);
+  font-family: var(--body);
+}
+h1,
+h2,
+h3,
+.screen-title {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: var(--track);
+}
+
+/* ---------- Buttons ----------
+ * primary: the one interface blue (blue and coral tones both map here)
+ * secondary: white with a line (plain)
+ * ai: Pip violet, only where the AI speaks or acts
+ * success: green, only for "you did it" moments
+ */
+.btn {
+  border-radius: var(--r-s);
+  font: 700 1.05rem/1.1 var(--body);
+  letter-spacing: 0;
+}
+.btn-big {
+  border-radius: var(--r-m);
+  font-size: 1.2rem;
+}
+.btn-blue,
+.btn-coral {
+  --b: var(--accent);
+  --bd: #1f4fae;
+}
+.btn-blue:hover:not(:disabled),
+.btn-coral:hover:not(:disabled) {
+  filter: none;
+  --b: var(--accent-hover);
+}
+.btn-violet {
+  --b: var(--ai);
+  --bd: #4b2fb0;
+}
+.btn-plain {
+  --bd: var(--line-strong);
+  outline: 1px solid var(--line-strong);
+  outline-offset: -1px;
+}
+.icon-btn {
+  border-radius: var(--r-s);
+  outline: 1px solid var(--line-strong);
+  outline-offset: -1px;
+  box-shadow: 0 2px 0 var(--line-strong);
+}
+.icon-btn:active {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+/* ---------- Surfaces ----------
+ * Information: white, a 1 px line, a near-invisible shadow. Never a coloured slab, never a box in a box.
+ * Tappable tiles: the same, plus a short 3 px neutral bottom edge that presses down.
+ */
+.judges-card,
+.learned,
+.example,
+.ranges {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  box-shadow: var(--lift);
+}
+.choice,
+.flip-front,
+.match-card,
+.vs-card,
+.detect-card,
+.use-card,
+.origin li {
+  box-shadow: 0 var(--depth) 0 var(--line-strong);
+}
+.choice.is-on {
+  box-shadow: 0 var(--depth) 0 #a9c7fb;
+}
+.choice.is-right {
+  box-shadow: 0 var(--depth) 0 #8fdcb6;
+}
+.use-card.is-on {
+  box-shadow: 0 var(--depth) 0 #c8b8fa;
+}
+.flip-back {
+  box-shadow: 0 var(--depth) 0 color-mix(in srgb, var(--unit) 45%, #fff);
+}
+.bead-btn,
+.food-pick-btn,
+.bead-add {
+  box-shadow: 0 var(--depth) 0 var(--line-strong), 0 0 0 2px var(--line) inset;
+}
+.sort-item.is-held,
+.food-pick-btn.is-on {
+  box-shadow: 0 var(--depth) 0 #e3b75a, 0 0 0 3px #e3a92e inset;
+}
+
+/* ---------- Lessons: calm, white, the content does the talking ---------- */
+.runner {
+  background: var(--surface);
+}
+
+/* ---------- Adventure: calm ----------
+ * Each unit is one white surface. Its colour is an accent only: a top stripe, the number tile and the path.
+ */
+.adventure {
+  background: var(--sky);
+}
+.unit {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--unit);
+  border-radius: var(--r-l);
+  box-shadow: var(--lift);
+  padding: 0 0 24px;
+}
+.unit-head,
+.unit.is-future .unit-head,
+.unit.is-locked .unit-head {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 20px 24px 6px;
+  color: var(--ink);
+}
+.unit-head::after,
+.unit.is-future .unit-head::after {
+  display: none;
+}
+.unit-num,
+.unit.is-future .unit-num {
+  padding: 5px 8px;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--unit) 18%, #fff);
+  color: var(--ink);
+  font: 700 0.75rem/1 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 1;
+}
+.unit-head h2 {
+  font-size: clamp(1.6rem, 4.4vw, 2.1rem);
+  color: var(--ink);
+}
+.unit-head p {
+  font-weight: 500;
+  color: var(--text-soft);
+}
+.unit-meter {
+  height: 8px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.unit-meter span {
+  background: var(--unit);
+}
+.unit-count {
+  font: 600 0.85rem/1 var(--body);
+  color: var(--text-soft);
+}
+.unit.is-locked {
+  border-top-color: var(--line-strong);
+}
+.node-name {
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+
+/* Unit tabs: quiet chips, the unit colour only in the number tile. */
+.unit-nav {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--line);
+  box-shadow: var(--lift);
+}
+.unit-chip,
+.unit-chip.is-locked {
+  background: transparent;
+}
+.unit-chip:hover {
+  background: var(--surface-2);
+}
+.unit-chip b {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--unit) 24%, #fff);
+  font: 700 0.9rem/1 var(--body);
+}
+.unit-chip.is-locked b {
+  background: var(--surface-2);
+}
+.unit-chip-name {
+  font-weight: 700;
+}
+.unit-chip-meter span {
+  background: var(--unit);
+}
+
+/* Practice stops come from the AI, so they wear the AI colour. */
+.practice .node-plate {
+  box-shadow: 0 6px 0 #4b2fb0, inset 0 0 0 5px var(--ai-soft);
+}
+
+/* ---------- Development gallery: the design system page (#/gallery) ---------- */
+.ds {
+  display: grid;
+  gap: 14px;
+  text-align: left;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+}
+.ds h3 {
+  margin: 18px 0 0;
+  font-size: 1.15rem;
+}
+.ds-head h2 {
+  margin: 2px 0 6px;
+  font-size: 2.2rem;
+}
+.ds-eyebrow {
+  margin: 0;
+  font: 700 0.75rem/1 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.ds-panel,
+.ds-card {
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  box-shadow: var(--lift);
+}
+.ds-card {
+  max-width: 260px;
+}
+.ds-card p {
+  margin: 6px 0 0;
+  color: var(--text-soft);
+}
+.ds-type p {
+  margin: 6px 0;
+}
+.ds-t1 {
+  font: 700 2.6rem/1.1 var(--display);
+  letter-spacing: var(--track);
+}
+.ds-t2 {
+  font: 700 1.8rem/1.15 var(--display);
+  letter-spacing: var(--track);
+}
+.ds-t3 {
+  font: 700 1.2rem/1.2 var(--display);
+  letter-spacing: var(--track);
+}
+.ds-body {
+  font: 500 1.05rem/1.5 var(--body);
+}
+.ds-small {
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+.ds-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.ds-swatch {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.ds-swatch span {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--line-strong);
+}
+.ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.ds-unit {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--unit) 24%, #fff);
+  font: 700 0.95rem/1 var(--body);
+}
+.ds-radius {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 64px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-size: 0.8rem;
+}
+.ds-surfaces .choice {
+  width: 150px;
+}
+.ds-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-s);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.ds-pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.ds-pips figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+.ds-cards {
+  display: grid;
+  gap: 14px;
+}
+.ds-cards .pip-card {
+  margin: 0;
+}
+.ds-worlds > * {
+  flex: 1 1 260px;
+}
+.ds-mini-unit {
+  padding-bottom: 12px;
+}
+.ds-arcade {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--r-l);
+  color: #fff;
+  background: radial-gradient(circle at 20% 0%, #3a2f86 0, transparent 45%), #171d47;
+  box-shadow: 0 6px 0 #0c1030;
+}
+.ds-arcade-tag {
+  justify-self: start;
+  padding: 4px 8px;
+  border-radius: var(--r-xs);
+  background: #ffd166;
+  color: #1f2a55;
+  font: 700 0.75rem/1 var(--body);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ds-arcade-play {
+  justify-self: start;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: var(--r-s);
+  background: #ff8066;
+  box-shadow: 0 4px 0 #c24a33;
+  font-weight: 700;
+}
+
+/* Inside lesson screens Pip stays still, so nothing moves next to a science explanation. */
+.runner-main .pip .pip-body,
+.runner-main .pip .pip-eye,
+.runner-main .pip .pip-bubble {
+  animation: none;
+}
+
+/* Pip's card on a phone: compact, so the path stays visible behind it. */
+@media (max-width: 520px) {
+  .pip-card-title {
+    font-size: 1.05rem;
+  }
+  .pip-card-body {
+    font-size: 0.92rem;
+    line-height: 1.4;
+  }
+  .pip-card-why {
+    font-size: 0.8rem;
+    padding: 5px 8px;
+  }
+  .pip-card-eyebrow {
+    font-size: 0.66rem;
+  }
+  .pip-btn,
+  .pip-later {
+    min-height: 40px;
+    font-size: 0.92rem;
+  }
+}

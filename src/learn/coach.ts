@@ -65,7 +65,7 @@ export function candidates(model: LearnerModel, lessons: readonly Lesson[], href
       mis: id,
       expression: 'celebrate',
       title: 'Pip noticed something great!',
-      body: 'Since your practice, your answers on this idea point the right way. Pip has updated its notes.',
+      body: `Since the “${practiceLesson(id).title}” challenge, your answers on it point the right way. Pip has updated its notes.`,
       evidence: `${count(s.clears)} right ${s.clears === 1 ? 'answer' : 'answers'} on questions about it so far.`,
       action: { label: 'Keep going', href: null },
     });

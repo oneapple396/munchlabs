@@ -266,7 +266,7 @@ export const UNIT_3: Unit = {
         {
           kind: 'learn',
           title: 'How much water do you need?',
-          body: 'Experts suggest about 1.7 liters of water a day for kids aged 4 to 8, about 7 cups. For ages 9 to 13, it’s about 2.4 liters for boys and 2.1 liters for girls. That counts water from drinks and from food together, and you need more when it’s hot or you’re active.',
+          body: 'Experts suggest about 1.7 liters of water a day in total for kids aged 4 to 8, counting drinks and food; about 5 cups of it comes from drinks. For ages 9 to 13, it’s about 2.4 liters for boys and 2.1 liters for girls, with about 7 to 8 cups from drinks. Everyone is a little different, and you need more when it’s hot or you’re active.',
           art: 'water+watermelon+milk',
           notes: [
             { label: 'Water', art: 'water', text: 'A cup of water is about a quarter of a liter.' },

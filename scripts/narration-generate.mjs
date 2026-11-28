@@ -40,7 +40,35 @@ for (const { key, text } of list) {
   if (fs.existsSync(file)) { manifest[key] = 1; done++; continue; }
   // Respellings for words the phonemizer gets wrong. The clip key still comes from the on-screen text.
   const speech = text.replace(/umami/gi, 'oo mahmee').replace(/edamame/gi, 'edda mah may').replace(/quinoa/gi, 'keen wah');
-  const audio = await tts.generate(speech, { voice, speed: 0.95 });
+  // Kokoro reads at most ~510 tokens and silently drops the rest, so long text is spoken in sentence-sized chunks
+  // (under 240 characters each) joined by 0.3 s pauses.
+  const chunks0 = [];
+  // A list read as one long sentence ("Examples: a, b, c, ...") is split at its commas too.
+  const sentences = (speech.match(/[^.!?]+[.!?]+["”’)]?\s*|[^.!?]+$/g) ?? [speech]).flatMap((s) => (s.length > 240 ? s.match(/[^,]+(,\s*|$)/g) ?? [s] : [s]));
+  for (const sentence of sentences) {
+    const last = chunks0[chunks0.length - 1];
+    if (last !== undefined && (last + sentence).length <= 240) chunks0[chunks0.length - 1] = last + sentence;
+    else chunks0.push(sentence);
+  }
+  let audio;
+  if (chunks0.length === 1) audio = await tts.generate(speech, { voice, speed: 0.95 });
+  else {
+    const parts = [];
+    let rate = 24000;
+    for (const c of chunks0) {
+      const a = await tts.generate(c.trim(), { voice, speed: 0.95 });
+      rate = a.sampling_rate;
+      let s = a.audio.findIndex((v) => Math.abs(v) > 0.01);
+      let e = a.audio.length - 1;
+      while (e > 0 && Math.abs(a.audio[e]) <= 0.01) e--;
+      parts.push(a.audio.slice(Math.max(0, s - Math.round(rate * 0.05)), e + Math.round(rate * 0.05)), new Float32Array(Math.round(rate * 0.3)));
+    }
+    const total = parts.reduce((n, p) => n + p.length, 0);
+    const joined = new Float32Array(total);
+    let o = 0;
+    for (const p of parts) (joined.set(p, o), (o += p.length));
+    audio = { audio: joined, sampling_rate: rate };
+  }
   // Trim the model's silence so speech starts almost as soon as the clip plays: keep 150 ms before the first (about 0.2 s once encoded)
   // sound and 200 ms after the last, with 10 ms fades so the cut never clicks.
   const raw = audio.audio; // Float32Array, mono
