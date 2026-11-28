@@ -23,15 +23,14 @@
   align-items: center;
   gap: 8px;
 }
-/* Modern wordmark: a heavier, tightly spaced sans-serif rather than the rounded display face. */
 .logo-word {
-  font: 800 1.55rem/1 var(--body);
+  font: 600 1.7rem/1 var(--display);
   color: var(--ink);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
 }
 .logo-word b {
-  font-weight: 800;
-  color: #2563eb;
+  font-weight: 600;
+  color: #2468d8;
 }
 .tabs {
   display: flex;
