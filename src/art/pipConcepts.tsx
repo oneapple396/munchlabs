@@ -72,7 +72,7 @@ export function PipSprout({ expression = 'calm', size = 120 }: { expression?: Pi
   );
 }
 
-/** B: Flask. Pip is the lab flask from the MunchLabs logo: the "lab" where the learning engine thinks. Blue. */
+/** B: Flask. Pip is the lab flask from our logo: the "lab" where the learning engine thinks. Blue. */
 export function PipFlask({ expression = 'calm', size = 120 }: { expression?: PipExpression; size?: number }) {
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
@@ -102,7 +102,7 @@ export function PipBean({ expression = 'calm', size = 120 }: { expression?: PipE
 
 export const PIP_CONCEPTS = [
   { id: 'sprout', name: 'A · Sprout', Art: PipSprout, idea: 'A seed with two leaves: Pip grows as you learn. Teal stays clear of the unit colours.' },
-  { id: 'flask', name: 'B · Flask', Art: PipFlask, idea: 'Pip is the lab flask from the MunchLabs logo: the “lab” where the learning engine thinks. Ties Pip to the brand and the AI.' },
+  { id: 'flask', name: 'B · Flask', Art: PipFlask, idea: 'Pip is the lab flask from our logo: the “lab” where the learning engine thinks. Ties Pip to the brand and the AI.' },
   { id: 'bean', name: 'C · Bean', Art: PipBean, idea: 'One bean-shaped body and a small spark: food-themed, the simplest silhouette, very recognizable small.' },
 ] as const;
 
