@@ -1389,3 +1389,24 @@
 .shell-foot a {
   padding: 8px 0;
 }
+.step.is-done .step-action {
+  border-color: transparent;
+  background: none;
+  color: var(--text-soft);
+}
+.step.is-done .step-action:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.level b {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .level {
+    grid-template-columns: auto minmax(60px, 1fr);
+  }
+  .step.is-done .step-action {
+    padding: 0 8px;
+    font-size: 0.85rem;
+  }
+}
