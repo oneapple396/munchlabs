@@ -16,6 +16,7 @@ import { Sticker } from '../ui/Sticker';
 import { SCREENS, type Controller } from './screens';
 import type { Lesson, Screen, Unit } from './types';
 import { markJustFinished } from './pathState';
+import { PipNudge } from '../ui/PipCard';
 
 type Sheet = { tone: 'right' | 'try' | 'answer' | 'reveal'; text: string; matched?: boolean } | null;
 type Action = { label: string; enabled: boolean } | null;
@@ -94,6 +95,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
             <Icon id="arcade" size={24} /> New in the Arcade: <b>{g.name}</b>!
           </p>
         ))}
+        <PipNudge place="complete" />
         <div className="complete-actions">
           <Button big tone="coral" iconAfter="next" onClick={() => go(href.adventure)}>
             Continue

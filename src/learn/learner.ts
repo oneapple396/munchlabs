@@ -44,6 +44,8 @@ export interface ConceptState {
   p: number;
   /** Number of observations. */
   n: number;
+  /** Highest P(known) reached, so a later slip after real mastery can be noticed (2D). */
+  best?: number;
 }
 export interface MisconceptionState {
   /** Log-odds that the learner holds it. */
@@ -60,7 +62,35 @@ export interface LearnerModel {
   practiced: Partial<Record<MisconceptionId, number>>;
   /** Diagnostic follow-ups already asked, so each is asked once. */
   checked?: Partial<Record<MisconceptionId, number>>;
+  /** What Pip has offered, and what the learner put off (2D). Times are milliseconds. */
+  coach?: CoachMemory;
+  /** The most recent answers the engine used as evidence, newest last (at most LOG_MAX), for the judges' view. */
+  log?: LogEntry[];
 }
+
+export interface CoachMemory {
+  /** When each offer was last shown. */
+  shown: Record<string, number>;
+  /** When each offer was last put off with "Not now". */
+  dismissed: Record<string, number>;
+  /** How many times each offer was put off. */
+  dismissals: Record<string, number>;
+  /** Misconceptions whose improvement Pip has already celebrated. */
+  celebrated: Partial<Record<MisconceptionId, 1>>;
+  /** When Pip last showed any offer. */
+  last?: number;
+}
+export const emptyCoach = (): CoachMemory => ({ shown: {}, dismissed: {}, dismissals: {}, celebrated: {} });
+
+export interface LogEntry {
+  t: number;
+  concept?: ConceptId;
+  correct: boolean;
+  chose?: MisconceptionId;
+  tests?: MisconceptionId[];
+  prediction?: boolean;
+}
+export const LOG_MAX = 30;
 
 export const emptyLearner = (): LearnerModel => ({ concepts: {}, mis: {}, practiced: {} });
 
@@ -110,10 +140,11 @@ export function misconceptionEvidence(o: Observation, m: MisconceptionId): numbe
 }
 
 export function observe(model: LearnerModel, o: Observation): LearnerModel {
-  const next: LearnerModel = { concepts: { ...model.concepts }, mis: { ...model.mis }, practiced: model.practiced };
+  const next: LearnerModel = { ...model, concepts: { ...model.concepts }, mis: { ...model.mis } };
   if (o.concept && !o.prediction) {
     const prev = next.concepts[o.concept] ?? { p: PARAMS.pKnown0, n: 0 };
-    next.concepts[o.concept] = { p: bkt(prev.p, o.correct, o.options), n: prev.n + 1 };
+    const p = bkt(prev.p, o.correct, o.options);
+    next.concepts[o.concept] = { p, n: prev.n + 1, best: Math.max(prev.best ?? prev.p, p) };
   }
   const tested = new Set<MisconceptionId>([...(o.tests ?? []), ...(o.chose ? [o.chose] : [])]);
   for (const m of tested) {
@@ -182,7 +213,8 @@ export function sanitizeLearner(raw: unknown): LearnerModel {
   for (const [k, v] of Object.entries(r.concepts ?? {})) {
     const p = num(v?.p, 0.001, 0.999);
     const n = num(v?.n, 0, 1e6);
-    if (p !== null && n !== null) (out.concepts as Record<string, ConceptState>)[k] = { p, n: Math.round(n) };
+    const best = num(v?.best, 0.001, 0.999);
+    if (p !== null && n !== null) (out.concepts as Record<string, ConceptState>)[k] = best === null ? { p, n: Math.round(n) } : { p, n: Math.round(n), best };
   }
   for (const [k, v] of Object.entries(r.mis ?? {})) {
     const lo = num(v?.lo, -8, 8);
@@ -194,5 +226,13 @@ export function sanitizeLearner(raw: unknown): LearnerModel {
     const n = num(v, 0, 1e6);
     if (n !== null) (out.practiced as Record<string, number>)[k] = Math.round(n);
   }
+  const c = (raw as Record<string, unknown>).coach as Record<string, Record<string, unknown> | number | undefined> | undefined;
+  if (c && typeof c === 'object') {
+    const times = (o: unknown) => Object.fromEntries(Object.entries((o ?? {}) as Record<string, unknown>).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)) as [string, number][]);
+    out.coach = { shown: times(c.shown), dismissed: times(c.dismissed), dismissals: times(c.dismissals), celebrated: Object.fromEntries(Object.entries((c.celebrated ?? {}) as Record<string, unknown>).filter(([, v]) => v === 1)) as CoachMemory['celebrated'] };
+    if (typeof c.last === 'number' && Number.isFinite(c.last)) out.coach.last = c.last;
+  }
+  const log = (raw as Record<string, unknown>).log;
+  if (Array.isArray(log)) out.log = log.filter((e): e is LogEntry => !!e && typeof e === 'object' && typeof (e as LogEntry).t === 'number' && typeof (e as LogEntry).correct === 'boolean').slice(-LOG_MAX);
   return out;
 }

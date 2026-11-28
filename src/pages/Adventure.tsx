@@ -15,6 +15,7 @@ import { suspected, toCheck } from '../learn/learner';
 import { practiceLesson } from '../learn/practice';
 import { Burst, Button, Dialog } from '../ui/ui';
 import { Sticker } from '../ui/Sticker';
+import { PipNudge } from '../ui/PipCard';
 
 const LAST_UNIT = UNITS[UNITS.length - 1]!;
 const LAST_REWARD = LAST_UNIT.rewards[LAST_UNIT.rewards.length - 1]!.id;
@@ -384,6 +385,9 @@ export function Adventure() {
         </button>
       </div>
       <UnitNav done={done} />
+      <div className="pip-float">
+        <PipNudge place="adventure" />
+      </div>
       {UNITS.map((u) => (unitOpen(u, done) ? <UnitPath key={u.id} unit={u} justFinished={justFinished} practice={u.id === currentUnit ? practice : []} /> : <LockedUnit key={u.id} unit={u} />))}
       {progress.rewards.includes(LAST_REWARD) && (
         <section className="finale" aria-label="Every unit finished">
