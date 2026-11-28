@@ -166,10 +166,10 @@ export class ProgressStore {
   }
 
   /** Records one first-attempt answer in the local learner model. */
-  observe(o: Observation, now = Date.now()) {
+  observe(o: Observation, now = Date.now(), demo = false) {
     const learner = observe(this.state.learner, o);
     // Keep the latest answers as evidence for the judges' view (local only, never sent anywhere).
-    const entry = { t: now, correct: o.correct, ...(o.concept ? { concept: o.concept } : {}), ...(o.chose ? { chose: o.chose } : {}), ...(o.tests?.length ? { tests: o.tests } : {}), ...(o.prediction ? { prediction: true } : {}) };
+    const entry = { t: now, correct: o.correct, ...(o.concept ? { concept: o.concept } : {}), ...(o.chose ? { chose: o.chose } : {}), ...(o.tests?.length ? { tests: o.tests } : {}), ...(o.prediction ? { prediction: true } : {}), ...(demo ? { demo: true } : {}) };
     learner.log = [...(learner.log ?? []), entry].slice(-LOG_MAX);
     this.set({ ...this.state, learner });
   }
@@ -185,6 +185,11 @@ export class ProgressStore {
   /** Pip celebrated an improvement, so it won't celebrate the same one again. */
   nudgeCelebrated(mis: MisconceptionId) {
     this.set({ ...this.state, learner: { ...this.state.learner, coach: noteCelebrated(this.state.learner.coach, mis) } });
+  }
+
+  /** Forgets Pip's suggestion history (judges' demo), so a suggestion can be shown again. */
+  resetCoach() {
+    this.set({ ...this.state, learner: { ...this.state.learner, coach: undefined } });
   }
 
   /** A one-question check was answered. */

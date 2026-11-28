@@ -1071,3 +1071,82 @@
     animation: none;
   }
 }
+
+/* ---- Judges page (2D): evidence labels, decision steps, evidence log ---- */
+.judges-head {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.judges-head h1,
+.judges-head .judges-lead {
+  text-align: left;
+}
+.judges-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: var(--r-xs);
+  font: 700 0.72rem/1.2 var(--body);
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.judges-tag.is-demo {
+  background: #fff4e0;
+  color: #8a5200;
+}
+.judges-tag.is-eval {
+  background: var(--accent-soft);
+  color: #1f4fa8;
+}
+.judges-tag.is-real {
+  background: var(--ai-soft);
+  color: var(--ai-text);
+}
+.judges-kinds {
+  list-style: none;
+  padding: 0;
+}
+.judges-kinds .judges-tag {
+  margin: 0 6px 0 0;
+}
+.judges-steps li {
+  margin: 10px 0;
+}
+.judges-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.judges-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.judges-sub {
+  margin: 16px 0 6px;
+  font: 700 1.05rem/1.2 var(--display);
+}
+.judges-log tr.is-match td:last-child {
+  color: var(--ai-text);
+  font-weight: 600;
+}
+.judges .pip-card {
+  margin: 4px 0 8px;
+}
+@media (max-width: 600px) {
+  .judges-head {
+    flex-direction: column;
+    text-align: center;
+  }
+  .judges-head h1,
+  .judges-head .judges-lead {
+    text-align: center;
+  }
+}

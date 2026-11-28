@@ -43,7 +43,7 @@ export function PipCard({ nudge, onDone }: { nudge: Nudge; onDone?: () => void }
         <h2 className="pip-card-title">{nudge.title}</h2>
         <p className="pip-card-body">{nudge.body}</p>
         <p className="pip-card-why">
-          <span>Why Pip suggests this:</span> {why}
+          <span>{nudge.kind === 'celebrate' ? 'What Pip noticed:' : 'Why Pip suggests this:'}</span> {why}
         </p>
         <div className="pip-card-actions">
           {nudge.action.href ? (

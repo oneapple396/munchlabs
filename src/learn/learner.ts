@@ -89,6 +89,8 @@ export interface LogEntry {
   chose?: MisconceptionId;
   tests?: MisconceptionId[];
   prediction?: boolean;
+  /** Added by the judges' demo button, not by a real answer. */
+  demo?: boolean;
 }
 export const LOG_MAX = 30;
 
