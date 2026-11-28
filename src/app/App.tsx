@@ -30,19 +30,22 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
   }, [route.page]);
   const tab = (page: 'adventure' | 'arcade', to: string, label: string, icon: string) => (
     <a className="tab" href={to} aria-current={route.page === page ? 'page' : undefined}>
-      <Icon id={icon} size={26} /> {label}
+      <Icon id={icon} size={20} /> <span>{label}</span>
     </a>
   );
   return (
     <div className="shell">
       <header className="shell-top">
-        <a href={href.adventure} className="home-link" aria-label={BRAND.name}>
-          <Logo />
-        </a>
-        <nav className="tabs" aria-label="Main">
-          {tab('adventure', href.adventure, 'Adventure', 'trail')}
-          {tab('arcade', href.arcade, 'Arcade', 'arcade')}
-        </nav>
+        <div className="shell-top-inner">
+        <div className="shell-left">
+          <a href={href.adventure} className="home-link" aria-label={BRAND.name}>
+            <Logo size={34} />
+          </a>
+          <nav className="tabs" aria-label="Main">
+            {tab('adventure', href.adventure, 'Adventure', 'trail')}
+            {tab('arcade', href.arcade, 'Arcade', 'arcade')}
+          </nav>
+        </div>
         <div className="shell-right">
           <a className="judges-tab" href={href.judges} aria-current={route.page === 'judges' ? 'page' : undefined}>
             <span className="judges-tab-small">AI competition</span>
@@ -51,6 +54,7 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
           <button type="button" className="icon-btn sound-toggle" aria-pressed={sound} aria-label={sound ? 'Sound effects on' : 'Sound effects off'} title={sound ? 'Sound effects on' : 'Sound effects off'} onClick={() => store.setSound(!sound)}>
             <Icon id={sound ? 'music' : 'music-off'} />
           </button>
+        </div>
         </div>
       </header>
       <div className="shell-main" tabIndex={-1} ref={main}>

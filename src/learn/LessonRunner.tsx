@@ -234,11 +234,24 @@ export function LessonRunner({ unit, lesson, practice, check = false, start = 0 
   return (
     <div className="runner" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }}>
       <header className="runner-top">
+        <div className="runner-top-inner">
         <IconButton icon="close" label="Leave this lesson" href={href.adventure} />
+        <div className="runner-id">
+          <span className="eyebrow">
+            Unit {unit.number} · {unit.title}
+          </span>
+          <b>{lesson.title}</b>
+        </div>
+        <div className="runner-progress">
+          <span className="runner-count">
+            Step {Math.min(index + 1, lesson.screens.length)} of {lesson.screens.length}
+          </span>
         <div className="runner-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={lesson.screens.length} aria-valuenow={index + (sheet?.tone === 'right' ? 1 : 0)}>
           <span style={{ width: `${((index + (sheet && sheet.tone !== 'try' ? 1 : 0)) / lesson.screens.length) * 100}%` }} />
         </div>
+        </div>
         <div className="runner-toggles">
+          <Listen text={spoken(screen)} compact />
           {available && (
             <IconButton
               icon={progress.settings.readAloud ? 'speak' : 'mute'}
@@ -252,11 +265,9 @@ export function LessonRunner({ unit, lesson, practice, check = false, start = 0 
             />
           )}
         </div>
+        </div>
       </header>
       <main className="runner-main" ref={mainRef} key={index}>
-        <div className="runner-listen">
-          <Listen text={spoken(screen)} compact />
-        </div>
         <View screen={screen} ctl={ctl} />
       </main>
       <footer className={`runner-foot ${sheet ? `sheet sheet-${sheet.tone}` : ''}`}>

@@ -1,16 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { go, href } from '../app/router';
 import { play } from '../audio/sound';
-import { Buddy } from '../art/Buddy';
 import { Icon } from '../art/icons';
+import { Pip } from '../art/Pip';
 import { Picture } from '../art/propArt';
 import { CONTENT_UNLOCKS, GAMES } from '../games/games';
 import { takeJustFinished } from '../learn/pathState';
 import type { Lesson, RewardStop, Unit } from '../learn/types';
-import { FUTURE_UNITS, lessonStates, rewardReady, unitOpen, UNITS, type StopState } from '../learn/units';
+import { lessonStates, rewardReady, unitOpen, UNITS } from '../learn/units';
 import { store, useProgress } from '../progress/store';
 import { levelOf } from '../progress/xp';
-import { misconceptionById, type MisconceptionId } from '../learn/concepts';
+import type { MisconceptionId } from '../learn/concepts';
 import { suspected, toCheck } from '../learn/learner';
 import { practiceLesson } from '../learn/practice';
 import { Burst, Button, Dialog } from '../ui/ui';
@@ -19,41 +19,6 @@ import { PipNudge } from '../ui/PipCard';
 
 const LAST_UNIT = UNITS[UNITS.length - 1]!;
 const LAST_REWARD = LAST_UNIT.rewards[LAST_UNIT.rewards.length - 1]!.id;
-const ROW = 168;
-const MAX_WIDTH = 1040;
-/** The path uses the width it has: narrow on phones, a wide world on desktops. Never wider than the page. */
-const pathWidth = () => Math.max(260, Math.min(MAX_WIDTH, (typeof window === 'undefined' ? 800 : window.innerWidth) - 32));
-
-/**
- * Where stop i sits across the path, from −1 (left) to 1 (right). Two waves with different lengths, shifted per
- * unit, give long organic bends instead of a repeating left-right zigzag.
- */
-export const swing = (i: number, unitNumber: number) => {
-  const ph = unitNumber * 1.9;
-  return Math.max(-1, Math.min(1, 0.72 * Math.sin(i * 0.78 + ph) + 0.28 * Math.sin(i * 1.93 + ph * 1.6)));
-};
-
-/** Decorations for each unit's world, placed in the open space beside the path. */
-const SCENERY: Record<string, string[]> = {
-  fuel: ['tree', 'wheat', 'apple', 'bread', 'heart', 'banana', 'pot'],
-  move: ['ball', 'muscle', 'egg', 'water', 'banana', 'star', 'lentils'],
-  color: ['tree', 'plant', 'carrot', 'orange', 'strawberries', 'spinach', 'water'],
-  detect: ['magnifier', 'label', 'pretzels', 'orange-juice', 'yogurt', 'potato', 'milk'],
-  explore: ['cow', 'hen', 'wheat', 'mill', 'sushi', 'taco', 'tree'],
-  meal: ['pot', 'thermometer', 'book', 'pita', 'broccoli', 'rice', 'label'],
-};
-
-type Stop = { type: 'lesson'; lesson: Lesson; number: number } | { type: 'reward'; reward: RewardStop } | { type: 'practice'; id: MisconceptionId; check?: boolean };
-
-/** Lessons and reward stops in order; optional practice stops join right after the last lesson finished in this unit. */
-const stopsOf = (unit: Unit, done: ReadonlySet<string>, practice: { id: MisconceptionId; check?: boolean }[]): Stop[] => {
-  const lastDone = [...unit.lessons].reverse().find((l) => done.has(l.id))?.id;
-  return unit.lessons.flatMap((lesson, i) => [
-    { type: 'lesson' as const, lesson, number: i + 1 },
-    ...unit.rewards.filter((r) => r.after === lesson.id).map((reward) => ({ type: 'reward' as const, reward })),
-    ...(lesson.id === lastDone ? practice.map((p) => ({ type: 'practice' as const, ...p })) : []),
-  ]);
-};
 
 export function StickerBook({ onClose }: { onClose: () => void }) {
   const { stickers } = useProgress();
@@ -131,80 +96,99 @@ function RewardDialog({ reward, onClose }: { reward: RewardStop; onClose: () => 
     </Dialog>
   );
 }
+type Stop = { type: 'lesson'; lesson: Lesson; number: number } | { type: 'reward'; reward: RewardStop } | { type: 'practice'; id: MisconceptionId; check?: boolean };
 
-function LessonCard({ lesson, number, total, state, onClose }: { lesson: Lesson; number: number; total: number; state: StopState; onClose: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('a, button:not(.pop-close)')?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className="pop" ref={ref} role="dialog" aria-label={lesson.title}>
-      <button type="button" className="pop-close" aria-label="Close" onClick={onClose}>
-        <Icon id="close" size={20} />
-      </button>
-      <span className="pop-count">
-        Lesson {number} of {total}
-      </span>
-      <b className="pop-title">{lesson.title}</b>
-      {state === 'locked' ? (
-        <p className="pop-text">
-          <Icon id="star" size={16} /> Finish the lessons before this one to open it.
-        </p>
-      ) : (
-        <>
-          <p className="pop-text">{lesson.takeaway}</p>
-          <Button big tone={state === 'done' ? 'violet' : 'coral'} href={href.lesson(lesson.id)} iconAfter={state === 'done' ? undefined : 'next'} icon={state === 'done' ? 'replay' : undefined}>
-            {state === 'done' ? 'Play again' : 'Start'}
-          </Button>
-        </>
-      )}
-    </div>
-  );
+/** Lessons and reward stops in order; optional practice stops join right after the last lesson finished in this unit. */
+const stopsOf = (unit: Unit, done: ReadonlySet<string>, practice: { id: MisconceptionId; check?: boolean }[]): Stop[] => {
+  const lastDone = [...unit.lessons].reverse().find((l) => done.has(l.id))?.id;
+  return unit.lessons.flatMap((lesson, i) => [
+    { type: 'lesson' as const, lesson, number: i + 1 },
+    ...unit.rewards.filter((r) => r.after === lesson.id).map((reward) => ({ type: 'reward' as const, reward })),
+    ...(lesson.id === lastDone ? practice.map((p) => ({ type: 'practice' as const, ...p })) : []),
+  ]);
+};
+
+const minutes = (lesson: Lesson) => Math.max(2, Math.round(lesson.screens.length * 0.5));
+const unitStyle = (u: Unit) => ({ ['--unit' as string]: u.color, ['--unit-deep' as string]: u.deep });
+
+/** The lesson to do next: the first ready lesson in an open unit. */
+function upNext(done: ReadonlySet<string>): { unit: Unit; lesson: Lesson; number: number } | null {
+  for (const unit of UNITS) {
+    if (!unitOpen(unit, done)) continue;
+    const states = lessonStates(unit, done);
+    const i = unit.lessons.findIndex((l) => states[l.id] === 'next');
+    if (i >= 0) return { unit, lesson: unit.lessons[i]!, number: i + 1 };
+  }
+  return null;
 }
 
-function LockedUnit({ unit }: { unit: Unit }) {
-  const before = UNITS[UNITS.indexOf(unit) - 1]!;
+/** Soft geometric shapes behind an illustration, in the unit's colour (the pattern Nourish uses for its art panels). */
+const Shapes = () => (
+  <svg className="art-shapes" viewBox="0 0 320 240" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <circle cx={262} cy={46} r={70} />
+    <rect x={18} y={150} width={58} height={58} rx={14} transform="rotate(-14 47 179)" />
+    <path d="M70 34l26 44H44Z" />
+    {[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => <circle key={`${r}${c}`} className="dot" cx={222 + c * 14} cy={164 + r * 14} r={2.4} />))}
+  </svg>
+);
+
+/** The next lesson, front and centre: one clear thing to do. */
+function UpNextCard({ next, first }: { next: { unit: Unit; lesson: Lesson; number: number }; first: boolean }) {
+  const { unit, lesson, number } = next;
   return (
-    <section id={`unit-${unit.id}`} className="unit is-locked" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }} aria-label={`Unit ${unit.number}, ${unit.title}, locked`}>
-      <header className="unit-head">
-        <span className="unit-num">
-          <Icon id="lock" size={14} /> Unit {unit.number}
-        </span>
-        <h2>{unit.title}</h2>
-        <p>{unit.about}</p>
-        <span className="unit-count">Finish Unit {before.number}, {before.title}, to open it.</span>
-      </header>
-      <ol className="unit-preview" aria-label={`Lessons in Unit ${unit.number}`}>
-        {unit.lessons.map((l) => (
-          <li key={l.id}>
-            <Picture id={l.icon} size={34} />
-            <span>{l.title}</span>
-          </li>
-        ))}
-      </ol>
+    <section className="upnext" style={unitStyle(unit)} aria-labelledby="upnext-title">
+      <div className="upnext-text">
+        <p className="eyebrow">
+          {first ? 'Start here!' : 'Up next'} · Unit {unit.number}, lesson {number} of {unit.lessons.length}
+        </p>
+        <h2 id="upnext-title">{lesson.title}</h2>
+        <p className="upnext-about">{lesson.takeaway}</p>
+        <div className="upnext-actions">
+          <Button big tone="blue" href={href.lesson(lesson.id)} iconAfter="next">
+            {first ? 'Start your first lesson' : 'Start lesson'}
+          </Button>
+          <span className="upnext-meta">
+            {lesson.screens.length} steps · about {minutes(lesson)} minutes
+          </span>
+        </div>
+      </div>
+      <div className="upnext-art" aria-hidden="true">
+        <Shapes />
+        <Picture id={lesson.icon} size={150} />
+      </div>
     </section>
   );
 }
 
-/** Jump between units. Shows each unit's color, progress and whether it is open. */
-function UnitNav({ done }: { done: ReadonlySet<string> }) {
+/** Units, with progress. Choosing one shows its lessons beside the list. */
+function UnitList({ done, selected, onSelect }: { done: ReadonlySet<string>; selected: string; onSelect: (id: string) => void }) {
   return (
-    <nav className="unit-nav" aria-label="Units">
+    <nav className="unit-list" aria-label="Units">
       {UNITS.map((u) => {
         const open = unitOpen(u, done);
         const count = u.lessons.filter((l) => done.has(l.id)).length;
         return (
-          <a key={u.id} href={href.adventure} className={`unit-chip ${open ? '' : 'is-locked'} ${count === u.lessons.length ? 'is-done' : ''}`} style={{ ['--unit' as string]: u.color, ['--unit-deep' as string]: u.deep }} aria-label={`Unit ${u.number}: ${u.title}. ${open ? `${count} of ${u.lessons.length} lessons finished` : 'Locked'}`} onClick={(e) => {
-            e.preventDefault();
-            play('tap');
-            document.getElementById(`unit-${u.id}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-          }}>
-            <b>{open ? u.number : <Icon id="lock" size={14} />}</b>
-            <span className="unit-chip-name">{u.title}</span>
-            <span className="unit-chip-meter" aria-hidden="true"><span style={{ width: `${(count / u.lessons.length) * 100}%` }} /></span>
+          <a
+            key={u.id}
+            href={href.adventure}
+            className={`unit-row ${open ? '' : 'is-locked'}`}
+            style={unitStyle(u)}
+            aria-current={selected === u.id ? 'true' : undefined}
+            aria-label={`Unit ${u.number}: ${u.title}. ${open ? `${count} of ${u.lessons.length} lessons finished` : 'Locked'}`}
+            onClick={(e) => {
+              e.preventDefault();
+              play('tap');
+              onSelect(u.id);
+            }}
+          >
+            <span className="unit-tile">{open ? u.number : <Icon id="lock" size={14} />}</span>
+            <span className="unit-row-text">
+              <b>{u.title}</b>
+              <small>{open ? `${count} of ${u.lessons.length} lessons` : 'Locked'}</small>
+            </span>
+            <span className="unit-row-meter" aria-hidden="true">
+              <span style={{ width: `${(count / u.lessons.length) * 100}%` }} />
+            </span>
           </a>
         );
       })}
@@ -212,65 +196,66 @@ function UnitNav({ done }: { done: ReadonlySet<string> }) {
   );
 }
 
-function UnitPath({ unit, justFinished, practice }: { unit: Unit; justFinished: string | null; practice: { id: MisconceptionId; check?: boolean }[] }) {
+/** One unit's lessons as a path: a vertical rail of steps, with rewards and Pip's optional challenges in place. */
+function UnitPanel({ unit, justFinished, practice }: { unit: Unit; justFinished: string | null; practice: { id: MisconceptionId; check?: boolean }[] }) {
   const progress = useProgress();
   const done = new Set(Object.keys(progress.lessons));
+  const open = unitOpen(unit, done);
   const states = lessonStates(unit, done);
-  const stops = stopsOf(unit, done, practice);
-  const [openStop, setOpenStop] = useState<string | null>(null);
+  const stops = open ? stopsOf(unit, done, practice) : unit.lessons.map((lesson, i) => ({ type: 'lesson' as const, lesson, number: i + 1 }));
   const [claiming, setClaiming] = useState<RewardStop | null>(null);
   const count = unit.lessons.filter((l) => done.has(l.id)).length;
   const unlocking = justFinished ? unit.lessons[unit.lessons.findIndex((l) => l.id === justFinished) + 1]?.id : undefined;
-  const [WIDTH] = useState(pathWidth);
-  // On wide screens the path wanders across a broad band; on phones it keeps a gentle bend.
-  const reach = Math.max(40, Math.min(WIDTH / 2 - 90, WIDTH * 0.3));
-  const points = stops.map((_, i) => [WIDTH / 2 + swing(i, unit.number) * reach, i * ROW + ROW / 2] as const);
-  const path = points.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `C${points[i - 1]![0]} ${y - ROW / 2} ${x} ${points[i - 1]![1] + ROW / 2} ${x} ${y}`)).join(' ');
-  // Scenery sits on the open side of each bend, only where there is real room for it.
-  const scenery = WIDTH < 560 ? [] : points.flatMap(([x, y], i) => {
-    const side = x > WIDTH / 2 ? -1 : 1;
-    const sx = WIDTH / 2 + side * Math.min(WIDTH / 2 - 70, reach + 150);
-    return Math.abs(sx - x) > 190 ? [{ x: sx + (i % 2 ? 40 : -20), y: y + 10, art: SCENERY[unit.id]![i % SCENERY[unit.id]!.length]!, big: i % 3 === 0 }] : [];
-  });
+  const before = UNITS[UNITS.indexOf(unit) - 1];
 
   return (
-    <section id={`unit-${unit.id}`} className="unit" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }} aria-labelledby={`unit-title-${unit.id}`}>
-      <header className="unit-head">
-        <span className="unit-num">Unit {unit.number}</span>
+    <section
+      id={`unit-${unit.id}`}
+      className={`unit-panel ${open ? '' : 'is-locked'}`}
+      style={unitStyle(unit)}
+      aria-labelledby={open ? `unit-title-${unit.id}` : undefined}
+      aria-label={open ? undefined : `Unit ${unit.number}, ${unit.title}, locked`}
+    >
+      <header className="unit-panel-head">
+        <p className="eyebrow">
+          <span className="unit-dot" aria-hidden="true" /> Unit {unit.number} of {UNITS.length}
+        </p>
         <h2 id={`unit-title-${unit.id}`}>{unit.title}</h2>
-        <p>{unit.about}</p>
-        <span className="unit-meter" aria-label={`${count} of ${unit.lessons.length} lessons finished`}>
-          <span style={{ width: `${(count / unit.lessons.length) * 100}%` }} />
-        </span>
-        <span className="unit-count">
-          {count} of {unit.lessons.length} lessons
-        </span>
+        <p className="unit-about">{unit.about}</p>
+        {open ? (
+          <div className="unit-progress-row">
+            <span className="meter" aria-label={`${count} of ${unit.lessons.length} lessons finished`}>
+              <span style={{ width: `${(count / unit.lessons.length) * 100}%` }} />
+            </span>
+            <span className="unit-progress-text">
+              {count} of {unit.lessons.length} lessons
+            </span>
+          </div>
+        ) : (
+          before && (
+            <p className="unit-locked-note">
+              <Icon id="lock" size={16} /> Finish Unit {before.number}, {before.title}, to open it.
+            </p>
+          )
+        )}
       </header>
-      <ol className="path" style={{ height: stops.length * ROW, width: WIDTH }}>
-        {scenery.map((d, i) => (
-          <li key={`s${i}`} className={`scenery ${d.big ? 'is-big' : ''}`} style={{ left: d.x, top: d.y }} aria-hidden="true">
-            <span className="scenery-ground" />
-            <Picture id={d.art} size={d.big ? 96 : 66} />
-          </li>
-        ))}
-        <svg className="path-line" viewBox={`0 0 ${WIDTH} ${stops.length * ROW}`} aria-hidden="true">
-          <path d={path} fill="none" stroke="color-mix(in srgb, var(--unit) 22%, #fff)" strokeWidth={20} strokeLinecap="round" />
-          <path d={path} fill="none" stroke="var(--unit)" strokeWidth={7} strokeDasharray="1 18" strokeLinecap="round" opacity={0.85} />
-        </svg>
-        {stops.map((stop, i) => {
-          const [x, y] = points[i]!;
-          const style = { left: x, top: y };
+
+      <ol className="steps-rail">
+        {stops.map((stop) => {
           if (stop.type === 'practice') {
-            const m = misconceptionById(stop.id)!;
+            const title = stop.check ? 'Quick check' : `Pip’s challenge: ${practiceLesson(stop.id).title}`;
             return (
-              <li key={`p-${stop.id}`} className={`stop practice ${stop.check ? 'is-check' : ''}`} style={style}>
-                <a className="node practice-node" href={href.practice(stop.check ? `${stop.id}~check` : stop.id)} aria-label={stop.check ? 'Optional quick check: one question' : `Optional practice: ${practiceLesson(stop.id).title}`}>
-                  <span className="node-plate">
-                    <Picture id="magnifier" size={44} />
-                  </span>
+              <li key={`p-${stop.id}`} className="step is-practice">
+                <span className="step-marker" aria-hidden="true">
+                  <Pip expression="curious" motion="none" size={30} />
+                </span>
+                <span className="step-text">
+                  <b>{title}</b>
+                  <small>{stop.check ? 'Optional · 1 question' : 'Optional · 1 minute'} · suggested by Pip</small>
+                </span>
+                <a className="step-action is-ai" href={href.practice(stop.check ? `${stop.id}~check` : stop.id)} aria-label={stop.check ? 'Optional quick check: one question' : `Optional practice: ${practiceLesson(stop.id).title}`}>
+                  Try it
                 </a>
-                <span className="node-name">{stop.check ? 'Quick check' : `Practice: ${practiceLesson(stop.id).title}`}</span>
-                <span className="practice-why" title={m.fix}>{stop.check ? 'Optional · 1 question' : 'Optional · 1 minute'}</span>
               </li>
             );
           }
@@ -279,50 +264,54 @@ function UnitPath({ unit, justFinished, practice }: { unit: Unit; justFinished: 
             const ready = rewardReady(r, done);
             const claimed = progress.rewards.includes(r.id);
             return (
-              <li key={r.id} className={`stop reward ${claimed ? 'is-claimed' : ready ? 'is-ready' : 'is-locked'}`} style={style}>
+              <li key={r.id} className={`step is-reward ${claimed ? 'is-done' : ready ? 'is-ready' : 'is-locked'}`}>
+                <span className="step-marker" aria-hidden="true">
+                  <Picture id={r.kind === 'trophy' ? 'trophy' : claimed ? 'chest-open' : 'chest'} size={30} />
+                </span>
+                <span className="step-text">
+                  <b>{r.title}</b>
+                  <small>{claimed ? `Opened: ${r.sticker.label} sticker` : ready ? 'Ready to open!' : 'A sticker for finishing the lessons above'}</small>
+                </span>
                 <button
                   type="button"
-                  className="reward-btn"
+                  className={`step-action ${ready && !claimed ? 'is-primary' : ''}`}
                   disabled={!ready && !claimed}
                   aria-label={`${r.title}: ${claimed ? 'opened' : ready ? 'ready to open' : 'locked'}`}
                   onClick={() => {
-                    if (claimed) {
-                      setOpenStop(null);
-                      return;
-                    }
+                    if (claimed) return;
                     store.claimReward(r.id);
                     setClaiming(r);
                   }}
                 >
-                  <Picture id={r.kind === 'trophy' ? 'trophy' : claimed ? 'chest-open' : 'chest'} size={86} />
-                  {ready && !claimed && <span className="stop-flag">Open!</span>}
+                  {claimed ? 'Opened' : ready ? 'Open' : 'Locked'}
                 </button>
               </li>
             );
           }
           const { lesson, number } = stop;
-          const state = states[lesson.id]!;
-          const isUnlocking = lesson.id === unlocking;
+          const state = open ? states[lesson.id]! : 'locked';
+          const label = `Lesson ${number}: ${lesson.title}. ${state === 'done' ? 'Finished.' : state === 'locked' ? 'Locked.' : 'Ready.'}`;
           return (
-            <li key={lesson.id} className={`stop lesson is-${state} ${isUnlocking ? 'is-unlocking' : ''}`} style={{ ...style, zIndex: openStop === lesson.id ? 30 : undefined }} data-current={state === 'next' ? '' : undefined}>
-              <button type="button" className="node" aria-label={`Lesson ${number}: ${lesson.title}. ${state === 'done' ? 'Finished.' : state === 'locked' ? 'Locked.' : 'Ready.'}`} aria-expanded={openStop === lesson.id} onClick={() => (play('tap'), setOpenStop(openStop === lesson.id ? null : lesson.id))}>
-                <span className="node-plate">
-                  <Picture id={state === 'locked' ? 'lock' : lesson.icon} size={state === 'next' ? 58 : 50} />
-                </span>
-                {state === 'done' && (
-                  <span className="node-check" aria-hidden="true">
-                    <Icon id="check" size={16} />
-                  </span>
-                )}
-                {isUnlocking && <Burst show />}
-              </button>
-              <span className="node-name">{lesson.title}</span>
-              {state === 'next' && openStop !== lesson.id && (
-                <span className="stop-flag" aria-hidden="true">
-                  {count === 0 ? 'Start here!' : 'Next!'}
-                </span>
+            <li key={lesson.id} className={`step is-${state} ${lesson.id === unlocking ? 'is-unlocking' : ''}`} data-current={state === 'next' ? '' : undefined}>
+              <span className="step-marker" aria-hidden="true">
+                {state === 'done' ? <Icon id="check" size={18} /> : state === 'locked' ? <Icon id="lock" size={15} /> : number}
+              </span>
+              <span className="step-art" aria-hidden="true">
+                <Picture id={lesson.icon} size={36} />
+              </span>
+              <span className="step-text">
+                <b>{lesson.title}</b>
+                {state !== 'locked' && <small>{lesson.takeaway}</small>}
+              </span>
+              {state === 'locked' ? (
+                <button type="button" className="step-action" disabled aria-label={label}>
+                  Locked
+                </button>
+              ) : (
+                <a className={`step-action ${state === 'next' ? 'is-primary' : ''}`} href={href.lesson(lesson.id)} aria-label={label}>
+                  {state === 'done' ? 'Play again' : 'Start'}
+                </a>
               )}
-              {openStop === lesson.id && <LessonCard lesson={lesson} number={number} total={unit.lessons.length} state={state} onClose={() => setOpenStop(null)} />}
             </li>
           );
         })}
@@ -336,7 +325,6 @@ export function Adventure() {
   const progress = useProgress();
   const [book, setBook] = useState(false);
   const [justFinished] = useState(takeJustFinished);
-  const root = useRef<HTMLDivElement>(null);
   const done = new Set(Object.keys(progress.lessons));
   const totalStickers = UNITS.reduce((n, u) => n + u.lessons.length + u.rewards.length, 0);
   // At most two practice offers at a time, never ones just finished, so practice never piles up.
@@ -347,75 +335,73 @@ export function Adventure() {
   const lv = levelOf(progress.xp);
   // Practice joins the path only in the unit the child is working in now.
   const currentUnit = [...UNITS].reverse().find((u) => u.lessons.some((l) => done.has(l.id)))?.id;
+  const next = upNext(done);
+  const [selected, setSelected] = useState(() => next?.unit.id ?? currentUnit ?? UNITS[0]!.id);
+  const unit = UNITS.find((u) => u.id === selected) ?? UNITS[0]!;
+  const panel = useRef<HTMLDivElement>(null);
 
-  useLayoutEffect(() => {
-    // Start where the child is: the lesson just unlocked, else the next lesson, else a ready chest. In that order,
-    // so an unopened chest in an earlier unit never pulls the page back up. Again once fonts and art settle.
-    const find = () =>
-      root.current?.querySelector<HTMLElement>('.is-unlocking') ??
-      [...(root.current?.querySelectorAll<HTMLElement>('[data-current]') ?? [])].pop() ??
-      root.current?.querySelector<HTMLElement>('.reward.is-ready') ??
-      null;
-    find()?.scrollIntoView?.({ block: 'center' });
-    const again = window.setTimeout(() => find()?.scrollIntoView?.({ block: 'center' }), 350);
-    return () => window.clearTimeout(again);
-  }, []);
   useEffect(() => {
     if (justFinished) play('unlock');
   }, [justFinished]);
 
   return (
-    <main className="adventure" ref={root}>
-      <div className="adventure-top">
-        <div className="hello">
-          <Buddy mood="cheer" pose="wave" size={74} scarf />
-          <p>
-            <b>Welcome, explorer!</b> Pick a lesson on the path.
-          </p>
-          <span className="level-chip" aria-label={`Level ${lv.level}: ${lv.into} of ${lv.need} XP to the next level`}>
+    <main className="page adventure-page">
+      <header className="page-head">
+        <div className="page-head-text">
+          <p className="eyebrow">Adventure</p>
+          <h1>{done.size === 0 ? 'Start your food science adventure' : 'Welcome back, explorer'}</h1>
+          <p className="page-lead">Short, hands-on lessons about what food does inside your body. Finish a unit to open the next one.</p>
+        </div>
+        <div className="page-head-side">
+          <span className="level" aria-label={`Level ${lv.level}: ${lv.into} of ${lv.need} XP to the next level`}>
             <b>Level {lv.level}</b>
-            <span className="level-bar" aria-hidden="true">
+            <span className="meter" aria-hidden="true">
               <span style={{ width: `${(lv.into / lv.need) * 100}%` }} />
             </span>
+            <small>
+              {lv.into} / {lv.need} XP
+            </small>
           </span>
+          <button type="button" className="btn-secondary" onClick={() => setBook(true)}>
+            <Icon id="star" size={18} /> Stickers <b>{progress.stickers.length}</b>
+            <span className="sr-only"> of {totalStickers}</span>
+          </button>
         </div>
-        <button type="button" className="book-btn" onClick={() => setBook(true)}>
-          <Icon id="star" size={22} /> Stickers <b>{progress.stickers.length}</b>
-          <span className="sr-only"> of {totalStickers}</span>
-        </button>
-      </div>
-      <UnitNav done={done} />
-      <div className="pip-float">
-        <PipNudge place="adventure" />
-      </div>
-      {UNITS.map((u) => (unitOpen(u, done) ? <UnitPath key={u.id} unit={u} justFinished={justFinished} practice={u.id === currentUnit ? practice : []} /> : <LockedUnit key={u.id} unit={u} />))}
+      </header>
+
+      {next && <UpNextCard next={next} first={done.size === 0} />}
       {progress.rewards.includes(LAST_REWARD) && (
-        <section className="finale" aria-label="Every unit finished">
-          <Buddy mood="cheer" pose="wave" size={96} scarf />
-          <h2>You finished every unit!</h2>
-          <p>
-            {progress.stickers.length} stickers collected. Every lesson and game stays open to play again.
-          </p>
-          <Button big tone="coral" href={href.arcade} iconAfter="next">
+        <section className="finale-card" aria-label="Every unit finished">
+          <Pip expression="celebrate" motion="cheer" size={88} />
+          <div>
+            <h2>You finished every unit!</h2>
+            <p>{progress.stickers.length} stickers collected. Every lesson and game stays open to play again.</p>
+          </div>
+          <Button tone="blue" href={href.arcade} iconAfter="next">
             Visit the Arcade
           </Button>
         </section>
       )}
-      {FUTURE_UNITS.map((u) => (
-        <section key={u.id} className="unit is-future" aria-label={`Unit ${u.number}, ${u.title}, coming later`}>
-          <header className="unit-head">
-            <span className="unit-num">Unit {u.number}</span>
-            <h2>{u.title}</h2>
-            <p>{u.about}</p>
-            <span className="unit-count">Coming later</span>
-          </header>
-          <div className="ghosts" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-        </section>
-      ))}
+      <div className="pip-inline">
+        <PipNudge place="adventure" />
+      </div>
+
+      <div className="course">
+        <div className="course-side">
+          <h2 className="section-label">Units</h2>
+          <UnitList
+            done={done}
+            selected={unit.id}
+            onSelect={(id) => {
+              setSelected(id);
+              if (window.matchMedia?.('(max-width: 900px)').matches) panel.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+            }}
+          />
+        </div>
+        <div className="course-main" ref={panel}>
+          <UnitPanel key={unit.id} unit={unit} justFinished={justFinished} practice={unit.id === currentUnit ? practice : []} />
+        </div>
+      </div>
       {book && <StickerBook onClose={() => setBook(false)} />}
     </main>
   );

@@ -67,46 +67,73 @@ const LOOK: Record<string, { tag: string; bg: string; accent: string; edge: stri
   },
 };
 
+/** Which lesson's ideas each game uses. */
+const PRACTICES: Record<string, string> = {
+  'build-a-plate': 'Food groups and building a balanced meal',
+  'snack-blaster': 'Nutrients in real foods, with USDA numbers',
+  'grocery-quest': 'Reading food labels and choosing foods',
+};
+
+function GameCard({ id, featured }: { id: string; featured?: boolean }) {
+  const progress = useProgress();
+  const g = GAMES.find((x) => x.id === id)!;
+  const look = LOOK[g.id]!;
+  const stars = Object.entries(progress.games[g.id]?.levels ?? {})
+    .filter(([k]) => !k.startsWith('seen-'))
+    .reduce((a, [, b]) => a + b, 0);
+  return (
+    <li className={`game-tile ${featured ? 'is-featured' : ''}`} style={{ ['--gc-accent' as string]: look.accent, ['--gc-edge' as string]: look.edge }}>
+      <a href={href.play(g.id)} className="game-tile-link" aria-label={`Play ${g.name}. ${g.about}`}>
+        <div className="game-card-art game-tile-art" style={{ background: look.bg }} aria-hidden="true">
+          <div className="gc-scene">{look.art()}</div>
+        </div>
+        <div className="game-tile-body">
+          <span className="game-tile-tag">{look.tag}</span>
+          {featured ? <h2>{g.name}</h2> : <h3>{g.name}</h3>}
+          <p>{g.about}</p>
+          <p className="game-tile-uses">
+            <Icon id="book" size={16} /> {PRACTICES[g.id]}
+          </p>
+          <span className="game-tile-foot">
+            <span className="game-tile-play">
+              Play <Icon id="next" size={18} />
+            </span>
+            {stars > 0 && (
+              <span className="game-tile-stars">
+                <Icon id="star" size={16} /> {stars} {stars === 1 ? 'star' : 'stars'}
+              </span>
+            )}
+          </span>
+        </div>
+      </a>
+    </li>
+  );
+}
+
 /** The Arcade: every game is open from the start. Progress adds new days, targets and aisles inside them. */
 export function Arcade() {
   const progress = useProgress();
+  const total = GAMES.reduce((n, g) => n + Object.entries(progress.games[g.id]?.levels ?? {}).filter(([k]) => !k.startsWith('seen-')).reduce((a, [, b]) => a + b, 0), 0);
+  const [first, ...rest] = GAMES;
   return (
-    <main className="arcade-hall">
-      <header className="arcade-head">
-        <h1>Arcade</h1>
-        <p>Three games. Play any of them, any time.</p>
+    <main className="page arcade-page">
+      <header className="page-head">
+        <div className="page-head-text">
+          <p className="eyebrow">Arcade</p>
+          <h1>Play with what you learned</h1>
+          <p className="page-lead">Three games that use the ideas from your lessons. Every game is open, any time.</p>
+        </div>
+        <div className="page-head-side">
+          <span className="stars-chip">
+            <Icon id="star" size={18} /> <b>{total}</b> {total === 1 ? 'star' : 'stars'} earned
+          </span>
+        </div>
       </header>
-      <ul className="game-cards">
-        {GAMES.map((g) => {
-          const look = LOOK[g.id]!;
-          const stars = Object.entries(progress.games[g.id]?.levels ?? {})
-            .filter(([k]) => !k.startsWith('seen-'))
-            .reduce((a, [, b]) => a + b, 0);
-          return (
-            <li key={g.id} className="game-card" style={{ ['--gc-accent' as string]: look.accent, ['--gc-edge' as string]: look.edge }}>
-              <a href={href.play(g.id)} className="game-card-link" aria-label={`Play ${g.name}. ${g.about}`}>
-                <div className="game-card-art" style={{ background: look.bg }} aria-hidden="true">
-                  {look.art()}
-                </div>
-                <div className="game-card-text">
-                  <span className="game-card-tag">{look.tag}</span>
-                  <h2>{g.name}</h2>
-                  <p>{g.about}</p>
-                  <span className="game-card-foot">
-                    <span className="game-card-play">
-                      <Icon id="next" size={22} /> Play
-                    </span>
-                    {stars > 0 && (
-                      <span className="game-card-stars">
-                        <Icon id="star" size={16} /> {stars}
-                      </span>
-                    )}
-                  </span>
-                </div>
-              </a>
-            </li>
-          );
-        })}
+      <ul className="game-tiles">
+        <GameCard id={first!.id} featured />
+        {rest.map((g) => (
+          <GameCard key={g.id} id={g.id} />
+        ))}
       </ul>
     </main>
   );

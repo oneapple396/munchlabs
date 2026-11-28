@@ -1,0 +1,1391 @@
+/*
+ * Visual checkpoint (2D revision): complete-screen compositions for the app frame, the Adventure, the Arcade and the
+ * lesson runner. Patterns are taken from Team Sync (header, nav pills, card proportions) and Nourish (page headings,
+ * art panels, step layout, bottom tab bar). Loaded last.
+ */
+
+/* ---------- Frame: a white header like Team Sync's; a bottom tab bar on phones like Nourish's ---------- */
+.shell {
+  min-height: 100dvh;
+  background: var(--sky);
+}
+.shell-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: block;
+  padding: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+.shell-top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1200px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.shell-left {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+}
+.shell .logo {
+  gap: 10px;
+}
+.shell .logo-word {
+  display: inline;
+  font: 650 1.3rem/1 var(--display);
+  letter-spacing: -0.025em;
+}
+.shell .logo-word b {
+  font-weight: 650;
+  color: var(--accent);
+}
+.shell .tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.shell .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 600 0.95rem/1 var(--body);
+  color: var(--text-soft);
+  background: none;
+  box-shadow: none;
+  text-decoration: none;
+  transition: background-color 150ms, color 150ms;
+}
+.shell .tab:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.shell .tab[aria-current] {
+  background: var(--accent-soft);
+  color: #1f5bd1;
+  box-shadow: none;
+}
+.shell .shell-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shell .judges-tab {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #ddd3fb;
+  border-radius: var(--r-s);
+  background: var(--ai-soft);
+  color: var(--ai-text);
+  box-shadow: none;
+  outline: none;
+  font: 700 0.88rem/1.15 var(--body);
+  text-decoration: none;
+}
+.shell .judges-tab:hover,
+.shell .judges-tab[aria-current='page'] {
+  background: #e6ddff;
+  border-color: var(--ai);
+}
+.shell .judges-tab-small {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.shell .sound-toggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  color: var(--text-soft);
+}
+.shell .sound-toggle:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.shell-main {
+  outline: none;
+}
+.shell-foot {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  text-align: left;
+  border-top: 0;
+}
+.shell-foot a {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+@media (max-width: 720px) {
+  .shell-top-inner {
+    height: 56px;
+    padding: 0 16px;
+  }
+  .shell .logo-word {
+    display: none;
+  }
+  /* The same Main nav becomes a bottom tab bar, within reach of thumbs. */
+  .shell .tabs {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding: 0 16px env(safe-area-inset-bottom);
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .shell .tab {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    height: 64px;
+    border-radius: 0;
+    font-size: 0.75rem;
+  }
+  .shell .tab[aria-current] {
+    background: none;
+    color: var(--accent);
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+  .shell .judges-tab {
+    height: 40px;
+    padding: 0 10px;
+    font-size: 0.8rem;
+  }
+  .shell-foot {
+    padding-bottom: 96px;
+  }
+}
+
+/* ---------- Page layout and headings (Nourish's PageHeading, Team Sync's widths) ---------- */
+.page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 24px;
+  display: grid;
+  gap: 24px;
+  text-align: left;
+}
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.page-head-text {
+  max-width: 640px;
+}
+.eyebrow {
+  margin: 0;
+  font: 700 0.72rem/1.3 var(--body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.page-head h1 {
+  margin: 8px 0 0;
+  font: 650 clamp(1.9rem, 3.4vw, 2.5rem) / 1.1 var(--display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.page-lead {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+.page-head-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.level {
+  display: grid;
+  grid-template-columns: auto 120px;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface);
+}
+.level b {
+  grid-row: span 2;
+  font: 650 1rem/1 var(--display);
+  color: var(--ink);
+}
+.level small {
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+.meter {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 600ms var(--ease);
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 0.95rem/1 var(--body);
+  box-shadow: var(--lift);
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
+}
+.btn-secondary:hover {
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line-strong));
+}
+.btn-secondary b {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: #1f5bd1;
+  font-size: 0.8rem;
+}
+
+/* Primary button: Nourish proportions (12 px radius, fixed heights), still a large touch target. */
+.page .btn,
+.runner .btn {
+  min-height: 48px;
+  margin-bottom: 0;
+  padding: 0 22px;
+  border-radius: var(--r-s);
+  font: 650 1rem/1 var(--body);
+  box-shadow: 0 1px 2px rgb(47 111 228 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  filter: none;
+}
+.page .btn-big,
+.runner .btn-big {
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+.page .btn:active:not(:disabled),
+.runner .btn:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+.page .btn-plain,
+.runner .btn-plain {
+  box-shadow: var(--lift);
+}
+.page .btn-mint,
+.runner .btn-mint {
+  --b: #0b8558;
+  --bd: #0b8558;
+}
+
+/* ---------- Adventure: up next ---------- */
+.upnext {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--lift);
+}
+.upnext-text {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: 36px 40px;
+}
+.upnext .eyebrow {
+  color: color-mix(in srgb, var(--unit-deep) 85%, #000);
+}
+.upnext h2 {
+  margin: 0;
+  font: 650 clamp(1.6rem, 2.8vw, 2.1rem) / 1.12 var(--display);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.upnext-about {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+.upnext-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 10px;
+}
+.upnext-meta {
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+.upnext-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 260px;
+  background: color-mix(in srgb, var(--unit) 12%, #fff);
+  border-left: 1px solid var(--line);
+}
+.upnext-art > :not(.art-shapes) {
+  position: relative;
+  filter: drop-shadow(0 14px 18px rgb(23 43 77 / 0.14));
+}
+.art-shapes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: color-mix(in srgb, var(--unit) 22%, #fff);
+}
+.art-shapes .dot {
+  fill: color-mix(in srgb, var(--unit) 45%, #fff);
+}
+
+/* Pip's suggestion sits in the flow on this page, not floating over it. */
+.pip-inline:empty {
+  display: none;
+}
+.pip-inline .pip-card {
+  width: 100%;
+  margin: 0;
+}
+
+.finale-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--lift);
+}
+.finale-card > div {
+  flex: 1 1 280px;
+}
+.finale-card h2 {
+  margin: 0;
+  font: 650 1.4rem/1.2 var(--display);
+}
+.finale-card p {
+  margin: 4px 0 0;
+  color: var(--text-soft);
+}
+
+/* ---------- Adventure: units and the lesson path ---------- */
+.course {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 8px;
+}
+.course-side {
+  position: sticky;
+  top: 88px;
+  display: grid;
+  gap: 10px;
+}
+.section-label {
+  margin: 0 4px;
+  font: 700 0.72rem/1.3 var(--body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.unit-list {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--lift);
+}
+.unit-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 150ms;
+}
+.unit-row:hover {
+  background: var(--surface-2);
+}
+.unit-row[aria-current] {
+  background: var(--accent-soft);
+}
+.unit-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.unit-tile {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--unit) 26%, #fff);
+  font: 700 0.95rem/1 var(--body);
+  color: var(--ink);
+}
+.unit-row.is-locked .unit-tile {
+  background: var(--surface-2);
+  color: var(--text-soft);
+}
+.unit-row-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.unit-row-text b {
+  overflow: hidden;
+  font: 600 0.95rem/1.2 var(--body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.unit-row-text small {
+  flex: none;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+.unit-row-meter {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  overflow: hidden;
+}
+.unit-row-meter span {
+  display: block;
+  height: 100%;
+  background: var(--unit);
+}
+.unit-row.is-locked .unit-row-text b {
+  color: var(--text-soft);
+}
+
+.unit-panel {
+  padding: 28px 32px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--lift);
+}
+.unit-panel-head {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.unit-panel-head .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.unit-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--unit);
+}
+.unit-panel-head h2 {
+  margin: 0;
+  font: 650 1.75rem/1.15 var(--display);
+  letter-spacing: -0.025em;
+}
+.unit-about {
+  margin: 0;
+  color: var(--text-soft);
+}
+.unit-progress-row {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) auto;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+.unit-progress-row .meter > span {
+  background: var(--unit);
+}
+.unit-progress-text,
+.unit-locked-note {
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+.unit-locked-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+
+/* The path: a vertical rail of steps. */
+.steps-rail {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+}
+.step + .step {
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+/* The rail joins the markers. */
+.step::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.step:first-child::before {
+  top: 50%;
+}
+.step:last-child::before {
+  bottom: 50%;
+}
+.step.is-done::before {
+  background: color-mix(in srgb, var(--unit) 55%, #fff);
+}
+.step-marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  font: 700 0.95rem/1 var(--body);
+  color: var(--text-soft);
+}
+.step.is-done .step-marker {
+  border-color: var(--unit);
+  background: var(--unit);
+  color: #fff;
+}
+.step.is-next .step-marker {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+.step.is-open .step-marker {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.step.is-locked .step-marker {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+.step.is-practice .step-marker {
+  border-color: #ddd3fb;
+  background: var(--ai-soft);
+}
+.step.is-reward .step-marker {
+  border-color: #f1d9a4;
+  background: #fff7e6;
+}
+.step-art {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-s);
+  background: color-mix(in srgb, var(--unit) 12%, #fff);
+}
+.step.is-locked .step-art {
+  background: var(--surface-2);
+  filter: grayscale(0.85);
+  opacity: 0.6;
+}
+.step.is-practice .step-text,
+.step.is-reward .step-text {
+  grid-column: 2 / 4;
+}
+.step-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.step-text b {
+  font: 600 1rem/1.3 var(--body);
+  color: var(--ink);
+}
+.step-text small {
+  overflow: hidden;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--text-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+.step.is-locked .step-text b {
+  color: var(--text-soft);
+}
+.step.is-practice .step-text b {
+  color: var(--ai-text);
+}
+.step-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 104px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 0.92rem/1 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms, transform 150ms;
+}
+.step-action:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.step-action:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.step-action.is-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.step-action.is-primary:hover {
+  background: var(--accent-hover);
+}
+.step-action.is-ai {
+  border-color: #ddd3fb;
+  background: var(--ai-soft);
+  color: var(--ai-text);
+}
+.step-action:disabled {
+  border-color: transparent;
+  background: none;
+  color: var(--text-soft);
+  cursor: default;
+}
+.step-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.step.is-unlocking {
+  animation: step-glow 1.6s var(--ease) 1;
+}
+@keyframes step-glow {
+  0%,
+  100% {
+    background: transparent;
+  }
+  30% {
+    background: var(--accent-soft);
+  }
+}
+
+@media (max-width: 900px) {
+  .course {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .course-side {
+    position: static;
+  }
+  .unit-list {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 6px;
+    scroll-snap-type: x mandatory;
+  }
+  .unit-row {
+    flex: 0 0 200px;
+    scroll-snap-align: start;
+  }
+  .upnext {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .upnext-art {
+    order: -1;
+    min-height: 180px;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: 24px 16px 16px;
+    gap: 18px;
+  }
+  .page-head-side {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .upnext-text {
+    padding: 22px 20px 24px;
+  }
+  .upnext-actions .btn {
+    width: 100%;
+  }
+  .unit-panel {
+    padding: 20px 16px 8px;
+  }
+  .step {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .step-art {
+    display: none;
+  }
+  .step.is-practice .step-text,
+  .step.is-reward .step-text {
+    grid-column: auto;
+  }
+  .step-action {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step.is-unlocking {
+    animation: none;
+    background: var(--accent-soft);
+  }
+}
+
+/* Refinements after the first screenshot. */
+.unit-row {
+  grid-template-rows: auto auto auto;
+  row-gap: 4px;
+}
+.unit-tile {
+  grid-row: span 3;
+}
+.unit-row-text {
+  display: grid;
+  gap: 2px;
+}
+.unit-row-meter {
+  grid-column: 2;
+  margin-top: 4px;
+}
+.step-text {
+  align-self: center;
+}
+.step.is-locked .step-action:disabled,
+.step.is-reward.is-locked .step-action:disabled {
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--text-soft) 70%, transparent);
+}
+.shell-foot {
+  background: none;
+  box-shadow: none;
+  width: auto;
+  border-radius: 0;
+}
+.step.is-locked .step-action:disabled {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.shell-foot {
+  display: block;
+  justify-items: start;
+}
+
+/* ---------- Lesson: Nourish's step layout. Calm frame, the science in the middle. ---------- */
+.runner {
+  background: var(--sky);
+}
+.runner-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: block;
+  max-width: none;
+  padding: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.runner-top-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 1200px;
+  height: 68px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.runner-top .icon-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  outline: none;
+  box-shadow: none;
+  background: none;
+  color: var(--text-soft);
+}
+.runner-top .icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.runner-id {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  max-width: 300px;
+}
+.runner-id .eyebrow {
+  font-size: 0.66rem;
+}
+.runner-id b {
+  overflow: hidden;
+  font: 600 0.98rem/1.2 var(--body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+.runner-progress {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.runner-count {
+  flex: none;
+  font: 600 0.85rem/1 var(--body);
+  color: var(--text-soft);
+}
+.runner-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.runner-bar span {
+  min-width: 8px;
+  background: var(--accent);
+  box-shadow: none;
+}
+.runner-toggles {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.runner-toggles .listen,
+.runner-toggles .listen-compact,
+.runner-toggles > button:first-child:not(.icon-btn) {
+  height: 40px;
+}
+
+.runner-main {
+  width: 100%;
+  max-width: 1200px;
+  padding: 40px 24px 32px;
+  gap: 0;
+  animation: screen-in-calm 0.24s var(--ease);
+}
+@keyframes screen-in-calm {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.runner .screen {
+  justify-items: stretch;
+  gap: 24px;
+}
+.runner .screen-head {
+  justify-self: start;
+  max-width: 720px;
+  padding: 0;
+  text-align: left;
+  gap: 10px;
+}
+.runner .screen-title {
+  font: 650 clamp(1.8rem, 3vw, 2.4rem) / 1.12 var(--display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.runner .screen-sub {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+/* An explanation: text on the left, the picture in its own panel on the right. */
+.runner .screen-learn {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'head art'
+    'body art'
+    'notes art';
+  align-content: start;
+  column-gap: 48px;
+  row-gap: 18px;
+}
+.runner .screen-learn > .screen-head {
+  grid-area: head;
+}
+.runner .screen-learn > .hero-art {
+  grid-area: art;
+  align-self: start;
+}
+.runner .screen-learn > .paper-note {
+  grid-area: body;
+}
+.runner .screen-learn > .notes {
+  grid-area: notes;
+}
+.runner .hero-art {
+  position: relative;
+  min-height: 340px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--unit) 10%, #fff);
+  box-shadow: var(--lift);
+  animation: none;
+}
+.runner .hero-art::before {
+  content: '';
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--unit) 18%, #fff);
+}
+.runner .hero-art::after {
+  content: '';
+  position: absolute;
+  left: 28px;
+  bottom: 28px;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  transform: rotate(-14deg);
+  background: color-mix(in srgb, var(--unit) 16%, #fff);
+}
+.runner .hero-art > * {
+  position: relative;
+  z-index: 1;
+}
+.runner .paper-note {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  max-width: 56ch;
+  text-align: left;
+  font: 500 1.18rem/1.65 var(--body);
+  color: var(--ink);
+}
+
+/* Interactive diagrams: the diagram is the stage, in one white panel. */
+.runner .diagram-screen > :not(.screen-head) {
+  justify-self: stretch;
+}
+
+/* Choices: clean tiles, a line and a lift; the selected one in the accent. */
+.runner .choices {
+  justify-content: start;
+}
+.runner .choice {
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  box-shadow: var(--lift);
+  font: 600 1rem/1.3 var(--body);
+  transition: border-color 150ms, box-shadow 150ms, transform 150ms;
+}
+.runner .choice:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line-strong));
+  box-shadow: 0 10px 24px -12px rgb(47 111 228 / 0.28);
+}
+.runner .choice.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px rgb(47 111 228 / 0.15);
+}
+.runner .choice.is-right {
+  border-color: #0b8558;
+  background: #e3f6ed;
+  box-shadow: none;
+}
+
+/* Footer: a quiet bar; the main action on the right, like Nourish's Next. */
+.runner-foot {
+  display: block;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.runner-foot > .btn,
+.runner-foot > .sheet-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.runner-foot:not(.sheet) {
+  display: flex;
+  justify-content: flex-end;
+  max-width: none;
+  padding: 14px max(24px, calc((100vw - 1200px) / 2 + 24px)) max(14px, env(safe-area-inset-bottom));
+}
+.runner-go {
+  width: auto;
+  min-width: 220px;
+}
+.runner .sheet {
+  padding: 16px max(24px, calc((100vw - 1200px) / 2 + 24px)) max(16px, env(safe-area-inset-bottom));
+  text-align: left;
+}
+.runner .sheet-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.runner .sheet-right {
+  background: #e3f6ed;
+  border-top-color: #b8e6cf;
+}
+.runner .sheet-try {
+  background: #fdf1dc;
+  border-top-color: #f1d9a4;
+}
+
+@media (max-width: 900px) {
+  .runner .screen-learn {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'art'
+      'body'
+      'notes';
+  }
+  .runner .hero-art {
+    min-height: 220px;
+  }
+  .runner-id {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .runner-top-inner {
+    height: 56px;
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .runner-count {
+    display: none;
+  }
+  .runner-main {
+    padding: 24px 16px 24px;
+  }
+  .runner-foot:not(.sheet) {
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  }
+  .runner-go {
+    width: 100%;
+  }
+  .runner .sheet-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+}
+
+/* Refinements after the first lesson screenshots. */
+.runner-foot > .btn {
+  margin: 0;
+}
+/* Every interactive diagram sits on one white stage, like Nourish's illustration card. */
+.runner .diagram-screen > :not(.screen-head):not(.notes):not(.sr-only) {
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--lift);
+}
+.runner .body-diagram {
+  align-items: center;
+}
+.runner .body-side .callout,
+.runner .callout {
+  border: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  .runner .diagram-screen > :not(.screen-head):not(.notes):not(.sr-only) {
+    padding: 16px;
+  }
+}
+.runner .diagram-screen > :not(.screen-head):not(.notes):not(.sr-only) {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+/* ---------- Arcade: Team Sync's card grid; the energy lives in the game art. ---------- */
+.stars-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  font: 500 0.95rem/1 var(--body);
+  color: var(--text-soft);
+}
+.stars-chip svg {
+  color: #e0a100;
+}
+.stars-chip b {
+  font-weight: 700;
+  color: var(--ink);
+}
+.game-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.game-tile.is-featured {
+  grid-column: 1 / -1;
+}
+.game-tile-link {
+  display: grid;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--lift);
+  transition: border-color 200ms, box-shadow 200ms, transform 200ms;
+}
+.game-tile-link:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--gc-accent) 45%, var(--line));
+  box-shadow: 0 18px 40px -18px rgb(23 43 77 / 0.3);
+}
+.game-tile-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.is-featured .game-tile-link {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.game-tile-art {
+  min-height: 220px;
+  height: 100%;
+  border-radius: 0;
+}
+.is-featured .game-tile-art {
+  min-height: 320px;
+}
+.game-tile-body {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 24px 28px 28px;
+}
+.is-featured .game-tile-body {
+  align-content: center;
+  padding: 40px;
+}
+.game-tile-tag {
+  justify-self: start;
+  padding: 4px 8px;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--gc-accent) 14%, #fff);
+  color: var(--gc-edge);
+  font: 700 0.7rem/1.2 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.game-tile-body h2,
+.game-tile-body h3 {
+  margin: 0;
+  font: 650 1.5rem/1.15 var(--display);
+  letter-spacing: -0.025em;
+}
+.is-featured .game-tile-body h2 {
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+}
+.game-tile-body p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+.game-tile-uses {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+.game-tile-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+.game-tile-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-s);
+  background: var(--accent);
+  color: #fff;
+  font: 650 1rem/1 var(--body);
+  box-shadow: 0 1px 2px rgb(47 111 228 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  transition: background-color 150ms;
+}
+.game-tile-link:hover .game-tile-play {
+  background: var(--accent-hover);
+}
+.game-tile-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+.game-tile-stars svg {
+  color: #e0a100;
+}
+@media (max-width: 800px) {
+  .game-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .is-featured .game-tile-link {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .is-featured .game-tile-art {
+    min-height: 220px;
+  }
+  .is-featured .game-tile-body,
+  .game-tile-body {
+    padding: 20px;
+  }
+}
+
+/* Each game's art was drawn for a 360 x 190 panel: keep that scene intact and scale it to fit. */
+.gc-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 360px;
+  height: 190px;
+  transform: translate(-50%, -50%) scale(var(--scene, 1.12));
+}
+.is-featured .gc-scene {
+  --scene: 1.55;
+}
+.gc-scene .gc-awning {
+  left: -300px;
+  right: -300px;
+  top: -40px;
+  height: 52px;
+}
+@media (max-width: 800px) {
+  .gc-scene,
+  .is-featured .gc-scene {
+    --scene: 1;
+  }
+}
+.shell > .shell-foot {
+  width: 100%;
+  box-sizing: border-box;
+  justify-self: center;
+  text-align: left;
+}
+.shell-foot a {
+  padding: 8px 0;
+}
