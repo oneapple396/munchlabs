@@ -1,19 +1,25 @@
 import { BRAND } from './brand';
 
+/**
+ * The mark: a flat, rounded-square tile with a white disc that has a scalloped "munch" bite out of its side, and a
+ * small four-point spark for the "lab". Simple and geometric, with no outlines or shine, so it reads from a browser
+ * tab to a poster. (No leaf on a bitten round fruit, so it can't be mistaken for another company's logo.)
+ */
+const TILE = '#2563EB';
 export const LogoMark = ({ size = 44 }: { size?: number }) => (
   <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" focusable="false">
-    <path d="M25 6h14v16l17 25c4 6 0 13-7 13H15c-7 0-11-7-7-13l17-25Z" fill="#4385F5" />
-    <path d="M39 6v16l17 25c4 6 0 13-7 13H38c8-2 10-8 6-14L33 28V6Z" fill="#2B62C9" />
-    <path d="M14 41c8-5 14 3 22 0 6-2 9-2 14 0l6 8c3 5 0 10-7 10H15c-7 0-10-5-7-10Z" fill="#48C78E" />
-    <circle cx={22} cy={50} r={5} fill="#FFD166" />
-    <circle cx={37} cy={47} r={6} fill="#FF8066" />
-    <circle cx={47} cy={53} r={3.500} fill="#fff" />
-    <rect x={21} y={4} width={22} height={7.500} rx={3.750} fill="#9B7BF5" />
-    <path d="M28 14v10" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.6} />
+    <rect x={2} y={2} width={60} height={60} rx={17} fill={TILE} />
+    <circle cx={30} cy={34} r={18} fill="#fff" />
+    {/* the bite: three tooth marks cut with the tile colour */}
+    <circle cx={48} cy={25} r={6} fill={TILE} />
+    <circle cx={50} cy={34.5} r={6} fill={TILE} />
+    <circle cx={48} cy={44} r={6} fill={TILE} />
+    {/* the spark */}
+    <path d="M17 9C17.8 13 19 14.2 23 15 19 15.8 17.8 17 17 21 16.2 17 15 15.8 11 15 15 14.2 16.2 13 17 9Z" fill="#34D399" />
   </svg>
 );
 
-export const Logo = ({ size = 44 }: { size?: number }) => (
+export const Logo = ({ size = 40 }: { size?: number }) => (
   <span className="logo">
     <LogoMark size={size} />
     <span className="logo-word">
