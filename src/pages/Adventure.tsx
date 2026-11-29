@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { go, href } from '../app/router';
 import { play } from '../audio/sound';
 import { Icon } from '../art/icons';
@@ -7,10 +7,10 @@ import { Picture } from '../art/propArt';
 import { CONTENT_UNLOCKS, GAMES } from '../games/games';
 import { takeJustFinished } from '../learn/pathState';
 import type { Lesson, RewardStop, Unit } from '../learn/types';
-import { lessonStates, rewardReady, unitOpen, UNITS } from '../learn/units';
+import { lessonStates, rewardReady, unitOpen, UNITS, type StopState } from '../learn/units';
 import { store, useProgress } from '../progress/store';
 import { levelOf } from '../progress/xp';
-import type { MisconceptionId } from '../learn/concepts';
+import { misconceptionById, type MisconceptionId } from '../learn/concepts';
 import { suspected, toCheck } from '../learn/learner';
 import { practiceLesson } from '../learn/practice';
 import { Burst, Button, Dialog } from '../ui/ui';
@@ -110,6 +110,194 @@ const stopsOf = (unit: Unit, done: ReadonlySet<string>, practice: { id: Misconce
 
 const minutes = (lesson: Lesson) => Math.max(2, Math.round(lesson.screens.length * 0.5));
 const unitStyle = (u: Unit) => ({ ['--unit' as string]: u.color, ['--unit-deep' as string]: u.deep });
+
+/* ------------------------------------------------------------------ the winding path */
+
+const ROW = 168;
+
+/**
+ * Where stop i sits across the path, from −1 (left) to 1 (right). Two waves with different lengths, shifted per
+ * unit, give long organic bends instead of a repeating left-right zigzag.
+ */
+export const swing = (i: number, unitNumber: number) => {
+  const ph = unitNumber * 1.9;
+  return Math.max(-1, Math.min(1, 0.72 * Math.sin(i * 0.78 + ph) + 0.28 * Math.sin(i * 1.93 + ph * 1.6)));
+};
+
+/** Decorations for each unit's world, placed in the open space beside the path. */
+const SCENERY: Record<string, string[]> = {
+  fuel: ['tree', 'wheat', 'apple', 'bread', 'heart', 'banana', 'pot'],
+  move: ['ball', 'muscle', 'egg', 'water', 'banana', 'star', 'lentils'],
+  color: ['tree', 'plant', 'carrot', 'orange', 'strawberries', 'spinach', 'water'],
+  detect: ['magnifier', 'label', 'pretzels', 'orange-juice', 'yogurt', 'potato', 'milk'],
+  explore: ['cow', 'hen', 'wheat', 'mill', 'sushi', 'taco', 'tree'],
+  meal: ['pot', 'thermometer', 'book', 'pita', 'broccoli', 'rice', 'label'],
+};
+
+/** The panel's inner width, kept up to date, so the path always fits the space it has. */
+function useWidth(ref: React.RefObject<HTMLElement | null>) {
+  const [w, setW] = useState(640);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setW(Math.max(260, Math.round(el.clientWidth)));
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [ref]);
+  return w;
+}
+
+function LessonCard({ lesson, number, total, state, onClose }: { lesson: Lesson; number: number; total: number; state: StopState; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('a, button:not(.pop-close)')?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className="pop" ref={ref} role="dialog" aria-label={lesson.title}>
+      <button type="button" className="pop-close" aria-label="Close" onClick={onClose}>
+        <Icon id="close" size={20} />
+      </button>
+      <span className="pop-count">
+        Lesson {number} of {total}
+      </span>
+      <b className="pop-title">{lesson.title}</b>
+      {state === 'locked' ? (
+        <p className="pop-text">
+          <Icon id="lock" size={16} /> Finish the lessons before this one to open it.
+        </p>
+      ) : (
+        <>
+          <p className="pop-text">{lesson.takeaway}</p>
+          <Button tone="blue" href={href.lesson(lesson.id)} iconAfter={state === 'done' ? undefined : 'next'} icon={state === 'done' ? 'replay' : undefined}>
+            {state === 'done' ? 'Play again' : 'Start'}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** One open unit as a winding trail of stops: lessons, reward chests and Pip's optional challenges. */
+function PathView({ unit, justFinished, practice }: { unit: Unit; justFinished: string | null; practice: { id: MisconceptionId; check?: boolean }[] }) {
+  const progress = useProgress();
+  const done = new Set(Object.keys(progress.lessons));
+  const states = lessonStates(unit, done);
+  const stops = stopsOf(unit, done, practice);
+  const [openStop, setOpenStop] = useState<string | null>(null);
+  const [claiming, setClaiming] = useState<RewardStop | null>(null);
+  const count = unit.lessons.filter((l) => done.has(l.id)).length;
+  const unlocking = justFinished ? unit.lessons[unit.lessons.findIndex((l) => l.id === justFinished) + 1]?.id : undefined;
+  const box = useRef<HTMLDivElement>(null);
+  const WIDTH = useWidth(box);
+  // On wide panels the path wanders across a broad band; on phones it keeps a gentle bend.
+  const reach = Math.max(40, Math.min(WIDTH / 2 - 90, WIDTH * 0.3));
+  const points = stops.map((_, i) => [WIDTH / 2 + swing(i, unit.number) * reach, i * ROW + ROW / 2] as const);
+  const path = points.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `C${points[i - 1]![0]} ${y - ROW / 2} ${x} ${points[i - 1]![1] + ROW / 2} ${x} ${y}`)).join(' ');
+  // Scenery sits on the open side of each bend, only where there is real room for it.
+  const scenery =
+    WIDTH < 560
+      ? []
+      : points.flatMap(([x, y], i) => {
+          const side = x > WIDTH / 2 ? -1 : 1;
+          const sx = WIDTH / 2 + side * Math.min(WIDTH / 2 - 70, reach + 150);
+          return Math.abs(sx - x) > 190 ? [{ x: sx + (i % 2 ? 40 : -20), y: y + 10, art: SCENERY[unit.id]![i % SCENERY[unit.id]!.length]!, big: i % 3 === 0 }] : [];
+        });
+
+  return (
+    <div className="path-box" ref={box}>
+      <ol className="path" style={{ height: stops.length * ROW, width: WIDTH }}>
+        {scenery.map((d, i) => (
+          <li key={`s${i}`} className={`scenery ${d.big ? 'is-big' : ''}`} style={{ left: d.x, top: d.y }} aria-hidden="true">
+            <span className="scenery-ground" />
+            <Picture id={d.art} size={d.big ? 76 : 56} />
+          </li>
+        ))}
+        <svg className="path-line" viewBox={`0 0 ${WIDTH} ${stops.length * ROW}`} aria-hidden="true">
+          <path d={path} fill="none" stroke="color-mix(in srgb, var(--unit) 22%, #fff)" strokeWidth={20} strokeLinecap="round" />
+          <path d={path} fill="none" stroke="var(--unit)" strokeWidth={7} strokeDasharray="1 18" strokeLinecap="round" opacity={0.85} />
+        </svg>
+        {stops.map((stop, i) => {
+          const [x, y] = points[i]!;
+          const style = { left: x, top: y };
+          if (stop.type === 'practice') {
+            const m = misconceptionById(stop.id)!;
+            return (
+              <li key={`p-${stop.id}`} className={`stop practice ${stop.check ? 'is-check' : ''}`} style={style}>
+                <a className="node practice-node" href={href.practice(stop.check ? `${stop.id}~check` : stop.id)} aria-label={stop.check ? 'Optional quick check: one question' : `Optional practice: ${practiceLesson(stop.id).title}`}>
+                  <span className="node-plate">
+                    <Pip expression="curious" motion="none" size={50} />
+                  </span>
+                </a>
+                <span className="node-name">{stop.check ? 'Quick check' : `Pip’s challenge: ${practiceLesson(stop.id).title}`}</span>
+                <span className="practice-why" title={m.fix}>
+                  {stop.check ? 'Optional · 1 question' : 'Optional · 1 minute'}
+                </span>
+              </li>
+            );
+          }
+          if (stop.type === 'reward') {
+            const r = stop.reward;
+            const ready = rewardReady(r, done);
+            const claimed = progress.rewards.includes(r.id);
+            return (
+              <li key={r.id} className={`stop reward ${claimed ? 'is-claimed' : ready ? 'is-ready' : 'is-locked'}`} style={style}>
+                <button
+                  type="button"
+                  className="reward-btn"
+                  disabled={!ready && !claimed}
+                  aria-label={`${r.title}: ${claimed ? 'opened' : ready ? 'ready to open' : 'locked'}`}
+                  onClick={() => {
+                    if (claimed) return;
+                    store.claimReward(r.id);
+                    setClaiming(r);
+                  }}
+                >
+                  <Picture id={r.kind === 'trophy' ? 'trophy' : claimed ? 'chest-open' : 'chest'} size={86} />
+                  {ready && !claimed && <span className="stop-flag">Open!</span>}
+                </button>
+              </li>
+            );
+          }
+          const { lesson, number } = stop;
+          const state = states[lesson.id]!;
+          const isUnlocking = lesson.id === unlocking;
+          return (
+            <li key={lesson.id} className={`stop lesson is-${state} ${isUnlocking ? 'is-unlocking' : ''}`} style={{ ...style, zIndex: openStop === lesson.id ? 30 : undefined }} data-current={state === 'next' ? '' : undefined}>
+              <button type="button" className="node" aria-label={`Lesson ${number}: ${lesson.title}. ${state === 'done' ? 'Finished.' : state === 'locked' ? 'Locked.' : 'Ready.'}`} aria-expanded={openStop === lesson.id} onClick={() => (play('tap'), setOpenStop(openStop === lesson.id ? null : lesson.id))}>
+                <span className="node-plate">
+                  <Picture id={state === 'locked' ? 'lock' : lesson.icon} size={state === 'next' ? 58 : 50} />
+                </span>
+                {state === 'done' && (
+                  <span className="node-check" aria-hidden="true">
+                    <Icon id="check" size={16} />
+                  </span>
+                )}
+                {isUnlocking && <Burst show />}
+              </button>
+              <span className="node-name">{lesson.title}</span>
+              {state === 'next' && openStop !== lesson.id && (
+                <span className="stop-flag" aria-hidden="true">
+                  {count === 0 ? 'Start here!' : 'Next!'}
+                </span>
+              )}
+              {openStop === lesson.id && <LessonCard lesson={lesson} number={number} total={unit.lessons.length} state={state} onClose={() => setOpenStop(null)} />}
+            </li>
+          );
+        })}
+      </ol>
+      {claiming && <RewardDialog reward={claiming} onClose={() => setClaiming(null)} />}
+    </div>
+  );
+}
 
 /** The lesson to do next: the first ready lesson in an open unit. */
 function upNext(done: ReadonlySet<string>): { unit: Unit; lesson: Lesson; number: number } | null {
@@ -240,6 +428,9 @@ function UnitPanel({ unit, justFinished, practice }: { unit: Unit; justFinished:
         )}
       </header>
 
+      {open ? (
+        <PathView unit={unit} justFinished={justFinished} practice={practice} />
+      ) : (
       <ol className="steps-rail">
         {stops.map((stop) => {
           if (stop.type === 'practice') {
@@ -316,6 +507,7 @@ function UnitPanel({ unit, justFinished, practice }: { unit: Unit; justFinished:
           );
         })}
       </ol>
+      )}
       {claiming && <RewardDialog reward={claiming} onClose={() => setClaiming(null)} />}
     </section>
   );

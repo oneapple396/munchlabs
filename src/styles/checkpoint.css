@@ -1410,3 +1410,17 @@
     font-size: 0.85rem;
   }
 }
+
+/* The winding path inside the unit panel (restored pathway look). */
+.path-box {
+  width: 100%;
+  margin-top: 16px;
+}
+.path-box .path {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .path-box .practice-why {
+    display: none;
+  }
+}
