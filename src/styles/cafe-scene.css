@@ -1,0 +1,557 @@
+/*
+ * Restaurant Rush as the Munch Café (game redesign). Layers, back to front: the dining room (CafeBackdrop),
+ * guests at a wooden counter with tickets pinned above them, then the kitchen line: pantry crates, the stations
+ * and the plating pass. Scoped to .cafe.is-scene so the day map and launch screen are unchanged.
+ */
+.cafe.is-scene {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: #dce3ea;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    'top top'
+    'counter counter'
+    'hint hint'
+    'kitchen pass';
+}
+.cafe.is-scene > * {
+  position: relative;
+  z-index: 1;
+}
+.cafe.is-scene > .cafe-backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--room, 380px);
+}
+/* Cabinet doors under the worktop, so the kitchen never looks like a blank wall. */
+.cafe.is-scene .kitchen::after,
+.cafe.is-scene .pass::after {
+  content: '';
+  position: absolute;
+  inset: 220px 0 0;
+  z-index: -1;
+  background:
+    linear-gradient(#9aa8b6, #9aa8b6) 50% 18px / 48px 8px no-repeat,
+    linear-gradient(#cfd8e1, #cfd8e1) 0 0 / 100% 100%;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 196px, transparent 196px 214px);
+  mask: repeating-linear-gradient(90deg, #000 0 196px, transparent 196px 214px);
+  border-top: 3px solid #b9c4cf;
+  opacity: 0.85;
+}
+
+/* HUD: frosted chips over the room, not a striped band */
+.cafe.is-scene .cafe-top {
+  grid-area: top;
+  background: none;
+  box-shadow: none;
+  padding: 14px clamp(12px, 2vw, 24px) 0;
+}
+.cafe.is-scene .cafe-top h1 {
+  padding: 10px 22px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 2px 10px rgb(70 40 10 / 0.18);
+  font: 700 clamp(1.05rem, 2vw, 1.35rem) / 1.1 var(--display);
+  letter-spacing: -0.02em;
+}
+.cafe.is-scene .cafe-top .icon-btn,
+.cafe.is-scene .cafe-score {
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 2px 10px rgb(70 40 10 / 0.18);
+  outline: none;
+}
+.cafe.is-scene .cafe-score {
+  min-height: 48px;
+  font: 700 1.05rem/1 var(--body);
+}
+.cafe.is-scene .cafe-score svg {
+  color: #e0a100;
+}
+
+/* The counter: guests stand behind a wooden counter, tickets pinned above them */
+.cafe.is-scene .counter {
+  grid-area: counter;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 28px);
+  padding: 8px clamp(12px, 3vw, 48px) 0;
+  min-height: 250px;
+  align-items: end;
+}
+.cafe.is-scene .counter::after {
+  inset: auto 0 -96px;
+  height: 96px;
+  z-index: 2;
+  background:
+    linear-gradient(#d9a26f 0 8px, #b07444 8px 22px, transparent 22px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 218px, #b37847 218px 220px),
+    linear-gradient(#c98f5b 0 40%, #be8550 40% 60%, #c98f5b 60%);
+  box-shadow: 0 16px 20px -10px rgb(90 50 20 / 0.35);
+}
+.cafe.is-scene .seat {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  align-items: end;
+  gap: 6px;
+  min-height: 0;
+  padding-bottom: 0;
+}
+.cafe.is-scene .seat .ticket {
+  order: -1;
+  z-index: 3;
+  justify-self: center;
+  width: min(270px, 100%);
+  padding: 16px 14px 14px;
+  border-radius: 4px 4px 10px 10px;
+  background: #fffdf7;
+  box-shadow: 0 12px 20px -10px rgb(70 40 10 / 0.4);
+  transform: rotate(-2deg);
+}
+.cafe.is-scene .seat:nth-child(2n) .ticket {
+  transform: rotate(2deg);
+}
+.cafe.is-scene .ticket::before {
+  inset: auto 0 -6px;
+  height: 8px;
+  background: radial-gradient(circle at 6px 0, transparent 5px, #fffdf7 5.5px) 0 0 / 12px 8px repeat-x;
+}
+.cafe.is-scene .ticket::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: #e86a4f;
+  box-shadow: inset -2px -2px 0 rgb(0 0 0 / 0.15);
+}
+.cafe.is-scene .ticket-name {
+  font: 700 1rem/1.15 var(--display);
+}
+.cafe.is-scene .ticket-need {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: #f6efe2;
+}
+.cafe.is-scene .guest-btn {
+  z-index: 1;
+  margin-bottom: -28px;
+  filter: drop-shadow(0 8px 4px rgb(90 50 20 / 0.18));
+}
+.cafe.is-scene .seat-empty {
+  margin-bottom: -10px;
+}
+.cafe.is-scene .patience {
+  position: relative;
+  inset: auto;
+  order: -1;
+  width: min(200px, 90%);
+  height: 8px;
+  margin-top: -4px;
+  background: #f1e6d4;
+  z-index: 3;
+}
+.cafe.is-scene .guest-note {
+  left: 50%;
+  right: auto;
+  top: auto;
+  bottom: 40px;
+  width: max-content;
+  max-width: 240px;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+
+/* Served: a stamp and a few hearts above the guest */
+.served-stamp {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 30px -12px rgb(23 43 77 / 0.45);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  animation: served-pop 1.8s var(--spring) both;
+  pointer-events: none;
+}
+.served-stamp b {
+  font: 700 1.05rem/1.1 var(--display);
+  color: #146c45;
+}
+.served-stamp small {
+  font-size: 0.78rem;
+  color: #56618a;
+}
+.served-star {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-top: -30px;
+  border-radius: 50%;
+  background: #ffc94d;
+  color: #fff;
+  box-shadow: 0 4px 0 #e0a100;
+}
+@keyframes served-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.8);
+  }
+  15%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(1);
+  }
+}
+.served-hearts {
+  position: absolute;
+  left: 50%;
+  bottom: 60px;
+  z-index: 6;
+  pointer-events: none;
+}
+.served-hearts i {
+  position: absolute;
+  font-style: normal;
+  font-size: 24px;
+  color: #ff6b8a;
+  animation: heart-up 1.4s ease-out both;
+}
+.served-hearts i:nth-child(1) {
+  left: -50px;
+}
+.served-hearts i:nth-child(2) {
+  left: 30px;
+  font-size: 18px;
+  animation-delay: 0.15s;
+}
+.served-hearts i:nth-child(3) {
+  left: -10px;
+  font-size: 14px;
+  animation-delay: 0.3s;
+}
+@keyframes heart-up {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-70px) scale(1.1);
+  }
+}
+
+/* The hint: a calm dark pill between the counter and the kitchen */
+.cafe.is-scene .cafe-hint {
+  grid-area: hint;
+  z-index: 4;
+  margin: 56px auto 8px;
+  padding: 10px 20px;
+  background: #1f2a55;
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(23 43 77 / 0.6);
+  font: 600 1rem/1.3 var(--body);
+}
+
+/* The kitchen line: tiled backsplash above a steel worktop */
+.cafe.is-scene .kitchen,
+.cafe.is-scene .pass {
+  align-self: stretch;
+  border-top: 0;
+  background:
+    linear-gradient(#e9eef3 0 6px, #c3cdd7 6px 34px, transparent 34px) 0 150px / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, #dce3ea 0 6px, #e6ebf0 6px 8px) 0 184px / 100% 100% no-repeat,
+    linear-gradient(90deg, #cfe2de 1px, transparent 1px) 0 0 / 34px 18px,
+    linear-gradient(#cfe2de 1px, transparent 1px) 0 0 / 34px 18px,
+    #eaf3f1;
+}
+.cafe.is-scene .kitchen {
+  grid-area: kitchen;
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  padding: 18px clamp(12px, 2vw, 28px) 40px;
+}
+.cafe.is-scene .pass {
+  grid-area: pass;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: flex-start;
+  gap: 18px 16px;
+  width: min(400px, 32vw);
+  padding: 26px 16px 40px 4px;
+}
+/* Station labels, like the dark tags on a real kitchen line */
+.cafe.is-scene .pantry::before,
+.cafe.is-scene .pass::before,
+.cafe.is-scene .board-station::before,
+.cafe.is-scene .pan-station::before,
+.cafe.is-scene .pot-station::before {
+  position: absolute;
+  bottom: -30px;
+  left: 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgb(31 42 85 / 0.85);
+  color: #fff;
+  font: 700 0.7rem/1.2 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cafe.is-scene .pantry::before {
+  content: 'Pantry';
+}
+.cafe.is-scene .pass::before {
+  content: 'Plate & serve';
+  bottom: 10px;
+  left: 8px;
+}
+.cafe.is-scene .board-station::before {
+  content: 'Chop';
+}
+.cafe.is-scene .pan-station::before {
+  content: 'Cook';
+}
+.cafe.is-scene .pot-station::before {
+  content: 'Soup pot';
+}
+
+/* Pantry: wooden produce crates */
+.cafe.is-scene .pantry {
+  position: relative;
+  order: -1;
+  flex: 1 1 260px;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  align-content: start;
+  gap: 6px;
+}
+.cafe.is-scene .crate {
+  gap: 0;
+  padding: 6px 2px 7px;
+}
+.cafe.is-scene .crate svg {
+  width: 36px;
+  height: 36px;
+}
+.cafe.is-scene .crate-name {
+  font-size: 0.64rem;
+}
+.cafe.is-scene .station {
+  align-content: start;
+}
+.cafe.is-scene .station .chop-btn {
+  min-height: 44px;
+  height: 44px;
+  align-self: start;
+}
+.cafe.is-scene .crate {
+  padding: 8px 4px 10px;
+  border-radius: 10px;
+  background: linear-gradient(#c98f5b 0 70%, #b07444 70%);
+  box-shadow: inset 0 -6px 0 #a26b3d, 0 6px 10px -6px rgb(70 40 10 / 0.5);
+}
+.cafe.is-scene .crate-name {
+  color: #fff;
+  font: 700 0.72rem/1.1 var(--body);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
+}
+.cafe.is-scene .crate.is-held {
+  box-shadow: inset 0 -6px 0 #a26b3d, 0 0 0 4px #2f6fe4, 0 10px 16px -6px rgb(47 111 228 / 0.5);
+}
+
+/* Stations: a real board, stove and pot */
+.cafe.is-scene .stations {
+  gap: 18px;
+}
+.cafe.is-scene .station {
+  width: 160px;
+  padding: 12px;
+  border-radius: 16px;
+  box-shadow: 0 10px 14px -8px rgb(40 30 10 / 0.45);
+}
+.cafe.is-scene .board-station {
+  background: #e5b781;
+  box-shadow: inset 0 -8px 0 #c9945c, 0 10px 14px -8px rgb(70 40 10 / 0.5);
+}
+.cafe.is-scene .pan-station,
+.cafe.is-scene .pot-station {
+  background: #3a4566;
+  box-shadow: inset 0 -10px 0 #2b3452, 0 10px 14px -8px rgb(0 0 0 / 0.45);
+  color: #fff;
+}
+.cafe.is-scene .pan-station::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  width: 128px;
+  height: 64px;
+  margin-left: -64px;
+  border-radius: 50%;
+  background: radial-gradient(rgb(255 138 61 / 0.55), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.cafe.is-scene .pan-station:has(.sizzle)::after {
+  opacity: 1;
+}
+.cafe.is-scene .station.is-target,
+.cafe.is-scene .station[data-over] {
+  outline: 4px solid #ffb000;
+  outline-offset: 2px;
+}
+.cafe.is-scene .cook-ring::before {
+  background: #3a4566;
+}
+.cafe.is-scene .cook-ring {
+  color: #fff;
+}
+.cafe.is-scene .chop-btn {
+  border-radius: 12px;
+  background: #2f6fe4;
+  box-shadow: 0 4px 0 #1f4fae;
+  font: 700 1rem/1 var(--body);
+}
+
+/* The pass: plates on steel, with a food-group meter under each */
+.cafe.is-scene .plate-spot {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.cafe.is-scene .cafe-plate {
+  width: clamp(92px, 8vw, 116px);
+  background: radial-gradient(#fff 0 58%, #eef3fa 59% 66%, #fff 67%);
+  box-shadow: 0 10px 14px -6px rgb(23 43 77 / 0.35);
+}
+.cafe.is-scene .plate-spot.is-target .cafe-plate,
+.cafe.is-scene .plate-spot[data-over] .cafe-plate {
+  box-shadow: 0 0 0 5px #ffb000, 0 10px 18px -6px rgb(255 176 0 / 0.5);
+}
+.cafe.is-scene .plate-spot.is-held .cafe-plate {
+  transform: translateY(-8px);
+  box-shadow: 0 0 0 5px #2f6fe4, 0 16px 24px -8px rgb(23 43 77 / 0.4);
+}
+.plate-balance {
+  display: flex;
+  gap: 4px;
+  padding: 5px 7px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 10px -6px rgb(23 43 77 / 0.4);
+}
+.plate-balance i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #eef1f6;
+  box-shadow: inset 0 0 0 1.5px #d5dceb;
+  transition: background-color 0.3s, transform 0.3s var(--spring);
+}
+.plate-balance i.is-on {
+  background: var(--c);
+  box-shadow: none;
+  transform: scale(1.1);
+}
+
+@media (max-width: 1000px) {
+  .cafe.is-scene {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'top'
+      'counter'
+      'hint'
+      'pass'
+      'kitchen';
+    --room: 330px;
+  }
+  .cafe.is-scene .counter {
+    min-height: 250px;
+    padding: 0 8px;
+  }
+  .cafe.is-scene .counter::after {
+    bottom: -66px;
+    height: 70px;
+  }
+  .cafe.is-scene .guest-btn {
+    margin-bottom: -16px;
+  }
+  .cafe.is-scene .seat .buddy {
+    width: 84px;
+  }
+  .cafe.is-scene .pantry::before,
+  .cafe.is-scene .pass::before,
+  .cafe.is-scene .station::before {
+    display: none;
+  }
+  .cafe.is-scene .cafe-hint {
+    margin-top: 60px;
+  }
+  .cafe.is-scene .pass {
+    width: auto;
+    justify-content: center;
+    padding: 18px 12px 46px;
+    background: #dce3ea;
+  }
+  .cafe.is-scene .kitchen {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px 12px 40px;
+  }
+  .cafe.is-scene .pantry {
+    flex: none;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  }
+  .cafe.is-scene .stations {
+    order: -1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .cafe.is-scene .pantry::before {
+    bottom: auto;
+    top: -26px;
+  }
+}
+.cb-chalk-h {
+  font: 700 22px var(--display);
+  fill: #f6fbf8;
+}
+.cb-chalk {
+  font: 600 16px var(--body);
+  fill: #e9f2ec;
+}
+.cb-jar {
+  font: 800 8px var(--body);
+  fill: #6b4a2b;
+  letter-spacing: 0.04em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .served-stamp,
+  .served-hearts i {
+    animation-duration: 0.01ms;
+  }
+}
