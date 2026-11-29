@@ -12,6 +12,7 @@ import { Burst, Button, Dialog, IconButton, prefersReducedMotion } from '../../u
 import { preloadFoods } from '../canvasArt';
 import { drawStore as draw, SHELF_RISE, type Flyer } from './drawStore';
 import { Launch } from '../Launch';
+import { HowSteps, HowToDialog, Keys, StepIcon, type HowStep } from '../HowTo';
 import { ALL_STORE_FOODS, basketSummary, COLS, DEPARTMENTS, deptOpen, getGroceryMission, GROCERY_MISSIONS, REGISTERS, ROWS, SLOTS, solid, T, type GroceryMission, type Slot } from './layout';
 import { goTo, registerInReach, slotInReach, slotPoint, startWorld, stepWorld, tileOf, type World } from './world';
 
@@ -46,27 +47,63 @@ function helpfulSlot(m: GroceryMission, cart: readonly string[], p: { x: number;
   return best;
 }
 
+/** How to play, shown on the launch screen, in the "?" help and in the pause menu. */
+export const GQ_HOW: HowStep[] = [
+  { art: <StepIcon id="check" color="#58cc02" />, title: 'Read your list', text: 'Your shopping list is at the top. Each line turns green with a tick when your basket has it.' },
+  { art: <Keys rows={[['W'], ['A', 'S', 'D']]} />, title: 'Walk the aisles', text: 'Arrow keys or W A S D, the joystick on a phone, or tap the floor where you want to go.' },
+  { art: <StepIcon id="eye" color="#1cb0f6" />, title: 'Look at a food', text: 'Walk up to a shelf, then press E or tap the food. Read its label and choose Put in basket.' },
+  { art: <StepIcon id="next" color="#2f9e5b" />, title: 'Check out', text: 'When every line is green, walk to the green Checkout sign and press E (or tap Check out).' },
+];
+
 /* ------------------------------------------------------------------ drawing */
 
-/** Easy mode: a soft, bobbing arrow above a shelf that helps, and a line of dots from the player toward it. */
-function drawGuide(ctx: CanvasRenderingContext2D, w: World, slot: Slot, calm: boolean) {
-  const [sx, sy] = slotPoint(slot);
-  const bob = calm ? 0 : Math.sin(w.time * 4) * 4;
-  ctx.fillStyle = '#2f7de1';
-  for (let i = 1; i < 6; i++) {
-    const k = i / 6;
-    ctx.globalAlpha = 0.25 + k * 0.4;
+/** The guide: a bobbing arrow above a target (a shelf that helps on Easy, or the checkout when the list is done), with dots leading from the player. */
+function drawGuide(ctx: CanvasRenderingContext2D, w: World, [sx, sy]: readonly [number, number], calm: boolean, color = '#1cb0f6') {
+  const bob = calm ? 0 : Math.sin(w.time * 4) * 5;
+  for (let i = 1; i < 8; i++) {
+    const k = i / 8;
+    ctx.globalAlpha = 0.35 + k * 0.5;
+    ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(w.player.x + (sx - w.player.x) * k, w.player.y - 20 + (sy - 30 - (w.player.y - 20)) * k, 4, 0, Math.PI * 2);
+    ctx.arc(w.player.x + (sx - w.player.x) * k, w.player.y - 20 + (sy - 30 - (w.player.y - 20)) * k, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(w.player.x + (sx - w.player.x) * k, w.player.y - 20 + (sy - 30 - (w.player.y - 20)) * k, 5, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(sx, sy - 34 + bob);
-  ctx.lineTo(sx - 12, sy - 52 + bob);
-  ctx.lineTo(sx + 12, sy - 52 + bob);
+  ctx.moveTo(sx, sy - 30 + bob);
+  ctx.lineTo(sx - 18, sy - 56 + bob);
+  ctx.lineTo(sx - 7, sy - 56 + bob);
+  ctx.lineTo(sx - 7, sy - 74 + bob);
+  ctx.lineTo(sx + 7, sy - 74 + bob);
+  ctx.lineTo(sx + 7, sy - 56 + bob);
+  ctx.lineTo(sx + 18, sy - 56 + bob);
   ctx.closePath();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+  ctx.fillStyle = color;
   ctx.fill();
+}
+
+/** The checkout the player is closest to, as a point on the floor in front of it. */
+function nearestRegister(p: { x: number; y: number }): [number, number] {
+  let best: [number, number] = [0, 0];
+  let d = Infinity;
+  for (const [c, r] of REGISTERS) {
+    const x = c * T + T / 2;
+    const y = r * T + T / 2;
+    const dd = Math.hypot(x - p.x, y - p.y);
+    if (dd < d) {
+      d = dd;
+      best = [x, y];
+    }
+  }
+  return best;
 }
 
 /* ------------------------------------------------------------------ food card */
@@ -292,12 +329,14 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
   const [attempt, setAttempt] = useState(0);
   const [paused, setPaused] = useState(false);
   const [help, setHelp] = useState(true);
+  const [howTo, setHowTo] = useState(false);
   const [say, setSay] = useState('');
   const [found, setFound] = useState<string | null>(null);
   const [clock, setClock] = useState(info.seconds);
-  const guide = useRef<Slot | null>(null);
+  const guide = useRef<readonly [number, number] | null>(null);
+  const guideColor = useRef('#1cb0f6');
   const calm = prefersReducedMotion();
-  const busy = paused || help || !!inspect || checkout;
+  const busy = paused || help || howTo || !!inspect || checkout;
   const busyRef = useRef(busy);
   busyRef.current = busy;
 
@@ -344,6 +383,7 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
       else if (k === 'arrowdown' || k === 's') m.d = down;
       else if (down && !busyRef.current && (k === 'e' || k === 'enter' || k === ' ')) interact();
       else if (down && k === 'escape' && !inspect && !checkout) setPaused((p) => !p);
+      else if (down && (k === '?' || k === 'h') && !inspect && !checkout) setHowTo((v) => !v);
       else return;
       if (!(e.target instanceof HTMLButtonElement) || k.startsWith('arrow')) e.preventDefault();
     };
@@ -403,7 +443,11 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
           setReach(r);
         }
         setAtRegister(registerInReach(p));
-        guide.current = info.guide && mission ? helpfulSlot(mission, cartRef.current, p, unlocked) : null;
+        // The guide: to the checkout once the list is done (every level), otherwise on Easy to a shelf that helps.
+        const listDone = !!mission && mission.check(cartRef.current).every((c) => c.ok);
+        const helpful = !listDone && info.guide && mission ? helpfulSlot(mission, cartRef.current, p, unlocked) : null;
+        guide.current = listDone ? (registerInReach(p) ? null : nearestRegister(p)) : helpful ? slotPoint(helpful) : null;
+        guideColor.current = listDone ? '#2f9e5b' : '#1cb0f6';
         // Arrived after a tap on a shelf or the register: do what was tapped.
         if (before && !world.current.path.length && pending.current) {
           const what = pending.current;
@@ -415,7 +459,7 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
       flyers.current = flyers.current.map((f) => ({ ...f, t: f.t + dt })).filter((f) => f.t < 0.45);
       if (ctx) {
         draw(ctx, world.current, view.current, unlocked, reachRef.current, cartRef.current.length, flyers.current, calm);
-        if (guide.current) drawGuide(ctx, world.current, guide.current, calm);
+        if (guide.current) drawGuide(ctx, world.current, guide.current, calm, guideColor.current);
       }
       raf = requestAnimationFrame(frame);
     };
@@ -495,6 +539,24 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
     onExit();
   };
   const checks = mission?.check(cart) ?? [];
+  const listDone = !!mission && checks.every((c) => c.ok);
+  const reachDept = reach ? DEPARTMENTS.find((d) => d.id === reach.dept)! : null;
+  /** What to do next, in one line, always on screen while walking. */
+  const coach: { icon: string; text: string; tone: string } = atRegister
+    ? cart.length
+      ? { icon: 'check', text: 'You’re at the checkout. Press E or tap Check out to pay.', tone: 'is-go' }
+      : { icon: 'info', text: 'Your basket is empty. Find some foods first!', tone: '' }
+    : reach && reachDept
+      ? deptOpen(reachDept, unlocked)
+        ? { icon: 'eye', text: `Press E or tap the shelf to look at the ${getFood(reach.food).name.toLowerCase()}.`, tone: 'is-look' }
+        : { icon: 'lock', text: `${reachDept.name} ${reachDept.needsText.toLowerCase()}.`, tone: '' }
+      : listDone
+        ? { icon: 'check', text: 'Your list is done! Follow the green arrow to the Checkout.', tone: 'is-go' }
+        : !mission
+          ? { icon: 'next', text: 'Walk up to any shelf to look at a food and read its label.', tone: '' }
+          : info.guide
+            ? { icon: 'next', text: 'Follow the blue arrow to a shelf with something on your list.', tone: '' }
+            : { icon: 'next', text: 'Find the foods on your list: walk up to a shelf to look.', tone: '' };
 
   return (
     <div className="gq">
@@ -504,9 +566,16 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
           <b>{mission ? mission.title : 'Just exploring'}</b>
           {mission && (
             <ul className="gq-list" aria-label="Shopping list">
+              <li className="gq-list-label" aria-hidden="true">
+                List
+              </li>
               {checks.map((c) => (
                 <li key={c.text} className={c.ok ? 'is-ok' : ''}>
-                  <Icon id={c.ok ? 'check' : 'plus'} size={14} /> {c.text}
+                  <span className="gq-tick" aria-hidden="true">
+                    {c.ok && <Icon id="check" size={13} />}
+                  </span>
+                  {c.text}
+                  <span className="sr-only">{c.ok ? ', done' : ', still needed'}</span>
                 </li>
               ))}
             </ul>
@@ -516,6 +585,7 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
           <Picture3 count={cart.length} />
         </button>
         {clock !== null && <span className={`gq-clock ${clock < 30 ? 'is-low' : ''}`} aria-label={`${clock} seconds until closing`}>{Math.floor(clock / 60)}:{String(clock % 60).padStart(2, '0')}</span>}
+        <IconButton icon="question" label="How to play" className="help-btn" onClick={() => setHowTo(true)} />
         <IconButton icon="pause" label="Pause" onClick={() => setPaused(true)} />
       </header>
       {found && (
@@ -524,6 +594,12 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
         </p>
       )}
       <div className="gq-stage" ref={wrap}>
+        {!busy && (
+          <p className={`gq-coach ${coach.tone}`} aria-hidden="true">
+            <Icon id={coach.icon} size={20} />
+            <span>{coach.text}</span>
+          </p>
+        )}
         <canvas ref={canvas} className="gq-canvas" role="img" aria-label="The grocery store. Walk with the arrow keys or W A S D, or tap where to go. Press E or Enter to look at a food or to check out." onPointerDown={tap} />
         {(reach || atRegister) && !busy && (
           <button type="button" className="gq-act" onClick={interact}>
@@ -575,28 +651,27 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
                 </figure>
               )}
               {mission && (
-                <ul className="gq-checks">
-                  {mission.list.map((l) => (
-                    <li key={l}>
-                      <Icon id="plus" size={16} /> {l}
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <p className="howto-section">Your shopping list</p>
+                  <ul className="gq-checks is-big">
+                    {mission.list.map((l) => (
+                      <li key={l}>
+                        <span className="gq-tick" aria-hidden="true" /> {l}
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
-              <ul className="how">
-                <li>
-                  <Icon id="next" size={22} /> Walk: arrow keys or W A S D, the joystick, or tap the floor.
-                </li>
-                <li>
-                  <Icon id="eye" size={22} /> Look at a food: walk up to a shelf, then press E or tap it.
-                </li>
-                <li>
-                  <Icon id="check" size={22} /> Done? Walk to the green Checkout sign.
-                </li>
-              </ul>
+              <p className="howto-section">How to shop</p>
+              <HowSteps steps={GQ_HOW} compact />
+              {info.guide && mission && <p className="gq-tipline">Easy mode: a blue arrow shows you a shelf with something you need.</p>}
             </>
           ) : (
-            <h2>Paused</h2>
+            <>
+              <h2>Paused</h2>
+              <p className="howto-section">How to shop</p>
+              <HowSteps steps={GQ_HOW} compact />
+            </>
           )}
           <Button big tone="coral" onClick={() => (setHelp(false), setPaused(false))}>
             {help ? 'Start shopping' : 'Keep shopping'}
@@ -607,6 +682,26 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
             </Button>
           )}
         </Dialog>
+      )}
+
+      {howTo && (
+        <HowToDialog title="Grocery Quest" steps={GQ_HOW} onClose={() => setHowTo(false)} button="Keep shopping">
+          {mission && (
+            <>
+              <p className="howto-section">Your list right now</p>
+              <ul className="gq-checks is-big">
+                {checks.map((c) => (
+                  <li key={c.text} className={c.ok ? 'is-ok' : ''}>
+                    <span className="gq-tick" aria-hidden="true">
+                      {c.ok && <Icon id="check" size={14} />}
+                    </span>
+                    {c.text}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </HowToDialog>
       )}
 
       {checkout && <Checkout cart={cart} mission={mission} attempt={attempt} onBack={() => setCheckout(false)} onDone={finish} />}
@@ -722,6 +817,7 @@ function GroceryLaunch() {
       goal={next.ask ?? `Fill your basket: ${next.list.join(', ')}.`}
       art={<GroceryArt />}
       theme={{ bg: '#dff5e8', ink: '#123d2a', accent: '#2f9e5b', edge: '#1f7a43' }}
+      how={GQ_HOW}
       difficulties={(['easy', 'normal', 'hard'] as GqLevel[]).map((id) => ({ id, label: LEVEL_INFO[id].label, about: LEVEL_INFO[id].about }))}
       value={lvl}
       onChange={(v) => {

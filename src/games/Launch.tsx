@@ -3,6 +3,7 @@ import { href } from '../app/router';
 import { play } from '../audio/sound';
 import { Icon } from '../art/icons';
 import { IconButton } from '../ui/ui';
+import { HowSteps, type HowStep } from './HowTo';
 
 export interface Difficulty<T extends string> {
   id: T;
@@ -26,7 +27,10 @@ export function Launch<T extends string>({
   onChange,
   onPlay,
   extras,
+  how,
 }: {
+  /** The game's how-to-play steps, shown under the Play button. */
+  how?: HowStep[];
   title: string;
   goal: string;
   art: ReactNode;
@@ -80,6 +84,12 @@ export function Launch<T extends string>({
         <Icon id="next" size={28} /> Play
       </button>
       {extras && <div className="launch-extras">{extras}</div>}
+      {how && (
+        <section className="launch-how" aria-labelledby="launch-how-title">
+          <h2 id="launch-how-title">How to play</h2>
+          <HowSteps steps={how} />
+        </section>
+      )}
     </div>
   );
 }

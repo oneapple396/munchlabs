@@ -13,6 +13,8 @@ import { Draggable } from '../../ui/drag';
 import { Burst, Button, Dialog, IconButton } from '../../ui/ui';
 import { AVOIDS, CHEF_UNLOCK, CHOPPABLE, COOKABLE, FLIPPABLE, freePlayLevel, GAME_COOKING_NOTE, getLevel, LEVELS, POTTABLE, RECIPES, REQUESTS, type Level } from './menu';
 import { Launch } from '../Launch';
+import { useFirstTime, HowSteps, HowToDialog, StepIcon, type HowStep } from '../HowTo';
+import { ChopFx, PanFx, PotFx, SliceArt, useKitchenFx } from './KitchenFx';
 import { CafeBackdrop, timeOfDay } from './CafeScene';
 import { cafeReducer, CHOPS, COOK_SECONDS, guestName, isFinished, judge, orderText, patienceOf, startCafe, starsFor, STIRS, totalGuests, type CafeState, type Guest, type Item, type Mode } from './model';
 
@@ -108,7 +110,30 @@ function Ticket({ guest }: { guest: Guest }) {
 
 type Held = { kind: 'food'; food: string } | { kind: 'board' } | { kind: 'pan' } | { kind: 'pot' } | { kind: 'plate'; i: number } | null;
 
-const CUES: Partial<Record<CafeState['event']['type'], Cue>> = { flip: 'toss', stir: 'stir', served: 'serve', 'not-yet': 'nudge', chop: 'chop', chopped: 'chop', cooked: 'ding', placed: 'pop', arrive: 'tap', blocked: 'nudge' };
+// Chopping, cooking, flipping and stirring have their own, richer sounds (KitchenFx).
+const CUES: Partial<Record<CafeState['event']['type'], Cue>> = { served: 'serve', 'not-yet': 'nudge', placed: 'pop', arrive: 'tap', blocked: 'nudge' };
+
+/** How to play Restaurant Rush (launch screen, the "?" help, the pause menu). Stations are explained only on days that have them. */
+const cafeHow = (level?: Level): HowStep[] => [
+  { art: <StepIcon id="eye" color="#ff8a3d" />, title: 'Read the ticket', text: 'Each guest’s ticket shows the foods they want. A chop or cook badge means that food needs it first.' },
+  { art: <Picture id="apple" size={44} />, title: 'Grab a food', text: 'Tap a food in the pantry, or drag it where it goes.' },
+  ...(!level || level.board || level.pan || level.pot
+    ? [
+        {
+          art: <StepIcon id="knife" color="#d9534f" />,
+          title: 'Chop and cook',
+          text: [
+            !level || level.board ? 'Board: tap Chop 3 times (or swipe across the board).' : '',
+            !level || level.pan ? 'Pan: it cooks by itself; tap Flip! when it lights up.' : '',
+            !level || level.pot ? 'Pot: tap Stir until it’s done.' : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
+        },
+      ]
+    : []),
+  { art: <Buddy who="momo" size={44} />, title: 'Plate and serve', text: 'Put the food on a plate, then tap the plate and tap the guest (or drag the plate to them).' },
+];
 
 function hintFor(s: CafeState, held: Held): string {
   if (held?.kind === 'food') {
@@ -132,14 +157,18 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
   const [s, send] = useReducer(cafeReducer, undefined, () => startCafe(level, mode));
   const [held, setHeld] = useState<Held>(null);
   const [paused, setPaused] = useState(false);
-  const [help, setHelp] = useState(level.day <= 1);
+  // Day 1's card always opens; every other day's card (with its new tip) opens the first time it's played this visit.
+  const firstDay = useFirstTime(level.id);
+  const [help, setHelp] = useState(level.day <= 1 || firstDay);
+  const [howTo, setHowTo] = useState(false);
   const [stars, setStars] = useState<number | null>(null);
   const [best, setBest] = useState(false);
   const progress = useProgress();
   const head = useRef<HTMLHeadingElement>(null);
   useStopOnLeave(level.id);
   const finished = isFinished(s);
-  const running = !paused && !help && !finished;
+  const running = !paused && !help && !howTo && !finished;
+  const fx = useKitchenFx(s);
 
   useEffect(() => head.current?.focus({ preventScroll: true }), []);
   useEffect(() => {
@@ -252,7 +281,10 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
             <Icon id="star" size={20} /> {s.served}/{totalGuests(s)}
           </span>
         )}
-        <IconButton icon={paused ? 'next' : 'pause'} label={paused ? 'Keep playing' : 'Pause'} onClick={() => setPaused(!paused)} />
+        <span className="cafe-btns">
+          <IconButton icon="question" label="How to play" className="help-btn" onClick={() => setHowTo(true)} />
+          <IconButton icon={paused ? 'next' : 'pause'} label={paused ? 'Keep playing' : 'Pause'} onClick={() => setPaused(!paused)} />
+        </span>
       </header>
 
       <section className="counter" aria-label="Guests">
@@ -350,7 +382,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
         {(level.board || level.pan || level.pot) && (
           <div className="stations">
             {level.board && (
-              <div className={`station board-station ${heldFood && CHOPPABLE.includes(heldFood) ? 'is-target' : ''}`} data-drop="board" {...swipeToChop}>
+              <div className={`station board-station ${heldFood && CHOPPABLE.includes(heldFood) ? 'is-target' : ''} ${fx && (fx.kind === 'chop' || fx.kind === 'chopped') ? `hit-${fx.n % 2}` : ''}`} data-drop="board" {...swipeToChop}>
                 <button type="button" className="station-drop" aria-label={s.board ? `Cutting board: ${itemWords(s.board)}` : 'Cutting board, empty'} onClick={() => heldFood && (send({ type: 'add', food: heldFood, to: 'board' }), setHeld(null))}>
                   <svg viewBox="0 0 120 70" className="board-art" aria-hidden="true">
                     <rect x={4} y={10} width={112} height={56} rx={14} fill="#B07A47" />
@@ -360,16 +392,10 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
                 </button>
                 {s.board && (
                   <Draggable className={`station-item ${held?.kind === 'board' ? 'is-held' : ''}`} label={`Pick up the ${itemWords(s.board)}`} pressed={held?.kind === 'board'} ghost={<ItemArt item={s.board} size={70} />} onTap={() => take({ kind: 'board' })} onDrop={onDrop({ kind: 'board' })}>
-                    <span key={s.board.prep} className={s.event.type === 'chop' ? 'wobble' : ''}>
-                      <ItemArt item={s.board} size={64} />
+                    <span key={s.board.prep} className={`board-food ${s.board.prep === 'chopped' ? 'is-done' : ''}`}>
+                      {s.board.prep === 'chopped' ? <ItemArt item={s.board} size={64} /> : <SliceArt food={s.board.food} cuts={s.chops} size={64} />}
                     </span>
-                    {(s.event.type === 'chop' || s.event.type === 'chopped') && (
-                      <span key={s.event.n} className="chop-bits" aria-hidden="true" style={{ ['--c' as string]: getFood(s.board.food).color === 'red' ? '#ff6b5e' : getFood(s.board.food).color === 'green' ? '#5cc46f' : getFood(s.board.food).color === 'orange' ? '#ff9a3c' : '#ffd166' }}>
-                        {[0, 1, 2, 3, 4, 5].map((k) => (
-                          <i key={k} style={{ ['--k' as string]: k }} />
-                        ))}
-                      </span>
-                    )}
+                    {fx && (fx.kind === 'chop' || fx.kind === 'chopped') && fx.food === s.board.food && <ChopFx key={fx.n} fx={fx} count={s.chops} total={CHOPS} />}
                   </Draggable>
                 )}
                 <button type="button" className="chop-btn" disabled={!s.board || s.board.prep === 'chopped'} onClick={() => send({ type: 'chop' })}>
@@ -394,10 +420,17 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
                     <ellipse cx={50} cy={36} rx={34} ry={14} fill="#4A5478" />
                   </svg>
                   {s.pan && s.pan.prep !== 'cooked' && <span className="sizzle" aria-hidden="true" />}
+                  <PanFx cooking={!!s.pan && s.pan.prep !== 'cooked'} p={s.pan ? (s.pan.prep === 'cooked' ? 1 : Math.min(1, s.cookedFor / COOK_SECONDS)) : 0} fx={fx} />
                 </button>
                 {s.pan && (
                   <Draggable className={`station-item ${held?.kind === 'pan' ? 'is-held' : ''}`} label={`Pick up the ${itemWords(s.pan)}`} pressed={held?.kind === 'pan'} ghost={<ItemArt item={s.pan} size={70} />} onTap={() => take({ kind: 'pan' })} onDrop={onDrop({ kind: 'pan' })}>
-                    <ItemArt item={s.pan} size={64} />
+                    <span
+                      key={fx && (fx.kind === 'flip' || fx.kind === 'pan-done') ? fx.n : 'pan'}
+                      className={`pan-food ${fx?.kind === 'flip' ? 'is-flipping' : fx?.kind === 'pan-done' && s.pan.prep === 'cooked' ? 'is-done' : ''}`}
+                      style={{ ['--p' as string]: s.pan.prep === 'cooked' ? 1 : Math.min(1, s.cookedFor / COOK_SECONDS) }}
+                    >
+                      <ItemArt item={s.pan} size={64} />
+                    </span>
                   </Draggable>
                 )}
                 {s.pan && FLIPPABLE.includes(s.pan.food) && s.pan.prep !== 'cooked' && (
@@ -423,6 +456,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
                     </g>
                   </svg>
                   {s.pot && s.pot.prep !== 'cooked' && <span className="bubbles" aria-hidden="true" />}
+                  <PotFx cooking={!!s.pot && s.pot.prep !== 'cooked'} fx={fx} />
                 </button>
                 {s.pot && (
                   <Draggable className={`station-item ${held?.kind === 'pot' ? 'is-held' : ''}`} label={`Pick up the ${itemWords(s.pot)}`} pressed={held?.kind === 'pot'} ghost={<ItemArt item={s.pot} size={70} />} onTap={() => take({ kind: 'pot' })} onDrop={onDrop({ kind: 'pot' })}>
@@ -459,17 +493,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
             <>
               <h2>Day {level.day}: {level.name}</h2>
               <p className="cafe-tip">{level.tip}</p>
-              <ol className="how">
-                <li>
-                  <Picture id="apple" size={40} /> Pick a food from the pantry.
-                </li>
-                <li>
-                  <Picture id="clock" size={40} /> Put it on a plate. Chop or cook it if the ticket says so.
-                </li>
-                <li>
-                  <Buddy who="momo" size={40} /> Give the plate to the guest who ordered it.
-                </li>
-              </ol>
+              <HowSteps steps={cafeHow(level)} compact />
               <p className="cafe-small">Drag things, or tap one thing and then tap where it goes.</p>
               {level.pan && <p className="cafe-real">{GAME_COOKING_NOTE}</p>}
             </>
@@ -477,6 +501,8 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
             <>
               <h2>Paused</h2>
               {mode === 'free' && <p>You’ve served {s.served} {s.served === 1 ? 'guest' : 'guests'}. Stay as long as you like.</p>}
+              <p className="howto-section">How to play</p>
+              <HowSteps steps={cafeHow(level)} compact />
               {level.pan && <p className="cafe-real">{GAME_COOKING_NOTE}</p>}
             </>
           )}
@@ -489,6 +515,9 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
             </Button>
           )}
         </Dialog>
+      )}
+      {howTo && !finished && (
+        <HowToDialog title="Restaurant Rush" intro={<p className="cafe-tip">Today: {level.tip}</p>} steps={cafeHow(level)} onClose={() => setHowTo(false)} button="Back to the kitchen" />
       )}
       {finished && stars !== null && (
         <Dialog title="Day complete" onClose={onExit} className="day-done">
@@ -647,6 +676,7 @@ function CafeLaunch() {
       goal={`Chop, cook, stir and serve. Next up: Day ${next.day}, ${next.name}.`}
       art={<CafeArt />}
       theme={{ bg: '#ffe9c7', ink: '#3a2a12', accent: '#e8603c', edge: '#a8381c' }}
+      how={cafeHow()}
       difficulties={LAUNCH_MODES.map((m) => ({ id: m.id, label: m.label, about: m.about }))}
       value={pick}
       onChange={(id) => {

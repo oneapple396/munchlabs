@@ -19,6 +19,8 @@ import './styles/system.css';
 import './styles/checkpoint.css';
 import './styles/identity.css';
 import './styles/vibrant.css';
+import './styles/howto.css';
+import './styles/kitchen-fx.css';
 import { App } from './app/App';
 
 createRoot(document.getElementById('root')!).render(
