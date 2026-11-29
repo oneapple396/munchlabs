@@ -16,6 +16,7 @@ export const T = 48;
 const MAP = [
   'WWWWWWWWWWWWWWWWWWWWWWWW',
   'W......................W',
+  'W......................W',
   'W.PPPP..PPPP..FFFF..FF.W',
   'W......................W',
   'W......................W',
@@ -99,7 +100,7 @@ export const REGISTERS: [number, number][] = (() => {
   MAP.forEach((row, r) => [...row].forEach((ch, c) => ch === 'R' && out.push([c, r])));
   return out;
 })();
-export const START = { x: 10.5 * T + T / 2, y: 19 * T + T / 2 };
+export const START = { x: 10.5 * T + T / 2, y: 20 * T + T / 2 };
 
 /** Every food drawn on the map, for preloading. */
 export const ALL_STORE_FOODS = DEPARTMENTS.flatMap((d) => d.foods);
