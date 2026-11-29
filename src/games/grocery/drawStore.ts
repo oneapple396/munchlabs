@@ -632,10 +632,12 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
   if (reach) {
     const [sx, sy] = slotPoint(reach);
     const pulse = calm ? 0 : Math.sin(w.time * 6) * 2;
-    ctx.strokeStyle = '#FFD166';
-    ctx.lineWidth = 4;
+    ctx.fillStyle = 'rgba(255,209,102,0.25)';
     ctx.beginPath();
-    ctx.arc(sx, sy - 6, 19 + pulse, 0, Math.PI * 2);
+    ctx.arc(sx, sy - 6, 24 + pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFC800';
+    ctx.lineWidth = 5;
     ctx.stroke();
     const name = getFood(reach.food).name;
     const tw = ctx.measureText(name).width + 20;
