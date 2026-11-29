@@ -102,7 +102,7 @@ export type IconId = keyof typeof ICONS;
 
 export function Icon({ id, size = 24 }: { id: string; size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.600} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.600} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-icon={id}>
       {ICONS[id]}
     </svg>
   );

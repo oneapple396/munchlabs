@@ -373,7 +373,7 @@
 }
 .upnext-art > :not(.art-shapes) {
   position: relative;
-  filter: drop-shadow(0 14px 18px rgb(23 43 77 / 0.14));
+  filter: drop-shadow(0 14px 18px rgb(92 62 18 / 0.14));
 }
 .art-shapes {
   position: absolute;
@@ -1251,7 +1251,7 @@
 .game-tile-link:hover {
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--gc-accent) 45%, var(--line));
-  box-shadow: 0 18px 40px -18px rgb(23 43 77 / 0.3);
+  box-shadow: 0 18px 40px -18px rgb(92 62 18 / 0.3);
 }
 .game-tile-link:focus-visible {
   outline: 3px solid var(--accent);

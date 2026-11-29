@@ -15,20 +15,23 @@
   --brand-text: #3b7a06; /* green text: 4.8:1 on beige, 4.7:1 on light green */
 
   /* Neutrals: a warm, fresh beige foundation */
-  --beige: #f8f4e9;
-  --beige-2: #ede7d9;
-  --paper: #fffdf8;
-  --ink: #28352b;
-  --text: #28352b;
-  --text-soft: #5e695a;
-  --ink-soft: #5e695a;
+  --beige: #fff7e6; /* warm light cream, no grey */
+  --beige-2: #f8e8c8; /* tracks and quiet fills */
+  --paper: #fffdf7;
+  --ink: #2b3326;
+  --text: #2b3326;
+  --text-soft: #675c49; /* warm brown-grey: 6:1 on cream */
+  --ink-soft: #675c49;
+  --gold: #f5b81c; /* stars, rewards, sparkle */
+  --gold-deep: #b97a00;
+  --gold-light: #fff1c2;
 
   /* Remap the shared tokens so every screen follows */
   --sky: var(--beige);
   --surface: var(--paper);
-  --surface-2: #f3eee2;
-  --line: #e6decd;
-  --line-strong: #d5cab3;
+  --surface-2: #fff1d9;
+  --line: #f0dfbf;
+  --line-strong: #e2c99c;
   --accent: var(--brand-deep);
   --accent-hover: var(--brand-edge);
   --accent-soft: var(--brand-light);
@@ -44,8 +47,8 @@
   --notyet: #c87206;
   --notyet-bg: #fdf0dc;
 
-  --lift: 0 1px 2px rgb(80 60 20 / 0.06), 0 2px 8px rgb(80 60 20 / 0.05);
-  --float: 0 18px 44px -18px rgb(60 45 15 / 0.3);
+  --lift: 0 1px 2px rgb(150 95 20 / 0.08), 0 2px 8px rgb(150 95 20 / 0.07);
+  --float: 0 18px 44px -18px rgb(130 80 15 / 0.32);
   --focus: 0 0 0 3px var(--paper), 0 0 0 6px var(--brand-text);
 }
 

@@ -1,3 +1,4 @@
+import { LESSON_PROPS, PathProp } from '../adventure/PathProps';
 import { unitVars } from '../brand/unitThemes';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { go, href } from '../app/router';
@@ -126,15 +127,6 @@ export const swing = (i: number, unitNumber: number) => {
 };
 
 /** Decorations for each unit's world, placed in the open space beside the path. */
-const SCENERY: Record<string, string[]> = {
-  fuel: ['tree', 'wheat', 'apple', 'bread', 'heart', 'banana', 'pot'],
-  move: ['ball', 'muscle', 'egg', 'water', 'banana', 'star', 'lentils'],
-  color: ['tree', 'plant', 'carrot', 'orange', 'strawberries', 'spinach', 'water'],
-  detect: ['magnifier', 'label', 'pretzels', 'orange-juice', 'yogurt', 'potato', 'milk'],
-  explore: ['cow', 'hen', 'wheat', 'mill', 'sushi', 'taco', 'tree'],
-  meal: ['pot', 'thermometer', 'book', 'pita', 'broccoli', 'rice', 'label'],
-};
-
 /** The panel's inner width, kept up to date, so the path always fits the space it has. */
 function useWidth(ref: React.RefObject<HTMLElement | null>) {
   const [w, setW] = useState(640);
@@ -203,23 +195,43 @@ function PathView({ unit, justFinished, practice }: { unit: Unit; justFinished: 
   const reach = Math.max(40, Math.min(WIDTH / 2 - 90, WIDTH * 0.3));
   const points = stops.map((_, i) => [WIDTH / 2 + swing(i, unit.number) * reach, i * ROW + ROW / 2] as const);
   const path = points.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `C${points[i - 1]![0]} ${y - ROW / 2} ${x} ${points[i - 1]![1] + ROW / 2} ${x} ${y}`)).join(' ');
-  // Scenery sits on the open side of each bend, only where there is real room for it.
+  // Each lesson gets its own illustrated prop on the open side of its bend, only where there is real room for one:
+  // clear of the node and its label, of the trail as it bends to the neighbouring stops, and of the panel edge.
+  // Neighbouring props on the same side would crowd each other, so a prop needs the row before it to be clear.
+  let last = { i: -9, right: false };
   const scenery =
-    WIDTH < 560
+    WIDTH < 520
       ? []
       : points.flatMap(([x, y], i) => {
-          const side = x > WIDTH / 2 ? -1 : 1;
-          const sx = WIDTH / 2 + side * Math.min(WIDTH / 2 - 70, reach + 150);
-          return Math.abs(sx - x) > 190 ? [{ x: sx + (i % 2 ? 40 : -20), y: y + 10, art: SCENERY[unit.id]![i % SCENERY[unit.id]!.length]!, big: i % 3 === 0 }] : [];
+          const stop = stops[i]!;
+          if (stop.type !== 'lesson') return [];
+          const prop = LESSON_PROPS[stop.lesson.id];
+          if (!prop) return [];
+          // Where the trail is, half a row above and below this stop.
+          const bends = [points[i - 1], points[i + 1]].filter(Boolean).map((p) => (p![0] + x) / 2);
+          const span = (right: boolean) => {
+            let lo = right ? x + 124 : 12;
+            let hi = right ? WIDTH - 12 : x - 124;
+            for (const b of bends) {
+              if (right && b > x) lo = Math.max(lo, b + 50);
+              if (!right && b < x) hi = Math.min(hi, b - 50);
+            }
+            return { right, lo, hi, room: hi - lo };
+          };
+          const options = [span(x < WIDTH / 2), span(x >= WIDTH / 2)].filter((o) => o.room >= 150 && !(o.right === last.right && i - last.i < 2));
+          const best = options[0];
+          if (!best) return [];
+          last = { i, right: best.right };
+          const size = Math.min(200, best.room);
+          return [{ x: (best.lo + best.hi) / 2, y: y + 6, prop, size }];
         });
 
   return (
     <div className="path-box" ref={box}>
       <ol className="path" style={{ height: stops.length * ROW, width: WIDTH }}>
         {scenery.map((d, i) => (
-          <li key={`s${i}`} className={`scenery ${d.big ? 'is-big' : ''}`} style={{ left: d.x, top: d.y }} aria-hidden="true">
-            <span className="scenery-ground" />
-            <Picture id={d.art} size={d.big ? 76 : 56} />
+          <li key={`s${i}`} className="path-prop" style={{ left: d.x, top: d.y, width: d.size, height: d.size * 0.9 }} aria-hidden="true">
+            <PathProp id={d.prop} />
           </li>
         ))}
         <svg className="path-line" viewBox={`0 0 ${WIDTH} ${stops.length * ROW}`} aria-hidden="true">

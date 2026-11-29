@@ -5,7 +5,7 @@
   justify-items: center;
   gap: 26px;
   padding: 20px 16px 60px;
-  background: linear-gradient(#e9f3ff, #f4f9ff);
+  background: linear-gradient(#fff3dc, #fff7e8);
 }
 .adventure-top {
   width: min(560px, 100%);
@@ -159,9 +159,9 @@
   border-color: color-mix(in srgb, var(--unit) 55%, #fff);
 }
 .is-locked .node-plate {
-  border-color: #cfd8e8;
-  background: #eef2f8;
-  box-shadow: 0 7px 0 #b9c4d8, inset 0 0 0 5px #f6f8fc;
+  border-color: #e8d6b4;
+  background: #fbf0dc;
+  box-shadow: 0 7px 0 #dcc8a4, inset 0 0 0 5px #fdf5e6;
 }
 .node-check {
   position: absolute;
@@ -183,7 +183,7 @@
   background: rgba(255, 255, 255, 0.92);
   font: 600 0.98rem/1.2 var(--display);
   white-space: nowrap;
-  box-shadow: 0 2px 0 #dbe4f3;
+  box-shadow: 0 2px 0 #ecdcbd;
 }
 .is-locked .node-name {
   color: #7f8aa6;
@@ -321,8 +321,8 @@
   color: var(--ink-soft);
 }
 .unit.is-future .unit-head {
-  background: #e6ebf4;
-  box-shadow: 0 8px 0 #cfd8e8;
+  background: #f1e3c8;
+  box-shadow: 0 8px 0 #e8d6b4;
 }
 .unit.is-future .unit-head::after {
   display: none;
@@ -340,7 +340,7 @@
   width: 74px;
   height: 74px;
   border-radius: 50%;
-  border: 6px dashed #d5ddeb;
+  border: 6px dashed #e8d6b4;
 }
 .ghosts span:nth-child(2) {
   transform: translateX(60px);
@@ -481,7 +481,7 @@
   width: 80%;
   height: 5px;
   border-radius: 99px;
-  background: rgba(31, 42, 85, 0.12);
+  background: rgba(92, 62, 18, 0.12);
   overflow: hidden;
 }
 .unit-chip-meter span {
@@ -490,11 +490,11 @@
   background: var(--unit-deep);
 }
 .unit-chip.is-locked {
-  background: #eef2f9;
+  background: #fbf0dc;
   color: var(--ink-soft);
 }
 .unit-chip.is-locked b {
-  background: #d9e1ef;
+  background: #ecdcbd;
 }
 .unit-chip.is-done b::after {
   content: '';
@@ -608,7 +608,7 @@
   position: relative;
   padding-bottom: 24px;
   border-radius: 40px;
-  background: color-mix(in srgb, var(--unit) 7%, #f7fbff);
+  background: color-mix(in srgb, var(--unit) 7%, #fff7e8);
 }
 .unit.is-locked {
   background: transparent;
@@ -701,7 +701,7 @@
   width: 90px;
   height: 10px;
   border-radius: 99px;
-  background: #e8edf6;
+  background: #f1e3c8;
   overflow: hidden;
 }
 .level-bar span {
