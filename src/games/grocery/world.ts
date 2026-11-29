@@ -208,17 +208,23 @@ export function stepWorld(prev: World, input: StepInput, dt: number): World {
 /** The middle of a product on its shelf, in world pixels. */
 export const slotPoint = (s: Slot): [number, number] => [s.c * T + (s.side ? 0.72 : 0.28) * T, s.r * T + T / 2];
 
-/** The product the player can reach: on a shelf right above or below them, close sideways. */
+/**
+ * The product the player can reach. Generous on purpose: a shelf right above or below, or one row further across
+ * the two-tile aisle (with nothing in between), and up to a tile sideways. The shelf you face and the closest
+ * product win.
+ */
 export function slotInReach(p: Walker, slots: readonly Slot[] = SLOTS): Slot | null {
   const [pc, pr] = tileOf(p.x, p.y);
   let best: Slot | null = null;
   let bestD = Infinity;
   for (const s of slots) {
-    if (s.c < pc - 1 || s.c > pc + 1 || Math.abs(s.r - pr) !== 1) continue;
+    const rows = Math.abs(s.r - pr);
+    if (s.c < pc - 2 || s.c > pc + 2 || rows < 1 || rows > 2) continue;
+    if (rows === 2 && solid(s.c, (s.r + pr) / 2)) continue;
     const [sx, sy] = slotPoint(s);
-    const facing = (s.r < pr && p.dir === 'up') || (s.r > pr && p.dir === 'down') ? 0 : 10;
-    const d = Math.abs(sx - p.x) + Math.abs(sy - p.y) * 0.2 + facing;
-    if (Math.abs(sx - p.x) < T * 0.75 && d < bestD) {
+    const facing = (s.r < pr && p.dir === 'up') || (s.r > pr && p.dir === 'down') ? 0 : 40;
+    const d = Math.abs(sx - p.x) + Math.abs(sy - p.y) * 0.35 + facing;
+    if (Math.abs(sx - p.x) < T * 1.05 && d < bestD) {
       best = s;
       bestD = d;
     }
@@ -226,4 +232,13 @@ export function slotInReach(p: Walker, slots: readonly Slot[] = SLOTS): Slot | n
   return best;
 }
 
-export const registerInReach = (p: Walker) => REGISTERS.some(([c, r]) => Math.hypot(c * T + T / 2 - p.x, r * T + T / 2 - p.y) < T * 1.35);
+/** True when this particular product is within the player's (generous) reach. */
+export function canReach(p: Walker, s: Slot): boolean {
+  const [pc, pr] = tileOf(p.x, p.y);
+  const rows = Math.abs(s.r - pr);
+  if (s.c < pc - 2 || s.c > pc + 2 || rows < 1 || rows > 2) return false;
+  if (rows === 2 && solid(s.c, (s.r + pr) / 2)) return false;
+  return Math.abs(slotPoint(s)[0] - p.x) < T * 1.05;
+}
+
+export const registerInReach =(p: Walker) => REGISTERS.some(([c, r]) => Math.hypot(c * T + T / 2 - p.x, r * T + T / 2 - p.y) < T * 1.35);

@@ -14,7 +14,7 @@ import { drawStore as draw, SHELF_RISE, type Flyer } from './drawStore';
 import { Launch } from '../Launch';
 import { HowSteps, HowToDialog, Keys, StepIcon, type HowStep } from '../HowTo';
 import { ALL_STORE_FOODS, basketSummary, COLS, DEPARTMENTS, deptOpen, getGroceryMission, GROCERY_MISSIONS, REGISTERS, ROWS, SLOTS, solid, T, type GroceryMission, type Slot } from './layout';
-import { goTo, registerInReach, slotInReach, slotPoint, startWorld, stepWorld, tileOf, type World } from './world';
+import { canReach, goTo, registerInReach, slotInReach, slotPoint, startWorld, stepWorld, tileOf, type World } from './world';
 
 const GAME = 'grocery-quest';
 const CART_MAX = 12;
@@ -51,7 +51,7 @@ function helpfulSlot(m: GroceryMission, cart: readonly string[], p: { x: number;
 export const GQ_HOW: HowStep[] = [
   { art: <StepIcon id="check" color="#58cc02" />, title: 'Read your list', text: 'Your shopping list is at the top. Each line turns green with a tick when your basket has it.' },
   { art: <Keys rows={[['W'], ['A', 'S', 'D']]} />, title: 'Walk the aisles', text: 'Arrow keys or W A S D, the joystick on a phone, or tap the floor where you want to go.' },
-  { art: <StepIcon id="eye" color="#1cb0f6" />, title: 'Look at a food', text: 'Walk up to a shelf, then press E or tap the food. Read its label and choose Put in basket.' },
+  { art: <StepIcon id="eye" color="#1cb0f6" />, title: 'Grab or look', text: 'Near a shelf, press G or tap Grab to put the food straight in your basket. Tap the food (or press E) to read its label first.' },
   { art: <StepIcon id="next" color="#2f9e5b" />, title: 'Check out', text: 'When every line is green, walk to the green Checkout sign and press E (or tap Check out).' },
 ];
 
@@ -316,6 +316,9 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
   const stick = useRef<[number, number]>([0, 0]);
   const flyers = useRef<Flyer[]>([]);
   const pending = useRef<'inspect' | 'checkout' | null>(null);
+  /** The exact food a tap walked to (opened on arrival), and the food whose card is open. */
+  const pendingSlot = useRef<Slot | null>(null);
+  const inspectSlot = useRef<Slot | null>(null);
   const view = useRef({ scale: 1, cssW: 600, cssH: 420 });
   const [cart, setCart] = useState<string[]>([]);
   const cartRef = useRef(cart);
@@ -342,17 +345,39 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
 
   useEffect(() => preloadFoods(ALL_STORE_FOODS), []);
 
-  const interact = () => {
-    const s = reachRef.current;
+  /** Counts a food as discovered the first time it is looked at or grabbed. */
+  const discover = (food: string) => {
+    if (store.markSeen(GAME, `seen-${food}`)) {
+      const seen = Object.keys(store.get().games[GAME]?.levels ?? {}).filter((k) => k.startsWith('seen-')).length;
+      setFound(`New food discovered! ${getFood(food).name} · ${seen} of ${ALL_STORE_FOODS.length}`);
+      play('sticker');
+    }
+  };
+  /** Grab: the food in reach goes straight into the basket, no card in between. */
+  const grab = (slot: Slot | null = reachRef.current) => {
+    const d = slot && DEPARTMENTS.find((x) => x.id === slot.dept)!;
+    if (!slot || !d) return;
+    if (!deptOpen(d, unlocked)) {
+      setSay(`${d.name} ${d.needsText.toLowerCase()}.`);
+      play('nudge');
+      return;
+    }
+    if (cartRef.current.length >= info.cart) {
+      setSay('Your basket is full. Tap the basket to put something back.');
+      play('nudge');
+      return;
+    }
+    discover(slot.food);
+    take(slot.food, slot);
+  };
+  const interact = (slot: Slot | null = reachRef.current) => {
+    const s = slot;
     const d = s && DEPARTMENTS.find((x) => x.id === s.dept)!;
     if (s && d && deptOpen(d, unlocked)) {
       play('pop');
+      inspectSlot.current = s;
       setInspect(s.food);
-      if (store.markSeen(GAME, `seen-${s.food}`)) {
-        const seen = Object.keys(store.get().games[GAME]?.levels ?? {}).filter((k) => k.startsWith('seen-')).length;
-        setFound(`New food discovered! ${getFood(s.food).name} · ${seen} of ${ALL_STORE_FOODS.length}`);
-        play('sticker');
-      }
+      discover(s.food);
       return;
     }
     if (s && d) {
@@ -382,6 +407,7 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
       else if (k === 'arrowup' || k === 'w') m.u = down;
       else if (k === 'arrowdown' || k === 's') m.d = down;
       else if (down && !busyRef.current && (k === 'e' || k === 'enter' || k === ' ')) interact();
+      else if (down && !busyRef.current && k === 'g') grab();
       else if (down && k === 'escape' && !inspect && !checkout) setPaused((p) => !p);
       else if (down && (k === '?' || k === 'h') && !inspect && !checkout) setHowTo((v) => !v);
       else return;
@@ -452,7 +478,11 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
         if (before && !world.current.path.length && pending.current) {
           const what = pending.current;
           pending.current = null;
-          if (what === 'inspect' && r) interact();
+          if (what === 'inspect') {
+            const ps = pendingSlot.current;
+            if (ps && canReach(p, ps)) interact(ps);
+            else if (r) interact();
+          }
           if (what === 'checkout' && registerInReach(p)) startCheckout();
         }
       }
@@ -505,24 +535,28 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
     const camY = Math.max(-SHELF_RISE, Math.min(ROWS * T - viewH, p.y - viewH / 2));
     const x = camX + (e.clientX - rect.left) / v.scale;
     const y = camY + (e.clientY - rect.top) / v.scale;
-    const [tc, tr] = tileOf(x, y);
+    let [tc, tr] = tileOf(x, y);
+    // Shelves stand up from the floor, so their tops are drawn over the tile above: a tap there means the shelf.
+    if (!SLOTS.some((s) => s.c === tc && s.r === tr) && SLOTS.some((s) => s.c === tc && s.r === tr + 1) && y > (tr + 1) * T - SHELF_RISE - 6) tr += 1;
     const target = SLOTS.find((s) => s.c === tc && s.r === tr && (x - tc * T > T / 2 ? 1 : 0) === s.side);
-    if (target && reachRef.current && target.c === reachRef.current.c && target.r === reachRef.current.r && target.side === reachRef.current.side) {
-      interact();
+    // A food within reach opens right away; anything further, you walk there first and then it opens.
+    if (target && canReach(world.current.player, target)) {
+      interact(target);
       return;
     }
     world.current = goTo(world.current, target ? slotPoint(target)[0] : x, target ? (tr + 1) * T + T / 2 : y);
     if (target && solid(tc, tr + 1)) world.current = goTo(world.current, slotPoint(target)[0], (tr - 1) * T + T / 2);
     const nearRegister = REGISTERS.some(([c, r]) => Math.hypot(c * T + T / 2 - x, r * T + T / 2 - y) < T * 1.3);
     pending.current = target ? 'inspect' : nearRegister ? 'checkout' : null;
+    pendingSlot.current = target ?? null;
     play('tap');
   };
 
-  const take = (food: string) => {
-    if (cart.length >= info.cart) return;
+  const take = (food: string, from: Slot | null = inspectSlot.current ?? reachRef.current) => {
+    if (cartRef.current.length >= info.cart) return;
     play('pop');
     setCart((c) => [...c, food]);
-    const s = reachRef.current;
+    const s = from;
     if (s) {
       const [x, y] = slotPoint(s);
       flyers.current.push({ food, x, y, t: 0 });
@@ -548,7 +582,7 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
       : { icon: 'info', text: 'Your basket is empty. Find some foods first!', tone: '' }
     : reach && reachDept
       ? deptOpen(reachDept, unlocked)
-        ? { icon: 'eye', text: `Press E or tap the shelf to look at the ${getFood(reach.food).name.toLowerCase()}.`, tone: 'is-look' }
+        ? { icon: 'plus', text: `Grab the ${getFood(reach.food).name.toLowerCase()} (G), or tap it to read its label.`, tone: 'is-look' }
         : { icon: 'lock', text: `${reachDept.name} ${reachDept.needsText.toLowerCase()}.`, tone: '' }
       : listDone
         ? { icon: 'check', text: 'Your list is done! Follow the green arrow to the Checkout.', tone: 'is-go' }
@@ -600,12 +634,26 @@ function Trip({ mission, level = 'easy', onExit }: { mission: GroceryMission | n
             <span>{coach.text}</span>
           </p>
         )}
-        <canvas ref={canvas} className="gq-canvas" role="img" aria-label="The grocery store. Walk with the arrow keys or W A S D, or tap where to go. Press E or Enter to look at a food or to check out." onPointerDown={tap} />
-        {(reach || atRegister) && !busy && (
-          <button type="button" className="gq-act" onClick={interact}>
-            {reach ? (deptOpen(DEPARTMENTS.find((d) => d.id === reach.dept)!, unlocked) ? `Look at ${getFood(reach.food).name}` : 'Not open yet') : `Check out (${cart.length})`}
-            <kbd>E</kbd>
-          </button>
+        <canvas ref={canvas} className="gq-canvas" role="img" aria-label="The grocery store. Walk with the arrow keys or W A S D, or tap where to go. Press G to grab a food in reach, or E to look at it or to check out." onPointerDown={tap} />
+        {reach && !busy && deptOpen(DEPARTMENTS.find((d) => d.id === reach.dept)!, unlocked) ? (
+          <div className="gq-acts">
+            <button type="button" className="gq-act is-grab" onClick={() => grab()} disabled={cart.length >= info.cart}>
+              <Icon id="plus" size={22} /> {cart.length >= info.cart ? 'Basket full' : `Grab ${getFood(reach.food).name}`}
+              <kbd>G</kbd>
+            </button>
+            <button type="button" className="gq-act is-look" onClick={() => interact()}>
+              <Icon id="eye" size={20} /> Look
+              <kbd>E</kbd>
+            </button>
+          </div>
+        ) : (
+          (reach || atRegister) &&
+          !busy && (
+            <button type="button" className="gq-act" onClick={() => interact()}>
+              {reach ? 'Not open yet' : `Check out (${cart.length})`}
+              <kbd>E</kbd>
+            </button>
+          )
         )}
         <Joystick onMove={(dx, dy) => (stick.current = [dx, dy])} />
       </div>

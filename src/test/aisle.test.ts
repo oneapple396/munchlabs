@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COLS, SLOTS, solid, T, tileAt } from '../games/grocery/layout';
-import { blocked, RADIUS, slotInReach, startWorld, stepWorld, tileOf, type World } from '../games/grocery/world';
+import { blocked, canReach, RADIUS, slotInReach, startWorld, stepWorld, tileOf, type World } from '../games/grocery/world';
 
 /** Holding one direction should get you where you mean to go, not stuck on a corner. */
 const hold = (w: World, dx: number, dy: number, s: number) => {
@@ -29,6 +29,18 @@ describe('Grocery Quest aisles are easy to walk', () => {
     w = hold(w, 0, -1, 2.5);
     expect(tileOf(w.player.x, w.player.y)[1]).toBeLessThan(row - 1);
     expect(blocked(w.player.x, w.player.y, RADIUS - 0.5)).toBe(false);
+  });
+  it('a shelf is in reach from across the whole two-tile aisle and a tile to the side', () => {
+    const shelf = SLOTS.find((s) => s.dept === 'produce' && s.r === SHELF_ROWS[1] && s.side === 0)!;
+    const w = startWorld(3);
+    // Two rows below: the far side of the aisle, nothing in between.
+    const far = { ...w.player, x: shelf.c * T + T / 2, y: (shelf.r + 2) * T + T / 2, dir: 'up' as const };
+    expect(canReach(far, shelf)).toBe(true);
+    expect(slotInReach(far)?.r).toBe(shelf.r);
+    // A tile to the side, still in reach.
+    expect(canReach({ ...far, x: shelf.c * T + 0.28 * T + T * 0.9, y: (shelf.r + 1) * T + T / 2 }, shelf)).toBe(true);
+    // But never through another shelf.
+    expect(canReach({ ...w.player, x: shelf.c * T + T / 2, y: (shelf.r - 4) * T + T / 2, dir: 'down' }, shelf)).toBe(false);
   });
   it('a shelf is in reach from the aisle row beside it, on either side', () => {
     const shelf = SLOTS.find((s) => s.dept === 'produce' && s.r === SHELF_ROWS[1])!;

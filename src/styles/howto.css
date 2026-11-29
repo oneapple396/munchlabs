@@ -343,3 +343,51 @@
     margin-left: auto;
   }
 }
+
+/* Grocery Quest: a big Grab button (straight into the basket) next to Look (read the label first). */
+.gq-acts {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  transform: translateX(-50%);
+}
+.gq-acts .gq-act {
+  position: static;
+  transform: none;
+}
+.gq-act.is-grab {
+  background: #58cc02;
+  box-shadow: 0 5px 0 #3a8a02;
+  font-size: 1.2rem;
+  padding: 14px 22px;
+}
+.gq-act.is-grab:disabled {
+  background: #b9c4b0;
+  box-shadow: 0 5px 0 #8f9b86;
+}
+.gq-act.is-look {
+  background: #fff;
+  color: #0b4f77;
+  box-shadow: 0 5px 0 #0a99dd, inset 0 0 0 2px #1cb0f6;
+}
+.gq-act.is-look kbd {
+  background: #ddf3ff;
+}
+@media (pointer: coarse) {
+  .gq-acts {
+    left: auto;
+    right: 12px;
+    bottom: 150px;
+    transform: none;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+@media (max-width: 600px) {
+  .gq-acts {
+    bottom: 210px;
+  }
+}
