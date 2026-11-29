@@ -31,7 +31,7 @@ const LOOK: Record<string, { tag: string; bg: string; accent: string; edge: stri
   },
   'snack-blaster': {
     tag: 'Aim and blast',
-    bg: 'radial-gradient(circle at 70% 20%, #4a5fb8, #18245a 70%)',
+    bg: 'radial-gradient(circle at 25% 30%, rgb(163 91 255 / 0.75), transparent 45%), radial-gradient(circle at 80% 80%, rgb(31 224 208 / 0.55), transparent 45%), radial-gradient(circle at 70% 10%, rgb(255 95 162 / 0.45), transparent 40%), #0b0e33',
     accent: '#0b7f95',
     edge: '#075a6a',
     art: () => (
@@ -41,6 +41,7 @@ const LOOK: Record<string, { tag: string; bg: string; accent: string; edge: stri
             <FoodArt id={f} size={44} shadow={false} />
           </span>
         ))}
+        <span className="gc-laser" />
         <span className="gc-cannon" />
       </>
     ),

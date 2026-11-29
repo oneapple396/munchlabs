@@ -8,6 +8,81 @@ import { H, PLAYER_Y, TARGET_R, W, type BlasterState } from './model';
  * it is a target: choosing is the game).
  */
 
+/** A #rrggbb colour with an alpha, as rgba(). */
+export function hexA(hex: string, a: number): string {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+}
+
+/** A soft radial glow (used with additive blending). */
+function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, color);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** One laser bolt: a wide aura, a glowing beam and a white-hot core along its direction, a head flare, and sparks. */
+function laserBolt(ctx: CanvasRenderingContext2D, sh: BlasterState['shots'][number], color: string, t: number, calm: boolean) {
+  const sp = Math.hypot(sh.vx, sh.vy) || 1;
+  const dx = sh.vx / sp;
+  const dy = sh.vy / sp;
+  const tail = (len: number) => [sh.x - dx * len, sh.y - dy * len] as const;
+  const stroke = (len: number, width: number, style: string | CanvasGradient) => {
+    const [tx, ty] = tail(len);
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(sh.x, sh.y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+  };
+  ctx.lineCap = 'round';
+  // Comet trail fading behind the bolt
+  const [tx, ty] = tail(130);
+  const trail = ctx.createLinearGradient(sh.x, sh.y, tx, ty);
+  trail.addColorStop(0, hexA(color, 0.75));
+  trail.addColorStop(0.4, hexA(color, 0.3));
+  trail.addColorStop(1, hexA(color, 0));
+  stroke(130, sh.r * 3.4, trail);
+  const [cx2, cy2] = tail(90);
+  const core = ctx.createLinearGradient(sh.x, sh.y, cx2, cy2);
+  core.addColorStop(0, 'rgba(255,255,255,0.95)');
+  core.addColorStop(1, 'rgba(255,255,255,0)');
+  stroke(90, sh.r * 0.7, core);
+  stroke(34, sh.r * 6, hexA(color, 0.28));
+  stroke(28, sh.r * 2.6, hexA(color, 0.85));
+  stroke(20, sh.r * 1.1, 'rgba(255,255,255,1)');
+  glow(ctx, sh.x, sh.y, sh.r * 7, hexA(color, 0.75));
+  glow(ctx, sh.x, sh.y, sh.r * 2.4, 'rgba(255,255,255,1)');
+  // Lens-flare streak across the head
+  const flare = ctx.createLinearGradient(sh.x - sh.r * 9, 0, sh.x + sh.r * 9, 0);
+  flare.addColorStop(0, hexA(color, 0));
+  flare.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+  flare.addColorStop(1, hexA(color, 0));
+  ctx.fillStyle = flare;
+  ctx.fillRect(sh.x - sh.r * 9, sh.y - 1.2, sh.r * 18, 2.4);
+  if (calm) return;
+  // Sparks shed along the trail, twinkling (positions from the bolt and time, so no extra state)
+  for (let i = 0; i < 8; i++) {
+    const seed = Math.sin((sh.x * 12.9898 + sh.y * 78.233 + i * 37.7) % 1000) * 43758.5453;
+    const f = seed - Math.floor(seed);
+    const back = 16 + i * 13 + f * 10;
+    const side = (f - 0.5) * (8 + i * 3);
+    const px = sh.x - dx * back - dy * side;
+    const py = sh.y - dy * back + dx * side;
+    const tw = 0.5 + 0.5 * Math.sin(t * 30 + i * 2 + f * 6);
+    glow(ctx, px, py, 4 + tw * 5, hexA(color, 0.8 * tw));
+    ctx.fillStyle = `rgba(255,255,255,${0.9 * tw})`;
+    ctx.beginPath();
+    ctx.arc(px, py, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 /** The food the scanner reads: the lowest bubble roughly above the ship. */
 export function scanned(s: BlasterState) {
   let best: BlasterState['targets'][number] | null = null;
@@ -140,14 +215,39 @@ export function drawBlaster(ctx: CanvasRenderingContext2D, s: BlasterState, scal
   ctx.fillStyle = pad;
   ctx.fillRect(0, H - 140, W, 140);
 
+  // Hits: a white flash, then a double shockwave in the hit's colour, glowing (additive light).
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
   for (const r of s.rings) {
-    ctx.strokeStyle = r.color;
-    ctx.globalAlpha = r.life / 0.35;
-    ctx.lineWidth = 4;
+    const k = 1 - r.life / 0.35; // 0 → 1 over the ring's life
+    if (k < 0.45) {
+      const flash = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, TARGET_R * 2.4);
+      flash.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - k / 0.45)})`);
+      flash.addColorStop(0.35, hexA(r.color, 0.6 * (1 - k / 0.45)));
+      flash.addColorStop(1, hexA(r.color, 0));
+      ctx.fillStyle = flash;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, TARGET_R * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1 - k;
+    ctx.strokeStyle = hexA(r.color, 0.55);
+    ctx.lineWidth = 12 * (1 - k) + 2;
     ctx.beginPath();
-    ctx.arc(r.x, r.y, TARGET_R + (1 - r.life / 0.35) * 28, 0, Math.PI * 2);
+    ctx.arc(r.x, r.y, TARGET_R + k * 46, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, TARGET_R + k * 46, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = hexA(r.color, 0.8);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, TARGET_R * 0.6 + k * 24, 0, Math.PI * 2);
     ctx.stroke();
   }
+  ctx.restore();
   ctx.globalAlpha = 1;
 
   // Scanner: a faint beam, a reticle and the real number. It never says whether the food is a target.
@@ -231,25 +331,63 @@ export function drawBlaster(ctx: CanvasRenderingContext2D, s: BlasterState, scal
     ctx.fillText(text, x + 23, y + 15, w - 30);
   }
 
-  for (const sh of s.shots) {
-    ctx.fillStyle = 'rgba(124,243,255,0.35)';
-    roundRect(ctx, sh.x - sh.r * 1.4, sh.y - sh.r * 2.6, sh.r * 2.8, sh.r * 5.2, sh.r * 1.4);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    roundRect(ctx, sh.x - sh.r * 0.6, sh.y - sh.r * 1.8, sh.r * 1.2, sh.r * 3.6, sh.r * 0.6);
-    ctx.fill();
+  // Lasers: plasma bolts in three layers of light, a comet trail and twinkling sparks behind them.
+  const beam = s.bonus ? '#FFD23F' : '#4DEBFF';
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const sh of s.shots) laserBolt(ctx, sh, beam, s.time, calm);
+  // Muzzle flash on the Pip Pod's nozzle, right after each shot, and a soft charge glow between shots.
+  const mx = s.player.x;
+  const my = PLAYER_Y - 44;
+  const charge = calm ? 0.35 : 0.3 + Math.sin(s.time * 8) * 0.08;
+  glow(ctx, mx, my, 16, hexA(beam, charge));
+  if (s.player.recoil > 0) {
+    const k = s.player.recoil;
+    glow(ctx, mx, my - 4, 34 * k + 10, hexA(beam, 0.85 * k));
+    glow(ctx, mx, my - 4, 14 * k + 4, `rgba(255,255,255,${0.95 * k})`);
+    ctx.strokeStyle = `rgba(255,255,255,${0.8 * k})`;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + (i - 2.5) * 0.38;
+      const len = (22 + (i % 2) * 14) * k;
+      ctx.beginPath();
+      ctx.moveTo(mx + Math.cos(a) * 8, my + Math.sin(a) * 8);
+      ctx.lineTo(mx + Math.cos(a) * (8 + len), my + Math.sin(a) * (8 + len));
+      ctx.stroke();
+    }
   }
+  ctx.restore();
 
   pipPod(ctx, s.player.x, s.player.recoil, s.time, calm);
 
-  if (!calm)
+  // Burst particles become glowing sparks: a soft halo, then a bright streak along their motion.
+  if (!calm) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
     for (const q of s.particles) {
-      ctx.globalAlpha = Math.min(1, q.life * 2);
-      ctx.fillStyle = q.color;
+      const a = Math.min(1, q.life * 2);
+      glow(ctx, q.x, q.y, q.size * 3.2, hexA(q.color, 0.55 * a));
+      ctx.strokeStyle = hexA(q.color, a);
+      ctx.lineWidth = Math.max(2.5, q.size * 0.9);
       ctx.beginPath();
-      ctx.arc(q.x, q.y, q.size / 2, 0, Math.PI * 2);
+      ctx.moveTo(q.x, q.y);
+      ctx.lineTo(q.x - q.vx * 0.07, q.y - q.vy * 0.07);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${0.85 * a})`;
+      ctx.lineWidth = Math.max(1, q.size * 0.35);
+      ctx.beginPath();
+      ctx.moveTo(q.x, q.y);
+      ctx.lineTo(q.x - q.vx * 0.035, q.y - q.vy * 0.035);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(255,255,255,${0.9 * a})`;
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, Math.max(1, q.size * 0.28), 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
+  }
   ctx.globalAlpha = 1;
   ctx.font = '700 14px Plus Jakarta Sans Variable, Segoe UI, sans-serif';
   ctx.textAlign = 'center';
