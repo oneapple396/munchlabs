@@ -1,0 +1,126 @@
+/*
+ * Snack Blaster in space (game redesign): the galaxy fills the screen behind a see-through playfield.
+ * Wide screens: mission panel on the left, the playfield in the middle, score and status on the right.
+ */
+.blaster.is-space {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b1033;
+}
+.blaster-space {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.bs-twinkle {
+  animation: bs-twinkle 2.6s ease-in-out infinite;
+}
+@keyframes bs-twinkle {
+  50% {
+    opacity: 0.1;
+  }
+}
+.blaster.is-space .blaster-canvas {
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px rgb(124 243 255 / 0.28), 0 0 40px -10px rgb(124 243 255 / 0.45), 0 30px 80px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(2px);
+}
+.blaster.is-space .icon-btn {
+  border-radius: 14px;
+  outline: none;
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+.blaster.is-space .blaster-goal {
+  padding: 12px 16px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 16px;
+  background: rgb(14 18 56 / 0.72);
+  backdrop-filter: blur(8px);
+  text-align: left;
+}
+.blaster.is-space .blaster-goal small {
+  font: 700 0.66rem/1 var(--body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a9b8e8;
+}
+.blaster.is-space .blaster-goal b {
+  margin-top: 4px;
+  font: 700 1.25rem/1.15 var(--display);
+  color: color-mix(in srgb, var(--m) 55%, #fff);
+}
+.blaster.is-space .blaster-goal span {
+  margin-top: 2px;
+  font: 500 0.9rem/1.4 var(--body);
+  color: #dbe3ff;
+  opacity: 1;
+}
+.blaster.is-space .hud-score {
+  font: 800 2rem/1 var(--display);
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 18px rgb(124 243 255 / 0.45);
+}
+.blaster.is-space .blaster-hud > span {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.blaster.is-space .hud-combo {
+  color: #4a3500;
+  background: #ffd23f !important;
+  box-shadow: 0 4px 0 #c99a00 !important;
+}
+.blaster.is-space .hud-power {
+  background: #3ed38a !important;
+  color: #063a22;
+}
+
+@media (min-width: 1000px) {
+  .blaster.is-space {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 560px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'pause stage score'
+      'goal  stage hud'
+      '.     stage .';
+    justify-items: stretch;
+    column-gap: 28px;
+    padding: 16px 24px 0;
+  }
+  .blaster.is-space .blaster-top {
+    display: contents;
+  }
+  .blaster.is-space .blaster-top > .icon-btn {
+    grid-area: pause;
+    justify-self: end;
+  }
+  .blaster.is-space .blaster-goal {
+    grid-area: goal;
+    justify-self: end;
+    align-self: start;
+    width: min(300px, 100%);
+    margin-top: 14px;
+  }
+  .blaster.is-space .hud-score {
+    grid-area: score;
+    justify-self: start;
+    align-self: center;
+  }
+  .blaster.is-space .blaster-hud {
+    grid-area: hud;
+    width: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    margin-top: 14px;
+  }
+  .blaster.is-space .blaster-stage {
+    grid-area: stage;
+  }
+}
