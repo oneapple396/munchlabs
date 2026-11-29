@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LessonRunner } from '../learn/LessonRunner';
 import { practiceLesson, PRACTICE_IDS } from '../learn/practice';
 import { screenSpeech } from '../learn/speech';
@@ -25,6 +25,9 @@ beforeAll(() => {
   vi.spyOn(narrator, 'get').mockReturnValue({ available: true, speaking: false, text: null });
   speak = vi.spyOn(narrator, 'speak').mockImplementation(() => {});
 });
+// The shared test setup resets saved progress before every test, so turn reading aloud on again each time:
+// this test follows the real automatic read-aloud path, not only the Listen button.
+beforeEach(() => store.setReadAloud(true));
 afterAll(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();

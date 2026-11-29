@@ -162,14 +162,18 @@ describe('a new child', () => {
   it('sees one place to start, locked lessons, every unit, and all three games open', () => {
     open('#/adventure');
     expect(screen.getByRole('heading', { name: 'Fuel Your Body' })).toBeInTheDocument();
-    expect(screen.getByText('Start here!')).toBeInTheDocument();
-    expect(btn(/Lesson 1: Why do we eat\?\. Ready/)).toBeInTheDocument();
-    expect(btn(/Lesson 2: The food journey\. Locked/)).toBeInTheDocument();
+    expect(screen.getByText(/^Start here!/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Start your first lesson' })).toHaveAttribute('href', '#/lesson/fuel-why-eat');
+    expect(screen.getByRole('link', { name: /Lesson 1: Why do we eat\?\. Ready/ })).toBeInTheDocument();
+    expect(btn(/Lesson 2: The food journey\. Locked/)).toBeDisabled();
     expect(screen.getByLabelText(/Level 1/)).toBeInTheDocument();
+    const units = screen.getByRole('navigation', { name: 'Units' });
+    // Choosing a locked unit shows what is in it and how to open it, with nothing to start.
+    fireEvent.click(within(units).getByRole('link', { name: /Unit 2: Build and Move\. Locked/ }));
     expect(screen.getByLabelText(/Unit 2, Build and Move, locked/)).toBeInTheDocument();
     expect(screen.getByText(/Finish Unit 1, Fuel Your Body, to open it/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Lesson 1: Muscles on the move/ })).toBeNull();
-    const units = screen.getByRole('navigation', { name: 'Units' });
+    expect(screen.getByText('Muscles on the move')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Lesson 1: Muscles on the move/ })).toBeNull();
     expect(within(units).getAllByRole('link')).toHaveLength(6);
     expect(within(units).getByRole('link', { name: /Unit 6: Meal Makers\. Locked/ })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });
@@ -185,13 +189,10 @@ describe('a new child', () => {
     expect(screen.getByRole('radiogroup', { name: 'Difficulty' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Play/ })).toBeInTheDocument();
   });
-  it('opens a lesson from its node', () => {
+  it('starts a lesson from its step on the path', () => {
     open('#/adventure');
-    click(/Lesson 1: Why do we eat/);
-    const card = screen.getByRole('dialog', { name: 'Why do we eat?' });
-    expect(within(card).getByRole('link', { name: 'Start' })).toHaveAttribute('href', '#/lesson/fuel-why-eat');
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('link', { name: /Lesson 1: Why do we eat/ })).toHaveAttribute('href', '#/lesson/fuel-why-eat');
+    expect(btn(/Lesson 2: The food journey\. Locked/)).toBeDisabled();
   });
 });
 
@@ -240,7 +241,7 @@ describe('every Unit 1 lesson, played through', () => {
     }
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     goTo('#/adventure');
-    if (UNIT.lessons[i + 1]) expect(btn(new RegExp(`Lesson ${i + 2}: .*Ready`))).toBeInTheDocument();
+    if (UNIT.lessons[i + 1]) expect(screen.getByRole('link', { name: new RegExp(`Lesson ${i + 2}: .*Ready`) })).toBeInTheDocument();
   });
 });
 
