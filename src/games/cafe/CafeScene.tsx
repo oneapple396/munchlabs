@@ -83,14 +83,41 @@ export function CafeBackdrop({ specials, day }: { specials: string[]; day: numbe
         <clipPath id="cb-glass">
           <rect x="10" y="10" width="230" height="160" rx="4" />
         </clipPath>
+        <radialGradient id="cb-wallshade" cx="0.5" cy="0.1" r="0.75">
+          <stop offset="0" stopColor="#FFF6E0" stopOpacity="0.28" />
+          <stop offset="0.65" stopColor="#FFF6E0" stopOpacity="0" />
+          <stop offset="1" stopColor="#7A3E1E" stopOpacity="0.28" />
+        </radialGradient>
+        <linearGradient id="cb-floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#B2683A" />
+          <stop offset="1" stopColor="#D88E57" />
+        </linearGradient>
+        <linearGradient id="cb-ao" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5A2E12" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#5A2E12" stopOpacity="0" />
+        </linearGradient>
       </defs>
       <rect y="-90" width="1280" height="430" fill="url(#cb-wall)" />
+      {/* Depth on the wall: light from the lamps above, falling off toward the corners */}
+      <rect y="-90" width="1280" height="358" fill="url(#cb-wallshade)" />
       {night && <rect y="-90" width="1280" height="430" fill="#3A2A6A" opacity="0.08" />}
-      <rect y="268" width="1280" height="72" fill="#C77A4A" />
-      <path d="M0 268H1280" stroke="#A85F33" strokeWidth="4" />
-      {Array.from({ length: 32 }, (_, i) => (
-        <path key={i} d={`M${i * 40 + 20} 272V340`} stroke="#B66B3D" strokeWidth="2" />
-      ))}
+      {/* A wooden floor that runs away from you: planks meet at a vanishing point behind the room */}
+      <rect y="262" width="1280" height="78" fill="url(#cb-floor)" />
+      <g stroke="#9C5A2E" strokeWidth="2" opacity="0.55">
+        {Array.from({ length: 27 }, (_, i) => {
+          const xb = -260 + i * 70;
+          const k = (262 - 340) / (-420 - 340);
+          return <path key={i} d={`M${xb} 340L${xb + (640 - xb) * k} 262`} />;
+        })}
+      </g>
+      <g stroke="#9C5A2E" strokeWidth="1.5" opacity="0.4">
+        {[272, 286, 306, 332].map((y) => (
+          <path key={y} d={`M0 ${y}H1280`} />
+        ))}
+      </g>
+      <rect y="262" width="1280" height="16" fill="url(#cb-ao)" />
+      <path d="M0 262H1280" stroke="#8E4F27" strokeWidth="5" />
+      <path d="M0 258H1280" stroke="#F7D2B3" strokeWidth="3" opacity="0.7" />
 
       {/* Street window: the street outside is alive */}
       <g transform="translate(20 32) scale(1.28)">
