@@ -1,3 +1,4 @@
+import { UNIT_THEMES } from '../brand/unitThemes';
 import type { Unit } from './types';
 
 /**
@@ -10,8 +11,8 @@ export const UNIT_6: Unit = {
   number: 6,
   title: 'Meal Makers',
   about: 'Reading labels, planning meals and cooking together.',
-  color: '#FF9447',
-  deep: '#A04A00',
+  color: UNIT_THEMES.meal.primary,
+  deep: UNIT_THEMES.meal.deep,
   rewards: [
     { id: 'meal-chest', kind: 'chest', title: 'Halfway treat', after: 'meal-dv', sticker: { id: 'sticker-meal-halfway', art: 'book', label: 'Label reader' } },
     { id: 'meal-trophy', kind: 'trophy', title: 'Grand trophy', after: 'meal-final', sticker: { id: 'sticker-meal-trophy', art: 'trophy', label: 'Meal Maker' }, unlocks: ['cafe:unit6', 'grocery:unit6'] },

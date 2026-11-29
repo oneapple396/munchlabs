@@ -1,3 +1,4 @@
+import { UNIT_THEMES } from '../brand/unitThemes';
 import type { Unit } from './types';
 
 /**
@@ -9,8 +10,8 @@ export const UNIT_5: Unit = {
   number: 5,
   title: 'Food Explorers',
   about: 'New foods, where food comes from and how cooking changes it.',
-  color: '#4385F5',
-  deep: '#1A4FB0',
+  color: UNIT_THEMES.explore.primary,
+  deep: UNIT_THEMES.explore.deep,
   rewards: [
     { id: 'explore-chest', kind: 'chest', title: 'Halfway treat', after: 'explore-origin', sticker: { id: 'sticker-explore-halfway', art: 'tree', label: 'Trail finder' } },
     { id: 'explore-trophy', kind: 'trophy', title: 'Unit 5 trophy', after: 'explore-challenge', sticker: { id: 'sticker-explore-trophy', art: 'trophy', label: 'Explorer trophy' }, unlocks: ['grocery:unit5'] },

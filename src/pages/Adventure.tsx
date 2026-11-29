@@ -1,3 +1,4 @@
+import { unitVars } from '../brand/unitThemes';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { go, href } from '../app/router';
 import { play } from '../audio/sound';
@@ -109,7 +110,7 @@ const stopsOf = (unit: Unit, done: ReadonlySet<string>, practice: { id: Misconce
 };
 
 const minutes = (lesson: Lesson) => Math.max(2, Math.round(lesson.screens.length * 0.5));
-const unitStyle = (u: Unit) => ({ ['--unit' as string]: u.color, ['--unit-deep' as string]: u.deep });
+const unitStyle = (u: Unit) => unitVars(u.id);
 
 /* ------------------------------------------------------------------ the winding path */
 
@@ -332,7 +333,7 @@ function UpNextCard({ next, first }: { next: { unit: Unit; lesson: Lesson; numbe
         <h2 id="upnext-title">{lesson.title}</h2>
         <p className="upnext-about">{lesson.takeaway}</p>
         <div className="upnext-actions">
-          <Button big tone="blue" href={href.lesson(lesson.id)} iconAfter="next">
+          <Button big tone="blue" className="btn-unit" href={href.lesson(lesson.id)} iconAfter="next">
             {first ? 'Start your first lesson' : 'Start lesson'}
           </Button>
           <span className="upnext-meta">
@@ -369,7 +370,10 @@ function UnitList({ done, selected, onSelect }: { done: ReadonlySet<string>; sel
               onSelect(u.id);
             }}
           >
-            <span className="unit-tile">{open ? u.number : <Icon id="lock" size={14} />}</span>
+            <span className="unit-tile">
+              <Picture id={u.lessons[0]!.icon} size={28} />
+              <i className="unit-tile-num">{open ? u.number : <Icon id="lock" size={11} />}</i>
+            </span>
             <span className="unit-row-text">
               <b>{u.title}</b>
               <small>{open ? `${count} of ${u.lessons.length} lessons` : 'Locked'}</small>
@@ -384,8 +388,33 @@ function UnitList({ done, selected, onSelect }: { done: ReadonlySet<string>; sel
   );
 }
 
+/** Where the journey goes next: the next unit, in its own colour, at the end of this unit's path. */
+function NextUnitGate({ unit, open, onGo }: { unit: Unit; open: boolean; onGo?: (id: string) => void }) {
+  return (
+    <div className="next-unit" style={unitStyle(unit)}>
+      <span className="next-unit-art" aria-hidden="true">
+        <Picture id={unit.lessons[0]!.icon} size={44} />
+      </span>
+      <span className="next-unit-text">
+        <small>Next on the journey · Unit {unit.number}</small>
+        <b>{unit.title}</b>
+        <span>{open ? unit.about : 'Opens when you finish this unit and its trophy.'}</span>
+      </span>
+      {open ? (
+        <button type="button" className="next-unit-go" onClick={() => (play('tap'), onGo?.(unit.id))}>
+          Go to Unit {unit.number}
+        </button>
+      ) : (
+        <span className="next-unit-lock">
+          <Icon id="lock" size={18} /> Locked
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** One unit's lessons as a path: a vertical rail of steps, with rewards and Pip's optional challenges in place. */
-function UnitPanel({ unit, justFinished, practice }: { unit: Unit; justFinished: string | null; practice: { id: MisconceptionId; check?: boolean }[] }) {
+function UnitPanel({ unit, justFinished, practice, onNextUnit }: { unit: Unit; justFinished: string | null; practice: { id: MisconceptionId; check?: boolean }[]; onNextUnit?: (id: string) => void }) {
   const progress = useProgress();
   const done = new Set(Object.keys(progress.lessons));
   const open = unitOpen(unit, done);
@@ -405,6 +434,13 @@ function UnitPanel({ unit, justFinished, practice }: { unit: Unit; justFinished:
       aria-label={open ? undefined : `Unit ${unit.number}, ${unit.title}, locked`}
     >
       <header className="unit-panel-head">
+        <span className="unit-banner-art" aria-hidden="true">
+          {unit.lessons.slice(0, 3).map((l, i) => (
+            <span key={l.id} className={`unit-banner-pic p${i}`}>
+              <Picture id={l.icon} size={i === 1 ? 64 : 48} />
+            </span>
+          ))}
+        </span>
         <p className="eyebrow">
           <span className="unit-dot" aria-hidden="true" /> Unit {unit.number} of {UNITS.length}
         </p>
@@ -429,7 +465,10 @@ function UnitPanel({ unit, justFinished, practice }: { unit: Unit; justFinished:
       </header>
 
       {open ? (
-        <PathView unit={unit} justFinished={justFinished} practice={practice} />
+        <>
+          <PathView unit={unit} justFinished={justFinished} practice={practice} />
+          {UNITS[UNITS.indexOf(unit) + 1] && <NextUnitGate unit={UNITS[UNITS.indexOf(unit) + 1]!} open={unitOpen(UNITS[UNITS.indexOf(unit) + 1]!, done)} onGo={onNextUnit} />}
+        </>
       ) : (
       <ol className="steps-rail">
         {stops.map((stop) => {
@@ -528,6 +567,7 @@ export function Adventure() {
   // Practice joins the path only in the unit the child is working in now.
   const currentUnit = [...UNITS].reverse().find((u) => u.lessons.some((l) => done.has(l.id)))?.id;
   const next = upNext(done);
+  const totalLessons = UNITS.reduce((n, u) => n + u.lessons.length, 0);
   const [selected, setSelected] = useState(() => next?.unit.id ?? currentUnit ?? UNITS[0]!.id);
   const unit = UNITS.find((u) => u.id === selected) ?? UNITS[0]!;
   const panel = useRef<HTMLDivElement>(null);
@@ -538,13 +578,27 @@ export function Adventure() {
 
   return (
     <main className="page adventure-page">
-      <header className="page-head">
-        <div className="page-head-text">
-          <p className="eyebrow">Adventure</p>
-          <h1>{done.size === 0 ? 'Start your food science adventure' : 'Welcome back, explorer'}</h1>
-          <p className="page-lead">Short, hands-on lessons about what food does inside your body. Finish a unit to open the next one.</p>
+      <header className="page-head home-head">
+        <div className="home-hello">
+          <span className="home-pip" aria-hidden="true">
+            <Pip expression={done.size === 0 ? 'wow' : 'calm'} motion="idle" size={92} />
+          </span>
+          <div className="page-head-text">
+            <p className="eyebrow">Adventure</p>
+            <h1>{done.size === 0 ? 'Start your food science adventure' : 'Welcome back, explorer'}</h1>
+            <p className="page-lead">Short, hands-on lessons about what food does inside your body. Finish a unit to open the next one.</p>
+          </div>
         </div>
         <div className="page-head-side">
+          <span className="journey" aria-label={`Adventure progress: ${done.size} of ${totalLessons} lessons finished`}>
+            <span className="journey-ring" style={{ ['--p' as string]: done.size / totalLessons }} aria-hidden="true">
+              <b>{Math.round((done.size / totalLessons) * 100)}%</b>
+            </span>
+            <span className="journey-text">
+              <b>{done.size} of {totalLessons}</b>
+              <small>lessons explored</small>
+            </span>
+          </span>
           <span className="level" aria-label={`Level ${lv.level}: ${lv.into} of ${lv.need} XP to the next level`}>
             <b>Level {lv.level}</b>
             <span className="meter" aria-hidden="true">
@@ -591,7 +645,16 @@ export function Adventure() {
           />
         </div>
         <div className="course-main" ref={panel}>
-          <UnitPanel key={unit.id} unit={unit} justFinished={justFinished} practice={unit.id === currentUnit ? practice : []} />
+          <UnitPanel
+            key={unit.id}
+            unit={unit}
+            justFinished={justFinished}
+            practice={unit.id === currentUnit ? practice : []}
+            onNextUnit={(id) => {
+              setSelected(id);
+              panel.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+            }}
+          />
         </div>
       </div>
       {book && <StickerBook onClose={() => setBook(false)} />}

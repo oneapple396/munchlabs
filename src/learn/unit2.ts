@@ -1,3 +1,4 @@
+import { UNIT_THEMES } from '../brand/unitThemes';
 import type { Unit } from './types';
 
 /** Unit 2: Build and Move. Builds on Unit 1 with how muscles move and what different nutrients add. */
@@ -6,8 +7,8 @@ export const UNIT_2: Unit = {
   number: 2,
   title: 'Build and Move',
   about: 'Muscles, protein, carbs, fiber and fats in action.',
-  color: '#48C78E',
-  deep: '#146C45',
+  color: UNIT_THEMES.move.primary,
+  deep: UNIT_THEMES.move.deep,
   rewards: [
     { id: 'move-chest', kind: 'chest', title: 'Halfway treat', after: 'move-fiber', sticker: { id: 'sticker-move-halfway', art: 'muscle', label: 'Strong start' } },
     { id: 'move-trophy', kind: 'trophy', title: 'Unit 2 trophy', after: 'move-challenge', sticker: { id: 'sticker-move-trophy', art: 'trophy', label: 'Move trophy' }, unlocks: ['snack-blaster'] },
