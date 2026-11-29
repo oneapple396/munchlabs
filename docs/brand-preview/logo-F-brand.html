@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Logo concept F in the brand colours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --brand:#58cc02; --brand-deep:#46a302; --edge:#3a8a02; --light:#e3f8cf; --text:#357d00; --gold:#ffc800; --gold-edge:#e0a000; --cream:#fff7e3; --paper:#fffdf6; --ink:#2b3326; --soft:#675c49; --line:#f3dfb8; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:40px; background:var(--cream); font:15px/1.5 'Plus Jakarta Sans', system-ui, sans-serif; color:var(--ink); width:1400px; }
+  h1 { margin:0 0 4px; font:800 32px/1.1 Outfit, sans-serif; letter-spacing:-.02em; }
+  .lead { margin:0 0 26px; color:var(--soft); max-width:1000px; }
+  section { margin:0 0 26px; padding:24px; background:var(--paper); border:2px solid var(--line); border-radius:18px; box-shadow:0 4px 0 var(--line); }
+  h2 { margin:0 0 16px; font:800 13px/1 'Plus Jakarta Sans'; letter-spacing:.1em; text-transform:uppercase; color:var(--text); }
+  .row { display:flex; gap:28px; align-items:center; flex-wrap:wrap; }
+  .hero { display:grid; grid-template-columns:300px 1fr; gap:36px; align-items:center; }
+  .hero-tile { display:grid; place-items:center; width:300px; height:300px; border-radius:28px; background:radial-gradient(circle at 50% 40%, #fff 0 55%, var(--light) 56%); }
+  .notes li { margin:0 0 8px; }
+  .notes b { color:var(--text); }
+  /* Header mock, built with the live site's own measurements */
+  .hdr { display:flex; align-items:center; gap:22px; height:72px; padding:0 28px; background:var(--paper); box-shadow:0 4px 0 var(--brand); border-radius:14px 14px 0 0; }
+  .hdr.dark { background:#1d2b14; box-shadow:0 4px 0 var(--brand); }
+  .word { font:700 25px/1 Outfit, sans-serif; letter-spacing:-.02em; color:var(--ink); }
+  .word b { color:var(--brand-deep); font-weight:700; }
+  .dark .word { color:#fff; } .dark .word b { color:var(--brand); }
+  .tab { display:inline-flex; align-items:center; height:40px; padding:0 16px; border-radius:12px; font:800 15px/1 'Plus Jakarta Sans'; color:var(--soft); }
+  .tab.on { background:var(--light); color:var(--text); box-shadow:inset 0 0 0 2px var(--brand), 0 3px 0 var(--edge); }
+  .dark .tab { color:#cfe3bf; } .dark .tab.on { background:#2f4a1c; color:#fff; }
+  .lockup { display:flex; align-items:center; gap:12px; }
+  .sizes { display:flex; gap:26px; align-items:flex-end; }
+  .sizes figure { margin:0; display:grid; justify-items:center; gap:8px; font:700 12px/1 'Plus Jakarta Sans'; color:var(--soft); }
+  .tabmock { display:flex; align-items:center; gap:8px; width:240px; height:36px; padding:0 12px; background:#fff; border:1px solid #e8dcc4; border-radius:10px 10px 0 0; font:500 13px/1 system-ui; }
+  .tabmock.dark { background:#2b2b2b; color:#eee; border-color:#2b2b2b; }
+  .phone { width:150px; height:150px; border-radius:26px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:8px; padding:14px; place-items:stretch; background:linear-gradient(160deg,#ffd6a5,#ff9a8b); }
+  .phone span { border-radius:12px; background:rgb(255 255 255 / .55); }
+  .compare { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .compare figcaption { font:800 12px/1 'Plus Jakarta Sans'; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin-bottom:8px; }
+</style>
+</head>
+<body>
+<h1>Logo concept F, redrawn in the brand colours</h1>
+<p class="lead">Same idea as before: an app tile with a bite out of one corner, a plate that is also a pie chart, and an orbit around it. One piece of the plate lifts out toward the bite: the part you are learning now. Now in brand green on cream, with the lifted piece in gold (the colour of rewards on the site) and the same chunky bottom edge as the site's buttons.</p>
+
+<section>
+  <h2>The mark</h2>
+  <div class="hero">
+    <div class="hero-tile"><span data-mark="220"></span></div>
+    <ul class="notes">
+      <li><b>Tile:</b> brand green #58CC02 with a darker green edge underneath (#3A8A02), like every green button on the site.</li>
+      <li><b>Plate:</b> three white pieces on a soft green shadow so the plate reads as a solid disc, not a cut-out.</li>
+      <li><b>Lifted piece:</b> gold #FFC800 with a darker gold edge, lifting toward the bite.</li>
+      <li><b>Orbit:</b> a white ring passing in front of and behind the plate.</li>
+      <li><b>Small sizes:</b> at 32 px and below the edge and the plate's shadow drop out, so it stays crisp as a favicon.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>In the site header (light and dark)</h2>
+  <div class="hdr"><span class="lockup"><span data-mark="46"></span><span class="word">Munch<b>Labs</b></span></span><span class="tab on">Adventure</span><span class="tab">Arcade</span></div>
+  <div style="height:18px"></div>
+  <div class="hdr dark"><span class="lockup"><span data-mark="46"></span><span class="word">Munch<b>Labs</b></span></span><span class="tab on">Adventure</span><span class="tab">Arcade</span></div>
+</section>
+
+<section>
+  <h2>Sizes: app icon, header, browser tab</h2>
+  <div class="row">
+    <div class="sizes">
+      <figure><span data-mark="128"></span>128</figure>
+      <figure><span data-mark="64"></span>64</figure>
+      <figure><span data-mark="46"></span>46 (header)</figure>
+      <figure><span data-mark="32" data-small></span>32</figure>
+      <figure><span data-mark="16" data-small></span>16</figure>
+    </div>
+    <div style="display:grid;gap:10px">
+      <div class="tabmock"><span data-mark="16" data-small></span>MunchLabs</div>
+      <div class="tabmock dark"><span data-mark="16" data-small></span>MunchLabs</div>
+    </div>
+    <div class="phone"><span></span><span data-mark="34" style="background:none;display:grid;place-items:center"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Before and after</h2>
+  <div class="compare">
+    <figure style="margin:0"><figcaption>Concept F before (old blue)</figcaption><img src="logo-concept-F.png" style="width:100%;border-radius:10px;border:1px solid var(--line)" /></figure>
+    <figure style="margin:0"><figcaption style="color:var(--text)">Concept F now (brand colours)</figcaption>
+      <div style="display:flex;gap:18px;align-items:center;padding:18px;border-radius:10px;background:#fff;border:1px solid var(--line)"><span data-mark="96"></span><span class="lockup"><span data-mark="46"></span><span class="word" style="font-size:34px">Munch<b>Labs</b></span></span></div>
+    </figure>
+  </div>
+</section>
+
+<script>
+  // Concept F, same geometry as before (64-unit grid), in the brand colours.
+  let n = 0;
+  function mark(size, small) {
+    const id = 'm' + n++;
+    const C = { x: 31, y: 33, r: 13.5 };
+    const t = Math.tan((18 * Math.PI) / 180) * 42;
+    const piece = (a0, a1, dx = 0, dy = 0) => {
+      const p = (a) => [C.x + dx + C.r * Math.cos(((a - 90) * Math.PI) / 180), C.y + dy + C.r * Math.sin(((a - 90) * Math.PI) / 180)].map((v) => v.toFixed(2)).join(' ');
+      return `M${C.x + dx} ${C.y + dy}L${p(a0)}A${C.r} ${C.r} 0 0 1 ${p(a1)}Z`;
+    };
+    const ring = `cx="${C.x}" cy="${C.y}" rx="25" ry="8.5" transform="rotate(-18 ${C.x} ${C.y})" fill="none"`;
+    const edge = small ? '' : `<rect y="4" width="64" height="60" rx="16" fill="#3a8a02" mask="url(#${id}b)"/>`;
+    const face = small ? `<rect width="64" height="64" rx="16" fill="#58cc02" mask="url(#${id}b)"/>` : `<rect width="64" height="60" rx="16" fill="#58cc02" mask="url(#${id}b)"/>`;
+    const shadow = small ? '' : `<circle cx="${C.x}" cy="${C.y + 1.2}" r="${C.r + 0.3}" fill="#3a8a02" opacity=".22"/>`;
+    const goldEdge = small ? '' : `<path d="${piece(2, 88, 3.5, -1.5)}" fill="#e0a000"/>`;
+    return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">
+      <defs>
+        <mask id="${id}b"><rect width="64" height="64" fill="#fff"/><circle cx="63" cy="1" r="13" fill="#000"/></mask>
+        <clipPath id="${id}f"><path d="M-10 ${(C.y + t).toFixed(2)} L74 ${(C.y - t).toFixed(2)} L74 74 L-10 74Z"/></clipPath>
+      </defs>
+      ${edge}${face}
+      <ellipse ${ring} stroke="#fff" stroke-width="3.5" opacity=".55"/>
+      ${shadow}
+      <path d="${piece(92, 178)}" fill="#fff"/>
+      <path d="${piece(182, 268)}" fill="#fff"/>
+      <path d="${piece(272, 358)}" fill="#fff"/>
+      ${goldEdge}
+      <path d="${piece(2, 88, 3.5, -3.5)}" fill="#ffc800"/>
+      ${small ? '' : `<path d="${piece(20, 60, 3.5, -3.5)}" fill="#ffe27a" opacity=".7" transform="scale(1)"/>`}
+      <g clip-path="url(#${id}f)">
+        <ellipse ${ring} stroke="#58cc02" stroke-width="7.5"/>
+        <ellipse ${ring} stroke="#fff" stroke-width="3.5"/>
+      </g>
+    </svg>`;
+  }
+  document.querySelectorAll('[data-mark]').forEach((el) => (el.innerHTML = mark(+el.dataset.mark, el.hasAttribute('data-small'))));
+</script>
+</body>
+</html>
