@@ -1,0 +1,765 @@
+/*
+ * Vibrant layer (2026-11-29): saturated brand green, bright cream, gold for rewards, vivid unit colours,
+ * tinted surfaces instead of plain white boxes, and the illustrated Adventure environment.
+ * Loaded after identity.css. The Arcade's games keep their own palettes.
+ */
+
+:root {
+  --brand: #58cc02;
+  --brand-deep: #46a302; /* white bold large text: 3.2:1 */
+  --brand-edge: #3a8a02;
+  --brand-light: #e3f8cf;
+  --brand-mid: #b8ec8a;
+  --brand-text: #357d00; /* 4.8:1 on cream */
+
+  --beige: #fff7e3;
+  --beige-2: #fbe9c4;
+  --paper: #fffdf6;
+  --surface-2: #fff1d6;
+  --line: #f3dfb8;
+  --line-strong: #e8c98f;
+
+  --gold: #ffc800;
+  --gold-mid: #ffd84d;
+  --gold-light: #fff3c4;
+  --gold-edge: #e0a000;
+  --gold-text: #8f6200; /* 5:1 on cream */
+
+  --pink: #ff5fa2;
+  --pink-light: #ffe1ee;
+  --pink-text: #c7005a;
+
+  --sky-blue: #1cb0f6;
+}
+
+body,
+.shell {
+  background: var(--beige);
+}
+
+/* ---------- Gold stars, everywhere ---------- */
+svg[data-icon='star'] {
+  fill: var(--gold);
+  stroke: var(--gold-edge);
+  stroke-width: 1.8;
+}
+
+/* Outline-only pictures take the colour of where they are, never plain black */
+.pic-icon {
+  color: var(--unit-deep, var(--brand-text));
+}
+
+/* ---------- Header: unmistakably green ---------- */
+.shell-top {
+  background: var(--paper);
+  border-bottom: 0;
+  box-shadow: 0 4px 0 var(--brand);
+}
+.shell .logo-word b {
+  color: var(--brand);
+}
+.shell .tab {
+  font-weight: 800;
+}
+.shell .tab[aria-current] {
+  background: var(--brand-light);
+  color: var(--brand-text);
+  box-shadow: inset 0 0 0 2px var(--brand), 0 3px 0 var(--brand-edge);
+}
+.shell .tab[aria-current] svg {
+  color: var(--brand-deep);
+}
+.shell .judges-tab {
+  background: var(--brand-light);
+  border: 2px solid var(--brand);
+  box-shadow: 0 3px 0 var(--brand-edge);
+}
+@media (max-width: 720px) {
+  .shell .tabs {
+    background: var(--paper);
+    box-shadow: 0 -4px 0 var(--brand);
+  }
+  .shell .tab[aria-current] {
+    background: var(--brand-light);
+    box-shadow: inset 0 3px 0 var(--brand);
+  }
+}
+
+/* ---------- Buttons: bright and chunky ---------- */
+.page .btn,
+.runner .btn,
+.complete .btn {
+  box-shadow: 0 4px 0 var(--bd);
+}
+.btn.btn-unit {
+  --b: var(--unit-strong, var(--unit-deep));
+  --bd: var(--unit-deep);
+}
+.btn.btn-unit:hover:not(:disabled) {
+  --b: color-mix(in srgb, var(--unit-strong, var(--unit-deep)) 90%, #000);
+}
+.btn-secondary {
+  border: 2px solid var(--line-strong);
+  box-shadow: 0 3px 0 var(--line-strong);
+}
+
+/* ---------- Home: Pip, and stats that each carry a meaning ---------- */
+.home-pip {
+  background: radial-gradient(circle at 50% 58%, #fff 0 44%, var(--brand-light) 45% 70%, var(--brand-mid) 71%);
+  box-shadow: 0 0 0 4px var(--brand), 0 5px 0 4px var(--brand-edge);
+}
+/* Progress = green */
+.journey {
+  border: 2px solid var(--brand);
+  background: var(--brand-light);
+  box-shadow: 0 3px 0 var(--brand-edge);
+}
+.journey-ring {
+  width: 50px;
+  height: 50px;
+  background: conic-gradient(var(--brand) calc(var(--p) * 360deg), #fff 0);
+  box-shadow: inset 0 0 0 1px var(--brand-mid);
+}
+.journey-ring b {
+  background: var(--brand-light);
+}
+.journey-text b {
+  color: var(--brand-text);
+}
+.journey-text small {
+  color: #4e6b33;
+}
+/* XP and levels = gold */
+.level {
+  border: 2px solid var(--gold-edge) !important;
+  background: var(--gold-light) !important;
+  box-shadow: 0 3px 0 var(--gold-edge);
+}
+.level b {
+  color: var(--gold-text);
+}
+.level b::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 18px;
+  margin-right: 5px;
+  vertical-align: -3px;
+  background: var(--gold);
+  clip-path: polygon(60% 0, 0 58%, 42% 58%, 30% 100%, 100% 38%, 56% 38%);
+}
+.level .meter {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--gold-mid);
+}
+.level .meter > span {
+  background: linear-gradient(180deg, var(--gold-mid), var(--gold) 60%, var(--gold-edge));
+}
+.level small {
+  color: var(--gold-text);
+}
+/* Stickers = a reward: gold and pink */
+.page-head-side .btn-secondary {
+  border-color: var(--pink);
+  background: linear-gradient(180deg, #fff 0%, var(--pink-light) 100%);
+  box-shadow: 0 3px 0 #e0457f;
+  color: var(--pink-text);
+  font-weight: 800;
+}
+.page-head-side .btn-secondary b {
+  background: var(--pink);
+  color: #fff;
+}
+.page-head-side .btn-secondary svg[data-icon='star'] {
+  width: 22px;
+  height: 22px;
+}
+
+/* Up next: a unit-coloured card, not a white box */
+.upnext {
+  border: 2px solid var(--unit);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--unit-light) 55%, #fff) 0%, var(--unit-light) 100%);
+  box-shadow: 0 5px 0 var(--unit-strong, var(--unit-deep));
+}
+.upnext .eyebrow {
+  color: var(--unit-deep);
+  font-weight: 800;
+}
+.upnext h2 {
+  color: var(--unit-deep);
+}
+.upnext-art {
+  background:
+    radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--unit) 35%, transparent) 0 28%, transparent 29%),
+    color-mix(in srgb, var(--unit) 28%, var(--unit-light));
+}
+.upnext-art > svg:not(.art-shapes),
+.upnext-art > img {
+  width: 190px !important;
+  height: 190px !important;
+  filter: drop-shadow(0 10px 0 color-mix(in srgb, var(--unit-deep) 25%, transparent));
+}
+.art-shapes {
+  fill: color-mix(in srgb, var(--unit) 55%, var(--unit-light));
+}
+.art-shapes .dot {
+  fill: #fff;
+}
+
+/* Pip's card: the brand's voice, green */
+.pip-card {
+  border: 2px solid var(--brand);
+  border-left-width: 2px;
+  background: linear-gradient(105deg, #fff 0%, var(--brand-light) 100%);
+  box-shadow: 0 5px 0 var(--brand-edge);
+}
+.pip-card-eyebrow {
+  font-weight: 800;
+}
+.pip-card-why {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--brand-mid);
+}
+.pip-later {
+  background: #fff;
+  border: 2px solid var(--brand-mid);
+}
+
+/* ---------- Units list: vivid tiles ---------- */
+.unit-list {
+  background: var(--paper);
+  border: 2px solid var(--line);
+  box-shadow: 0 4px 0 var(--line);
+}
+.unit-row[aria-current] {
+  background: var(--unit-light);
+  box-shadow: inset 0 0 0 2px var(--unit), inset 6px 0 0 var(--unit);
+}
+.unit-tile {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--unit) 45%, #fff), var(--unit));
+  box-shadow: 0 3px 0 var(--unit-deep);
+}
+.unit-tile-num {
+  background: var(--unit-strong, var(--unit-deep));
+  border-color: #fff;
+}
+.unit-row.is-locked .unit-tile {
+  background: var(--unit-light);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--unit) 45%, transparent);
+}
+.unit-row.is-locked .unit-tile > svg,
+.unit-row.is-locked .unit-tile > img {
+  filter: saturate(0.85);
+  opacity: 0.7;
+}
+.unit-row.is-locked .unit-tile-num {
+  background: color-mix(in srgb, var(--unit) 70%, #fff);
+}
+.unit-row .meter > span,
+.unit-row-bar > span {
+  background: var(--unit);
+}
+
+/* ---------- Unit banner: bold colour, larger art ---------- */
+.unit-panel {
+  border: 2px solid color-mix(in srgb, var(--unit) 45%, var(--line));
+}
+.unit-panel-head {
+  background:
+    radial-gradient(circle at 88% 20%, color-mix(in srgb, var(--unit) 30%, transparent) 0 70px, transparent 71px),
+    linear-gradient(100deg, var(--unit-light) 30%, color-mix(in srgb, var(--unit) 30%, var(--unit-light)));
+  border-bottom: 5px solid var(--unit);
+}
+.unit-panel-head .eyebrow {
+  font-weight: 800;
+}
+.unit-panel-head .meter {
+  height: 14px;
+  background: #fff;
+}
+.unit-panel-head .meter > span {
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 30%, var(--unit)), var(--unit) 55%, var(--unit-strong, var(--unit)));
+}
+.unit-banner-pic {
+  width: 78px;
+  height: 78px;
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--unit), 0 6px 0 4px var(--unit-deep);
+}
+.unit-banner-pic > * {
+  transform: scale(1.25);
+}
+.unit-banner-pic.p1 {
+  width: 104px;
+  height: 104px;
+}
+.unit-banner-art {
+  gap: 14px;
+}
+
+/* ---------- The Adventure environment ---------- */
+.path-box {
+  position: relative;
+  background: transparent;
+}
+/* The panel itself is the meadow: warm cream that turns fresh green further along the trail */
+.unit-panel {
+  background: linear-gradient(180deg, #fffaf0 0, #fff7e3 420px, #f2fae0 100%);
+}
+.path-box .is-locked .node-plate > * {
+  opacity: 0.85;
+}
+.path-box .is-locked .node-plate {
+  border-color: color-mix(in srgb, var(--unit) 50%, #fff);
+  background: var(--unit-light);
+  box-shadow: 0 8px 0 color-mix(in srgb, var(--unit) 60%, #fff);
+}
+.path-box .is-locked .node-name {
+  color: var(--ink-soft);
+  background: #fff;
+}
+.path-line path:first-child {
+  stroke: color-mix(in srgb, var(--unit) 38%, #fff);
+  stroke-width: 26px;
+}
+.path-line path:last-child {
+  stroke: var(--unit-strong, var(--unit));
+  opacity: 1;
+}
+
+/* Illustrated props beside the lessons */
+.path-prop {
+  position: absolute;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  list-style: none;
+}
+.path-prop > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 0 rgb(120 78 20 / 0.12));
+}
+.path .stop {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .path-prop .prop-sway {
+    animation: prop-sway 5s ease-in-out infinite;
+  }
+  .path-prop .prop-sway-b {
+    animation-delay: -2.5s;
+  }
+  .path-prop .prop-spin {
+    animation: prop-spin 14s linear infinite;
+  }
+  .path-prop .prop-peck {
+    animation: prop-peck 3.6s ease-in-out infinite;
+  }
+  .path-prop .prop-bounce {
+    animation: prop-bounce 1.6s cubic-bezier(0.3, 0, 0.6, 1) infinite;
+  }
+  .path-prop .prop-ball-shadow {
+    animation: prop-ball-shadow 1.6s cubic-bezier(0.3, 0, 0.6, 1) infinite;
+    transform-origin: 122px 162px;
+  }
+  .path-prop .prop-ripple {
+    animation: prop-ripple 2.6s ease-out infinite;
+  }
+  .path-prop .prop-steam {
+    animation: prop-steam 2.8s ease-in-out infinite;
+  }
+  .path-prop .prop-flicker {
+    animation: prop-flicker 0.9s ease-in-out infinite alternate;
+  }
+  .path-prop .prop-drip {
+    animation: prop-drip 1.4s ease-in infinite;
+  }
+  .path-prop .prop-hover {
+    animation: prop-hover 4s ease-in-out infinite;
+  }
+  .path-prop .prop-glint {
+    animation: prop-glint 4s ease-in-out infinite;
+  }
+  .path-prop .prop-turn {
+    animation: prop-turn 16s linear infinite;
+  }
+  .path-prop .prop-pin {
+    animation: prop-pin 2.4s ease-in-out infinite;
+  }
+  .path-prop .prop-flutter {
+    animation: prop-flutter 0.5s ease-in-out infinite alternate;
+    transform-origin: 168px 66px;
+  }
+  .path-prop .prop-fill {
+    animation: prop-fill 3s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+}
+@keyframes prop-sway {
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes prop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes prop-peck {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  78%,
+  90% {
+    transform: rotate(9deg);
+  }
+  84% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes prop-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-26px);
+  }
+}
+@keyframes prop-ball-shadow {
+  50% {
+    transform: scale(0.55);
+    opacity: 0.5;
+  }
+}
+@keyframes prop-ripple {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes prop-steam {
+  0% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@keyframes prop-flicker {
+  to {
+    transform: scaleY(1.12) scaleX(0.96);
+  }
+}
+@keyframes prop-drip {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes prop-hover {
+  50% {
+    transform: translate(4px, -4px) rotate(-2deg);
+  }
+}
+@keyframes prop-glint {
+  0%,
+  60% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.2;
+  }
+  90%,
+  100% {
+    opacity: 0.9;
+  }
+}
+@keyframes prop-turn {
+  to {
+    transform: translateX(-160px);
+  }
+}
+@keyframes prop-pin {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes prop-flutter {
+  to {
+    transform: scaleX(0.55);
+  }
+}
+@keyframes prop-fill {
+  from {
+    transform: scaleX(0.7);
+  }
+}
+
+/* Lesson nodes: chunkier coins */
+.path-box .node-plate {
+  background: #fff;
+  border-width: 8px;
+  box-shadow: 0 8px 0 var(--unit-deep), inset 0 0 0 5px var(--unit-light), inset 0 -10px 0 5px color-mix(in srgb, var(--unit-light) 70%, #fff);
+}
+.path-box .is-done .node-plate {
+  background: radial-gradient(circle at 38% 30%, color-mix(in srgb, #fff 35%, var(--unit)), var(--unit) 60%);
+  box-shadow: 0 8px 0 var(--unit-deep), inset 0 0 0 5px color-mix(in srgb, #fff 35%, var(--unit));
+}
+.path-box .is-next .node-plate {
+  background: radial-gradient(circle at 40% 32%, #fff 0 40%, var(--unit-light) 75%);
+}
+.path-box .node-check {
+  background: var(--gold) !important;
+  color: #5c3d00 !important;
+  box-shadow: 0 0 0 3px #fff, 0 3px 0 3px var(--gold-edge);
+}
+.path-box .node-name {
+  border: 2px solid color-mix(in srgb, var(--unit) 40%, var(--line));
+  font-weight: 800;
+}
+.path-box .is-next .node-name,
+.path-box .is-done .node-name {
+  background: var(--unit-light);
+  color: var(--unit-deep);
+}
+.path-box .stop-flag {
+  background: var(--unit-strong, var(--unit-deep));
+  box-shadow: 0 3px 0 var(--unit-deep);
+  font-weight: 800;
+}
+.path-box .stop-flag::after {
+  border-top-color: var(--unit-strong, var(--unit-deep));
+}
+
+/*
+ * The halo around the next lesson follows the coin's shape: a raised ring with its own thickness below it,
+ * sitting on the same ground plane, plus a soft ripple across the ground beneath the coin.
+ */
+.path-box .is-next .node::before {
+  inset: -8px;
+  border: 7px solid var(--unit);
+  border-radius: 50%;
+  /* Outer edge below (like the coin's own 8px side) and the inner wall seen at the top of the hole */
+  box-shadow:
+    0 7px 0 0 var(--unit-deep),
+    inset 0 6px 0 0 var(--unit-deep),
+    inset 0 -2px 0 0 color-mix(in srgb, #fff 55%, var(--unit));
+  opacity: 1;
+  z-index: -1;
+  animation: halo-3d 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.path-box .is-next .node::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  width: 150%;
+  height: 46%;
+  border-radius: 50%;
+  border: 4px solid color-mix(in srgb, var(--unit) 70%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--unit) 22%, transparent), transparent);
+  transform: translate(-50%, -50%) scale(0.6);
+  z-index: -2;
+  pointer-events: none;
+  animation: halo-ground 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+@keyframes halo-3d {
+  0% {
+    transform: translateY(2px) scale(0.92);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-2px) scale(1.3);
+    opacity: 0;
+  }
+}
+@keyframes halo-ground {
+  0% {
+    transform: translate(-50%, -50%) scale(0.55);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.25);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .path-box .is-next .node::before,
+  .path-box .is-next .node::after {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* Rewards: glowing gold, never grey */
+.path-box .reward-btn::before {
+  content: '';
+  position: absolute;
+  inset: 4px -6px -8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 55%, transparent), transparent);
+  z-index: -1;
+}
+.path-box .reward.is-ready .reward-btn {
+  filter: drop-shadow(0 0 16px var(--gold)) saturate(1.2);
+}
+.path-box .reward.is-ready .reward-btn::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  background:
+    radial-gradient(circle, #fff 0 2px, transparent 3px) 10% 20% / 24px 24px no-repeat,
+    radial-gradient(circle, var(--gold) 0 3px, transparent 4px) 88% 12% / 24px 24px no-repeat,
+    radial-gradient(circle, var(--gold) 0 2.5px, transparent 3.5px) 92% 80% / 24px 24px no-repeat,
+    radial-gradient(circle, #fff 0 2px, transparent 3px) 6% 86% / 24px 24px no-repeat;
+  animation: reward-sparkle 1.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes reward-sparkle {
+  to {
+    opacity: 0.3;
+    transform: scale(1.08) rotate(6deg);
+  }
+}
+.path-box .reward.is-locked .reward-btn {
+  filter: none;
+  opacity: 0.9;
+}
+.path-box .reward.is-locked .reward-btn::before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 25%, transparent), transparent);
+}
+.path-box .reward.is-claimed .reward-btn {
+  opacity: 1;
+}
+.path-box .reward .stop-flag {
+  background: var(--gold);
+  color: #5c3d00;
+  box-shadow: 0 3px 0 var(--gold-edge);
+}
+.path-box .reward .stop-flag::after {
+  border-right-color: var(--gold);
+  border-top-color: transparent;
+}
+
+/* Where the journey goes next */
+.next-unit {
+  border: 2px solid var(--unit);
+  background: linear-gradient(100deg, var(--unit-light), color-mix(in srgb, var(--unit) 25%, var(--unit-light)));
+  box-shadow: 0 4px 0 var(--unit-strong, var(--unit-deep));
+}
+.next-unit-art {
+  box-shadow: 0 0 0 3px var(--unit), 0 5px 0 3px var(--unit-deep);
+}
+.next-unit-go {
+  background: var(--unit-strong, var(--unit-deep));
+  box-shadow: 0 4px 0 var(--unit-deep);
+}
+
+/* ---------- Lessons: brighter frame ---------- */
+.runner-top {
+  box-shadow: inset 0 -4px 0 var(--unit);
+}
+.runner-bar {
+  height: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--unit) 35%, transparent);
+}
+.runner-bar span {
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 30%, var(--unit)), var(--unit) 55%, var(--unit-strong, var(--unit)));
+}
+.runner .hero-art {
+  background:
+    radial-gradient(circle at 80% 20%, color-mix(in srgb, var(--unit) 25%, transparent) 0 60px, transparent 61px),
+    var(--unit-light);
+  border: 2px solid color-mix(in srgb, var(--unit) 45%, transparent);
+}
+
+/* XP gained and level bars: gold */
+.xp-gain {
+  background: var(--gold-light);
+  border-color: var(--gold-edge);
+  color: var(--gold-text);
+}
+.level-bar > span,
+.complete .level-bar > span {
+  background: linear-gradient(180deg, var(--gold-mid), var(--gold) 60%, var(--gold-edge));
+}
+
+/* ---------- Lesson panels: tinted by the unit, not plain white ---------- */
+.runner {
+  --surface: color-mix(in srgb, var(--unit-light) 60%, #fff);
+}
+.runner .chart,
+.runner .chart-hint {
+  background: color-mix(in srgb, var(--unit-light) 65%, #fff);
+  border: 2px solid color-mix(in srgb, var(--unit) 35%, transparent);
+}
+.runner-foot:not(.sheet) {
+  background: color-mix(in srgb, var(--unit-light) 30%, #fff);
+}
+
+/* ---------- Arcade page frame (the games themselves are untouched) ---------- */
+.stars-chip {
+  border: 2px solid var(--gold-edge);
+  background: var(--gold-light);
+  box-shadow: 0 3px 0 var(--gold-edge);
+  color: var(--gold-text);
+  font-weight: 800;
+}
+.game-tile-link {
+  border: 2px solid var(--gc-accent, var(--line));
+  background: color-mix(in srgb, var(--gc-accent, var(--brand)) 10%, #fff);
+  box-shadow: 0 5px 0 var(--gc-edge, var(--line-strong));
+}
+.game-tile-tag {
+  background: color-mix(in srgb, var(--gc-accent, var(--brand)) 22%, #fff);
+  color: var(--gc-edge, var(--brand-text));
+  font-weight: 800;
+}
+
+/* Units list: a warm card */
+.unit-list {
+  background: linear-gradient(180deg, #fffdf6, #fff3d9);
+}
+
+.runner .chart-bar {
+  background: color-mix(in srgb, var(--unit) 55%, #fff);
+}
+.runner .chart-col.is-top .chart-bar {
+  background: var(--unit);
+}
+.runner .chart-grid.is-zero {
+  border-top-color: var(--unit-deep);
+}
+/* Leave room for the larger banner art so the unit's description never runs under it */
+@media (min-width: 901px) {
+  .unit-panel-head {
+    padding-right: 340px;
+  }
+}
+/* Every lesson diagram panel sits on a soft wash of its unit's colour */
+.runner .diagram-screen > :not(.screen-head):not(.notes):not(.sr-only) {
+  background: color-mix(in srgb, var(--unit-light) 65%, #fff);
+  border: 2px solid color-mix(in srgb, var(--unit) 35%, transparent);
+}

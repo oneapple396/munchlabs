@@ -250,7 +250,7 @@
   .trailmap {
     display: grid;
     align-content: start;
-    background: #d6ebff;
+    background: #fbe6c0;
   }
   .chapter-card {
     order: -1;
@@ -365,7 +365,7 @@
   aspect-ratio: 2.2;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 6px 0 #cbd8ec, inset 0 0 0 5px #8fc0fb;
+  box-shadow: 0 6px 0 #e2cfae, inset 0 0 0 5px #8fc0fb;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -866,7 +866,7 @@
   background: #fff;
   border-radius: 20px;
   padding: 18px 20px;
-  box-shadow: 0 4px 0 #dfe7f5;
+  box-shadow: 0 4px 0 #f1e3c8;
 }
 .judges-card h2 {
   margin: 0 0 8px;
@@ -896,7 +896,7 @@
 .judges-table th,
 .judges-table td {
   padding: 6px 8px;
-  border-bottom: 1px solid #e6edf8;
+  border-bottom: 1px solid #f1e3c8;
   text-align: left;
 }
 .judges-small {
@@ -927,7 +927,7 @@
 
 /* Pip concept board (development gallery). */
 .pip-board { display: grid; gap: 18px; }
-.pip-concept { background: #fff; border-radius: 16px; padding: 16px 20px; box-shadow: 0 1px 3px rgb(23 43 77 / 0.08); }
+.pip-concept { background: #fff; border-radius: 16px; padding: 16px 20px; box-shadow: 0 1px 3px rgb(92 62 18 / 0.08); }
 .pip-hero { display: flex; gap: 20px; align-items: center; text-align: left; }
 .pip-hero h3 { margin: 0 0 4px; font: 700 1.3rem/1.2 var(--display); }
 .pip-hero p { margin: 0 0 10px; max-width: 48ch; }

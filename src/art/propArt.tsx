@@ -7,6 +7,15 @@ import { SCIENCE } from './scienceArt';
 
 /** Non-food illustrations used by lessons and rewards, each in a 0–100 box. Same light as the foods. */
 const PROPS: Record<string, () => ReactElement> = {
+  /** A friendly bone, for calcium. */
+  bone: () => (
+    <g transform="rotate(-35 50 50)">
+      <Lit d="M30 42 H70 C72 30 90 28 92 40 C93 46 89 50 86 50 C89 50 93 54 92 60 C90 72 72 70 70 58 H30 C28 70 10 72 8 60 C7 54 11 50 14 50 C11 50 7 46 8 40 C10 28 28 30 30 42 Z" fill="#FFF3DA" shade="#E3C99A" />
+      <path d="M30 47 H70" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
+      <Shine x={18} y={38} rx={4} ry={2.5} />
+      <Shine x={82} y={38} rx={4} ry={2.5} />
+    </g>
+  ),
   heart: () => (
     <g>
       <Lit d="M50 88C20 66 8 50 12 32 16 14 40 10 50 30 60 10 84 14 88 32 92 50 80 66 50 88Z" fill="#FF7A6B" shade="#D94F45" />
