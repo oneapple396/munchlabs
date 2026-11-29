@@ -1,3 +1,4 @@
+import { UNIT_THEMES } from '../brand/unitThemes';
 import type { Unit } from './types';
 
 /**
@@ -11,8 +12,8 @@ export const UNIT_1: Unit = {
   number: 1,
   title: 'Fuel Your Body',
   about: 'Why we eat, and what food becomes inside you.',
-  color: '#FF8066',
-  deep: '#B93418',
+  color: UNIT_THEMES.fuel.primary,
+  deep: UNIT_THEMES.fuel.deep,
   rewards: [
     { id: 'fuel-chest', kind: 'chest', title: 'Halfway treat', after: 'fuel-carbs', sticker: { id: 'sticker-halfway', art: 'star', label: 'Halfway star' } },
     { id: 'fuel-trophy', kind: 'trophy', title: 'Unit 1 trophy', after: 'fuel-challenge', sticker: { id: 'sticker-fuel-trophy', art: 'trophy', label: 'Fuel trophy' }, unlocks: ['build-a-plate'] },

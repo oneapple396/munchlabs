@@ -17,6 +17,7 @@ import './styles/grocery.css';
 import './styles/grocery-store.css';
 import './styles/system.css';
 import './styles/checkpoint.css';
+import './styles/identity.css';
 import { App } from './app/App';
 
 createRoot(document.getElementById('root')!).render(

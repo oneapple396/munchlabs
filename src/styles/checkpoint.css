@@ -297,7 +297,7 @@
   padding: 0 22px;
   border-radius: var(--r-s);
   font: 650 1rem/1 var(--body);
-  box-shadow: 0 1px 2px rgb(47 111 228 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  box-shadow: 0 1px 2px rgb(58 138 2 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.14);
   filter: none;
 }
 .page .btn-big,
@@ -1076,12 +1076,12 @@
 }
 .runner .choice:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--accent) 50%, var(--line-strong));
-  box-shadow: 0 10px 24px -12px rgb(47 111 228 / 0.28);
+  box-shadow: 0 10px 24px -12px rgb(58 138 2 / 0.28);
 }
 .runner .choice.is-on {
   border-color: var(--accent);
   background: var(--accent-soft);
-  box-shadow: 0 0 0 3px rgb(47 111 228 / 0.15);
+  box-shadow: 0 0 0 3px rgb(58 138 2 / 0.15);
 }
 .runner .choice.is-right {
   border-color: #0b8558;
@@ -1324,7 +1324,7 @@
   background: var(--accent);
   color: #fff;
   font: 650 1rem/1 var(--body);
-  box-shadow: 0 1px 2px rgb(47 111 228 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  box-shadow: 0 1px 2px rgb(58 138 2 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.14);
   transition: background-color 150ms;
 }
 .game-tile-link:hover .game-tile-play {

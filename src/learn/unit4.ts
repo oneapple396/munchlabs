@@ -1,3 +1,4 @@
+import { UNIT_THEMES } from '../brand/unitThemes';
 import type { Unit } from './types';
 
 /**
@@ -9,8 +10,8 @@ export const UNIT_4: Unit = {
   number: 4,
   title: 'Snack Detectives',
   about: 'Sugar, salt, fats and drinks, compared with real numbers.',
-  color: '#9B7BF5',
-  deep: '#4B2EA8',
+  color: UNIT_THEMES.detect.primary,
+  deep: UNIT_THEMES.detect.deep,
   rewards: [
     { id: 'detect-chest', kind: 'chest', title: 'Halfway treat', after: 'detect-fats', sticker: { id: 'sticker-detect-halfway', art: 'magnifier', label: 'Sharp eyes' } },
     { id: 'detect-trophy', kind: 'trophy', title: 'Unit 4 trophy', after: 'detect-challenge', sticker: { id: 'sticker-detect-trophy', art: 'trophy', label: 'Detective trophy' }, unlocks: ['blaster:unit4'] },

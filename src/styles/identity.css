@@ -1,0 +1,785 @@
+/*
+ * Visual identity: one permanent brand (green + warm beige), six unit identities.
+ * Ownership rule: global elements belong to the brand (green), unit elements belong to their unit (--unit,
+ * --unit-light, --unit-deep from brand/unitThemes.ts). Semantic feedback keeps its own colours.
+ * Loaded last. The Arcade's games keep their own palettes.
+ */
+
+/* ---------- Tokens ---------- */
+:root {
+  /* Brand */
+  --brand: #58cc02; /* fills, progress, highlights (not for text) */
+  --brand-deep: #46a302; /* buttons with large bold white text (3.2:1, WCAG large text) */
+  --brand-edge: #3a8a02; /* the pressed edge under green buttons */
+  --brand-light: #e8f5d9; /* green surfaces */
+  --brand-text: #3b7a06; /* green text: 4.8:1 on beige, 4.7:1 on light green */
+
+  /* Neutrals: a warm, fresh beige foundation */
+  --beige: #f8f4e9;
+  --beige-2: #ede7d9;
+  --paper: #fffdf8;
+  --ink: #28352b;
+  --text: #28352b;
+  --text-soft: #5e695a;
+  --ink-soft: #5e695a;
+
+  /* Remap the shared tokens so every screen follows */
+  --sky: var(--beige);
+  --surface: var(--paper);
+  --surface-2: #f3eee2;
+  --line: #e6decd;
+  --line-strong: #d5cab3;
+  --accent: var(--brand-deep);
+  --accent-hover: var(--brand-edge);
+  --accent-soft: var(--brand-light);
+  /* Pip and the AI guidance wear the brand green */
+  --ai: var(--brand-deep);
+  --ai-hover: var(--brand-edge);
+  --ai-soft: var(--brand-light);
+  --ai-text: var(--brand-text);
+
+  /* Semantic feedback: distinct from the brand green, always paired with an icon or words */
+  --good: #13805a;
+  --good-bg: #e2f5ec;
+  --notyet: #c87206;
+  --notyet-bg: #fdf0dc;
+
+  --lift: 0 1px 2px rgb(80 60 20 / 0.06), 0 2px 8px rgb(80 60 20 / 0.05);
+  --float: 0 18px 44px -18px rgb(60 45 15 / 0.3);
+  --focus: 0 0 0 3px var(--paper), 0 0 0 6px var(--brand-text);
+}
+
+/* ---------- Global frame: beige page, warm-white header, green navigation ---------- */
+body,
+.shell {
+  background: var(--beige);
+}
+.shell-top {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 3px 0 -1px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+.shell .logo-word b {
+  color: var(--brand-deep);
+}
+.shell .tab:hover {
+  background: var(--brand-light);
+  color: var(--brand-text);
+}
+.shell .tab[aria-current] {
+  background: var(--brand-light);
+  color: var(--brand-text);
+  box-shadow: inset 0 -3px 0 var(--brand);
+}
+.shell .judges-tab {
+  background: var(--brand-light);
+  border-color: #c9e6a8;
+  color: var(--brand-text);
+}
+.shell .judges-tab:hover,
+.shell .judges-tab[aria-current='page'] {
+  background: #dcf0c4;
+  border-color: var(--brand);
+}
+@media (max-width: 720px) {
+  .shell .tabs {
+    background: rgb(255 253 248 / 0.97);
+  }
+  .shell .tab[aria-current] {
+    background: none;
+    color: var(--brand-text);
+    box-shadow: inset 0 3px 0 var(--brand);
+  }
+}
+
+/* ---------- Buttons: green for general actions, the unit's colour for unit actions ---------- */
+.btn-blue,
+.btn-coral,
+.btn-violet,
+.btn-mint {
+  --b: var(--brand-deep);
+  --bd: var(--brand-edge);
+}
+.btn-blue:hover:not(:disabled),
+.btn-coral:hover:not(:disabled) {
+  --b: #4bb002;
+}
+.page .btn,
+.runner .btn,
+.complete .btn {
+  font: 800 1.17rem/1 var(--body);
+  letter-spacing: 0.01em;
+  box-shadow: 0 3px 0 var(--bd);
+}
+.page .btn-plain,
+.runner .btn-plain,
+.complete .btn-plain {
+  font-weight: 700;
+  color: var(--ink);
+}
+.btn.btn-unit {
+  --b: var(--unit-deep);
+  --bd: color-mix(in srgb, var(--unit-deep) 72%, #000);
+}
+.btn.btn-unit:hover:not(:disabled) {
+  --b: color-mix(in srgb, var(--unit-deep) 88%, #000);
+}
+.btn-secondary b {
+  background: var(--brand-light);
+  color: var(--brand-text);
+}
+
+/* ---------- Home ---------- */
+.home-hello {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.home-pip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, #fff 0 46%, var(--brand-light) 47%);
+  box-shadow: inset 0 0 0 3px #d4ecb8;
+}
+.journey {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--paper);
+}
+.journey-ring {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: conic-gradient(var(--brand) calc(var(--p) * 360deg), var(--brand-light) 0);
+}
+.journey-ring b {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--paper);
+  font: 800 0.72rem/1 var(--body);
+  color: var(--brand-text);
+}
+.journey-text {
+  display: grid;
+  gap: 2px;
+}
+.journey-text b {
+  font: 700 0.95rem/1.1 var(--body);
+  color: var(--ink);
+}
+.journey-text small {
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+.level .meter > span {
+  background: var(--brand);
+}
+.level,
+.btn-secondary {
+  background: var(--paper);
+}
+
+/* Up next: the lesson's own unit colours */
+.upnext {
+  border-color: color-mix(in srgb, var(--unit) 35%, var(--line));
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--unit) 30%, var(--line)), var(--lift);
+}
+.upnext .eyebrow {
+  color: var(--unit-deep);
+}
+.upnext-art {
+  background: var(--unit-light);
+  border-left: 0;
+}
+.art-shapes {
+  fill: color-mix(in srgb, var(--unit) 32%, var(--unit-light));
+}
+.art-shapes .dot {
+  fill: var(--unit);
+}
+
+/* Pip: the brand's voice */
+.pip-card {
+  border-color: #cfe8b4;
+  border-left-color: var(--brand);
+  background: var(--paper);
+}
+.pip-card-eyebrow,
+.pip-card-why {
+  color: var(--brand-text);
+}
+.pip-card-why {
+  background: var(--brand-light);
+}
+.pip-btn {
+  background: var(--brand-deep);
+  box-shadow: 0 3px 0 var(--brand-edge);
+  font: 800 1.17rem/1 var(--body);
+}
+.pip-btn:hover {
+  background: #4bb002;
+}
+.pip-later {
+  background: var(--paper);
+}
+
+/* ---------- Units list: each unit recognisable at a glance ---------- */
+.unit-list {
+  background: var(--paper);
+}
+.unit-row[aria-current] {
+  background: var(--unit-light);
+  box-shadow: inset 4px 0 0 var(--unit);
+}
+.unit-row:hover {
+  background: color-mix(in srgb, var(--unit-light) 60%, var(--paper));
+}
+.unit-tile {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-s);
+  background: var(--unit-light);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--unit) 40%, transparent);
+}
+.unit-tile-num {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 2px solid var(--paper);
+  background: var(--unit-deep);
+  color: #fff;
+  font: 800 0.7rem/1 var(--body);
+  font-style: normal;
+}
+.unit-row {
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+.unit-row.is-locked .unit-tile {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.unit-row.is-locked .unit-tile > svg,
+.unit-row.is-locked .unit-tile > img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.unit-row.is-locked .unit-tile-num {
+  background: #9aa294;
+}
+.unit-row-text small {
+  color: var(--text-soft);
+}
+
+/* ---------- Unit panel: a coloured banner, then the path ---------- */
+.unit-panel {
+  overflow: hidden;
+  background: var(--paper);
+}
+.unit-panel-head {
+  position: relative;
+  margin: -28px -32px 0;
+  padding: 28px 32px 22px;
+  background: var(--unit-light);
+  border-bottom: 4px solid var(--unit);
+}
+.unit-panel-head .eyebrow {
+  color: var(--unit-deep);
+}
+.unit-panel-head h2 {
+  color: var(--unit-deep);
+}
+.unit-panel-head .unit-about,
+.unit-panel-head .unit-progress-text,
+.unit-panel-head .unit-locked-note {
+  color: var(--ink);
+}
+.unit-panel-head .meter {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--unit) 30%, transparent);
+}
+.unit-panel-head .meter > span {
+  background: var(--unit);
+}
+.unit-banner-art {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  transform: translateY(-50%);
+}
+.unit-banner-pic {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--unit) 40%, transparent);
+}
+.unit-banner-pic.p1 {
+  width: 84px;
+  height: 84px;
+  animation: banner-bob 3.2s ease-in-out infinite;
+}
+@keyframes banner-bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.unit-panel.is-locked .unit-banner-pic {
+  filter: grayscale(0.7);
+  opacity: 0.7;
+}
+
+/* The path, in the unit's colours */
+.path-box .node-plate {
+  background: var(--paper);
+  border: 7px solid var(--unit);
+  box-shadow: 0 6px 0 var(--unit-deep), inset 0 0 0 5px var(--unit-light);
+}
+.path-box .is-done .node-plate {
+  background: var(--unit);
+  box-shadow: 0 6px 0 var(--unit-deep), inset 0 0 0 5px color-mix(in srgb, #fff 35%, var(--unit));
+}
+.path-box .is-done .node-check {
+  background: var(--unit-deep);
+}
+.path-box .is-done .node-name {
+  color: var(--unit-deep);
+}
+.path-box .is-next .node::before {
+  border-color: var(--unit);
+}
+.path-box .is-open .node-plate {
+  border-color: color-mix(in srgb, var(--unit) 60%, #fff);
+}
+.path-box .is-locked .node-plate {
+  border-color: color-mix(in srgb, var(--unit) 32%, #fff);
+  background: var(--unit-light);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--unit) 40%, #c9bfae), inset 0 0 0 5px color-mix(in srgb, #fff 55%, var(--unit-light));
+}
+.path-box .is-locked .node-plate > * {
+  opacity: 0.55;
+}
+.path-box .node-name {
+  background: var(--paper);
+  border-color: var(--line);
+}
+.path-box .is-locked .node-name {
+  color: var(--text-soft);
+}
+.path-box .stop-flag {
+  background: var(--unit-deep);
+}
+.path-box .stop-flag::after {
+  border-top-color: var(--unit-deep);
+}
+.path-box .practice .node-plate {
+  border: 5px dashed var(--brand);
+  background: var(--brand-light);
+  box-shadow: 0 6px 0 var(--brand-edge);
+}
+.path-box .practice-why {
+  background: var(--brand-light);
+  color: var(--brand-text);
+}
+.path-box .scenery-ground {
+  background: color-mix(in srgb, var(--unit) 22%, var(--unit-light));
+}
+
+/* Where the journey goes next */
+.next-unit {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 4px 0 8px;
+  padding: 16px 18px;
+  border: 2px dashed color-mix(in srgb, var(--unit) 55%, #fff);
+  border-radius: var(--r-l);
+  background: var(--unit-light);
+}
+.next-unit-art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--unit) 45%, transparent);
+}
+.next-unit-text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.next-unit-text small {
+  font: 700 0.7rem/1.2 var(--body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--unit-deep);
+}
+.next-unit-text b {
+  font: 700 1.25rem/1.15 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--unit-deep);
+}
+.next-unit-text span {
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.next-unit-go {
+  flex: none;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-s);
+  background: var(--unit-deep);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--unit-deep) 72%, #000);
+  color: #fff;
+  font: 800 1rem/1 var(--body);
+  cursor: pointer;
+}
+.next-unit-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 8px 12px;
+  border-radius: var(--r-s);
+  background: var(--paper);
+  color: var(--unit-deep);
+  font: 700 0.9rem/1 var(--body);
+}
+
+/* ---------- Lessons carry their unit identity ---------- */
+.runner {
+  background: var(--beige);
+}
+.runner-top,
+.runner-foot:not(.sheet) {
+  background: var(--paper);
+}
+.runner-top {
+  box-shadow: inset 0 -3px 0 var(--unit);
+  border-bottom-color: transparent;
+}
+.runner-id .eyebrow {
+  color: var(--unit-deep);
+}
+.runner-bar {
+  background: var(--unit-light);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--unit) 25%, transparent);
+}
+.runner-bar span {
+  background: var(--unit);
+}
+.runner .screen-title {
+  color: var(--ink);
+}
+.runner .hero-art {
+  background: var(--unit-light);
+  border-color: color-mix(in srgb, var(--unit) 25%, var(--line));
+}
+.runner .hero-art::before {
+  background: color-mix(in srgb, var(--unit) 26%, var(--unit-light));
+}
+.runner .hero-art::after {
+  background: color-mix(in srgb, var(--unit) 18%, var(--unit-light));
+}
+.runner .diagram-screen > :not(.screen-head):not(.notes):not(.sr-only) {
+  background: var(--paper);
+  border-color: color-mix(in srgb, var(--unit) 22%, var(--line));
+}
+.runner .choice {
+  background: var(--paper);
+}
+.runner .choice:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--unit) 60%, var(--line-strong));
+}
+.runner .choice.is-on {
+  border-color: var(--unit-deep);
+  background: var(--unit-light);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--unit) 30%, transparent);
+}
+/* Semantic states keep their meaning in every unit */
+.runner .choice.is-right {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+.runner .sheet-right {
+  background: var(--good-bg);
+}
+.runner .sheet-try {
+  background: var(--notyet-bg);
+}
+
+/* Lesson complete: a unit-coloured celebration on the beige page */
+.complete {
+  background: radial-gradient(circle at 50% 0%, var(--unit-light, var(--brand-light)) 0 42%, var(--beige) 70%);
+}
+
+@media (max-width: 900px) {
+  .unit-banner-art {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .home-pip {
+    width: 72px;
+    height: 72px;
+  }
+  .home-pip svg {
+    width: 60px;
+    height: 60px;
+  }
+  .home-hello {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .unit-panel-head {
+    margin: -20px -16px 0;
+    padding: 20px 16px 18px;
+  }
+  .next-unit {
+    flex-wrap: wrap;
+  }
+  .next-unit-go,
+  .next-unit-lock {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unit-banner-pic.p1 {
+    animation: none;
+  }
+}
+
+/* Home head: keep the greeting inside the screen on phones */
+.home-hello,
+.home-hello .page-head-text {
+  min-width: 0;
+}
+.home-head {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .home-head .page-head-side {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .home-head .journey,
+  .home-head .level {
+    flex: 1 1 150px;
+  }
+  .home-head .level {
+    grid-template-columns: auto minmax(60px, 1fr);
+  }
+  .home-head .btn-secondary {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .home-pip {
+    width: 60px;
+    height: 60px;
+  }
+  .home-pip svg {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* Locked units stay recognisable: their own colours, quieter, with a lock badge */
+.unit-row.is-locked .unit-tile {
+  background: var(--unit-light);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--unit) 22%, transparent);
+}
+.unit-row.is-locked .unit-tile > svg,
+.unit-row.is-locked .unit-tile > img {
+  filter: saturate(0.6);
+  opacity: 0.6;
+}
+.unit-row.is-locked .unit-tile-num {
+  background: color-mix(in srgb, var(--unit-deep) 70%, #8a8a8a);
+}
+
+/* Read-aloud is a global helper: brand green */
+.listen-btn {
+  background: var(--brand-light);
+  color: var(--brand-text);
+  box-shadow: inset 0 0 0 1px #cfe8b4;
+}
+.listen-btn:hover {
+  background: #dcf0c4;
+}
+/* Disabled buttons: warm grey, clearly inactive */
+.btn:disabled {
+  --b: var(--beige-2);
+  --bd: var(--line-strong);
+  color: #7d8579;
+}
+/* Unit-owned hints and selections inside lessons */
+.runner .chart-hint {
+  color: var(--unit-deep);
+}
+.runner .chart-col.is-guess {
+  box-shadow: inset 0 0 0 3px var(--unit-deep);
+  background: var(--unit-light);
+}
+.complete-sub {
+  color: var(--unit-deep, var(--brand-text));
+}
+
+/* Finished-lesson badge: a white check on the unit's deep colour (the check shape carries the meaning) */
+.path-box .node-check {
+  background: var(--unit-deep) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 3px var(--paper);
+}
+
+/* ===================== Rollout: every remaining screen ===================== */
+
+/* Links are global: brand green text (4.8:1 on beige) */
+a {
+  color: var(--brand-text);
+}
+a:hover {
+  color: var(--ink);
+}
+
+/* Lesson selections belong to the unit (Pip's practice falls back to the brand green) */
+.runner .choice.is-on,
+.runner .match-card.is-on,
+.runner .detect-card.is-on,
+.runner .vs-card.is-on {
+  border-color: var(--unit-deep);
+  background: var(--unit-light);
+}
+.runner .choice.is-on .tick {
+  background: var(--unit-deep);
+  border-color: var(--unit-deep);
+}
+.runner .bin[data-over] {
+  border-color: var(--unit-deep);
+}
+.predict-tag {
+  background: var(--unit-light, var(--brand-light));
+  color: var(--unit-deep, var(--brand-text));
+}
+.sheet-answer .sheet-text b {
+  color: var(--ink);
+}
+
+/* Lesson panels: warm neutrals instead of the old cool blue-greys */
+.runner .bin-head,
+.runner .detect-lights i,
+.runner .plate-note,
+.runner .chart-col:not(:disabled):hover,
+.runner .nf-guide,
+.runner .flavor-signal,
+.runner .range-track {
+  background: var(--surface-2);
+}
+.runner .bar {
+  background: repeating-linear-gradient(0deg, var(--surface-2) 0 24px, var(--line) 24px 25px);
+}
+
+/* Global celebrations and counters: brand */
+.unlock-banner {
+  background: var(--brand-deep);
+}
+.cabinet-progress,
+.chapter-finds {
+  color: var(--brand-text);
+}
+
+/* Selection tokens: brand by default, the unit's colours inside a lesson */
+:root {
+  --select: var(--brand-deep);
+  --select-edge: var(--brand-text);
+  --select-bg: var(--brand-light);
+  --neutral-edge: var(--line-strong);
+}
+.runner,
+.complete {
+  --select: var(--unit);
+  --select-edge: var(--unit-deep);
+  --select-bg: var(--unit-light);
+}
+.runner .choice.is-on,
+.runner .use-card.is-on {
+  color: var(--unit-deep);
+  box-shadow: 0 var(--depth) 0 color-mix(in srgb, var(--unit) 55%, #fff);
+}
+.runner .use-card.is-on {
+  background: var(--unit-light);
+}
+.runner .choice:hover:not(:disabled) {
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--unit) 45%, transparent);
+}
+/* Semantic results win over the selection colour */
+.runner .choice.is-right,
+.runner .choice.is-on.is-right,
+.runner .detect-card.is-right {
+  border-color: var(--good);
+  background: var(--good-bg);
+  color: var(--good-edge, var(--good));
+  box-shadow: 0 var(--depth) 0 color-mix(in srgb, var(--good) 45%, #fff);
+}
+.runner .choice.is-wrong,
+.runner .choice.is-on.is-wrong {
+  border-color: var(--notyet);
+  background: var(--notyet-bg);
+  color: var(--notyet-edge);
+}
+
+/* XP and levels are global: brand green. Unit progress stays in the unit's colours. */
+.xp-gain {
+  background: var(--brand-light);
+  color: var(--brand-text);
+  box-shadow: inset 0 0 0 1px #cfe8b4;
+}
+.level-bar {
+  background: var(--beige-2);
+}
+.level-bar span {
+  background: var(--brand);
+}
+.unit-progress-track {
+  background: var(--unit-light, var(--beige-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--unit, var(--brand)) 25%, transparent);
+}
+.unit-progress-fill {
+  background: var(--unit, var(--brand));
+}
+
+/* Check is a general action too: the same brand green as Continue */
+.page .btn-mint,
+.runner .btn-mint {
+  --b: var(--brand-deep);
+  --bd: var(--brand-edge);
+}

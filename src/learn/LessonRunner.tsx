@@ -1,3 +1,4 @@
+import { unitVars } from '../brand/unitThemes';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { spokenScreen } from '../narration/clips';
 import { levelOf } from '../progress/xp';
@@ -55,7 +56,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once
   }, []);
   return (
-    <main className="complete">
+    <main className="complete" style={isPractice ? undefined : unitVars(unit.id)}>
       <Burst show />
       <div className="complete-card">
         <div className="complete-sticker">
@@ -112,6 +113,8 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
 export function LessonRunner({ unit, lesson, practice, check = false, start = 0 }: { unit: Unit; lesson: Lesson; practice?: MisconceptionId; check?: boolean; start?: number }) {
   const progress = useProgress();
   const { available } = useNarration();
+  /** Pip's adaptive practice wears the brand green; regular lessons wear their unit's colours. */
+  const pipRun = practice !== undefined || check;
   const [index, setIndex] = useState(Math.min(start, lesson.screens.length - 1));
   const [sheet, setSheet] = useState<Sheet>(null);
   const [action, setActionState] = useState<Action>(null);
@@ -232,14 +235,12 @@ export function LessonRunner({ unit, lesson, practice, check = false, start = 0 
   const sheetTitle = sheet?.tone === 'right' ? PRAISE[(praise + index) % PRAISE.length] : sheet?.tone === 'try' ? 'Not quite. Try again!' : sheet?.tone === 'reveal' ? (sheet.matched ? 'Good prediction!' : 'Here’s what really happens') : 'Here’s the answer';
 
   return (
-    <div className="runner" style={{ ['--unit' as string]: unit.color, ['--unit-deep' as string]: unit.deep }}>
+    <div className={`runner ${pipRun ? 'is-pip' : ''}`} data-unit={pipRun ? 'pip' : unit.id} style={unitVars(pipRun ? 'pip' : unit.id)}>
       <header className="runner-top">
         <div className="runner-top-inner">
         <IconButton icon="close" label="Leave this lesson" href={href.adventure} />
         <div className="runner-id">
-          <span className="eyebrow">
-            Unit {unit.number} · {unit.title}
-          </span>
+          <span className="eyebrow">{pipRun ? `Pip’s ${check ? 'check-in' : 'challenge'} · Unit ${unit.number}` : `Unit ${unit.number} · ${unit.title}`}</span>
           <b>{lesson.title}</b>
         </div>
         <div className="runner-progress">

@@ -1,3 +1,4 @@
+import { UNIT_THEMES } from '../brand/unitThemes';
 import type { Unit } from './types';
 
 /** Unit 3: Colorful Helpers. Vitamins, minerals and water, with real amounts. */
@@ -6,8 +7,8 @@ export const UNIT_3: Unit = {
   number: 3,
   title: 'Colorful Helpers',
   about: 'Vitamins, minerals and water at work.',
-  color: '#FFD166',
-  deep: '#7A5200',
+  color: UNIT_THEMES.color.primary,
+  deep: UNIT_THEMES.color.deep,
   rewards: [
     { id: 'color-chest', kind: 'chest', title: 'Halfway treat', after: 'color-c', sticker: { id: 'sticker-color-halfway', art: 'orange', label: 'Vitamin star' } },
     { id: 'color-trophy', kind: 'trophy', title: 'Unit 3 trophy', after: 'color-challenge', sticker: { id: 'sticker-color-trophy', art: 'trophy', label: 'Helper trophy' }, unlocks: ['grocery-quest'] },
