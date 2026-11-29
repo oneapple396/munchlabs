@@ -660,3 +660,126 @@ body,
   color: #fff !important;
   box-shadow: 0 0 0 3px var(--paper);
 }
+
+/* ===================== Rollout: every remaining screen ===================== */
+
+/* Links are global: brand green text (4.8:1 on beige) */
+a {
+  color: var(--brand-text);
+}
+a:hover {
+  color: var(--ink);
+}
+
+/* Lesson selections belong to the unit (Pip's practice falls back to the brand green) */
+.runner .choice.is-on,
+.runner .match-card.is-on,
+.runner .detect-card.is-on,
+.runner .vs-card.is-on {
+  border-color: var(--unit-deep);
+  background: var(--unit-light);
+}
+.runner .choice.is-on .tick {
+  background: var(--unit-deep);
+  border-color: var(--unit-deep);
+}
+.runner .bin[data-over] {
+  border-color: var(--unit-deep);
+}
+.predict-tag {
+  background: var(--unit-light, var(--brand-light));
+  color: var(--unit-deep, var(--brand-text));
+}
+.sheet-answer .sheet-text b {
+  color: var(--ink);
+}
+
+/* Lesson panels: warm neutrals instead of the old cool blue-greys */
+.runner .bin-head,
+.runner .detect-lights i,
+.runner .plate-note,
+.runner .chart-col:not(:disabled):hover,
+.runner .nf-guide,
+.runner .flavor-signal,
+.runner .range-track {
+  background: var(--surface-2);
+}
+.runner .bar {
+  background: repeating-linear-gradient(0deg, var(--surface-2) 0 24px, var(--line) 24px 25px);
+}
+
+/* Global celebrations and counters: brand */
+.unlock-banner {
+  background: var(--brand-deep);
+}
+.cabinet-progress,
+.chapter-finds {
+  color: var(--brand-text);
+}
+
+/* Selection tokens: brand by default, the unit's colours inside a lesson */
+:root {
+  --select: var(--brand-deep);
+  --select-edge: var(--brand-text);
+  --select-bg: var(--brand-light);
+  --neutral-edge: var(--line-strong);
+}
+.runner,
+.complete {
+  --select: var(--unit);
+  --select-edge: var(--unit-deep);
+  --select-bg: var(--unit-light);
+}
+.runner .choice.is-on,
+.runner .use-card.is-on {
+  color: var(--unit-deep);
+  box-shadow: 0 var(--depth) 0 color-mix(in srgb, var(--unit) 55%, #fff);
+}
+.runner .use-card.is-on {
+  background: var(--unit-light);
+}
+.runner .choice:hover:not(:disabled) {
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--unit) 45%, transparent);
+}
+/* Semantic results win over the selection colour */
+.runner .choice.is-right,
+.runner .choice.is-on.is-right,
+.runner .detect-card.is-right {
+  border-color: var(--good);
+  background: var(--good-bg);
+  color: var(--good-edge, var(--good));
+  box-shadow: 0 var(--depth) 0 color-mix(in srgb, var(--good) 45%, #fff);
+}
+.runner .choice.is-wrong,
+.runner .choice.is-on.is-wrong {
+  border-color: var(--notyet);
+  background: var(--notyet-bg);
+  color: var(--notyet-edge);
+}
+
+/* XP and levels are global: brand green. Unit progress stays in the unit's colours. */
+.xp-gain {
+  background: var(--brand-light);
+  color: var(--brand-text);
+  box-shadow: inset 0 0 0 1px #cfe8b4;
+}
+.level-bar {
+  background: var(--beige-2);
+}
+.level-bar span {
+  background: var(--brand);
+}
+.unit-progress-track {
+  background: var(--unit-light, var(--beige-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--unit, var(--brand)) 25%, transparent);
+}
+.unit-progress-fill {
+  background: var(--unit, var(--brand));
+}
+
+/* Check is a general action too: the same brand green as Continue */
+.page .btn-mint,
+.runner .btn-mint {
+  --b: var(--brand-deep);
+  --bd: var(--brand-edge);
+}

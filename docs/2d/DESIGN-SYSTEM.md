@@ -61,3 +61,24 @@ The production mascot is `src/art/Pip.tsx`, the "B · Flask" concept the Project
 - How they were taken: headless Chrome through the DevTools protocol, with a fresh profile and reduced motion.
 - "Before" is `main` at 9cc0cb0; "after" is the `milestone-2d` branch.
 - These are emulated devices, not real phones or tablets.
+
+## Visual identity (2026-11-29): brand green, warm beige, six unit identities
+
+Source of truth: `src/brand/unitThemes.ts` (unit palettes) and `src/styles/identity.css` (global tokens and component rules, loaded last).
+
+**Ownership.** Global elements are the brand's: navigation, general actions (Continue, Check, Play), links, XP and levels, overall progress, Pip and every AI suggestion or practice run. Unit elements are the unit's: banners, path nodes, unit progress, lesson headers and progress bars, picture panels, selected answers, the next-unit gate. Feedback keeps its meaning everywhere: right = `--good` green with a check, not yet = `--notyet` amber with a retry icon. Colour is never the only signal.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--brand` | #58CC02 | fills, progress, highlights (never text) |
+| `--brand-deep` / `--brand-edge` | #46A302 / #3A8A02 | buttons (white bold text 18.66px or larger, 3.2:1) and their pressed edge |
+| `--brand-light` | #E8F5D9 | green surfaces |
+| `--brand-text` | #3B7A06 | green text and links (4.8:1 on beige) |
+| `--beige` / `--beige-2` / `--paper` | #F8F4E9 / #EDE7D9 / #FFFDF8 | page / sunk surfaces / cards |
+| `--ink` / `--text-soft` | #28352B / #5E695A | text (muted text 4.7:1 or more on every surface) |
+| `--line` / `--line-strong` | #E6DECD / #D5CAB3 | hairlines / control edges |
+| `--select*` | brand by default; `--unit*` inside lessons | selected states |
+
+Units: each entry in `UNIT_THEMES` has `primary` (shapes, path, progress), `light` (surfaces) and `deep` (text and buttons; 4.5:1 or more on its light and on beige). `unitVars(id)` sets `--unit`, `--unit-light` and `--unit-deep` on a screen's root; any unknown id falls back to the brand green, which is how Pip's practice runs stay green. **Adding a unit = one new entry in `UNIT_THEMES`.**
+
+The Arcade games keep their own palettes; they are not themed by these tokens.
