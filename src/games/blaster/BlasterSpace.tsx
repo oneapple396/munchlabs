@@ -6,15 +6,15 @@ export function BlasterSpace() {
     <svg className="blaster-space" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="bs-space" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0B1033" />
-          <stop offset="0.6" stopColor="#1A1D52" />
+          <stop offset="0" stopColor="#070A26" />
+          <stop offset="0.6" stopColor="#151646" />
           <stop offset="1" stopColor="#2A2470" />
         </linearGradient>
         {(
           [
-            ['bs-n1', '#8E5BFF', 0.55],
-            ['bs-n2', '#22C3D6', 0.4],
-            ['bs-n3', '#FF7AA8', 0.32],
+            ['bs-n1', '#A35BFF', 0.85],
+            ['bs-n2', '#1FE0D0', 0.6],
+            ['bs-n3', '#FF5FA2', 0.55],
           ] as const
         ).map(([id, c, o]) => (
           <radialGradient key={id} id={id} cx="0.5" cy="0.5" r="0.5">
@@ -47,7 +47,7 @@ export function BlasterSpace() {
       <ellipse cx="1180" cy="700" rx="560" ry="320" fill="url(#bs-n2)" />
       <ellipse cx="800" cy="90" rx="460" ry="200" fill="url(#bs-n3)" />
       {STARS.map((s, i) => (
-        <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#fff" opacity={s.o} className={s.tw ? 'bs-twinkle' : undefined} />
+        <circle key={i} cx={s.x} cy={s.y} r={s.r} fill={i % 5 === 0 ? '#9FF3FF' : i % 7 === 0 ? '#FFC4E1' : '#fff'} opacity={s.o} className={s.tw ? 'bs-twinkle' : undefined} />
       ))}
       {/* A ringed cantaloupe planet and its orange moon */}
       <ellipse cx="1470" cy="236" rx="216" ry="44" fill="none" stroke="#9BE7D0" strokeWidth="11" opacity="0.35" transform="rotate(-14 1470 236)" />

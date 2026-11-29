@@ -161,11 +161,11 @@ function drawFixture(ctx: CanvasRenderingContext2D, dept: DeptId, c: number, r: 
   const front = y + T * 0.45;
   if (!open) {
     // A covered fixture: coming soon.
-    ctx.fillStyle = '#EEF1F5';
+    ctx.fillStyle = shade(color, 0.72);
     ctx.fillRect(x, y - SHELF_RISE, T, T * 0.45 + SHELF_RISE);
-    ctx.fillStyle = '#E1E6EE';
+    ctx.fillStyle = shade(color, 0.6);
     ctx.fillRect(x, front, T, T * 0.55);
-    ctx.fillStyle = '#D3DAE5';
+    ctx.fillStyle = shade(color, 0.45);
     ctx.fillRect(x, y + T - 6, T, 4);
     ctx.strokeStyle = 'rgba(255,255,255,0.8)';
     ctx.lineWidth = 2;
@@ -183,7 +183,7 @@ function drawFixture(ctx: CanvasRenderingContext2D, dept: DeptId, c: number, r: 
     ctx.fillRect(x, y - SHELF_RISE, T, T * 0.45 + SHELF_RISE);
     ctx.fillStyle = '#8B5A33';
     ctx.fillRect(x + 3, y - SHELF_RISE + 3, T - 6, T * 0.45 + SHELF_RISE - 6);
-    ctx.fillStyle = '#C98F5B';
+    ctx.fillStyle = '#D98E4E';
     ctx.fillRect(x, front, T, T * 0.55);
     ctx.fillStyle = '#A26B3D';
     for (let k = 0; k < 3; k++) ctx.fillRect(x, front + 5 + k * 8, T, 2);
@@ -209,8 +209,8 @@ function drawFixture(ctx: CanvasRenderingContext2D, dept: DeptId, c: number, r: 
       foodAt(ctx, s.food, sx, front - 13, 26);
     }
     const g = ctx.createLinearGradient(0, front, 0, y + T);
-    g.addColorStop(0, '#D9F0FF');
-    g.addColorStop(1, '#A9D8F5');
+    g.addColorStop(0, '#C9F1FF');
+    g.addColorStop(1, '#6CCBFF');
     ctx.fillStyle = g;
     ctx.fillRect(x, front, T, T * 0.55);
     for (const s of slots) {
@@ -228,7 +228,7 @@ function drawFixture(ctx: CanvasRenderingContext2D, dept: DeptId, c: number, r: 
     ctx.fillStyle = '#E9EEF4';
     ctx.fillRect(x, front, 2, T * 0.55);
     ctx.fillRect(x + T / 2 + 6, front + 6, 2.5, 12);
-    ctx.fillStyle = 'rgba(125,255,240,0.35)';
+    ctx.fillStyle = 'rgba(125,255,240,0.8)';
     ctx.fillRect(x, front - 2, T, 2);
     return;
   }
@@ -315,7 +315,7 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
   const camX = Math.max(0, Math.min(COLS * T - viewW, w.player.x - viewW / 2));
   const camY = Math.max(-SHELF_RISE - 40, Math.min(ROWS * T - viewH, w.player.y - viewH / 2));
   ctx.setTransform(view.scale * dpr, 0, 0, view.scale * dpr, -camX * view.scale * dpr, -camY * view.scale * dpr);
-  ctx.fillStyle = '#D8E7DC';
+  ctx.fillStyle = '#4FAE95';
   ctx.fillRect(camX - 10, camY - 10, viewW + 20, viewH + 20);
 
   const c0 = Math.max(0, Math.floor(camX / T) - 1);
@@ -331,9 +331,9 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
       const y = r * T;
       if (t === 'W') {
         const back = r === 0;
-        ctx.fillStyle = back ? '#E7F0E9' : '#C9D8CE';
+        ctx.fillStyle = back ? '#7FD3BC' : '#4FAE95';
         ctx.fillRect(x, y, T, T);
-        ctx.fillStyle = back ? '#B9CDBF' : '#AFC3B5';
+        ctx.fillStyle = back ? '#3E9C83' : '#3A9078';
         ctx.fillRect(x, y + T - 10, T, 10);
         if (back && c > 0 && c < COLS - 1) {
           if (c % 6 === 3) {
@@ -361,12 +361,12 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
         }
         continue;
       }
-      ctx.fillStyle = '#F6F1E8';
+      ctx.fillStyle = '#ECDDC5';
       ctx.fillRect(x, y, T, T);
       const tint = FLOOR_TINT[r]![c];
       if (tint) {
         ctx.fillStyle = tint;
-        ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = 0.95;
         ctx.fillRect(x, y, T, T);
         ctx.globalAlpha = 1;
       }
@@ -443,7 +443,7 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
       ctx.fillStyle = 'rgba(31,42,85,0.18)';
       roundRect(ctx, sx - tw / 2, sy - 10, tw, 26, 8);
       ctx.fill();
-      ctx.fillStyle = open ? d.color : '#A9B3C4';
+      ctx.fillStyle = open ? d.color : shade(d.color, -0.15);
       roundRect(ctx, sx - tw / 2, sy - 13, tw, 26, 8);
       ctx.fill();
       ctx.fillStyle = open && (d.id === 'pantry' || d.id === 'bakery') ? '#3A2A14' : '#FFFFFF';

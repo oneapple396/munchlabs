@@ -7,7 +7,7 @@
   position: relative;
   isolation: isolate;
   overflow-x: clip;
-  background: #dce3ea;
+  background: #aebccb;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto auto 1fr;
   grid-template-areas:
@@ -36,7 +36,7 @@
   z-index: -1;
   background:
     linear-gradient(#9aa8b6, #9aa8b6) 50% 18px / 48px 8px no-repeat,
-    linear-gradient(#cfd8e1, #cfd8e1) 0 0 / 100% 100%;
+    linear-gradient(#aebdcc, #aebdcc) 0 0 / 100% 100%;
   -webkit-mask: repeating-linear-gradient(90deg, #000 0 196px, transparent 196px 214px);
   mask: repeating-linear-gradient(90deg, #000 0 196px, transparent 196px 214px);
   border-top: 3px solid #b9c4cf;
@@ -87,9 +87,9 @@
   height: 96px;
   z-index: 2;
   background:
-    linear-gradient(#d9a26f 0 8px, #b07444 8px 22px, transparent 22px),
+    linear-gradient(#e0a065 0 8px, #a5602f 8px 22px, transparent 22px),
     repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 218px, #b37847 218px 220px),
-    linear-gradient(#c98f5b 0 40%, #be8550 40% 60%, #c98f5b 60%);
+    linear-gradient(#cf8446 0 40%, #c27a3d 40% 60%, #cf8446 60%);
   box-shadow: 0 16px 20px -10px rgb(90 50 20 / 0.35);
 }
 .cafe.is-scene .seat {
@@ -279,11 +279,11 @@
   align-self: stretch;
   border-top: 0;
   background:
-    linear-gradient(#e9eef3 0 6px, #c3cdd7 6px 34px, transparent 34px) 0 150px / 100% 100% no-repeat,
-    repeating-linear-gradient(90deg, #dce3ea 0 6px, #e6ebf0 6px 8px) 0 184px / 100% 100% no-repeat,
-    linear-gradient(90deg, #cfe2de 1px, transparent 1px) 0 0 / 34px 18px,
-    linear-gradient(#cfe2de 1px, transparent 1px) 0 0 / 34px 18px,
-    #eaf3f1;
+    linear-gradient(#dfe7ef 0 6px, #a9b7c7 6px 34px, transparent 34px) 0 150px / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, #bccad8 0 6px, #c7d3df 6px 8px) 0 184px / 100% 100% no-repeat,
+    linear-gradient(90deg, #6fc7b9 1px, transparent 1px) 0 0 / 34px 18px,
+    linear-gradient(#6fc7b9 1px, transparent 1px) 0 0 / 34px 18px,
+    #9fe3d7;
 }
 .cafe.is-scene .kitchen {
   grid-area: kitchen;
@@ -515,7 +515,7 @@
     width: auto;
     justify-content: center;
     padding: 18px 12px 46px;
-    background: #dce3ea;
+    background: #bccad8;
   }
   .cafe.is-scene .kitchen {
     flex-direction: column;

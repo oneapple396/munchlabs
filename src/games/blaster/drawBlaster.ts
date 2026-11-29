@@ -35,7 +35,7 @@ function bubble(ctx: CanvasRenderingContext2D, r: number, gold: boolean) {
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = gold ? 'rgba(255,214,102,0.95)' : 'rgba(255,255,255,0.62)';
+  ctx.strokeStyle = gold ? 'rgba(255,214,102,0.95)' : 'rgba(140,240,255,0.9)';
   ctx.lineWidth = 2.5;
   ctx.stroke();
 }
@@ -55,7 +55,7 @@ function pipPod(ctx: CanvasRenderingContext2D, x: number, recoil: number, t: num
   ctx.ellipse(0, 36, 11, 20 * flick, 0, 0, Math.PI * 2);
   ctx.fill();
   // Wings
-  ctx.fillStyle = '#FF8066';
+  ctx.fillStyle = '#FF5A3C';
   ctx.beginPath();
   ctx.moveTo(-16, 2);
   ctx.quadraticCurveTo(-36, 12, -34, 30);
@@ -121,7 +121,7 @@ export function drawBlaster(ctx: CanvasRenderingContext2D, s: BlasterState, scal
 
   // A see-through playfield: the galaxy behind shows, but the play area stays easy to read.
   const field = ctx.createLinearGradient(0, 0, 0, H);
-  field.addColorStop(0, s.bonus ? 'rgba(80,50,150,0.55)' : 'rgba(10,16,52,0.42)');
+  field.addColorStop(0, s.bonus ? 'rgba(80,50,150,0.55)' : 'rgba(8,10,40,0.45)');
   field.addColorStop(1, s.bonus ? 'rgba(130,90,214,0.55)' : 'rgba(40,46,120,0.5)');
   ctx.fillStyle = field;
   ctx.fillRect(-10, 0, W + 20, H);

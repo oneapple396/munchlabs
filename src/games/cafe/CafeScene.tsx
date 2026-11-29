@@ -19,9 +19,9 @@ export function CafeBackdrop({ specials, day }: { specials: string[]; day: numbe
     <svg className="cafe-backdrop" viewBox="0 -90 1280 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <defs>
         <pattern id="cb-wall" width="40" height="40" patternUnits="userSpaceOnUse">
-          <rect width="40" height="40" fill="#FBEBD3" />
-          <circle cx="10" cy="10" r="2.2" fill="#F3D9B3" />
-          <circle cx="30" cy="30" r="2.2" fill="#F3D9B3" />
+          <rect width="40" height="40" fill="#F5B489" />
+          <circle cx="10" cy="10" r="2.2" fill="#EE9F70" />
+          <circle cx="30" cy="30" r="2.2" fill="#EE9F70" />
         </pattern>
         <linearGradient id="cb-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={top} />
@@ -34,10 +34,10 @@ export function CafeBackdrop({ specials, day }: { specials: string[]; day: numbe
       </defs>
       <rect y="-90" width="1280" height="430" fill="url(#cb-wall)" />
       {tod === 'evening' && <rect y="-90" width="1280" height="430" fill="#3A2A6A" opacity="0.08" />}
-      <rect y="268" width="1280" height="72" fill="#E9C9A0" />
-      <path d="M0 268H1280" stroke="#D4AE80" strokeWidth="4" />
+      <rect y="268" width="1280" height="72" fill="#C77A4A" />
+      <path d="M0 268H1280" stroke="#A85F33" strokeWidth="4" />
       {Array.from({ length: 32 }, (_, i) => (
-        <path key={i} d={`M${i * 40 + 20} 272V340`} stroke="#DDBB8F" strokeWidth="2" />
+        <path key={i} d={`M${i * 40 + 20} 272V340`} stroke="#B66B3D" strokeWidth="2" />
       ))}
 
       {/* Street window */}
@@ -143,7 +143,7 @@ export function CafeBackdrop({ specials, day }: { specials: string[]; day: numbe
         <g key={x}>
           <path d={`M${x - 150} 340L${x - 34} 64H${x + 34}L${x + 150} 340Z`} fill="url(#cb-lamp)" />
           <path d={`M${x} -90V40`} stroke="#5B4636" strokeWidth="3" />
-          <path d={`M${x - 34} 64C${x - 34} 44 ${x - 18} 38 ${x} 38S${x + 34} 44 ${x + 34} 64Z`} fill="#2F7A6B" />
+          <path d={`M${x - 34} 64C${x - 34} 44 ${x - 18} 38 ${x} 38S${x + 34} 44 ${x + 34} 64Z`} fill="#16A08A" />
           <ellipse cx={x} cy="64" rx="14" ry="5" fill="#FFF1C2" />
         </g>
       ))}
