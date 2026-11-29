@@ -10,8 +10,11 @@ import './styles/learn.css';
 import './styles/path.css';
 import './styles/game.css';
 import './styles/cafe.css';
+import './styles/cafe-scene.css';
 import './styles/blaster.css';
+import './styles/blaster-space.css';
 import './styles/grocery.css';
+import './styles/grocery-store.css';
 import './styles/system.css';
 import { App } from './app/App';
 

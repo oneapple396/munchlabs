@@ -1,0 +1,335 @@
+/* ---------------- Snack Blaster concept ---------------- */
+.bc {
+  color: #fff;
+}
+.bc-twinkle {
+  animation: bc-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes bc-twinkle {
+  50% {
+    opacity: 0.1;
+  }
+}
+.bc-bubble {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.95) 0 8%, rgb(255 255 255 / 0.28) 9% 40%, rgb(150 200 255 / 0.16) 70%, rgb(150 200 255 / 0.34) 100%);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55), 0 10px 24px -8px rgb(0 0 0 / 0.5);
+  animation: bc-float 4s ease-in-out infinite;
+}
+.bc-bubble:nth-of-type(2n) {
+  animation-delay: -1.3s;
+}
+.bc-bubble:nth-of-type(3n) {
+  animation-delay: -2.6s;
+}
+@keyframes bc-float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.bc-bubble.is-dim {
+  opacity: 0.85;
+}
+.bc-bubble.is-target {
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55), 0 0 0 3px rgb(124 243 160 / 0.55), 0 0 26px 2px rgb(124 243 160 / 0.45);
+}
+.bc-lock {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background:
+    linear-gradient(#7cf3a0, #7cf3a0) 0 50% / 12px 3px no-repeat,
+    linear-gradient(#7cf3a0, #7cf3a0) 100% 50% / 12px 3px no-repeat,
+    linear-gradient(#7cf3a0, #7cf3a0) 50% 0 / 3px 12px no-repeat,
+    linear-gradient(#7cf3a0, #7cf3a0) 50% 100% / 3px 12px no-repeat;
+  animation: bc-spin 6s linear infinite;
+}
+@keyframes bc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bc-bounce {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+}
+.bc-bounce .bc-bubble {
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55), 0 0 0 3px rgb(255 190 120 / 0.6);
+  animation: none;
+  transform: rotate(-14deg);
+}
+.bc-miss {
+  position: absolute;
+  left: 86px;
+  top: 14px;
+  width: 196px;
+  padding: 8px 12px;
+  border-radius: 12px 12px 12px 4px;
+  background: rgb(255 255 255 / 0.96);
+  color: #8a4b00;
+  font: 600 0.82rem/1.3 var(--body);
+  box-shadow: 0 10px 20px -10px rgb(0 0 0 / 0.6);
+}
+.bc-scan {
+  position: absolute;
+  display: grid;
+  gap: 4px;
+  width: 210px;
+  padding: 12px 14px;
+  border: 1px solid rgb(124 243 255 / 0.6);
+  border-radius: 14px;
+  background: rgb(10 30 70 / 0.82);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 30px -6px rgb(124 243 255 / 0.5);
+  font-size: 0.82rem;
+}
+.bc-scan-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 0.66rem/1 var(--body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7cf3ff;
+}
+.bc-scan-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7cf3ff;
+  box-shadow: 0 0 8px #7cf3ff;
+}
+.bc-scan > b {
+  font: 700 1.05rem/1.2 var(--display);
+}
+.bc-scan small {
+  color: #a9b8e8;
+}
+.bc-scan-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.bc-scan-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.15);
+}
+.bc-scan-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7cf3a0, #3ed38a);
+}
+.bc-scan-bar i {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  background: #fff;
+}
+.bc-scan-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-weight: 700;
+  color: #7cf3a0;
+}
+.bc-points {
+  position: absolute;
+  display: grid;
+  font: 800 1.9rem/1 var(--display);
+  color: #ffd23f;
+  text-shadow: 0 3px 0 #b8860b, 0 0 18px rgb(255 210 63 / 0.6);
+}
+.bc-points small {
+  margin-top: 4px;
+  font: 600 0.8rem/1 var(--body);
+  color: #fff;
+  text-shadow: none;
+}
+.bc-power {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 46px;
+  border-radius: 24px;
+  background: linear-gradient(90deg, #3ed38a 0 50%, #2fbf7b 50%);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.7), 0 0 24px rgb(62 211 138 / 0.7);
+  transform: rotate(-12deg);
+}
+.bc-power span {
+  font: 800 0.8rem/1 var(--body);
+  color: #fff;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+}
+.bc-ship {
+  position: absolute;
+  width: 92px;
+  height: 140px;
+}
+.bc-hull {
+  position: absolute;
+  left: 10px;
+  top: 34px;
+  width: 72px;
+  height: 84px;
+  border-radius: 14px 14px 36px 36px;
+  background: linear-gradient(90deg, #e8eef8 0 55%, #c6d2e6 55%);
+  box-shadow: inset 0 -10px 0 #2f6fe4;
+}
+.bc-dome {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 64px;
+  border-radius: 26px 26px 18px 18px;
+  background: rgb(200 230 255 / 0.35);
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.7);
+}
+.bc-wing {
+  position: absolute;
+  top: 74px;
+  width: 34px;
+  height: 46px;
+  background: #ff8066;
+}
+.bc-wing.l {
+  left: -18px;
+  border-radius: 30px 0 6px 18px;
+  transform: skewY(20deg);
+}
+.bc-wing.r {
+  right: -18px;
+  border-radius: 0 30px 18px 6px;
+  transform: skewY(-20deg);
+}
+.bc-flame {
+  position: absolute;
+  left: 30px;
+  top: 110px;
+  width: 32px;
+  height: 46px;
+  border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+  background: radial-gradient(circle at 50% 30%, #fff 0 20%, #ffd23f 40%, #ff8a3d 70%, transparent 72%);
+  animation: bc-flame 0.18s ease-in-out infinite alternate;
+}
+@keyframes bc-flame {
+  to {
+    transform: scaleY(1.2) translateY(3px);
+  }
+}
+.bc-mission {
+  position: absolute;
+  left: 20px;
+  top: 18px;
+  display: flex;
+  gap: 14px;
+  width: 380px;
+  padding: 14px 18px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 16px;
+  background: rgb(14 18 56 / 0.72);
+  backdrop-filter: blur(8px);
+}
+.bc-mission-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.12);
+}
+.bc-mission small {
+  font: 700 0.68rem/1 var(--body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a9b8e8;
+}
+.bc-mission b {
+  display: block;
+  margin: 4px 0 8px;
+  font: 700 1rem/1.25 var(--display);
+}
+.bc-meter {
+  display: block;
+  height: 10px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.14);
+  overflow: hidden;
+}
+.bc-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3e8cff, #7cc4ff);
+  box-shadow: 0 0 12px #7cc4ff;
+}
+.bc-meter-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: #c9d4f5;
+}
+.bc-score {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bc-combo {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #ffd23f;
+  color: #4a3500;
+  font: 700 0.95rem/1 var(--body);
+  box-shadow: 0 4px 0 #c99a00;
+}
+.bc-points-total {
+  font: 800 2rem/1 var(--display);
+  letter-spacing: -0.02em;
+}
+.bc-pause {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  box-shadow: none;
+}
+.bc-shields {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bc-shields span {
+  width: 26px;
+  height: 30px;
+  border-radius: 6px 6px 14px 14px;
+  background: rgb(255 255 255 / 0.16);
+}
+.bc-shields span.is-on {
+  background: linear-gradient(#7cf3ff, #3e8cff);
+  box-shadow: 0 0 12px rgb(124 243 255 / 0.6);
+}
+.bc-shields small {
+  margin-left: 6px;
+  font: 700 0.7rem/1 var(--body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a9b8e8;
+}

@@ -13,6 +13,7 @@ import { Draggable } from '../../ui/drag';
 import { Burst, Button, Dialog, IconButton } from '../../ui/ui';
 import { AVOIDS, CHEF_UNLOCK, CHOPPABLE, COOKABLE, FLIPPABLE, freePlayLevel, GAME_COOKING_NOTE, getLevel, LEVELS, POTTABLE, RECIPES, REQUESTS, type Level } from './menu';
 import { Launch } from '../Launch';
+import { CafeBackdrop, timeOfDay } from './CafeScene';
 import { cafeReducer, CHOPS, COOK_SECONDS, guestName, isFinished, judge, orderText, patienceOf, startCafe, starsFor, STIRS, totalGuests, type CafeState, type Guest, type Item, type Mode } from './model';
 
 const GAME = 'build-a-plate';
@@ -38,6 +39,10 @@ export function ItemArt({ item, size }: { item: Pick<Item, 'food' | 'prep'>; siz
     </span>
   );
 }
+
+/** The food groups a plate covers (for the balance meter and the "Balanced plate!" stamp). */
+const GROUP_ORDER = ['fruit', 'vegetable', 'grain', 'protein', 'dairy'] as const;
+const groupsOn = (plate: Pick<Item, 'food'>[]) => GROUP_ORDER.filter((g) => plate.some((it) => getFood(it.food).groups.includes(g)));
 
 const itemWords = (it: Pick<Item, 'food' | 'prep'>) => `${it.prep === 'chopped' ? 'chopped ' : it.prep === 'cooked' ? 'cooked ' : ''}${getFood(it.food).name.toLowerCase()}`;
 
@@ -179,9 +184,12 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
     }
     setHeld(null);
   };
+  // The food groups on the plate being served, for the "Balanced plate!" stamp.
+  const servedGroups = useRef(0);
   const toSeat = (seat: number, plate?: number) => {
     const p = plate ?? (held?.kind === 'plate' ? held.i : null);
     if (p === null) return;
+    servedGroups.current = groupsOn(s.plates[p] ?? []).length;
     send({ type: 'serve', plate: p, seat });
     setHeld(null);
   };
@@ -191,7 +199,10 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
     if (kind === 'plate') {
       if (from.kind === 'food') send({ type: 'add', food: from.food, to: { plate: Number(n) } });
       else if (from.kind === 'board' || from.kind === 'pan' || from.kind === 'pot') send({ type: 'move', from: from.kind, to: { plate: Number(n) } });
-    } else if (kind === 'seat' && from.kind === 'plate') send({ type: 'serve', plate: from.i, seat: Number(n) });
+    } else if (kind === 'seat' && from.kind === 'plate') {
+      servedGroups.current = groupsOn(s.plates[from.i] ?? []).length;
+      send({ type: 'serve', plate: from.i, seat: Number(n) });
+    }
     else if ((kind === 'board' || kind === 'pan' || kind === 'pot') && from.kind === 'food') send({ type: 'add', food: from.food, to: kind });
     else if (kind === 'trash' && (from.kind === 'board' || from.kind === 'pan' || from.kind === 'pot')) send({ type: 'move', from: from.kind, to: 'trash' });
     else if (kind === 'trash' && from.kind === 'plate') send({ type: 'clear-plate', plate: from.i });
@@ -222,8 +233,11 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
   /** The name of the dish a plate makes, so the player sees what they built. */
   const dishName = (plate: Item[]) => (plate.length >= 2 ? Object.values(RECIPES).find((r) => judge({ guest: 'pip', recipe: r.id }, plate) === null)?.name ?? null : null);
 
+  const specials = [...new Set(level.orders.flatMap((o) => (o.recipe && RECIPES[o.recipe] ? [RECIPES[o.recipe]!.name] : [])))];
+
   return (
-    <div className="cafe" data-held={held?.kind ?? ''}>
+    <div className={`cafe is-scene time-${timeOfDay(level.day)}`} data-held={held?.kind ?? ''}>
+      <CafeBackdrop specials={specials} day={level.day} />
       <header className="cafe-top">
         <IconButton icon="back" label="Back to the café map" onClick={onExit} />
         <h1 tabIndex={-1} ref={head}>
@@ -267,7 +281,23 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
                 <span style={{ width: `${Math.max(0, 100 - (g.waited / patienceOf(s)) * 100)}%` }} />
               </span>
             )}
-            {s.event.type === 'served' && s.event.seat === i && <Burst show />}
+            {s.event.type === 'served' && s.event.seat === i && (
+              <>
+                <Burst show />
+                <span className="served-stamp" key={s.event.n} aria-hidden="true">
+                  <span className="served-star">
+                    <Icon id="star" size={20} />
+                  </span>
+                  <b>{servedGroups.current >= 3 ? 'Balanced plate!' : 'Yum, thank you!'}</b>
+                  {servedGroups.current >= 3 && <small>{servedGroups.current} of 5 food groups</small>}
+                </span>
+                <span className="served-hearts" key={`h${s.event.n}`} aria-hidden="true">
+                  <i>♥</i>
+                  <i>♥</i>
+                  <i>♥</i>
+                </span>
+              </>
+            )}
           </div>
         ))}
       </section>
@@ -302,6 +332,11 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
                 ))}
               </span>
             </Draggable>
+            <span className="plate-balance" role="img" aria-label={`Food groups on plate ${i + 1}: ${groupsOn(p).length} of 5`}>
+              {GROUP_ORDER.map((g) => (
+                <i key={g} className={groupsOn(p).includes(g) ? 'is-on' : ''} style={{ ['--c' as string]: GROUP_INFO[g].color }} />
+              ))}
+            </span>
             {p.length > 0 && (
               <button type="button" className="plate-clear" aria-label={`Empty plate ${i + 1}`} onClick={() => send({ type: 'clear-plate', plate: i })}>
                 <Icon id="trash" size={16} />

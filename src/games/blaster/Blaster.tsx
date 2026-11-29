@@ -5,145 +5,15 @@ import { FoodArt } from '../../art/foodArt';
 import { Icon } from '../../art/icons';
 import { store, useProgress } from '../../progress/store';
 import { Button, Dialog, IconButton, prefersReducedMotion } from '../../ui/ui';
-import { fitCanvas, foodImage, preloadFoods, roundRect } from '../canvasArt';
+import { fitCanvas, preloadFoods } from '../canvasArt';
+import { drawBlaster as draw } from './drawBlaster';
+import { BlasterSpace } from './BlasterSpace';
 import { Launch } from '../Launch';
 import { factFor, getMission, MISSIONS, type Mission } from './missions';
-import { H, MODE_INFO, PLAYER_Y, starsFor, startBlaster, step, TARGET_R, timeLeft, W, type BlasterMode, type BlasterState, type Input } from './model';
+import { H, MODE_INFO, starsFor, startBlaster, step, timeLeft, W, type BlasterMode, type BlasterState, type Input } from './model';
 
 const GAME = 'snack-blaster';
 const MODES: BlasterMode[] = ['easy', 'normal', 'hard'];
-
-/* ------------------------------------------------------------------ drawing */
-
-function draw(ctx: CanvasRenderingContext2D, s: BlasterState, scale: number, calm: boolean) {
-  const dpr = ctx.canvas.width / (W * scale);
-  const shake = !calm && s.shake > 0 ? (s.shake / 0.12) * 3 : 0;
-  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, Math.sin(s.time * 90) * shake * scale * dpr, 0);
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, s.bonus ? '#3b2a6e' : '#18245a');
-  sky.addColorStop(1, s.bonus ? '#7a5ad6' : '#4a5fb8');
-  ctx.fillStyle = sky;
-  ctx.fillRect(-10, 0, W + 20, H);
-  for (let i = 0; i < 28; i++) {
-    const x = (i * 97) % W;
-    const y = calm ? (i * 61) % H : (((i * 61 + s.time * (14 + (i % 4) * 8)) % (H + 20)) + H + 20) % (H + 20) - 10;
-    ctx.fillStyle = `rgba(255,255,255,${0.07 + (i % 3) * 0.05})`;
-    ctx.beginPath();
-    ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = '#F3E5D2';
-  ctx.fillRect(-10, H - 30, W + 20, 30);
-  ctx.fillStyle = '#E3D3BE';
-  ctx.fillRect(-10, H - 30, W + 20, 6);
-
-  for (const r of s.rings) {
-    ctx.strokeStyle = r.color;
-    ctx.globalAlpha = r.life / 0.35;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(r.x, r.y, TARGET_R + (1 - r.life / 0.35) * 28, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-
-  // Snacks in bubbles. The bubble never gives away the answer, except in golden bonus waves.
-  for (const t of s.targets) {
-    ctx.save();
-    ctx.translate(t.x, t.y);
-    if (t.power) {
-      ctx.rotate(t.age * 1.5);
-      ctx.fillStyle = '#FFD166';
-      ctx.strokeStyle = '#E5AE25';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      for (let k = 0; k < 10; k++) {
-        const r = k % 2 ? TARGET_R * 0.45 : TARGET_R;
-        const a = (k * Math.PI) / 5 - Math.PI / 2;
-        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-      continue;
-    }
-    const wob = calm ? 0 : Math.sin(t.age * 4 + t.phase) * 1.5;
-    ctx.fillStyle = s.bonus ? 'rgba(255,236,170,0.95)' : 'rgba(255,255,255,0.94)';
-    ctx.beginPath();
-    ctx.arc(0, 0, TARGET_R + wob, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = s.bonus ? '#FFD166' : 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    const img = t.food ? foodImage(t.food) : null;
-    if (img) ctx.drawImage(img, -24, -24, 48, 48);
-    ctx.restore();
-  }
-
-  for (const sh of s.shots) {
-    ctx.fillStyle = s.mission.color;
-    ctx.beginPath();
-    ctx.arc(sh.x, sh.y, sh.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.beginPath();
-    ctx.arc(sh.x - sh.r * 0.3, sh.y - sh.r * 0.3, sh.r * 0.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // The cannon, in the current target's color.
-  const p = s.player;
-  ctx.save();
-  ctx.translate(p.x, PLAYER_Y);
-  ctx.fillStyle = '#2b3566';
-  roundRect(ctx, -9, -40 + p.recoil * 6, 18, 30, 8);
-  ctx.fill();
-  ctx.fillStyle = s.mission.color;
-  ctx.beginPath();
-  ctx.arc(0, 0, 26, Math.PI, 0);
-  ctx.lineTo(26, 14);
-  ctx.quadraticCurveTo(0, 26, -26, 14);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#1F2A55';
-  ctx.beginPath();
-  ctx.arc(-8, 2, 3.4, 0, Math.PI * 2);
-  ctx.arc(8, 2, 3.4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#1F2A55';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.arc(0, 7, 5, 0.2, Math.PI - 0.2);
-  ctx.stroke();
-  ctx.restore();
-
-  if (!calm)
-    for (const q of s.particles) {
-      ctx.globalAlpha = Math.min(1, q.life * 2);
-      ctx.fillStyle = q.color;
-      ctx.beginPath();
-      ctx.arc(q.x, q.y, q.size / 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  ctx.globalAlpha = 1;
-  ctx.font = '700 14px Plus Jakarta Sans Variable, Segoe UI, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (const q of s.popups) {
-    const w = ctx.measureText(q.text).width + 20;
-    ctx.globalAlpha = Math.min(1, q.life * 2);
-    ctx.fillStyle = q.good ? '#E8FFF1' : '#EEF1F8';
-    roundRect(ctx, q.x - w / 2, q.y - 14, w, 28, 14);
-    ctx.fill();
-    ctx.strokeStyle = q.good ? '#2B9E6A' : '#9AA6C2';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = '#1F2A55';
-    ctx.fillText(q.text, q.x, q.y + 1);
-  }
-  ctx.globalAlpha = 1;
-}
 
 /* ------------------------------------------------------------------ playing */
 
@@ -282,10 +152,12 @@ function Round({ pool, mode, label, onExit, replay }: { pool: Mission[]; mode: B
   const mult = Math.min(5, 1 + Math.floor(hud.combo / 3));
   const stars = done ? starsFor(done) : 0;
   return (
-    <div className="blaster" style={{ ['--m' as string]: hud.mission.color }}>
+    <div className="blaster is-space" style={{ ['--m' as string]: hud.mission.color }}>
+      <BlasterSpace />
       <header className="blaster-top">
         <IconButton icon="pause" label="Pause" onClick={() => setPaused(true)} />
         <div className="blaster-goal" aria-live="polite">
+          <small>{label === 'Mixed targets' ? 'Mixed targets' : 'Mission'}</small>
           <b>{hud.mission.title}</b>
           <span>{hud.mission.goal}</span>
         </div>

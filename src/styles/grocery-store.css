@@ -1,0 +1,49 @@
+/* Grocery Quest redesign: the product card as a real Nutrition Facts label, and a calmer HUD. */
+.gq-inspect {
+  border-radius: 18px;
+  box-shadow: 0 24px 48px -16px rgb(23 43 77 / 0.5);
+}
+.gq-inspect-art {
+  border-radius: 16px;
+  background:
+    linear-gradient(#e3e9ef 0 70%, #c9d3de 70% 74%, #ffc94d 74% 80%, #e3e9ef 80%);
+}
+.gq-facts.is-label {
+  border: 2px solid #1f2a55;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+.gq-facts.is-label .gq-label-head {
+  padding: 8px 10px 6px;
+  border-top: 0;
+  border-bottom: 8px solid #1f2a55;
+  text-align: left;
+  color: #1f2a55;
+}
+.gq-facts.is-label .gq-label-head span {
+  display: block;
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+.gq-label-title {
+  display: block;
+  margin-bottom: 3px;
+  font: 800 1.25rem/1 var(--body);
+  letter-spacing: -0.01em;
+}
+.gq-facts.is-label th,
+.gq-facts.is-label td {
+  padding: 5px 8px;
+  border-top: 1px solid #c9d1e0;
+  color: #1f2a55;
+}
+.gq-facts.is-label tbody tr:first-child th,
+.gq-facts.is-label tbody tr:first-child td {
+  border-top: 0;
+}
+.gq-facts.is-label th {
+  font-weight: 800;
+}
