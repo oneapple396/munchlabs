@@ -9,10 +9,11 @@ import { NUTRIENT_WORDS, type NutrientKey } from '../../foods/helpers';
 import { USDA } from '../../foods/usda.generated';
 import { store, useProgress } from '../../progress/store';
 import { Burst, Button, Dialog, IconButton, prefersReducedMotion } from '../../ui/ui';
-import { foodImage, preloadFoods, roundRect } from '../canvasArt';
+import { preloadFoods } from '../canvasArt';
+import { drawStore as draw, SHELF_RISE, type Flyer } from './drawStore';
 import { Launch } from '../Launch';
-import { ALL_STORE_FOODS, basketSummary, COLS, DEPARTMENTS, deptOf, deptOpen, getGroceryMission, GROCERY_MISSIONS, REGISTERS, ROWS, SLOTS, solid, T, tileAt, type GroceryMission, type Slot } from './layout';
-import { goTo, registerInReach, slotInReach, slotPoint, startWorld, stepWorld, tileOf, type Walker, type World } from './world';
+import { ALL_STORE_FOODS, basketSummary, COLS, DEPARTMENTS, deptOpen, getGroceryMission, GROCERY_MISSIONS, REGISTERS, ROWS, SLOTS, solid, T, type GroceryMission, type Slot } from './layout';
+import { goTo, registerInReach, slotInReach, slotPoint, startWorld, stepWorld, tileOf, type World } from './world';
 
 const GAME = 'grocery-quest';
 const CART_MAX = 12;
@@ -44,261 +45,8 @@ function helpfulSlot(m: GroceryMission, cart: readonly string[], p: { x: number;
   }
   return best;
 }
-const SHELF_RISE = 16;
 
 /* ------------------------------------------------------------------ drawing */
-
-const BODY: Record<string, [string, string]> = { player: ['#48C78E', '#2B9E6A'], momo: ['#FF8066', '#D9563F'], sunny: ['#FFD166', '#E5AE25'], bo: ['#5B9BF8', '#2F6BD6'] };
-
-function drawWalker(ctx: CanvasRenderingContext2D, w: Walker, who: string, cartCount: number | null) {
-  const [fill, dark] = BODY[who]!;
-  const bob = w.moving ? Math.abs(Math.sin(w.stride * Math.PI)) * 3 : 0;
-  ctx.save();
-  ctx.translate(w.x, w.y);
-  ctx.fillStyle = 'rgba(31,42,85,0.18)';
-  ctx.beginPath();
-  ctx.ellipse(0, 4, 15, 6, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // Feet.
-  const swing = w.moving ? Math.sin(w.stride * Math.PI) * 4 : 0;
-  ctx.fillStyle = dark;
-  ctx.beginPath();
-  ctx.ellipse(-6 + swing, 1, 5, 4, 0, 0, Math.PI * 2);
-  ctx.ellipse(6 - swing, 1, 5, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // Body.
-  ctx.translate(0, -bob);
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.ellipse(0, -18, 15, 18, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.beginPath();
-  ctx.ellipse(-5, -27, 5, 3, -0.6, 0, Math.PI * 2);
-  ctx.fill();
-  // Face, turned the way the walker faces. Nobody has a face from behind.
-  if (w.dir !== 'up') {
-    const fx = w.dir === 'left' ? -5 : w.dir === 'right' ? 5 : 0;
-    ctx.fillStyle = '#1F2A55';
-    ctx.beginPath();
-    ctx.arc(fx - 5, -20, 2.4, 0, Math.PI * 2);
-    ctx.arc(fx + 5, -20, 2.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#1F2A55';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(fx, -15, 3.5, 0.2, Math.PI - 0.2);
-    ctx.stroke();
-  }
-  // A basket for the player, filling up as the cart does.
-  if (cartCount !== null) {
-    const bx = w.dir === 'left' ? -17 : 17;
-    ctx.fillStyle = '#FF8066';
-    roundRect(ctx, bx - 8, -14, 16, 11, 3);
-    ctx.fill();
-    ctx.strokeStyle = '#D9563F';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(bx, -14, 6, Math.PI, 0);
-    ctx.stroke();
-    if (cartCount > 0) {
-      ctx.fillStyle = '#FFD166';
-      ctx.beginPath();
-      ctx.arc(bx, -16, Math.min(6, 2 + cartCount), Math.PI, 0);
-      ctx.fill();
-    }
-  }
-  ctx.restore();
-}
-
-function drawShelf(ctx: CanvasRenderingContext2D, c: number, r: number, open: boolean, color: string, slots: Slot[]) {
-  const x = c * T;
-  const y = r * T;
-  const top = open ? color : '#C9D2E6';
-  // Top surface (seen from above) and the front face (seen from the front): a 2.5D block.
-  ctx.fillStyle = shade(top, 0.25);
-  ctx.fillRect(x, y - SHELF_RISE, T, T * 0.45 + SHELF_RISE);
-  ctx.fillStyle = shade(top, -0.12);
-  ctx.fillRect(x, y + T * 0.45, T, T * 0.55);
-  ctx.fillStyle = shade(top, -0.3);
-  ctx.fillRect(x, y + T - 4, T, 4);
-  ctx.fillStyle = 'rgba(255,255,255,0.55)';
-  ctx.fillRect(x, y + T * 0.45, T, 2);
-  if (!open) {
-    ctx.strokeStyle = '#9AA6C2';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 4]);
-    ctx.beginPath();
-    ctx.moveTo(x, y + T * 0.7);
-    ctx.lineTo(x + T, y + T * 0.7);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    return;
-  }
-  for (const s of slots) {
-    const img = foodImage(s.food);
-    if (!img) continue;
-    const [sx] = slotPoint(s);
-    ctx.drawImage(img, sx - 13, y + T * 0.45 - 26, 26, 26);
-    ctx.drawImage(img, sx - 11, y + T * 0.52, 22, 22);
-  }
-}
-
-/** Lighter (amount > 0) or darker (amount < 0) version of a #rrggbb color. */
-function shade(hex: string, amount: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  const mix = (v: number) => Math.round(amount > 0 ? v + (255 - v) * amount : v * (1 + amount));
-  return `rgb(${mix((n >> 16) & 255)},${mix((n >> 8) & 255)},${mix(n & 255)})`;
-}
-
-/** Floor tiles near a department take its color. */
-const FLOOR_TINT: (string | null)[][] = Array.from({ length: ROWS }, (_, r) =>
-  Array.from({ length: COLS }, (_, c) => {
-    for (const [dc, dr] of [[0, -1], [0, 1], [0, 0]] as const) {
-      const d = deptOf(tileAt(c + dc, r + dr));
-      if (d) return d.floor;
-    }
-    return null;
-  }),
-);
-
-interface Flyer {
-  food: string;
-  x: number;
-  y: number;
-  t: number;
-}
-
-function draw(ctx: CanvasRenderingContext2D, w: World, view: { scale: number; cssW: number; cssH: number }, unlocked: readonly string[], reach: Slot | null, cart: number, flyers: Flyer[], calm: boolean) {
-  const dpr = ctx.canvas.width / view.cssW;
-  const viewW = view.cssW / view.scale;
-  const viewH = view.cssH / view.scale;
-  const camX = Math.max(0, Math.min(COLS * T - viewW, w.player.x - viewW / 2));
-  const camY = Math.max(-SHELF_RISE, Math.min(ROWS * T - viewH, w.player.y - viewH / 2));
-  ctx.setTransform(view.scale * dpr, 0, 0, view.scale * dpr, -camX * view.scale * dpr, -camY * view.scale * dpr);
-  ctx.fillStyle = '#E8DCCB';
-  ctx.fillRect(camX - 10, camY - 10, viewW + 20, viewH + 20);
-
-  const c0 = Math.max(0, Math.floor(camX / T) - 1);
-  const c1 = Math.min(COLS - 1, Math.ceil((camX + viewW) / T) + 1);
-  const r0 = Math.max(0, Math.floor(camY / T) - 1);
-  const r1 = Math.min(ROWS - 1, Math.ceil((camY + viewH) / T) + 1);
-
-  // Floor.
-  for (let r = r0; r <= r1; r++)
-    for (let c = c0; c <= c1; c++) {
-      const t = tileAt(c, r);
-      if (t === 'W') {
-        ctx.fillStyle = '#B9C5DE';
-        ctx.fillRect(c * T, r * T, T, T);
-        ctx.fillStyle = '#A3B1CF';
-        ctx.fillRect(c * T, r * T + T - 8, T, 8);
-        continue;
-      }
-      const base = FLOOR_TINT[r]![c] ?? '#FAF6EF';
-      ctx.fillStyle = (r + c) % 2 ? base : shade(base.startsWith('#') ? base : '#FAF6EF', -0.03);
-      ctx.fillRect(c * T, r * T, T, T);
-      if (t === 'D') {
-        ctx.fillStyle = '#8FA3C9';
-        roundRect(ctx, c * T + 4, r * T + 10, T - 8, T - 14, 6);
-        ctx.fill();
-      }
-    }
-
-  // Everything that stands up is drawn back to front (Y-sorting), so near things cover far ones.
-  type Thing = { y: number; draw: () => void };
-  const things: Thing[] = [];
-  for (let r = r0; r <= r1; r++)
-    for (let c = c0; c <= c1; c++) {
-      const t = tileAt(c, r);
-      const d = deptOf(t);
-      if (d) {
-        const open = deptOpen(d, unlocked);
-        const slots = SLOTS.filter((s) => s.c === c && s.r === r);
-        things.push({ y: r * T + T, draw: () => drawShelf(ctx, c, r, open, d.color, slots) });
-      } else if (t === 'R') {
-        things.push({
-          y: r * T + T,
-          draw: () => {
-            const x = c * T;
-            const y = r * T;
-            ctx.fillStyle = '#7E8DB5';
-            ctx.fillRect(x, y - 8, T, T * 0.5 + 8);
-            ctx.fillStyle = '#2B3566';
-            ctx.fillRect(x + 4, y - 4, T - 8, 12);
-            ctx.fillStyle = '#5F6E97';
-            ctx.fillRect(x, y + T * 0.5, T, T * 0.5);
-            ctx.fillStyle = '#48C78E';
-            roundRect(ctx, x + T / 2 - 9, y - 24, 18, 14, 3);
-            ctx.fill();
-          },
-        });
-      }
-    }
-  for (const s of w.shoppers) things.push({ y: s.y, draw: () => drawWalker(ctx, s, s.who, null) });
-  things.push({ y: w.player.y, draw: () => drawWalker(ctx, w.player, 'player', cart) });
-  things.sort((a, b) => a.y - b.y);
-  for (const th of things) th.draw();
-
-  // Signs hang above everything.
-  ctx.font = '700 13px Plus Jakarta Sans Variable, Segoe UI, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const signed = new Set<string>();
-  for (let r = 0; r < ROWS; r++)
-    for (let c = 0; c < COLS; c++) {
-      const d = deptOf(tileAt(c, r));
-      if (!d || signed.has(`${d.id}-${r}`) || deptOf(tileAt(c - 1, r))?.id === d.id) continue;
-      if (signed.has(d.id) && r % 4 !== 2) continue;
-      signed.add(`${d.id}-${r}`);
-      signed.add(d.id);
-      const open = deptOpen(d, unlocked);
-      const text = open ? d.name : `${d.name}: ${d.needsText}`;
-      const tw = ctx.measureText(text).width + 18;
-      const sx = c * T + Math.max(tw / 2, T * 2);
-      const sy = r * T - SHELF_RISE - 14;
-      ctx.fillStyle = open ? d.color : '#9AA6C2';
-      roundRect(ctx, sx - tw / 2, sy - 11, tw, 22, 11);
-      ctx.fill();
-      ctx.fillStyle = open ? '#1F2A55' : '#fff';
-      ctx.fillText(text, sx, sy + 1);
-    }
-  for (const [c, r] of REGISTERS.slice(0, 1)) {
-    const tw = 84;
-    ctx.fillStyle = '#48C78E';
-    roundRect(ctx, c * T + T - tw / 2, r * T - 52, tw, 22, 11);
-    ctx.fill();
-    ctx.fillStyle = '#1F2A55';
-    ctx.fillText('Checkout', c * T + T, r * T - 41);
-  }
-
-  // What is in reach glows, with its name.
-  if (reach) {
-    const [sx, sy] = slotPoint(reach);
-    const pulse = calm ? 0 : Math.sin(w.time * 6) * 2;
-    ctx.strokeStyle = '#FFD166';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(sx, sy - 6, 19 + pulse, 0, Math.PI * 2);
-    ctx.stroke();
-    const name = getFood(reach.food).name;
-    const tw = ctx.measureText(name).width + 18;
-    ctx.fillStyle = '#1F2A55';
-    roundRect(ctx, sx - tw / 2, sy - 58, tw, 24, 12);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.fillText(name, sx, sy - 45);
-  }
-
-  // Foods flying into the basket.
-  for (const f of flyers) {
-    const img = foodImage(f.food);
-    const k = Math.min(1, f.t / 0.45);
-    const x = f.x + (w.player.x + 17 - f.x) * k;
-    const y = f.y + (w.player.y - 20 - f.y) * k - Math.sin(k * Math.PI) * 40;
-    if (img) ctx.drawImage(img, x - 14, y - 14, 28, 28);
-  }
-}
 
 /** Easy mode: a soft, bobbing arrow above a shelf that helps, and a line of dots from the player toward it. */
 function drawGuide(ctx: CanvasRenderingContext2D, w: World, slot: Slot, calm: boolean) {
@@ -331,7 +79,7 @@ const CARD_ROWS: { key: NutrientKey; dv?: number }[] = [
   { key: 'sodium', dv: 2300 },
 ];
 
-function Inspect({ food, inCart, full, onTake, onClose }: { food: string; inCart: number; full: boolean; onTake: () => void; onClose: () => void }) {
+export function Inspect({ food, inCart, full, onTake, onClose }: { food: string; inCart: number; full: boolean; onTake: () => void; onClose: () => void }) {
   const f = getFood(food);
   const r = USDA[food]!;
   const ref = useRef<HTMLDivElement>(null);
@@ -354,8 +102,15 @@ function Inspect({ food, inCart, full, onTake, onClose }: { food: string; inCart
             <span className="ticket-chip">{f.kind === 'drink' ? 'A drink' : 'Sometimes food'}</span>
           )}
         </p>
-        <table className="gq-facts">
-          <caption>Per serving: {r.servingLabel}</caption>
+        <table className="gq-facts is-label" aria-label={`Nutrition Facts per serving: ${r.servingLabel}`}>
+          <thead>
+            <tr>
+              <th colSpan={3} className="gq-label-head">
+                <b className="gq-label-title">Nutrition Facts</b>
+                <span>Serving size: {r.servingLabel}</span>
+              </th>
+            </tr>
+          </thead>
           <tbody>
             {CARD_ROWS.map(({ key, dv }) => {
               const v = r.perServing[key];
