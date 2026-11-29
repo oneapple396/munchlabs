@@ -29,7 +29,12 @@ export type Cue =
   | 'stir'
   | 'toss'
   | 'serve'
-  | 'combo';
+  | 'combo'
+  | 'chop-done'
+  | 'sizzle-start'
+  | 'crackle'
+  | 'cooked'
+  | 'splash';
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -133,7 +138,7 @@ export function play(cue: Cue) {
 }
 
 /** Every cue, for the development audio preview. */
-export const CUES: Cue[] = ['tap', 'pop', 'flip', 'whoosh', 'right', 'nudge', 'complete', 'sticker', 'unlock', 'levelup', 'cheer', 'chop', 'stir', 'toss', 'sizzle', 'serve', 'ding', 'scan', 'blast', 'combo', 'power'];
+export const CUES: Cue[] = ['tap', 'pop', 'flip', 'whoosh', 'right', 'nudge', 'complete', 'sticker', 'unlock', 'levelup', 'cheer', 'chop', 'stir', 'toss', 'sizzle', 'serve', 'ding', 'scan', 'blast', 'combo', 'power', 'chop-done', 'sizzle-start', 'crackle', 'cooked', 'splash'];
 
 /** Schedules a cue on any audio context (a live one, or an offline one for measuring). */
 export function renderCue(cue: Cue, o: Out) {
@@ -170,12 +175,42 @@ export function renderCue(cue: Cue, o: Out) {
       return;
     // Café: wooden and warm.
     case 'chop':
-      voice(o, 220, 0, 0.07, { type: 'triangle', vol: 0.07, to: 120, cutoff: 900 });
-      return hush(o, 0, 0.05, 0.03, 300, 1400);
+      // A knife through something crisp and into wood: a bright snap, a woody thock, and a little crunch.
+      hush(o, 0, 0.035, 0.09, 2200, 8000);
+      voice(o, 190, 0, 0.1, { type: 'triangle', vol: 0.13, to: 72, cutoff: 800, attack: 0.002 });
+      voice(o, 96, 0, 0.14, { vol: 0.11, to: 52, cutoff: 420, attack: 0.002 });
+      return hush(o, 0.012, 0.09, 0.035, 500, 2200);
+    case 'chop-done':
+      hush(o, 0, 0.035, 0.1, 2200, 8000);
+      voice(o, 200, 0, 0.12, { type: 'triangle', vol: 0.15, to: 70, cutoff: 800, attack: 0.002 });
+      voice(o, 96, 0, 0.16, { vol: 0.12, to: 50, cutoff: 420, attack: 0.002 });
+      [N.C6, N.E6, N.G6].forEach((f, i) => bell(o, f, 0.08 + i * 0.06, 0.35, 0.03));
+      return;
     case 'stir':
-      return hush(o, 0, 0.18, 0.04, 200, 900);
+      // A spoon through thick soup, then two bubbles popping.
+      hush(o, 0, 0.26, 0.045, 180, 900);
+      voice(o, 150, 0.06, 0.09, { vol: 0.06, to: 340, cutoff: 1000 });
+      return voice(o, 190, 0.16, 0.08, { vol: 0.05, to: 420, cutoff: 1100 });
     case 'toss':
-      return voice(o, 300, 0, 0.16, { vol: 0.04, to: 600, cutoff: 1600 });
+      // Whoosh up, then the food lands back in the hot pan.
+      hush(o, 0, 0.16, 0.04, 500, 2400);
+      voice(o, 300, 0, 0.16, { vol: 0.04, to: 620, cutoff: 1600 });
+      return hush(o, 0.2, 0.45, 0.04, 2500, 9000);
+    case 'sizzle-start':
+      // Food hits a hot pan: a loud tss that settles into a sizzle.
+      hush(o, 0, 0.22, 0.07, 1200, 5000);
+      return hush(o, 0.02, 1.2, 0.045, 2800, 9500);
+    case 'crackle':
+      [0, 0.05, 0.13, 0.2].forEach((t, i) => hush(o, t + (i % 2) * 0.012, 0.018, 0.035, 3000, 9000));
+      return;
+    case 'cooked':
+      // A kitchen timer: ding-ding, with a warm note under it.
+      bell(o, N.E6, 0, 0.5, 0.05);
+      bell(o, N.G6, 0.13, 0.7, 0.05);
+      return voice(o, N.C5, 0, 0.5, { type: 'triangle', vol: 0.03, cutoff: 1500 });
+    case 'splash':
+      hush(o, 0, 0.2, 0.05, 300, 2000);
+      return voice(o, 160, 0.03, 0.12, { vol: 0.05, to: 320, cutoff: 900 });
     case 'sizzle':
       return hush(o, 0, 0.45, 0.01, 3000, 7000);
     case 'serve':

@@ -9,11 +9,23 @@ import { fitCanvas, preloadFoods } from '../canvasArt';
 import { drawBlaster as draw } from './drawBlaster';
 import { BlasterSpace } from './BlasterSpace';
 import { Launch } from '../Launch';
+import { useFirstTime, HowSteps, HowToDialog, Keys, StepIcon, type HowStep } from '../HowTo';
 import { factFor, getMission, MISSIONS, type Mission } from './missions';
 import { H, MODE_INFO, starsFor, startBlaster, step, timeLeft, W, type BlasterMode, type BlasterState, type Input } from './model';
 
 const GAME = 'snack-blaster';
 const MODES: BlasterMode[] = ['easy', 'normal', 'hard'];
+
+/** How to play Snack Blaster (launch screen, the "?" help, the pause menu). */
+const blasterHow = (mode: BlasterMode): HowStep[] => [
+  { art: <StepIcon id="eye" color="#9b7bf5" />, title: 'Read the target', text: 'The mission at the top says which snacks to blast, like “lots of fiber”. It changes every few waves.' },
+  { art: <Keys rows={[['A', 'D'], ['Space']]} />, title: 'Move and shoot', text: 'Arrow keys or A and D to move, Space to shoot. On a phone, drag to move and hold your finger down to shoot.' },
+  {
+    art: <StepIcon id="star" color="#ffb020" />,
+    title: 'Blast only the matches',
+    text: MODE_INFO[mode].hearts === null ? 'Matching snacks give points and build your combo. Missing is fine; a wrong snack just resets the combo.' : `Matching snacks give points and build your combo. A wrong snack costs a heart (you have ${MODE_INFO[mode].hearts}).`,
+  },
+];
 
 /* ------------------------------------------------------------------ playing */
 
@@ -34,10 +46,12 @@ function Round({ pool, mode, label, onExit, replay }: { pool: Mission[]; mode: B
   const [hud, setHud] = useState<Hud>({ score: 0, combo: 0, hearts: MODE_INFO[mode].hearts, left: MODE_INFO[mode].seconds, power: null, mission: pool[0]! });
   const [banner, setBanner] = useState<{ key: number; text: string; sub: string; color: string } | null>(null);
   const [paused, setPaused] = useState(false);
+  const firstVisit = useFirstTime('blaster');
+  const [howTo, setHowTo] = useState(firstVisit);
   const [autoFire, setAutoFire] = useState(false);
   const [done, setDone] = useState<BlasterState | null>(null);
   const [say, setSay] = useState('');
-  const running = !paused && !done;
+  const running = !paused && !howTo && !done;
   const calm = prefersReducedMotion();
 
   useEffect(() => preloadFoods([...new Set(pool.flatMap((m) => m.foods))]), [pool]);
@@ -49,6 +63,7 @@ function Round({ pool, mode, label, onExit, replay }: { pool: Mission[]; mode: B
       else if (k === 'ArrowRight' || k === 'd' || k === 'D') input.current.right = down;
       else if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') input.current.fire = down;
       else if (down && (k === 'p' || k === 'P' || k === 'Escape')) setPaused((x) => !x);
+      else if (down && (k === '?' || k === 'h' || k === 'H')) setHowTo((x: boolean) => !x);
       else return;
       e.preventDefault();
     };
@@ -155,7 +170,10 @@ function Round({ pool, mode, label, onExit, replay }: { pool: Mission[]; mode: B
     <div className="blaster is-space" style={{ ['--m' as string]: hud.mission.color }}>
       <BlasterSpace />
       <header className="blaster-top">
-        <IconButton icon="pause" label="Pause" onClick={() => setPaused(true)} />
+        <span className="blaster-btns">
+          <IconButton icon="pause" label="Pause" onClick={() => setPaused(true)} />
+          <IconButton icon="question" label="How to play" className="help-btn" onClick={() => setHowTo(true)} />
+        </span>
         <div className="blaster-goal" aria-live="polite">
           <small>{label === 'Mixed targets' ? 'Mixed targets' : 'Mission'}</small>
           <b>{hud.mission.title}</b>
@@ -198,7 +216,7 @@ function Round({ pool, mode, label, onExit, replay }: { pool: Mission[]; mode: B
       {paused && !done && (
         <Dialog title="Paused" onClose={() => setPaused(false)} className="blaster-help">
           <h2>Paused</h2>
-          <p className="blaster-how">Move: arrow keys or drag. Shoot: space bar or hold your finger down. Only hits count; missing is fine.</p>
+          <HowSteps steps={blasterHow(mode)} compact />
           <label className="toggle-row">
             <input type="checkbox" checked={autoFire} onChange={(e) => setAutoFire(e.target.checked)} /> Auto-fire (just move)
           </label>
@@ -209,6 +227,22 @@ function Round({ pool, mode, label, onExit, replay }: { pool: Mission[]; mode: B
             Quit
           </Button>
         </Dialog>
+      )}
+
+      {howTo && !done && (
+        <HowToDialog
+          title="Snack Blaster"
+          intro={
+            <p className="howto-target" style={{ ['--m' as string]: hud.mission.color }}>
+              <small>First target</small>
+              <b>{hud.mission.title}</b>
+              <span>{hud.mission.goal}</span>
+            </p>
+          }
+          steps={blasterHow(mode)}
+          onClose={() => setHowTo(false)}
+          button="Start blasting!"
+        />
       )}
 
       {done && (
@@ -274,6 +308,7 @@ function BlasterLaunch() {
       goal="Blast the snacks that match the target. Real food numbers pop out of every hit."
       art={<BlasterArt />}
       theme={{ bg: '#18245a', ink: '#ffffff', accent: '#9B7BF5', edge: '#5b36c9' }}
+      how={blasterHow(mode)}
       difficulties={MODES.map((m) => ({ id: m, label: MODE_INFO[m].name, about: MODE_INFO[m].about }))}
       value={mode}
       onChange={(m) => {

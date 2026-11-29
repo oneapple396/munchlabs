@@ -1,0 +1,345 @@
+/* How to play: numbered steps shared by the launch screens, in-game help and pause menus. */
+.howto {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+.howto li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 12px;
+  border-radius: 16px;
+  background: #fff;
+  border: 2px solid #f3dfb8;
+  box-shadow: 0 3px 0 #f3dfb8;
+}
+.howto-num {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffc800;
+  color: #4a3200;
+  font: 800 0.8rem/1 var(--body);
+  box-shadow: 0 2px 0 #e0a000;
+}
+.howto-art {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+}
+.howto-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #fff;
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.15);
+}
+.howto-words {
+  display: grid;
+  gap: 2px;
+  color: #2b3326;
+}
+.howto-words b {
+  font: 800 1.02rem/1.2 var(--body);
+}
+.howto-words > span {
+  font: 500 0.92rem/1.35 var(--body);
+  color: #4f4636;
+}
+.howto-keys {
+  display: inline-grid;
+  justify-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+.howto-keyrow {
+  display: inline-flex;
+  gap: 3px;
+}
+.howto kbd,
+.howto-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1.5px solid #d9c7a3;
+  box-shadow: 0 2px 0 #d9c7a3;
+  color: #2b3326;
+  font: 800 0.72rem/1 var(--body);
+}
+.howto-art kbd {
+  min-width: 16px;
+  height: 18px;
+  padding: 0 3px;
+  font-size: 0.62rem;
+}
+
+/* Launch screens: a row of step cards under the Play button */
+.launch-how {
+  width: min(980px, 100%);
+  margin-top: 4px;
+}
+.launch-how h2 {
+  margin: 0 0 10px;
+  font: 800 0.8rem/1 var(--body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--l-ink);
+  opacity: 0.85;
+}
+.launch-how .howto {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.launch-how .howto li {
+  grid-template-columns: 44px minmax(0, 1fr);
+  padding: 10px 12px;
+}
+.launch-how .howto-art,
+.launch-how .howto-icon {
+  width: 44px;
+  height: 44px;
+}
+.launch-how .howto-words b {
+  font-size: 0.95rem;
+}
+.launch-how .howto-words > span {
+  font-size: 0.84rem;
+}
+
+/* In-game help card */
+.howto-dialog {
+  text-align: left;
+}
+.howto-dialog .howto-kicker {
+  margin: 0;
+  font: 800 0.75rem/1 var(--body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #357d00;
+}
+.howto-dialog h2 {
+  margin: 4px 0 12px;
+}
+.howto-dialog .howto {
+  margin: 12px 0 16px;
+}
+.howto-section {
+  margin: 14px 0 6px;
+  font: 800 0.75rem/1 var(--body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #675c49;
+}
+
+/* "?" buttons in game bars */
+.help-btn {
+  font-weight: 800;
+}
+
+/* ---------- Grocery Quest: a readable list, a next-step coach, ticks ---------- */
+.gq-top {
+  grid-template-columns: auto 1fr auto auto auto auto;
+}
+.gq-list {
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+.gq-list li {
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background: #fff4dc;
+  border: 2px solid #f3dfb8;
+  color: #4f4636;
+}
+.gq-list li.is-ok {
+  background: #e3f8cf;
+  border-color: #58cc02;
+  color: #2e6b00;
+}
+.gq-list li.gq-list-label {
+  padding: 4px 4px 4px 0;
+  border: 0;
+  background: none;
+  font: 800 0.72rem/1 var(--body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #675c49;
+}
+.gq-tick {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #fff;
+  border: 2px solid #d9c7a3;
+  color: #fff;
+}
+.is-ok > .gq-tick {
+  background: #58cc02;
+  border-color: #3a8a02;
+}
+.gq-checks.is-big {
+  list-style: none;
+  margin: 6px 0 4px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font: 700 1.02rem/1.3 var(--body);
+}
+.gq-checks.is-big li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gq-coach {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #fffdf6;
+  border: 2px solid #1cb0f6;
+  box-shadow: 0 4px 0 #0a99dd, 0 10px 20px -10px rgb(0 0 0 / 0.35);
+  color: #0b4f77;
+  font: 800 1rem/1.25 var(--body);
+  pointer-events: none;
+}
+.gq-coach svg {
+  flex: none;
+}
+.gq-coach.is-look {
+  border-color: #ff8a3d;
+  box-shadow: 0 4px 0 #e0661c, 0 10px 20px -10px rgb(0 0 0 / 0.35);
+  color: #8a3a00;
+}
+.gq-coach.is-go {
+  border-color: #58cc02;
+  background: #f1fbe6;
+  box-shadow: 0 4px 0 #3a8a02, 0 10px 20px -10px rgb(0 0 0 / 0.35);
+  color: #2e6b00;
+}
+.gq-tipline {
+  margin: 10px 0 14px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #ddf3ff;
+  color: #0b4f77;
+  font: 700 0.9rem/1.35 var(--body);
+}
+.howto.is-compact {
+  margin: 6px 0 16px;
+  gap: 8px;
+}
+.howto.is-compact li {
+  grid-template-columns: 44px minmax(0, 1fr);
+  padding: 8px 12px 8px 10px;
+}
+.howto.is-compact .howto-art,
+.howto.is-compact .howto-icon {
+  width: 42px;
+  height: 42px;
+}
+
+.howto.is-compact .howto-words > span {
+  font-size: 0.86rem;
+}
+@media (max-width: 600px) {
+  .gq-coach {
+    bottom: 150px;
+    font-size: 0.9rem;
+    border-radius: 16px;
+  }
+  .gq-list {
+    font-size: 0.8rem;
+  }
+}
+
+/* Snack Blaster: first target on the how-to card; button pair in the bar */
+.blaster-btns,
+.cafe-btns {
+  display: inline-flex;
+  gap: 6px;
+}
+.howto-target {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--m, #9b7bf5) 16%, #fff);
+  border: 2px solid var(--m, #9b7bf5);
+}
+.howto-target small {
+  font: 800 0.72rem/1 var(--body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4f4636;
+}
+.howto-target b {
+  font: 800 1.15rem/1.2 var(--display);
+  color: #2b3326;
+}
+.howto-target span {
+  color: #2b3326;
+}
+
+/* The coach sits at the bottom; the action button floats just above it. */
+.gq-act {
+  bottom: 72px;
+}
+@media (pointer: coarse) {
+  .gq-act {
+    bottom: 150px;
+  }
+  .gq-coach {
+    bottom: 150px;
+    left: auto;
+    right: 12px;
+    transform: none;
+    max-width: min(420px, calc(100% - 160px));
+  }
+}
+
+/* Phones: the shopping list gets its own full-width row under the buttons */
+@media (max-width: 600px) {
+  .gq-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .gq-top .gq-title {
+    order: 9;
+    flex: 1 0 100%;
+  }
+  .gq-top .gq-cart-btn {
+    margin-left: auto;
+  }
+}
