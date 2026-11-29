@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { COLS, SLOTS, solid, T, tileAt } from '../games/grocery/layout';
+import { blocked, RADIUS, slotInReach, startWorld, stepWorld, tileOf, type World } from '../games/grocery/world';
+
+/** Holding one direction should get you where you mean to go, not stuck on a corner. */
+const hold = (w: World, dx: number, dy: number, s: number) => {
+  for (let t = 0; t < s; t += 1 / 60) w = stepWorld(w, { dx, dy }, 1 / 60);
+  return w;
+};
+
+describe('Grocery Quest aisles are easy to walk', () => {
+  it('every aisle between shelf rows is two tiles wide', () => {
+    const shelfRows = [...new Set(SLOTS.map((s) => s.r))].sort((a, b) => a - b);
+    for (const r of shelfRows.slice(0, -1)) {
+      for (let c = 1; c < COLS - 1; c++) {
+        expect(solid(c, r + 1), `row ${r + 1} col ${c}`).toBe(false);
+        expect(solid(c, r + 2), `row ${r + 2} col ${c}`).toBe(false);
+      }
+    }
+  });
+  it('pushing up into the corner of a shelf glides into the open gap beside it', () => {
+    // Shelf row 14 has a run at columns 2-5 and a two-tile gap at columns 6-7. Start under the run's right end.
+    expect(tileAt(5, 14)).not.toBe('.');
+    expect(tileAt(6, 14)).toBe('.');
+    let w = startWorld(3);
+    w = { ...w, shoppers: [], player: { ...w.player, x: 5 * T + T - 8, y: 16 * T + T / 2 } };
+    w = hold(w, 0, -1, 2.5);
+    expect(tileOf(w.player.x, w.player.y)[1]).toBeLessThan(13);
+    expect(blocked(w.player.x, w.player.y, RADIUS - 0.5)).toBe(false);
+  });
+  it('a shelf is in reach from the aisle row beside it, on either side', () => {
+    const shelf = SLOTS.find((s) => s.dept === 'produce' && s.r === 5)!;
+    for (const r of [shelf.r - 1, shelf.r + 1]) {
+      const w = startWorld(3);
+      const p = { ...w.player, x: shelf.c * T + T / 2, y: r * T + T / 2, dir: (r < shelf.r ? 'down' : 'up') as 'down' | 'up' };
+      expect(slotInReach(p)?.r).toBe(shelf.r);
+    }
+  });
+});

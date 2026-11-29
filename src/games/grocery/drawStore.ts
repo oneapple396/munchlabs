@@ -8,7 +8,7 @@ import { slotPoint, type Walker, type World } from './world';
  * fridges, metal shelving with price strips, bakery shelves, checkout counters with conveyor belts, hanging
  * department signs, and shoppers (the player pushes a cart that fills up). Positions match the game logic exactly.
  */
-export const SHELF_RISE = 16;
+export const SHELF_RISE = 28;
 
 export interface Flyer {
   food: string;
@@ -155,145 +155,298 @@ function priceTag(ctx: CanvasRenderingContext2D, x: number, y: number, color: st
   ctx.fillRect(x - 9, y, 5, 8);
 }
 
-function drawFixture(ctx: CanvasRenderingContext2D, dept: DeptId, c: number, r: number, open: boolean, color: string, slots: Slot[], t: number) {
+/** A vertical gradient fill for one rectangle. */
+function vgrad(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, top: string, bottom: string) {
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, top);
+  g.addColorStop(1, bottom);
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+}
+
+/**
+ * Every fixture is a box seen from above and in front: a lit top surface, a front face with its stock, end panels
+ * where a run of shelves starts or stops, and a soft shadow on the floor (drawn first, under everything).
+ */
+const TOP_END = 0.42; // where the top surface meets the front face, as a share of the tile
+
+export function fixtureShadow(ctx: CanvasRenderingContext2D, c: number, r: number, endRight: boolean) {
   const x = c * T;
   const y = r * T;
-  const front = y + T * 0.45;
+  const g = ctx.createLinearGradient(0, y + T, 0, y + T + 16);
+  g.addColorStop(0, 'rgba(70,45,20,0.30)');
+  g.addColorStop(1, 'rgba(70,45,20,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - 2, y + T, T + 4, 16);
+  if (endRight) {
+    const s = ctx.createLinearGradient(x + T, 0, x + T + 12, 0);
+    s.addColorStop(0, 'rgba(70,45,20,0.22)');
+    s.addColorStop(1, 'rgba(70,45,20,0)');
+    ctx.fillStyle = s;
+    ctx.fillRect(x + T, y - SHELF_RISE + 6, 12, T + SHELF_RISE + 4);
+  }
+}
+
+function endPanels(ctx: CanvasRenderingContext2D, x: number, y: number, left: boolean, right: boolean, side: string, edge: string) {
+  const top = y - SHELF_RISE;
+  if (left) {
+    ctx.fillStyle = side;
+    ctx.fillRect(x, top, 5, T + SHELF_RISE);
+    ctx.fillStyle = edge;
+    ctx.fillRect(x, top, 1.5, T + SHELF_RISE);
+  }
+  if (right) {
+    ctx.fillStyle = side;
+    ctx.fillRect(x + T - 5, top, 5, T + SHELF_RISE);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(x + T - 1.5, top, 1.5, T + SHELF_RISE);
+  }
+}
+
+function drawFixture(ctx: CanvasRenderingContext2D, dept: DeptId, c: number, r: number, open: boolean, color: string, slots: Slot[], left: boolean, right: boolean) {
+  const x = c * T;
+  const y = r * T;
+  const top = y - SHELF_RISE;
+  const front = y + T * TOP_END;
+  const faceH = y + T - front;
   if (!open) {
-    // A covered fixture: coming soon.
-    ctx.fillStyle = shade(color, 0.72);
-    ctx.fillRect(x, y - SHELF_RISE, T, T * 0.45 + SHELF_RISE);
-    ctx.fillStyle = shade(color, 0.6);
-    ctx.fillRect(x, front, T, T * 0.55);
-    ctx.fillStyle = shade(color, 0.45);
-    ctx.fillRect(x, y + T - 6, T, 4);
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    // A fixture under a dust cover, in its department's colour: coming soon.
+    vgrad(ctx, x, top, T, front - top, shade(color, 0.78), shade(color, 0.62));
+    vgrad(ctx, x, front, T, faceH, shade(color, 0.55), shade(color, 0.38));
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
     ctx.lineWidth = 2;
     for (let k = 8; k < T; k += 14) {
       ctx.beginPath();
-      ctx.moveTo(x + k, y - SHELF_RISE + 2);
-      ctx.quadraticCurveTo(x + k + 4, front - 4, x + k - 2, y + T - 4);
+      ctx.moveTo(x + k, top + 3);
+      ctx.quadraticCurveTo(x + k + 5, front - 2, x + k - 2, y + T - 3);
       ctx.stroke();
     }
-    return;
-  }
-  if (dept === 'produce') {
-    // Wooden crate seen from above, piled with produce, slatted front.
-    ctx.fillStyle = '#B98250';
-    ctx.fillRect(x, y - SHELF_RISE, T, T * 0.45 + SHELF_RISE);
-    ctx.fillStyle = '#8B5A33';
-    ctx.fillRect(x + 3, y - SHELF_RISE + 3, T - 6, T * 0.45 + SHELF_RISE - 6);
-    ctx.fillStyle = '#D98E4E';
-    ctx.fillRect(x, front, T, T * 0.55);
-    ctx.fillStyle = '#A26B3D';
-    for (let k = 0; k < 3; k++) ctx.fillRect(x, front + 5 + k * 8, T, 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.18)';
-    ctx.fillRect(x + T - 2, y - SHELF_RISE, 2, T + SHELF_RISE);
-    for (const s of slots) {
-      const [sx] = slotPoint(s);
-      foodAt(ctx, s.food, sx - 5, front - 15, 22);
-      foodAt(ctx, s.food, sx + 5, front - 13, 22);
-      foodAt(ctx, s.food, sx, front - 24, 24);
-      priceTag(ctx, sx, front + 13, color);
-    }
-    return;
-  }
-  if (dept === 'fridge') {
-    // Glass-door fridge: white cabinet, glowing glass, items behind the glass, handles.
-    ctx.fillStyle = '#EEF3F8';
-    ctx.fillRect(x, y - SHELF_RISE, T, T * 0.45 + SHELF_RISE);
-    ctx.fillStyle = '#D5E0EA';
-    ctx.fillRect(x, y - SHELF_RISE, T, 4);
-    for (const s of slots) {
-      const [sx] = slotPoint(s);
-      foodAt(ctx, s.food, sx, front - 13, 26);
-    }
-    const g = ctx.createLinearGradient(0, front, 0, y + T);
-    g.addColorStop(0, '#C9F1FF');
-    g.addColorStop(1, '#6CCBFF');
-    ctx.fillStyle = g;
-    ctx.fillRect(x, front, T, T * 0.55);
-    for (const s of slots) {
-      const [sx] = slotPoint(s);
-      foodAt(ctx, s.food, sx, front + 13, 20, 0.85);
-    }
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.beginPath();
-    ctx.moveTo(x + 6, front);
-    ctx.lineTo(x + 14, front);
-    ctx.lineTo(x + 6, y + T);
-    ctx.lineTo(x - 2, y + T);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#E9EEF4';
-    ctx.fillRect(x, front, 2, T * 0.55);
-    ctx.fillRect(x + T / 2 + 6, front + 6, 2.5, 12);
-    ctx.fillStyle = 'rgba(125,255,240,0.8)';
-    ctx.fillRect(x, front - 2, T, 2);
+    ctx.fillRect(x, front - 1.5, T, 1.5);
+    endPanels(ctx, x, y, left, right, shade(color, 0.3), 'rgba(255,255,255,0.5)');
     return;
   }
-  if (dept === 'bakery') {
-    // Wooden shelf with bread baskets.
-    ctx.fillStyle = '#D6A26C';
-    ctx.fillRect(x, y - SHELF_RISE, T, T * 0.45 + SHELF_RISE);
-    ctx.fillStyle = '#B98250';
-    ctx.fillRect(x, front, T, T * 0.55);
-    ctx.fillStyle = '#9C6A3E';
-    ctx.fillRect(x, front + 10, T, 2);
+
+  if (dept === 'produce') {
+    // A tilted wooden bin heaped with produce, plank front with a chalkboard sign.
+    vgrad(ctx, x, top, T, front - top, '#8B5A33', '#6E4424');
+    ctx.fillStyle = '#5A361C';
+    ctx.fillRect(x + 3, top + 3, T - 6, front - top - 3);
     for (const s of slots) {
       const [sx] = slotPoint(s);
+      // Three rows, back to front, so the heap looks piled up
+      foodAt(ctx, s.food, sx - 6, top + 10, 20);
+      foodAt(ctx, s.food, sx + 6, top + 11, 20);
+      foodAt(ctx, s.food, sx, top + 20, 22);
+      foodAt(ctx, s.food, sx - 7, front - 9, 22);
+      foodAt(ctx, s.food, sx + 7, front - 8, 22);
+    }
+    ctx.fillStyle = '#C98A4F';
+    ctx.fillRect(x, front - 3, T, 4);
+    vgrad(ctx, x, front + 1, T, faceH - 1, '#DDA061', '#B47840');
+    ctx.fillStyle = 'rgba(90,54,28,0.55)';
+    for (let k = 0; k < 3; k++) ctx.fillRect(x, front + 8 + k * 8, T, 1.5);
+    ctx.fillStyle = '#5A361C';
+    for (const nx of [x + 4, x + T - 6]) for (let k = 0; k < 3; k++) ctx.fillRect(nx, front + 4 + k * 8, 2, 2);
+    for (const s of slots) {
+      const [sx] = slotPoint(s);
+      ctx.fillStyle = '#2E3B33';
+      roundRect(ctx, sx - 8, front + 8, 16, 11, 2);
+      ctx.fill();
+      ctx.fillStyle = color;
+      ctx.fillRect(sx - 5, front + 12, 10, 1.6);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fillRect(sx - 5, front + 15, 7, 1.2);
+    }
+    endPanels(ctx, x, y, left, right, '#7A4C29', 'rgba(255,220,170,0.6)');
+    return;
+  }
+
+  if (dept === 'fridge') {
+    // A glass-door cooler: steel top with a vent, lit glass doors with two stocked shelves, handles and a glow strip.
+    vgrad(ctx, x, top, T, front - top, '#F4F7FA', '#D6DEE7');
+    ctx.fillStyle = '#B7C3D0';
+    for (let k = 6; k < T - 4; k += 6) ctx.fillRect(x + k, top + 6, 3, 1.5);
+    for (const s of slots) {
+      const [sx] = slotPoint(s);
+      foodAt(ctx, s.food, sx, front - 10, 22);
+    }
+    ctx.fillStyle = '#8A97A8';
+    ctx.fillRect(x, front - 2, T, 3);
+    const g = ctx.createLinearGradient(0, front, 0, y + T);
+    g.addColorStop(0, '#F2FDFF');
+    g.addColorStop(0.5, '#BDEBFF');
+    g.addColorStop(1, '#7CCDF5');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, front + 1, T, faceH - 5);
+    ctx.fillStyle = 'rgba(120,210,255,0.9)';
+    ctx.fillRect(x + 2, front + 2, T - 4, 2);
+    ctx.fillStyle = 'rgba(80,110,140,0.35)';
+    ctx.fillRect(x, front + faceH * 0.55, T, 1.5);
+    for (const s of slots) {
+      const [sx] = slotPoint(s);
+      foodAt(ctx, s.food, sx - 4, front + 8, 15, 0.95);
+      foodAt(ctx, s.food, sx + 5, front + 8, 15, 0.95);
+      foodAt(ctx, s.food, sx, front + faceH * 0.55 + 7, 15, 0.9);
+    }
+    // Door frames, glass glare and handles
+    ctx.fillStyle = '#C5D0DC';
+    ctx.fillRect(x, front + 1, 2, faceH - 5);
+    ctx.fillRect(x + T / 2 - 1, front + 1, 2, faceH - 5);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    for (const gx of [x + 4, x + T / 2 + 4]) {
+      ctx.beginPath();
+      ctx.moveTo(gx, front + faceH - 5);
+      ctx.lineTo(gx + 6, front + 1);
+      ctx.lineTo(gx + 10, front + 1);
+      ctx.lineTo(gx + 4, front + faceH - 5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = '#7C8899';
+    ctx.fillRect(x + T / 2 - 6, front + 6, 2, 12);
+    ctx.fillRect(x + T - 6, front + 6, 2, 12);
+    ctx.fillStyle = '#3A4566';
+    ctx.fillRect(x, y + T - 4, T, 4);
+    endPanels(ctx, x, y, left, right, '#AEBACB', 'rgba(255,255,255,0.8)');
+    return;
+  }
+
+  if (dept === 'bakery') {
+    // Warm wooden racks with wicker baskets of bread on two tiers.
+    vgrad(ctx, x, top, T, front - top, '#E2B07A', '#C99459');
+    for (const s of slots) {
+      const [sx] = slotPoint(s);
+      ctx.fillStyle = '#A8723F';
+      ctx.beginPath();
+      ctx.ellipse(sx, front - 10, 12, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = '#C98A4F';
       ctx.beginPath();
-      ctx.ellipse(sx, front - 6, 11, 6, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, front - 11, 10, 5, 0, 0, Math.PI * 2);
       ctx.fill();
-      foodAt(ctx, s.food, sx, front - 14, 24);
-      priceTag(ctx, sx, front + 15, color);
+      foodAt(ctx, s.food, sx, front - 16, 24);
     }
+    vgrad(ctx, x, front, T, faceH, '#9C6A3E', '#7A4F2B');
+    ctx.fillStyle = 'rgba(40,20,5,0.35)';
+    ctx.fillRect(x + 2, front + 2, T - 4, faceH - 6);
+    for (const s of slots) {
+      const [sx] = slotPoint(s);
+      foodAt(ctx, s.food, sx - 4, front + 10, 16);
+      foodAt(ctx, s.food, sx + 5, front + 11, 16);
+      priceTag(ctx, sx, front + faceH - 11, color);
+    }
+    ctx.fillStyle = '#D6A26C';
+    ctx.fillRect(x, front + faceH - 4, T, 4);
+    endPanels(ctx, x, y, left, right, '#8A5A30', 'rgba(255,230,190,0.6)');
     return;
   }
-  // Metal shelving for the pantry, world foods and snacks: stocked rows and a price strip.
-  ctx.fillStyle = '#E3E9EF';
-  ctx.fillRect(x, y - SHELF_RISE, T, T * 0.45 + SHELF_RISE);
-  ctx.fillStyle = '#C9D3DE';
-  ctx.fillRect(x, front, T, T * 0.55);
-  ctx.fillStyle = '#AEBBCA';
-  ctx.fillRect(x, front, T, 3);
+
+  // Steel shelving for the pantry, world foods and snacks: a stocked top, two lit tiers and a coloured price rail.
+  const rail = dept === 'snacks' ? '#FF8066' : dept === 'world' ? '#9B7BF5' : '#FFC94D';
+  vgrad(ctx, x, top, T, front - top, '#F1F4F7', '#D3DBE4');
   for (const s of slots) {
     const [sx] = slotPoint(s);
-    foodAt(ctx, s.food, sx, front - 13, 26);
-    foodAt(ctx, s.food, sx - 4, front + 11, 18);
-    foodAt(ctx, s.food, sx + 5, front + 11, 18);
+    foodAt(ctx, s.food, sx - 5, top + 13, 18);
+    foodAt(ctx, s.food, sx + 5, top + 14, 18);
+    foodAt(ctx, s.food, sx, front - 9, 22);
   }
-  ctx.fillStyle = dept === 'snacks' ? '#FF8066' : dept === 'world' ? '#9B7BF5' : '#FFC94D';
-  ctx.fillRect(x, y + T - 7, T, 5);
-  for (const s of slots) priceTag(ctx, slotPoint(s)[0], y + T - 9, '#1F2A55');
-  ctx.fillStyle = 'rgba(0,0,0,0.12)';
-  ctx.fillRect(x + T - 1, front, 1, T * 0.55);
-  void t;
+  ctx.fillStyle = '#9AA8B8';
+  ctx.fillRect(x, front - 2, T, 3);
+  const tierH = (faceH - 5) / 2;
+  for (let k = 0; k < 2; k++) {
+    const ty = front + 1 + k * tierH;
+    vgrad(ctx, x, ty, T, tierH, '#56627A', '#7D8AA3');
+    for (const s of slots) {
+      const [sx] = slotPoint(s);
+      foodAt(ctx, s.food, sx - 5, ty + tierH / 2 + 1, 14);
+      foodAt(ctx, s.food, sx + 5, ty + tierH / 2 + 1, 14);
+    }
+    ctx.fillStyle = rail;
+    ctx.fillRect(x, ty + tierH - 3, T, 3);
+    for (const s of slots) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(slotPoint(s)[0] - 4, ty + tierH - 3, 8, 3);
+    }
+  }
+  ctx.fillStyle = '#2B3452';
+  ctx.fillRect(x, y + T - 4, T, 4);
+  endPanels(ctx, x, y, left, right, '#9AA8B8', 'rgba(255,255,255,0.9)');
 }
 
 function drawRegister(ctx: CanvasRenderingContext2D, c: number, r: number, t: number, calm: boolean) {
   const x = c * T;
   const y = r * T;
-  ctx.fillStyle = '#5F6E97';
-  ctx.fillRect(x, y + T * 0.5, T, T * 0.5);
-  ctx.fillStyle = '#3A4566';
-  ctx.fillRect(x, y - 8, T, T * 0.5 + 8);
-  // Moving conveyor belt stripes
-  ctx.fillStyle = '#2B3452';
+  const top = y - 10;
+  const front = y + T * 0.48;
+  // Counter: a lit top with a moving belt, a front panel, and a side edge.
+  vgrad(ctx, x, top, T, front - top, '#4A5578', '#3A4566');
+  ctx.fillStyle = '#232A40';
+  ctx.fillRect(x + 3, top + 4, T - 6, front - top - 8);
+  ctx.fillStyle = '#343D5C';
   const off = calm ? 0 : (t * 20) % 8;
-  for (let k = -8; k < T; k += 8) ctx.fillRect(x + k + off, y - 6, 3, T * 0.5 + 4);
-  ctx.fillStyle = '#7E8DB5';
-  ctx.fillRect(x, y + T * 0.5 - 3, T, 3);
-  // Till screen
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x + 3, top + 4, T - 6, front - top - 8);
+  ctx.clip();
+  for (let k = -8; k < T; k += 8) ctx.fillRect(x + k + off, top + 4, 3, front - top - 8);
+  ctx.restore();
+  vgrad(ctx, x, front, T, y + T - front, '#7887B0', '#55638C');
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillRect(x, front, T, 2);
+  ctx.fillStyle = '#2F9E5B';
+  ctx.fillRect(x + 6, front + 8, T - 12, 3);
+  // The till on a stand
+  ctx.fillStyle = '#8FA3B8';
+  ctx.fillRect(x + T / 2 - 1.5, top - 12, 3, 12);
   ctx.fillStyle = '#E9EEF4';
-  roundRect(ctx, x + T / 2 - 10, y - 30, 20, 16, 3);
+  roundRect(ctx, x + T / 2 - 11, top - 30, 22, 18, 3);
   ctx.fill();
   ctx.fillStyle = '#48C78E';
-  roundRect(ctx, x + T / 2 - 7, y - 27, 14, 10, 2);
+  roundRect(ctx, x + T / 2 - 8, top - 27, 16, 12, 2);
   ctx.fill();
-  ctx.fillStyle = '#8FA3B8';
-  ctx.fillRect(x + T / 2 - 1.5, y - 14, 3, 8);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.fillRect(x + T / 2 - 6, top - 26, 4, 10);
+}
+
+/** Back and side walls with depth: a tall lit back wall with trim, and side walls that fall into shadow. */
+function drawWall(ctx: CanvasRenderingContext2D, c: number, r: number) {
+  const x = c * T;
+  const y = r * T;
+  if (r === 0) {
+    vgrad(ctx, x, y - 40, T, T + 40, '#9BE0CC', '#5FBFA4');
+    ctx.fillStyle = '#3E9C83';
+    ctx.fillRect(x, y + T - 12, T, 12);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fillRect(x, y + T - 12, T, 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x, y - 40, T, 3);
+    return;
+  }
+  if (r === ROWS - 1) {
+    vgrad(ctx, x, y, T, T, '#3A9078', '#2E7A66');
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.fillRect(x, y, T, 2);
+    return;
+  }
+  const leftWall = c === 0;
+  const g = ctx.createLinearGradient(x, 0, x + T, 0);
+  g.addColorStop(0, leftWall ? '#3A9078' : '#5FBFA4');
+  g.addColorStop(1, leftWall ? '#5FBFA4' : '#3A9078');
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, T, T);
+}
+
+/** The soft shadow a side wall casts onto the floor next to it (drawn after the floor). */
+function wallShadow(ctx: CanvasRenderingContext2D, c: number, r: number) {
+  const x = c * T;
+  const y = r * T;
+  const leftWall = c === 0;
+  const s = ctx.createLinearGradient(leftWall ? x + T : x, 0, leftWall ? x + T + 18 : x - 18, 0);
+  s.addColorStop(0, 'rgba(40,60,50,0.22)');
+  s.addColorStop(1, 'rgba(40,60,50,0)');
+  ctx.fillStyle = s;
+  ctx.fillRect(leftWall ? x + T : x - 18, y, 18, T);
 }
 
 /* ------------------------------------------------------------------ the store */
@@ -331,10 +484,7 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
       const y = r * T;
       if (t === 'W') {
         const back = r === 0;
-        ctx.fillStyle = back ? '#7FD3BC' : '#4FAE95';
-        ctx.fillRect(x, y, T, T);
-        ctx.fillStyle = back ? '#3E9C83' : '#3A9078';
-        ctx.fillRect(x, y + T - 10, T, 10);
+        drawWall(ctx, c, r);
         if (back && c > 0 && c < COLS - 1) {
           if (c % 6 === 3) {
             // A window onto the street
@@ -361,22 +511,26 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
         }
         continue;
       }
-      ctx.fillStyle = '#ECDDC5';
+      // Polished tiles: a two-tone checker, a department tint, grout, and a soft gloss on every tile.
+      ctx.fillStyle = (r + c) % 2 ? '#EAD8BB' : '#F3E6CF';
       ctx.fillRect(x, y, T, T);
       const tint = FLOOR_TINT[r]![c];
       if (tint) {
         ctx.fillStyle = tint;
-        ctx.globalAlpha = 0.95;
+        ctx.globalAlpha = (r + c) % 2 ? 0.7 : 0.9;
         ctx.fillRect(x, y, T, T);
         ctx.globalAlpha = 1;
       }
-      ctx.fillStyle = 'rgba(160,140,110,0.1)';
-      ctx.fillRect(x, y, T, 1);
-      ctx.fillRect(x, y, 1, T);
-      if ((r + c) % 2) {
-        ctx.fillStyle = 'rgba(160,140,110,0.04)';
-        ctx.fillRect(x, y, T, T);
-      }
+      ctx.fillStyle = 'rgba(140,110,70,0.16)';
+      ctx.fillRect(x, y, T, 1.2);
+      ctx.fillRect(x, y, 1.2, T);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath();
+      ctx.moveTo(x + 2, y + 2);
+      ctx.lineTo(x + T * 0.55, y + 2);
+      ctx.lineTo(x + 2, y + T * 0.55);
+      ctx.closePath();
+      ctx.fill();
       if (t === 'D') {
         // Entrance: welcome mat and glass doors
         ctx.fillStyle = '#58B67A';
@@ -387,16 +541,26 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
         ctx.strokeRect(x + 7, y + 12, T - 14, T - 20);
       }
     }
-  // Light from the ceiling, in soft pools
-  if (!calm || calm)
-    for (let r = r0; r <= r1; r += 4)
-      for (let c = c0; c <= c1; c += 6) {
-        const g = ctx.createRadialGradient(c * T + T * 2, r * T + T * 2, 4, c * T + T * 2, r * T + T * 2, T * 3);
-        g.addColorStop(0, 'rgba(255,255,255,0.22)');
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(c * T - T, r * T - T, T * 6, T * 6);
-      }
+  // Light from the ceiling: warm pools on a fixed grid (so they never slide as the camera moves).
+  for (let r = Math.floor(r0 / 4) * 4; r <= r1; r += 4)
+    for (let c = Math.floor(c0 / 6) * 6; c <= c1; c += 6) {
+      const cx = c * T + T * 3;
+      const cy = r * T + T * 2.5;
+      const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, T * 3.4);
+      g.addColorStop(0, 'rgba(255,250,235,0.34)');
+      g.addColorStop(1, 'rgba(255,250,235,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - T * 3.5, cy - T * 3.5, T * 7, T * 7);
+    }
+
+  // Shadows on the floor: under every fixture and counter, and along the side walls.
+  for (let r = r0; r <= r1; r++)
+    for (let c = c0; c <= c1; c++) {
+      const t = tileAt(c, r);
+      const d = deptOf(t);
+      if (d || t === 'R') fixtureShadow(ctx, c, r, tileAt(c + 1, r) !== t);
+      else if (t === 'W' && (c === 0 || c === COLS - 1) && r > 0 && r < ROWS - 1) wallShadow(ctx, c, r);
+    }
 
   type Thing = { y: number; draw: () => void };
   const things: Thing[] = [];
@@ -407,7 +571,9 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
       if (d) {
         const open = deptOpen(d, unlocked);
         const slots = SLOTS.filter((s) => s.c === c && s.r === r);
-        things.push({ y: r * T + T, draw: () => drawFixture(ctx, d.id, c, r, open, d.color, slots, w.time) });
+        const left = deptOf(tileAt(c - 1, r))?.id !== d.id;
+        const right = deptOf(tileAt(c + 1, r))?.id !== d.id;
+        things.push({ y: r * T + T, draw: () => drawFixture(ctx, d.id, c, r, open, d.color, slots, left, right) });
       } else if (t === 'R') things.push({ y: r * T + T, draw: () => drawRegister(ctx, c, r, w.time, calm) });
     }
   for (const s of w.shoppers) things.push({ y: s.y, draw: () => drawWalker(ctx, s, s.who, null) });
@@ -432,6 +598,9 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
       const tw = ctx.measureText(text).width + 22;
       const sx = c * T + Math.max(tw / 2, T * 2);
       const sy = r * T - SHELF_RISE - 18;
+      // A sign fades when the player walks under it, so it never hides them.
+      const under = Math.abs(w.player.x - sx) < tw / 2 + 14 && w.player.y - 20 > sy - 44 && w.player.y - 20 < sy + 34;
+      ctx.globalAlpha = under ? 0.3 : 1;
       ctx.strokeStyle = 'rgba(80,90,110,0.45)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -448,6 +617,7 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
       ctx.fill();
       ctx.fillStyle = open && (d.id === 'pantry' || d.id === 'bakery') ? '#3A2A14' : '#FFFFFF';
       ctx.fillText(text, sx, sy + 0.5);
+      ctx.globalAlpha = 1;
     }
   for (const [c, r] of REGISTERS.slice(0, 1)) {
     const tw = 96;
@@ -483,4 +653,12 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
     const y = f.y + (w.player.y - 20 - f.y) * k - Math.sin(k * Math.PI) * 40;
     if (img) ctx.drawImage(img, x - 14, y - 14, 28, 28);
   }
+
+  // A gentle vignette on the screen's edges, for depth.
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const vg = ctx.createRadialGradient(view.cssW / 2, view.cssH / 2, Math.min(view.cssW, view.cssH) * 0.45, view.cssW / 2, view.cssH / 2, Math.max(view.cssW, view.cssH) * 0.75);
+  vg.addColorStop(0, 'rgba(40,30,20,0)');
+  vg.addColorStop(1, 'rgba(40,30,20,0.22)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, view.cssW, view.cssH);
 }

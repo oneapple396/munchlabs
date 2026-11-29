@@ -4,7 +4,8 @@ import { COLS, REGISTERS, ROWS, SLOTS, solid, START, T, type Slot } from './layo
  * Grocery Quest movement: walking with collisions, tap-to-move paths, other shoppers, and what is in reach.
  * Pure functions on plain data; time comes in as `dt`.
  */
-export const RADIUS = 14;
+/** A slim collision circle, so walkers fit easily through the one-tile aisles. */
+export const RADIUS = 11;
 export const SPEED = 190; // world pixels per second
 export type Dir = 'down' | 'up' | 'left' | 'right';
 
@@ -64,15 +65,57 @@ export function blocked(x: number, y: number, r = RADIUS): boolean {
   return false;
 }
 
-/** Moves a walker, sliding along walls and shelves instead of stopping dead. */
+/**
+ * Moves a walker, sliding along walls and shelves instead of stopping dead. Two helpers make the aisles easy:
+ * - Corner assist: pushing into the corner of a shelf glides you sideways into the open lane next to it.
+ * - Lane centering: walking along an aisle gently centres you in it, so you don't scrape the shelves.
+ */
 export function walk(w: Walker, dx: number, dy: number, dt: number, speed = SPEED): Walker {
   const len = Math.hypot(dx, dy);
   if (len < 0.01) return { ...w, moving: false };
   const vx = (dx / len) * speed * dt;
   const vy = (dy / len) * speed * dt;
+  const step = speed * dt;
   let { x, y } = w;
-  if (!blocked(x + vx, y)) x += vx;
-  if (!blocked(x, y + vy)) y += vy;
+  const toward = (from: number, to: number, max: number) => from + Math.max(-max, Math.min(max, to - from));
+  const blockedX = blocked(x + vx, y);
+  if (!blockedX) x += vx;
+  const blockedY = blocked(x, y + vy);
+  if (!blockedY) y += vy;
+  // Corner assist: blocked going up or down → line up with the nearest open column, then carry on.
+  if (blockedY && Math.abs(vy) > 1e-6 && Math.abs(dy) >= Math.abs(dx) * 0.5) {
+    const col = Math.floor(x / T) * T + T / 2;
+    for (const cx of [col, col - T, col + T].sort((a, b) => Math.abs(a - x) - Math.abs(b - x))) {
+      if (Math.abs(cx - x) > T * 0.7 || blocked(cx, y + Math.sign(vy) * T * 0.6)) continue;
+      const nx = toward(x, cx, step);
+      if (!blocked(nx, y)) x = nx;
+      break;
+    }
+  }
+  // Corner assist: blocked going left or right → line up with the nearest open row.
+  if (blockedX && Math.abs(vx) > 1e-6 && Math.abs(dx) >= Math.abs(dy) * 0.5) {
+    const row = Math.floor(y / T) * T + T / 2;
+    for (const cy of [row, row - T, row + T].sort((a, b) => Math.abs(a - y) - Math.abs(b - y))) {
+      if (Math.abs(cy - y) > T * 0.7 || blocked(x + Math.sign(vx) * T * 0.6, cy)) continue;
+      const ny = toward(y, cy, step);
+      if (!blocked(x, ny)) y = ny;
+      break;
+    }
+  }
+  // Lane centering: in a one-tile aisle (shelves on both sides), drift to the middle while walking along it.
+  if (Math.abs(dx) > Math.abs(dy) * 2) {
+    const [c, r] = tileOf(x, y);
+    if (solid(c, r - 1) && solid(c, r + 1)) {
+      const ny = toward(y, r * T + T / 2, step * 0.35);
+      if (!blocked(x, ny)) y = ny;
+    }
+  } else if (Math.abs(dy) > Math.abs(dx) * 2) {
+    const [c, r] = tileOf(x, y);
+    if (solid(c - 1, r) && solid(c + 1, r)) {
+      const nx = toward(x, c * T + T / 2, step * 0.35);
+      if (!blocked(nx, y)) x = nx;
+    }
+  }
   const dir: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
   const moved = Math.hypot(x - w.x, y - w.y);
   return { x, y, dir, moving: moved > 0.01, stride: w.stride + moved / 22 };

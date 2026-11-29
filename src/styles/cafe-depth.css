@@ -1,0 +1,83 @@
+/*
+ * Restaurant Rush: depth for the café (2026-11-29). A counter you can see the top of, a lit steel worktop with
+ * cast shadows, stations and crates that stand up off the counter, and lamp light falling on the tiles.
+ * Visual only; layout and sizes are unchanged.
+ */
+
+/* The front counter: a lit wooden top, a bright rounded edge, a panelled front and a shadow on the floor. */
+.cafe.is-scene .counter::after {
+  background:
+    linear-gradient(rgb(255 236 210 / 0.75), rgb(255 236 210 / 0.75)) 0 20px / 100% 2px no-repeat,
+    linear-gradient(#f6c897 0, #e8a96f 9px, #d48d50 20px, transparent 20px),
+    linear-gradient(rgb(70 30 5 / 0.35), rgb(70 30 5 / 0)) 0 22px / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 12px, rgb(90 45 15 / 0.22) 12px 14px, rgb(255 225 190 / 0.16) 14px 16px, transparent 16px 202px, rgb(90 45 15 / 0.22) 202px 204px, rgb(255 225 190 / 0.16) 204px 206px, transparent 206px 220px) 0 34px / 100% 52px no-repeat,
+    linear-gradient(#c98142 22px, #b86f36 60%, #95562a);
+  box-shadow: 0 24px 26px -14px rgb(70 35 10 / 0.55);
+}
+
+/* The kitchen line: lamp light on the tiles, a shadowed seam, and a steel worktop with a lit top and a front edge. */
+.cafe.is-scene .kitchen,
+.cafe.is-scene .pass {
+  background:
+    radial-gradient(ellipse 70% 150px at 50% 0, rgb(255 250 228 / 0.5), rgb(255 250 228 / 0) 75%),
+    linear-gradient(rgb(15 70 65 / 0) 120px, rgb(15 70 65 / 0.2) 146px, transparent 146px),
+    linear-gradient(#ffffff 0, #e9eff5 5px, #cdd7e2 18px, #8f9dae 18px, #74829a 32px, rgb(40 50 70 / 0.38) 32px, rgb(40 50 70 / 0) 46px) 0 146px / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, #bccad8 0 6px, #c7d3df 6px 8px) 0 192px / 100% 100% no-repeat,
+    linear-gradient(90deg, #6fc7b9 1px, transparent 1px) 0 0 / 34px 18px,
+    linear-gradient(#6fc7b9 1px, transparent 1px) 0 0 / 34px 18px,
+    linear-gradient(#a8e8dc, #93dccf);
+}
+
+/* Stations stand up off the worktop: a lit top edge, a darker front, a thick base and a soft cast shadow. */
+.cafe.is-scene .board-station {
+  background: linear-gradient(#f0c690, #e2b07a 60%, #d9a46c);
+  box-shadow:
+    inset 0 3px 0 #f8dbb2,
+    inset 0 -8px 0 #c9945c,
+    0 6px 0 #9c6a38,
+    0 20px 18px -8px rgb(70 40 10 / 0.5);
+}
+.cafe.is-scene .pan-station,
+.cafe.is-scene .pot-station {
+  background: linear-gradient(#4a5678, #3a4566 55%, #333d5c);
+  box-shadow:
+    inset 0 3px 0 rgb(255 255 255 / 0.16),
+    inset 0 -10px 0 #2b3452,
+    0 6px 0 #1c2236,
+    0 20px 18px -8px rgb(0 0 0 / 0.5);
+}
+
+/* Pantry crates: wooden boxes with a lit top edge, a front lip and a shadow. */
+.cafe.is-scene .crate {
+  background: linear-gradient(#d69c66 0, #c98f5b 18%, #c98f5b 70%, #b07444 70%);
+  box-shadow:
+    inset 0 2px 0 #ecc08c,
+    inset 0 -6px 0 #a26b3d,
+    0 4px 0 #7e5129,
+    0 10px 10px -6px rgb(70 40 10 / 0.5);
+}
+.cafe.is-scene .crate.is-held {
+  box-shadow:
+    inset 0 2px 0 #ecc08c,
+    inset 0 -6px 0 #a26b3d,
+    0 0 0 4px #2f6fe4,
+    0 12px 16px -6px rgb(47 111 228 / 0.5);
+}
+
+/* Plates sit on the steel with a real contact shadow. */
+.cafe.is-scene .cafe-plate {
+  box-shadow:
+    0 3px 0 #d8dee8,
+    0 14px 14px -6px rgb(23 43 77 / 0.4);
+}
+
+/* Cabinet doors under the worktop: lit from above, with a bevel and a handle. */
+.cafe.is-scene .kitchen::after,
+.cafe.is-scene .pass::after {
+  background:
+    linear-gradient(#7d8ba0, #7d8ba0) 50% 18px / 48px 7px no-repeat,
+    linear-gradient(#e9eef4, #e9eef4) 50% 17px / 48px 2px no-repeat,
+    linear-gradient(180deg, #c9d4df, #a9b7c7 55%, #93a2b4);
+  box-shadow: inset 3px 0 0 rgb(255 255 255 / 0.35), inset -3px 0 0 rgb(40 50 70 / 0.18);
+  opacity: 1;
+}

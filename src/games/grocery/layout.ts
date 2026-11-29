@@ -11,19 +11,24 @@ export const T = 48;
 /*
  * W wall · . floor · letters are shelves of a department · R register · D door (start)
  * Shelves sit on whole tiles and block walking; you shop from the tile in front (below) or behind them.
+ * Aisles are two tiles wide, so there is always room to walk past other shoppers.
  */
 const MAP = [
   'WWWWWWWWWWWWWWWWWWWWWWWW',
   'W......................W',
-  'W.PPPP..PPPP..FFFF.FFF.W',
+  'W.PPPP..PPPP..FFFF..FF.W',
   'W......................W',
-  'W.PPPP..PPPP..FFFF.FFF.W',
   'W......................W',
-  'W.AAAA..AAAA..BBBB.BBB.W',
+  'W.PPPP..PPPP..FFFF..FF.W',
   'W......................W',
-  'W.AAAA..XXXX..ZZZZ.ZZZ.W',
   'W......................W',
-  'W.XXXX..XXXX..ZZZZ.ZZZ.W',
+  'W.AAAA..AAAA..BBBB..BB.W',
+  'W......................W',
+  'W......................W',
+  'W.AAAA..XXXX..ZZZZ..ZZ.W',
+  'W......................W',
+  'W......................W',
+  'W.XXXX..XXXX..ZZZZ..ZZ.W',
   'W......................W',
   'W......................W',
   'W.RR...RR..............W',
@@ -94,7 +99,7 @@ export const REGISTERS: [number, number][] = (() => {
   MAP.forEach((row, r) => [...row].forEach((ch, c) => ch === 'R' && out.push([c, r])));
   return out;
 })();
-export const START = { x: 10.5 * T + T / 2, y: 15 * T + T / 2 };
+export const START = { x: 10.5 * T + T / 2, y: 19 * T + T / 2 };
 
 /** Every food drawn on the map, for preloading. */
 export const ALL_STORE_FOODS = DEPARTMENTS.flatMap((d) => d.foods);
