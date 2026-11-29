@@ -555,3 +555,178 @@
     animation-duration: 0.01ms;
   }
 }
+
+/* ---------- The café comes alive: small ambient motion in the backdrop ---------- */
+.cb-open {
+  font: 800 12px var(--body);
+  letter-spacing: 0.14em;
+  fill: #ff8fbf;
+}
+.cb-car,
+.cb-bird,
+.cb-glare,
+.cb-sway,
+.cb-tree,
+.cb-steam,
+.cb-lamp-swing,
+.cb-mote {
+  will-change: transform;
+}
+.cb-car-a {
+  animation: cb-drive-r 6.5s linear infinite;
+}
+.cb-car-b {
+  animation: cb-drive-l 8.5s linear -3s infinite;
+}
+.cb-car-c {
+  animation: cb-drive-r 11s linear -7.5s infinite;
+}
+@keyframes cb-drive-r {
+  from {
+    transform: translateX(-90px);
+  }
+  to {
+    transform: translateX(330px);
+  }
+}
+@keyframes cb-drive-l {
+  from {
+    transform: translateX(340px);
+  }
+  to {
+    transform: translateX(-20px);
+  }
+}
+.cb-bird {
+  animation: cb-bird 16s linear -4s infinite;
+}
+@keyframes cb-bird {
+  0% {
+    transform: translate(-30px, 34px);
+  }
+  50% {
+    transform: translate(125px, 22px);
+  }
+  100% {
+    transform: translate(290px, 30px);
+  }
+}
+.cb-glare {
+  animation: cb-glare 7s ease-in-out infinite;
+}
+@keyframes cb-glare {
+  0% {
+    transform: translateX(0);
+  }
+  45%,
+  100% {
+    transform: translateX(340px);
+  }
+}
+.cb-neon {
+  animation: cb-neon 5s steps(1) infinite;
+}
+@keyframes cb-neon {
+  0%,
+  90%,
+  94%,
+  100% {
+    opacity: 1;
+  }
+  91%,
+  95% {
+    opacity: 0.35;
+  }
+}
+.cb-flicker {
+  animation: cb-neon 7s steps(1) -2s infinite;
+}
+.cb-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cb-sway 3.6s ease-in-out infinite alternate;
+}
+.cb-sway-2 {
+  animation-duration: 4.4s;
+  animation-delay: -1.2s;
+}
+@keyframes cb-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+.cb-tree {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cb-tree 5s ease-in-out infinite alternate;
+}
+@keyframes cb-tree {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+.cb-steam {
+  animation: cb-steam 2.4s ease-in-out infinite;
+}
+@keyframes cb-steam {
+  0% {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+.cb-lamp-swing {
+  transform-box: view-box;
+  animation: cb-lamp 5s ease-in-out infinite alternate;
+}
+@keyframes cb-lamp {
+  from {
+    transform: rotate(-0.8deg);
+  }
+  to {
+    transform: rotate(0.8deg);
+  }
+}
+.cb-mote {
+  animation: cb-mote 6s ease-in-out infinite;
+}
+@keyframes cb-mote {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate(7px, -22px);
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-car,
+  .cb-bird,
+  .cb-glare,
+  .cb-neon,
+  .cb-flicker,
+  .cb-sway,
+  .cb-tree,
+  .cb-steam,
+  .cb-lamp-swing,
+  .cb-mote {
+    animation: none;
+  }
+  .cb-glare {
+    opacity: 0;
+  }
+}
