@@ -1,20 +1,27 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { Judges } from '../pages/Judges';
 import { checkLesson, practiceLesson, PRACTICE_IDS } from '../learn/practice';
 import { setSoundEnabled } from '../audio/sound';
 import { Icon } from '../art/icons';
 import { Logo } from '../brand/Logo';
 import { BRAND } from '../brand/brand';
 import { GAMES } from '../games/games';
-import { LessonRunner } from '../learn/LessonRunner';
 import { findLesson, lessonStates, UNITS } from '../learn/units';
 import { Adventure } from '../pages/Adventure';
 import { Arcade } from '../pages/Arcade';
-import { GrownUps } from '../pages/GrownUps';
 import { store, useProgress } from '../progress/store';
 import { Button } from '../ui/ui';
+import { deferred } from './deferred';
 import { LoadGuard } from './LoadGuard';
 import { href, parseRoute, useHash, type Route } from './router';
+
+// Pages most visitors don't open first live in their own chunks, fetched shortly after the home page is up.
+const lessonPage = deferred(() => import('../learn/LessonRunner').then((m) => m.LessonRunner));
+const judgesPage = deferred(() => import('../pages/Judges').then((m) => m.Judges));
+const grownUpsPage = deferred(() => import('../pages/GrownUps').then((m) => m.GrownUps));
+const LessonRunner = lessonPage.View;
+const Judges = judgesPage.View;
+const GrownUps = grownUpsPage.View;
+export const preloadPages = () => Promise.all([lessonPage.preload(), judgesPage.preload(), grownUpsPage.preload()]);
 
 // Development only. The condition is false in production builds, so the page is left out entirely.
 const Gallery = import.meta.env.DEV ? lazy(() => import('../pages/Gallery')) : null;
@@ -82,6 +89,11 @@ export function App() {
 
   useEffect(() => setSoundEnabled(progress.settings.sound), [progress.settings.sound]);
   useEffect(() => {
+    // Once the first page is showing, quietly fetch the others so opening a lesson is instant.
+    const t = window.setTimeout(() => void preloadPages().catch(() => {}), 1500);
+    return () => window.clearTimeout(t);
+  }, []);
+  useEffect(() => {
     document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', 'grown-ups': 'For grown-ups', gallery: 'Gallery', judges: 'For judges', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
     if (route.page !== 'adventure') window.scrollTo(0, 0);
   }, [route.page]);
@@ -129,5 +141,9 @@ export function App() {
         <Gallery />
       </Suspense>
     );
-  return <Shell route={route}>{route.page === 'arcade' ? <Arcade /> : route.page === 'grown-ups' ? <GrownUps /> : route.page === 'judges' ? <Judges /> : <Adventure />}</Shell>;
+  return (
+    <Shell route={route}>
+      {route.page === 'arcade' ? <Arcade /> : route.page === 'grown-ups' ? <GrownUps /> : route.page === 'judges' ? <Judges /> : <Adventure />}
+    </Shell>
+  );
 }

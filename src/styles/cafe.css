@@ -32,6 +32,17 @@
   text-overflow: ellipsis;
   max-width: 100%;
 }
+/* Phones: the bar shows just "Day 3"; the day's name is still read out by screen readers. */
+@media (max-width: 520px) {
+  .cafe-day-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 .cafe-score {
   display: inline-flex;
   align-items: center;

@@ -3,6 +3,7 @@
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   background: radial-gradient(circle at 50% -20%, color-mix(in srgb, var(--unit) 14%, #fff) 0 40%, #fff 70%);
 }
 .runner-top {
@@ -1165,6 +1166,7 @@
 }
 .food-pick {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   justify-content: center;
 }

@@ -270,7 +270,14 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
       <header className="cafe-top">
         <IconButton icon="back" label="Back to the café map" onClick={onExit} />
         <h1 tabIndex={-1} ref={head}>
-          {mode === 'free' ? 'Free play' : `Day ${level.day}: ${level.name}`}
+          {mode === 'free' ? (
+            'Free play'
+          ) : (
+            <>
+              Day {level.day}
+              <span className="cafe-day-name">: {level.name}</span>
+            </>
+          )}
         </h1>
         {mode === 'free' ? (
           <span className="cafe-score" aria-label={`${s.served} guests served`}>
