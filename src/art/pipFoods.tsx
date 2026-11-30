@@ -8,7 +8,8 @@ import { useId, type CSSProperties, type ReactNode } from 'react';
  * attach differ. Bodies are filled and cel-shaded (a crisp light edge on the upper left, a crisp shade on the lower
  * right, one glossy highlight); there are no outlines. Every concept wears the same lab goggles on its forehead.
  *
- * Nothing here is used by the live site yet: the Project Director picks a concept first.
+ * The Project Director chose the green apple (src/art/Pip.tsx draws it everywhere). The other five stay here for the
+ * identity board in docs/pip.
  */
 export type PipFood = 'apple' | 'carrot' | 'strawberry' | 'pea' | 'orange' | 'broccoli';
 export type PipFace = 'neutral' | 'happy' | 'excited' | 'curious' | 'think' | 'encourage' | 'surprise' | 'concern' | 'celebrate' | 'wave';
@@ -521,13 +522,16 @@ export function PipConcept({
   size = 120,
   animate = false,
   goggles = true,
+  square = false,
   className,
   style,
   label,
 }: {
   food: PipFood;
   face?: PipFace;
-  size?: number;
+  size?: number | string;
+  /** fit the character in a square box (width = height = size), the shape the app's layouts expect */
+  square?: boolean;
   /** play this expression's loop (idle breathing, waving, cheering...) */
   animate?: boolean;
   goggles?: boolean;
@@ -555,9 +559,9 @@ export function PipConcept({
   ] as const;
   return (
     <svg
-      viewBox="0 0 120 130"
+      viewBox={square ? '-5 0 130 130' : '0 0 120 130'}
       width={size}
-      height={(size * 130) / 120}
+      height={square || typeof size === 'string' ? size : (size * 130) / 120}
       className={`pipf pipf-${food} pipf-${face} ${animate ? 'is-animated' : ''} ${className ?? ''}`}
       style={style}
       role={label ? 'img' : undefined}

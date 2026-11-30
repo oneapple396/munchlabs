@@ -388,9 +388,8 @@ h3,
 }
 
 /* Inside lesson screens Pip stays still, so nothing moves next to a science explanation. */
-.runner-main .pip .pip-body,
-.runner-main .pip .pip-eye,
-.runner-main .pip .pip-bubble {
+.runner-main .pipf.is-animated,
+.runner-main .pipf.is-animated * {
   animation: none;
 }
 

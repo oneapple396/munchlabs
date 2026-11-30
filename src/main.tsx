@@ -22,6 +22,7 @@ import './styles/vibrant.css';
 import './styles/howto.css';
 import './styles/kitchen-fx.css';
 import './styles/cafe-depth.css';
+import './styles/pip-motion.css';
 import { App } from './app/App';
 
 createRoot(document.getElementById('root')!).render(
