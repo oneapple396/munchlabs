@@ -1,5 +1,4 @@
-import type { CSSProperties } from 'react';
-import { Lit } from './Lit';
+import { useId, type CSSProperties } from 'react';
 import { Pip, type PipExpression } from './Pip';
 
 /**
@@ -60,34 +59,48 @@ const EARS: Record<string, (b: string, s: string) => JSX.Element> = {
   ),
 };
 
-function Face({ mood }: { mood: Mood }) {
+const INK = '#232838';
+
+/**
+ * The face: glossy dark eyes with two catchlights (no big white cartoon eyeballs), soft blushed cheeks, and a
+ * thin, gentle mouth. Friendly, but drawn with a lighter hand.
+ */
+function Face({ mood, k }: { mood: Mood; k: string }) {
+  const think = mood === 'think';
   const eye = (x: number) =>
     mood === 'sleep' || mood === 'cheer' ? (
-      <path key={x} d={mood === 'sleep' ? `M${x - 13} 106q13 11 26 0` : `M${x - 13} 110q13-16 26 0`} stroke="#1F2A55" strokeWidth={6} strokeLinecap="round" fill="none" />
+      <path key={x} d={mood === 'sleep' ? `M${x - 10} 108q10 8 20 0` : `M${x - 10} 111q10-12 20 0`} stroke={INK} strokeWidth={4.5} strokeLinecap="round" fill="none" />
     ) : (
       <g key={x} className="buddy-eye">
-        <ellipse cx={x} cy={106} rx={16} ry={18} fill="#fff" />
-        <circle cx={x + (mood === 'think' ? 4 : 2)} cy={mood === 'think' ? 100 : 108} r={mood === 'wow' ? 10.500 : 9} fill="#1F2A55" />
-        <circle cx={x + 5} cy={mood === 'think' ? 96 : 104} r={3.500} fill="#fff" />
+        <ellipse cx={x + (think ? 3 : 0)} cy={think ? 102 : 107} rx={mood === 'wow' ? 11 : 9.5} ry={mood === 'wow' ? 13.5 : 12} fill={`url(#${k}eye)`} />
+        <circle cx={x + (think ? 6.5 : 3.5)} cy={think ? 97 : 102} r={3.4} fill="#fff" />
+        <circle cx={x + (think ? 0 : -3)} cy={think ? 107 : 112} r={1.5} fill="#fff" opacity={0.65} />
       </g>
     );
   return (
     <g>
-      {[74, 126].map(eye)}
-      <ellipse cx={50} cy={130} rx={9} ry={6} fill="#FF8066" opacity={0.4} />
-      <ellipse cx={150} cy={130} rx={9} ry={6} fill="#FF8066" opacity={0.4} />
-      {(mood === 'happy' || mood === 'think') && <path d={mood === 'happy' ? 'M84 132q16 16 32 0' : 'M88 136q10 4 22-2'} stroke="#1F2A55" strokeWidth={6} strokeLinecap="round" fill="none" />}
-      {mood === 'wow' && <ellipse cx={100} cy={139} rx={9} ry={11} fill="#1F2A55" />}
+      {[78, 122].map(eye)}
+      <ellipse cx={60} cy={130} rx={13} ry={8} fill={`url(#${k}blush)`} />
+      <ellipse cx={140} cy={130} rx={13} ry={8} fill={`url(#${k}blush)`} />
+      {(mood === 'happy' || think) && <path d={mood === 'happy' ? 'M89 131q11 10 22 0' : 'M91 135q8 3 18-1'} stroke={INK} strokeWidth={4.2} strokeLinecap="round" fill="none" />}
+      {mood === 'wow' && <ellipse cx={100} cy={137} rx={6.5} ry={8} fill={INK} />}
       {mood === 'cheer' && (
         <g>
-          <path d="M78 128h44c0 18-10 27-22 27s-22-9-22-27Z" fill="#1F2A55" />
-          <path d="M86 147c8-7 20-7 28 0-4 5-9 8-14 8s-10-3-14-8Z" fill="#FF8066" />
+          <path d="M85 128h30c0 13-7 19-15 19s-15-6-15-19Z" fill={INK} />
+          <path d="M91 142c5-4 13-4 18 0-3 3-6 5-9 5s-6-2-9-5Z" fill="#F2877A" />
         </g>
       )}
-      {mood === 'chew' && <ellipse className="buddy-chew" cx={100} cy={137} rx={14} ry={7} fill="#1F2A55" />}
-      {mood === 'sleep' && <ellipse cx={100} cy={136} rx={6} ry={5} fill="#1F2A55" />}
+      {mood === 'chew' && <ellipse className="buddy-chew" cx={100} cy={135} rx={10} ry={5} fill={INK} />}
+      {mood === 'sleep' && <ellipse cx={100} cy={134} rx={4.5} ry={4} fill={INK} />}
     </g>
   );
+}
+
+/** A colour mixed toward white (t > 0) or black (t < 0), for soft lighting. */
+function tint(hex: string, t: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v: number) => Math.round(t > 0 ? v + (255 - v) * t : v * (1 + t));
+  return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join('')}`;
 }
 
 const ARMS: Record<Pose, [string, string]> = {
@@ -98,6 +111,7 @@ const ARMS: Record<Pose, [string, string]> = {
 };
 
 export function Buddy({ who = 'pip', mood = 'happy', pose = 'rest', size = 120, scarf = false, label, className, style }: { who?: BuddyId; mood?: Mood; pose?: Pose; size?: number | string; scarf?: boolean; label?: string; className?: string; style?: CSSProperties }) {
+  const uid = useId();
   // Pip is the Flask (Milestone 2D); the other friends keep the shared rig.
   if (who === 'pip') {
     const map: Record<Mood, PipExpression> = { happy: 'calm', wow: 'wow', chew: 'encourage', sleep: 'think', think: 'think', cheer: 'celebrate' };
@@ -105,26 +119,69 @@ export function Buddy({ who = 'pip', mood = 'happy', pose = 'rest', size = 120, 
   }
   const c = BUDDIES[who];
   const [left, right] = ARMS[pose];
+  const k = 'bd' + uid.replace(/[^a-zA-Z0-9]/g, '');
+  const BODY = 'M100 40C148 40 170 82 170 130 170 178 142 204 100 204S30 178 30 130C30 82 52 40 100 40Z';
   return (
     <svg viewBox="0 0 200 224" width={size} style={style} className={`buddy ${className ?? ''}`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">
-      <ellipse cx={100} cy={212} rx={62} ry={9} fill="#1F2A55" opacity={0.14} />
+      <defs>
+        {/* Soft, rounded light from the upper left, a darker core, and a faint bounce light along the lower right edge */}
+        <radialGradient id={`${k}body`} cx="0.36" cy="0.3" r="0.82">
+          <stop offset="0" stopColor={tint(c.base, 0.32)} />
+          <stop offset="0.5" stopColor={c.base} />
+          <stop offset="0.88" stopColor={tint(c.shade, -0.05)} />
+          <stop offset="1" stopColor={tint(c.shade, -0.12)} />
+        </radialGradient>
+        <radialGradient id={`${k}belly`} cx="0.5" cy="0.62" r="0.55">
+          <stop offset="0" stopColor={c.belly} stopOpacity="0.95" />
+          <stop offset="0.7" stopColor={c.belly} stopOpacity="0.55" />
+          <stop offset="1" stopColor={c.belly} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${k}spec`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.7" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${k}rim`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.45" />
+        </linearGradient>
+        <radialGradient id={`${k}eye`} cx="0.4" cy="0.35" r="0.75">
+          <stop offset="0" stopColor="#4A5470" />
+          <stop offset="0.6" stopColor={INK} />
+          <stop offset="1" stopColor="#12151F" />
+        </radialGradient>
+        <radialGradient id={`${k}blush`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FF7A6E" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#FF7A6E" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${k}ground`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#1F2A55" stopOpacity="0.22" />
+          <stop offset="1" stopColor="#1F2A55" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${k}limb`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={c.base} />
+          <stop offset="1" stopColor={c.shade} />
+        </linearGradient>
+      </defs>
+      <ellipse cx={100} cy={212} rx={70} ry={11} fill={`url(#${k}ground)`} />
       <g className="buddy-body">
-        <ellipse cx={72} cy={204} rx={22} ry={12} fill={c.shade} />
-        <ellipse cx={128} cy={204} rx={22} ry={12} fill={c.shade} />
-        {EARS[c.ears]?.(c.base, c.shade)}
-        <path className="buddy-arm" d={right} stroke={c.shade} strokeWidth={17} strokeLinecap="round" fill="none" />
-        <Lit d="M100 40C148 40 170 82 170 130 170 178 142 204 100 204S30 178 30 130C30 82 52 40 100 40Z" fill={c.base} shade={c.shade} shift={9}>
-          <ellipse cx={98} cy={176} rx={44} ry={36} fill={c.belly} />
-        </Lit>
-        <path d="M54 76C60 62 70 54 82 50" stroke="#fff" strokeWidth={7} strokeLinecap="round" fill="none" opacity={0.4} />
-        <path className="buddy-arm" d={left} stroke={c.base} strokeWidth={17} strokeLinecap="round" fill="none" />
+        <ellipse cx={74} cy={204} rx={20} ry={11} fill={tint(c.shade, -0.08)} />
+        <ellipse cx={126} cy={204} rx={20} ry={11} fill={tint(c.shade, -0.08)} />
+        <ellipse cx={72} cy={201} rx={12} ry={4} fill={c.base} opacity={0.5} />
+        <ellipse cx={124} cy={201} rx={12} ry={4} fill={c.base} opacity={0.5} />
+        {EARS[c.ears]?.(`url(#${k}limb)`, tint(c.shade, -0.04))}
+        <path className="buddy-arm" d={right} stroke={tint(c.shade, -0.04)} strokeWidth={15} strokeLinecap="round" fill="none" />
+        <path d={BODY} fill={`url(#${k}body)`} />
+        <ellipse cx={99} cy={170} rx={50} ry={40} fill={`url(#${k}belly)`} />
+        <path d={BODY} fill="none" stroke={`url(#${k}rim)`} strokeWidth={5} />
+        <ellipse cx={72} cy={72} rx={24} ry={15} fill={`url(#${k}spec)`} transform="rotate(-28 72 72)" />
+        <path className="buddy-arm" d={left} stroke={`url(#${k}limb)`} strokeWidth={15} strokeLinecap="round" fill="none" />
         {scarf && (
           <g>
             <path d="M38 152C70 170 130 170 162 152 164 160 163 166 160 170 130 186 70 186 40 170 37 166 36 160 38 152Z" fill="#FF8066" />
             <path d="M136 172c10 8 14 20 14 32-8 2-14 0-18-4 2-10 0-18-8-24Z" fill="#E0614A" />
           </g>
         )}
-        <Face mood={mood} />
+        <Face mood={mood} k={k} />
       </g>
     </svg>
   );
