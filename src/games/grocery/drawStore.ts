@@ -89,44 +89,57 @@ export function drawWalker(ctx: CanvasRenderingContext2D, w: Walker, who: string
   ctx.ellipse(6 - swing, 1, 5, 4, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.translate(0, -bob);
-  const body = ctx.createLinearGradient(-15, -36, 15, 0);
-  body.addColorStop(0, shade(fill, 0.15));
-  body.addColorStop(1, fill);
+  // Soft, rounded body: light from the upper left, a darker core, a faint rim of bounce light.
+  const body = ctx.createRadialGradient(-6, -26, 2, 0, -18, 20);
+  body.addColorStop(0, shade(fill, 0.32));
+  body.addColorStop(0.55, fill);
+  body.addColorStop(1, shade(dark, -0.08));
   ctx.fillStyle = body;
   ctx.beginPath();
   ctx.ellipse(0, -18, 15, 18, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Belly and a highlight
-  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  const belly = ctx.createRadialGradient(0, -9, 1, 0, -9, 11);
+  belly.addColorStop(0, 'rgba(255,255,255,0.45)');
+  belly.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = belly;
   ctx.beginPath();
-  ctx.ellipse(0, -11, 9, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -10, 11, 10, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  const spec = ctx.createRadialGradient(-6, -28, 0, -6, -28, 6);
+  spec.addColorStop(0, 'rgba(255,255,255,0.7)');
+  spec.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = spec;
   ctx.beginPath();
-  ctx.ellipse(-6, -28, 5, 3, -0.6, 0, Math.PI * 2);
+  ctx.ellipse(-6, -28, 7, 5, -0.6, 0, Math.PI * 2);
   ctx.fill();
   if (w.dir !== 'up') {
     const fx = w.dir === 'left' ? -5 : w.dir === 'right' ? 5 : 0;
-    ctx.fillStyle = '#1F2A55';
+    // Glossy dark eyes with a catchlight, a thin smile and soft blush.
+    ctx.fillStyle = '#232838';
     ctx.beginPath();
-    ctx.arc(fx - 5, -21, 2.6, 0, Math.PI * 2);
-    ctx.arc(fx + 5, -21, 2.6, 0, Math.PI * 2);
+    ctx.ellipse(fx - 4.5, -21, 2.2, 2.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(fx + 4.5, -21, 2.2, 2.8, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(fx - 4.2, -21.8, 0.9, 0, Math.PI * 2);
-    ctx.arc(fx + 5.8, -21.8, 0.9, 0, Math.PI * 2);
+    ctx.arc(fx - 3.7, -22.1, 0.85, 0, Math.PI * 2);
+    ctx.arc(fx + 5.3, -22.1, 0.85, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#1F2A55';
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#232838';
+    ctx.lineWidth = 1.3;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(fx, -16, 3.5, 0.2, Math.PI - 0.2);
+    ctx.arc(fx, -16.5, 2.6, 0.35, Math.PI - 0.35);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255,128,102,0.45)';
-    ctx.beginPath();
-    ctx.arc(fx - 9, -16, 2.5, 0, Math.PI * 2);
-    ctx.arc(fx + 9, -16, 2.5, 0, Math.PI * 2);
-    ctx.fill();
+    for (const bx of [fx - 9, fx + 9]) {
+      const bl = ctx.createRadialGradient(bx, -16, 0, bx, -16, 3.5);
+      bl.addColorStop(0, 'rgba(255,122,110,0.45)');
+      bl.addColorStop(1, 'rgba(255,122,110,0)');
+      ctx.fillStyle = bl;
+      ctx.beginPath();
+      ctx.arc(bx, -16, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.restore();
   if (cartCount !== null && w.dir !== 'up') {
