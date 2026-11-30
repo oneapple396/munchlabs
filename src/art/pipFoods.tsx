@@ -13,6 +13,8 @@ import { useId, type CSSProperties, type ReactNode } from 'react';
  */
 export type PipFood = 'apple' | 'carrot' | 'strawberry' | 'pea' | 'orange' | 'broccoli';
 export type PipFace = 'neutral' | 'happy' | 'excited' | 'curious' | 'think' | 'encourage' | 'surprise' | 'concern' | 'celebrate' | 'wave';
+/** How much detail Pip is drawn with. 'clean' and 'minimal' use fewer, flatter shapes; 'minimal' also drops the goggles. */
+export type PipLook = 'detailed' | 'clean' | 'minimal';
 export const PIP_FOODS: PipFood[] = ['apple', 'carrot', 'strawberry', 'pea', 'orange', 'broccoli'];
 export const PIP_FACES: PipFace[] = ['neutral', 'happy', 'excited', 'curious', 'think', 'encourage', 'surprise', 'concern', 'celebrate', 'wave'];
 export const FACE_LABEL: Record<PipFace, string> = {
@@ -346,7 +348,8 @@ const POSES: Record<PipFace, Pose> = {
 
 /* ------------------------------------------------------------------ the face */
 
-function Face({ spec, pose, id }: { spec: Spec; pose: Pose; id: string }) {
+function Face({ spec, pose, id, look }: { spec: Spec; pose: Pose; id: string; look: PipLook }) {
+  const rich = look === 'detailed';
   const { x: cx, y: cy, s } = spec.face;
   const big = pose.eye === 'wide' ? 1.1 : 1;
   const ex = 7.4 * s * big;
@@ -369,16 +372,23 @@ function Face({ spec, pose, id }: { spec: Spec; pose: Pose; id: string }) {
           <ellipse cx={x} cy={cy} rx={ex} ry={ey} />
         </clipPath>
         {/* a soft socket shadow seats the eye in the body */}
-        <ellipse cx={x} cy={cy + 1.2 * s} rx={ex + 1.1 * s} ry={ey + 1.1 * s} fill={spec.tone[2]} opacity={0.3} />
+        {rich && <ellipse cx={x} cy={cy + 1.2 * s} rx={ex + 1.1 * s} ry={ey + 1.1 * s} fill={spec.tone[2]} opacity={0.3} />}
         <ellipse cx={x} cy={cy} rx={ex} ry={ey} fill="#fff" />
         <g clipPath={`url(#${clip})`}>
-          <ellipse cx={x} cy={cy - ey * 0.95} rx={ex * 1.2} ry={ey * 0.55} fill="#E6EAF4" />
-          <g className="pipf-pupil">
-            <circle cx={px} cy={py} r={(pose.eye === 'wide' ? 4.6 : 5.3) * s} fill="#3B4FA0" />
-            <circle cx={px} cy={py} r={(pose.eye === 'wide' ? 2.6 : 3.3) * s} fill={INK} />
-            <circle cx={px + 1.9 * s} cy={py - 1.9 * s} r={1.9 * s} fill="#fff" />
-            <circle cx={px - 1.6 * s} cy={py + 2.2 * s} r={0.8 * s} fill="#fff" opacity={0.85} />
-          </g>
+          {rich && <ellipse cx={x} cy={cy - ey * 0.95} rx={ex * 1.2} ry={ey * 0.55} fill="#E6EAF4" />}
+          {rich ? (
+            <g className="pipf-pupil">
+              <circle cx={px} cy={py} r={(pose.eye === 'wide' ? 4.6 : 5.3) * s} fill="#3B4FA0" />
+              <circle cx={px} cy={py} r={(pose.eye === 'wide' ? 2.6 : 3.3) * s} fill={INK} />
+              <circle cx={px + 1.9 * s} cy={py - 1.9 * s} r={1.9 * s} fill="#fff" />
+              <circle cx={px - 1.6 * s} cy={py + 2.2 * s} r={0.8 * s} fill="#fff" opacity={0.85} />
+            </g>
+          ) : (
+            <g className="pipf-pupil">
+              <circle cx={px} cy={py} r={(pose.eye === 'wide' ? 3.8 : 4.5) * s} fill={INK} />
+              <circle cx={px + 1.5 * s} cy={py - 1.6 * s} r={1.5 * s} fill="#fff" />
+            </g>
+          )}
           {pose.eye === 'smile' && <ellipse cx={x} cy={cy + ey * 1.3} rx={ex * 1.6} ry={ey * 0.78} fill={spec.lid} />}
           {pose.eye === 'soft' && (
             <path
@@ -388,7 +398,7 @@ function Face({ spec, pose, id }: { spec: Spec; pose: Pose; id: string }) {
           )}
         </g>
         {/* a crisp upper lid line gives the eyes their shape */}
-        {pose.eye !== 'soft' && (
+        {rich && pose.eye !== 'soft' && (
           <path d={`M${x - ex * 0.98} ${cy - ey * 0.18}Q${x - ex * 0.7} ${cy - ey * 1.08} ${x} ${cy - ey * 1.02}Q${x + ex * 0.7} ${cy - ey * 1.04} ${x + ex * 0.98} ${cy - ey * 0.18}`} stroke={INK} strokeWidth={1.9 * s} strokeLinecap="round" fill="none" />
         )}
       </g>
@@ -461,9 +471,9 @@ function Face({ spec, pose, id }: { spec: Spec; pose: Pose; id: string }) {
   return (
     <g className="pipf-face">
       {blushOn && (
-        <g fill={spec.blush} opacity={0.6}>
-          <ellipse cx={lx - 5.5 * s} cy={cy + ey + 1.5 * s} rx={4.4 * s} ry={2.6 * s} />
-          <ellipse cx={rx + 5.5 * s} cy={cy + ey + 1.5 * s} rx={4.4 * s} ry={2.6 * s} />
+        <g fill={spec.blush} opacity={rich ? 0.6 : 0.38}>
+          <ellipse cx={lx - 5.5 * s} cy={cy + ey + 1.5 * s} rx={(rich ? 4.4 : 3.6) * s} ry={(rich ? 2.6 : 2.2) * s} />
+          <ellipse cx={rx + 5.5 * s} cy={cy + ey + 1.5 * s} rx={(rich ? 4.4 : 3.6) * s} ry={(rich ? 2.6 : 2.2) * s} />
         </g>
       )}
       {eye(lx, -1)}
@@ -477,7 +487,7 @@ function Face({ spec, pose, id }: { spec: Spec; pose: Pose; id: string }) {
 
 /* ------------------------------------------------------------------ limbs and goggles */
 
-function Arm({ from, hand, color, light, className, origin }: { from: Pt; hand: Pt; color: string; light: string; className: string; origin: string }) {
+function Arm({ from, hand, color, light, className, origin, rich }: { from: Pt; hand: Pt; color: string; light: string; className: string; origin: string; rich: boolean }) {
   const [x0, y0] = from;
   const [x1, y1] = hand;
   const out = x1 < x0 || (x1 === x0 && x0 < 60) ? -1 : 1;
@@ -487,16 +497,16 @@ function Arm({ from, hand, color, light, className, origin }: { from: Pt; hand: 
     <g className={className} style={{ transformOrigin: origin }}>
       <path d={`M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}`} stroke={color} strokeWidth={8} strokeLinecap="round" fill="none" />
       <circle cx={x1} cy={y1} r={5.6} fill={color} />
-      <circle cx={x1 - 1.6} cy={y1 - 1.8} r={2} fill={light} opacity={0.5} />
+      {rich && <circle cx={x1 - 1.6} cy={y1 - 1.8} r={2} fill={light} opacity={0.5} />}
     </g>
   );
 }
 
 /** Lab goggles pushed up on the forehead: Pip's signature, the same on every concept. */
-function Goggles({ y, band, id }: { y: number; band: boolean; id: string }) {
+function Goggles({ y, band, id, rich }: { y: number; band: boolean; id: string; rich: boolean }) {
   return (
     <g className="pipf-goggles">
-      {band && (
+      {band && rich && (
         <g clipPath={`url(#${id}-clip)`}>
           <path d={`M10 ${y + 3}Q60 ${y - 4} 110 ${y + 3}`} stroke="#2B3452" strokeWidth={3.6} fill="none" />
         </g>
@@ -504,10 +514,14 @@ function Goggles({ y, band, id }: { y: number; band: boolean; id: string }) {
       <rect x={57} y={y - 1.6} width={6} height={3.2} rx={1.4} fill="#E3A92E" />
       {[52.5, 67.5].map((x) => (
         <g key={x}>
-          <circle cx={x} cy={y + 0.8} r={7} fill="#C98A12" />
-          <circle cx={x} cy={y} r={7} fill="#FFC800" />
-          <circle cx={x} cy={y} r={4.8} fill="#BDEBFF" />
-          <path d={`M${x - 2.8} ${y + 1.2}A3.2 3.2 0 0 1 ${x + 0.4} ${y - 2.6}`} stroke="#fff" strokeWidth={1.8} strokeLinecap="round" fill="none" />
+          {rich && <circle cx={x} cy={y + 0.8} r={7} fill="#C98A12" />}
+          <circle cx={x} cy={y} r={rich ? 7 : 6.4} fill="#FFC800" />
+          <circle cx={x} cy={y} r={rich ? 4.8 : 4.2} fill="#BDEBFF" />
+          {rich ? (
+            <path d={`M${x - 2.8} ${y + 1.2}A3.2 3.2 0 0 1 ${x + 0.4} ${y - 2.6}`} stroke="#fff" strokeWidth={1.8} strokeLinecap="round" fill="none" />
+          ) : (
+            <circle cx={x - 1.4} cy={y - 1.4} r={1.3} fill="#fff" />
+          )}
         </g>
       ))}
     </g>
@@ -522,6 +536,7 @@ export function PipConcept({
   size = 120,
   animate = false,
   goggles = true,
+  look = 'detailed',
   square = false,
   className,
   style,
@@ -535,6 +550,7 @@ export function PipConcept({
   /** play this expression's loop (idle breathing, waving, cheering...) */
   animate?: boolean;
   goggles?: boolean;
+  look?: PipLook;
   className?: string;
   style?: CSSProperties;
   label?: string;
@@ -553,6 +569,7 @@ export function PipConcept({
   const lift = face === 'celebrate' || face === 'excited' ? -3 : 0;
   const g = spec.gloss;
   const [light, base, shade] = spec.tone;
+  const rich = look === 'detailed';
   const legs = [
     [hlx, hly, -1],
     [hrx, hry, 1],
@@ -576,14 +593,14 @@ export function PipConcept({
         {/* Cel shading: a crisp shade on the lower right and a crisp light on the upper left */}
         <mask id={`${id}-shade`}>
           <rect x={-20} y={-20} width={160} height={170} fill="#fff" />
-          <path d={spec.body} transform="translate(-6 -7)" fill="#000" />
+          <path d={spec.body} transform={rich ? 'translate(-6 -7)' : 'translate(-5 -6)'} fill="#000" />
         </mask>
         <mask id={`${id}-light`}>
           <rect x={-20} y={-20} width={160} height={170} fill="#fff" />
           <path d={spec.body} transform="translate(4.5 5.5)" fill="#000" />
         </mask>
       </defs>
-      <ellipse className="pipf-shadow" cx={60} cy={124} rx={22} ry={3.4} fill="#3A2A10" opacity={0.16} />
+      <ellipse className="pipf-shadow" cx={60} cy={124} rx={22} ry={3.4} fill="#3A2A10" opacity={rich ? 0.16 : 0.1} />
       <g className="pipf-rig" style={{ transformOrigin: '60px 122px' }}>
         <g transform={`translate(0 ${drop + lift}) rotate(${pose.tilt} 60 105) translate(60 112) scale(${2 - pose.stretch} ${pose.stretch}) translate(-60 -112)`}>
           <g className="pipf-legs">
@@ -595,21 +612,21 @@ export function PipConcept({
                 <g key={side}>
                   <path d={`M${x} ${y - 4}L${sx} ${fy2}`} stroke={spec.limb} strokeWidth={8.5} strokeLinecap="round" />
                   <path d={`M${toe - 6.5} ${fy2 + 3.5}Q${toe - 6.5} ${fy2 - 3.5} ${toe} ${fy2 - 3.5}Q${toe + 6.5} ${fy2 - 3.5} ${toe + 6.5} ${fy2 + 3.5}Z`} fill={spec.limb} />
-                  <path d={`M${toe - 3} ${fy2 - 1.2}Q${toe} ${fy2 - 2.6} ${toe + 3} ${fy2 - 1.2}`} stroke="#fff" strokeOpacity={0.3} strokeWidth={1.6} strokeLinecap="round" fill="none" />
+                  {rich && <path d={`M${toe - 3} ${fy2 - 1.2}Q${toe} ${fy2 - 2.6} ${toe + 3} ${fy2 - 1.2}`} stroke="#fff" strokeOpacity={0.3} strokeWidth={1.6} strokeLinecap="round" fill="none" />}
                 </g>
               );
             })}
           </g>
           {spec.back?.(id)}
           <path d={spec.body} fill={base} />
-          <path d={spec.body} fill={shade} mask={`url(#${id}-shade)`} opacity={0.75} />
-          <path d={spec.body} fill={light} mask={`url(#${id}-light)`} opacity={0.75} />
-          {spec.front?.(id)}
-          {g.r > 0 && <ellipse cx={g.x} cy={g.y} rx={g.rx * 0.8} ry={g.ry * 0.8} fill="#fff" opacity={0.7} transform={`rotate(${g.r} ${g.x} ${g.y})`} />}
-          {goggles && <Goggles y={spec.goggles} band={food !== 'broccoli'} id={id} />}
-          <Face spec={spec} pose={pose} id={id} />
-          <Arm from={[slx + 3, sly]} hand={handL} color={spec.limb} light={light} className="pipf-arm-l" origin={`${slx + 3}px ${sly}px`} />
-          <Arm from={[srx - 3, sry]} hand={handR} color={spec.limb} light={light} className="pipf-arm-r" origin={`${srx - 3}px ${sry}px`} />
+          <path d={spec.body} fill={shade} mask={`url(#${id}-shade)`} opacity={rich ? 0.75 : 0.5} />
+          {rich && <path d={spec.body} fill={light} mask={`url(#${id}-light)`} opacity={0.75} />}
+          {(rich || food !== 'apple') && spec.front?.(id)}
+          {g.r > 0 && <ellipse cx={g.x} cy={g.y} rx={g.rx * (rich ? 0.8 : 0.6)} ry={g.ry * (rich ? 0.8 : 0.6)} fill="#fff" opacity={rich ? 0.7 : 0.55} transform={`rotate(${g.r} ${g.x} ${g.y})`} />}
+          {goggles && look !== 'minimal' && <Goggles y={spec.goggles} band={food !== 'broccoli'} id={id} rich={rich} />}
+          <Face spec={spec} pose={pose} id={id} look={look} />
+          <Arm from={[slx + 3, sly]} hand={handL} color={spec.limb} light={light} className="pipf-arm-l" origin={`${slx + 3}px ${sly}px`} rich={rich} />
+          <Arm from={[srx - 3, sry]} hand={handR} color={spec.limb} light={light} className="pipf-arm-r" origin={`${srx - 3}px ${sry}px`} rich={rich} />
         </g>
       </g>
       {pose.extra === 'confetti' && (
