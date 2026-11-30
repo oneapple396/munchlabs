@@ -669,11 +669,14 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
     if (img) ctx.drawImage(img, x - 14, y - 14, 28, 28);
   }
 
-  // A gentle vignette on the screen's edges, for depth.
+  // A gentle vignette on the screen's edges, for depth. Drawn in screen space, then the camera is put back, because
+  // the game draws its guide arrow in world space after this.
+  const camera = ctx.getTransform();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const vg = ctx.createRadialGradient(view.cssW / 2, view.cssH / 2, Math.min(view.cssW, view.cssH) * 0.45, view.cssW / 2, view.cssH / 2, Math.max(view.cssW, view.cssH) * 0.75);
   vg.addColorStop(0, 'rgba(40,30,20,0)');
   vg.addColorStop(1, 'rgba(40,30,20,0.22)');
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, view.cssW, view.cssH);
+  ctx.setTransform(camera);
 }

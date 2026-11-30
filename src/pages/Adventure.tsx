@@ -323,13 +323,24 @@ function upNext(done: ReadonlySet<string>): { unit: Unit; lesson: Lesson; number
   return null;
 }
 
-/** Soft geometric shapes behind an illustration, in the unit's colour (the pattern Nourish uses for its art panels). */
+/** A gingham cloth in the unit's colour and a wooden tabletop, so the next lesson's food is served, not floating. */
 const Shapes = () => (
-  <svg className="art-shapes" viewBox="0 0 320 240" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-    <circle cx={262} cy={46} r={70} />
-    <rect x={18} y={150} width={58} height={58} rx={14} transform="rotate(-14 47 179)" />
-    <path d="M70 34l26 44H44Z" />
-    {[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => <circle key={`${r}${c}`} className="dot" cx={222 + c * 14} cy={164 + r * 14} r={2.4} />))}
+  <svg className="art-shapes" viewBox="0 0 320 240" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <pattern id="upnext-gingham" width="28" height="28" patternUnits="userSpaceOnUse">
+        <rect className="cloth-band" x="0" y="0" width="14" height="28" />
+        <rect className="cloth-band" x="0" y="0" width="28" height="14" />
+      </pattern>
+      <linearGradient id="upnext-wood" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#E6B47E" />
+        <stop offset="1" stopColor="#C98A4F" />
+      </linearGradient>
+    </defs>
+    <rect width="320" height="240" fill="url(#upnext-gingham)" />
+    <rect y="178" width="320" height="62" fill="url(#upnext-wood)" />
+    <rect y="178" width="320" height="3" fill="#F6D3A8" />
+    <path d="M0 204h120M150 204h170M0 224h70M96 224h224" stroke="#B27640" strokeWidth="1.4" opacity="0.55" />
+    <ellipse cx="160" cy="190" rx="78" ry="9" fill="#8A5A30" opacity="0.28" />
   </svg>
 );
 

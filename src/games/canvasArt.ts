@@ -7,9 +7,18 @@ import { FoodArt } from '../art/foodArt';
  * and kept. Images are data URLs, which the Content Security Policy allows (img-src data:).
  */
 const cache = new Map<string, HTMLImageElement>();
+const bitmaps = new Map<string, HTMLCanvasElement>();
+/** Big enough to stay sharp at the largest size a game draws a food (48 CSS px on a 3x screen). */
+const RASTER = 160;
 
-export function foodImage(id: string): HTMLImageElement | null {
+/**
+ * Drawing an SVG image onto a canvas makes the browser re-render the vector art on every call, which adds up to
+ * hundreds of renders a frame in the store. Each food is rendered to a bitmap once instead, and that is drawn.
+ */
+export function foodImage(id: string): HTMLCanvasElement | null {
   if (typeof document === 'undefined') return null;
+  const done = bitmaps.get(id);
+  if (done) return done;
   let img = cache.get(id);
   if (!img) {
     let svg = renderToStaticMarkup(createElement(FoodArt, { id, size: 128, shadow: false }));
@@ -18,10 +27,17 @@ export function foodImage(id: string): HTMLImageElement | null {
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     cache.set(id, img);
   }
-  return img.complete && img.naturalWidth > 0 ? img : null;
+  if (!img.complete || img.naturalWidth === 0) return null;
+  const c = document.createElement('canvas');
+  c.width = c.height = RASTER;
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, RASTER, RASTER);
+  bitmaps.set(id, c);
+  cache.delete(id);
+  return c;
 }
 
-/** Starts loading every image a game will need, so the first frames aren't empty. */
 export const preloadFoods = (ids: readonly string[]) => ids.forEach((id) => foodImage(id));
 
 /** Rounded rectangle path. */

@@ -295,6 +295,8 @@
 .cafe.is-scene .pass {
   grid-area: pass;
   position: relative;
+  /* Hug the plates, so the Plate & serve tag sits right under them instead of at the bottom of the kitchen */
+  align-self: start;
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;

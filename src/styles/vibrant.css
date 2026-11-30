@@ -189,9 +189,7 @@ svg[data-icon='star'] {
   color: var(--unit-deep);
 }
 .upnext-art {
-  background:
-    radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--unit) 35%, transparent) 0 28%, transparent 29%),
-    color-mix(in srgb, var(--unit) 28%, var(--unit-light));
+  background: color-mix(in srgb, var(--unit) 22%, var(--unit-light));
 }
 .upnext-art > svg:not(.art-shapes),
 .upnext-art > img {
@@ -199,11 +197,9 @@ svg[data-icon='star'] {
   height: 190px !important;
   filter: drop-shadow(0 10px 0 color-mix(in srgb, var(--unit-deep) 25%, transparent));
 }
-.art-shapes {
-  fill: color-mix(in srgb, var(--unit) 55%, var(--unit-light));
-}
-.art-shapes .dot {
+.art-shapes .cloth-band {
   fill: #fff;
+  opacity: 0.38;
 }
 
 /* Pip's card: the brand's voice, green */

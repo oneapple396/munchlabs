@@ -1,7 +1,7 @@
 import { practiceLesson } from '../learn/practice';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { App } from '../app/App';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App, preloadPages } from '../app/App';
 import { parseRoute } from '../app/router';
 import { BRAND } from '../brand/brand';
 import { getFood } from '../foods/foods';
@@ -22,6 +22,9 @@ vi.mock('../games/games', async (original) => {
 });
 
 const UNIT = UNITS[0]!;
+// Lessons and the grown-up pages load as separate chunks; fetch them first so each test renders them at once.
+beforeAll(() => preloadPages());
+
 const goTo = (hash: string) =>
   act(() => {
     window.location.hash = hash;
