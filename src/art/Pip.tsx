@@ -6,7 +6,8 @@ import { PipConcept, type PipFace } from './pipFoods';
  * simplest food shape there is, and a scientist, because the "lab" is where the engine works out what each learner
  * might be mixing up. Chosen by the Project Director from six food concepts (docs/pip/board.html).
  *
- * Every Pip on the site comes from here. The apple is drawn by the shared rig in pipFoods.tsx (cel-shaded body,
+ * Every Pip on the site comes from here, in the "clean" look the Project Director chose (docs/pip/looks.html): one
+ * soft shade, one shine, solid pupils, small goggles. The apple is drawn by the shared rig in pipFoods.tsx (body,
  * big expressive eyes, stubby arms and legs); its motion loops live in styles/pip-motion.css and stop under reduced
  * motion. Pip's look never changes what Pip says: suggestions still come only from the learner model.
  */
@@ -28,5 +29,5 @@ const FACE: Record<PipExpression, PipFace> = {
 };
 
 export function Pip({ expression = 'calm', motion = 'none', size = 96, label, className, style }: { expression?: PipExpression; motion?: PipMotion; size?: number | string; label?: string; className?: string; style?: CSSProperties }) {
-  return <PipConcept food="apple" face={FACE[expression]} size={size} square animate={motion !== 'none'} label={label} className={`pip ${className ?? ''}`} style={style} />;
+  return <PipConcept food="apple" look="clean" face={FACE[expression]} size={size} square animate={motion !== 'none'} label={label} className={`pip ${className ?? ''}`} style={style} />;
 }
