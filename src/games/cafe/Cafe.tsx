@@ -260,7 +260,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
     onPointerUp: () => (swipe.current = null),
   };
   /** The name of the dish a plate makes, so the player sees what they built. */
-  const dishName = (plate: Item[]) => (plate.length >= 2 ? Object.values(RECIPES).find((r) => judge({ guest: 'pip', recipe: r.id }, plate) === null)?.name ?? null : null);
+  const dishName = (plate: Item[]) => (plate.length >= 2 ? Object.values(RECIPES).find((r) => judge({ guest: 'momo', recipe: r.id }, plate) === null)?.name ?? null : null);
 
   const specials = [...new Set(level.orders.flatMap((o) => (o.recipe && RECIPES[o.recipe] ? [RECIPES[o.recipe]!.name] : [])))];
 
@@ -584,7 +584,7 @@ function CafeMap() {
         <span />
       </header>
       <div className="cafe-map-hero">
-        <Buddy who="pip" mood="cheer" pose="up" size={110} scarf />
+        <Buddy who="momo" mood="cheer" pose="up" size={110} scarf />
         <div>
           <h2>Welcome to the Munch Café!</h2>
           <p>Cook, chop and serve. Every guest wants something different.</p>

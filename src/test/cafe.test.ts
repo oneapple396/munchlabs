@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getFood } from '../foods/foods';
-import { AVOIDS, CHOPPABLE, COOKABLE, POTTABLE, freePlayLevel, GAME_COOKING_NOTE, LEVELS, MUST_COOK, RECIPES, REQUESTS, type Level, type OrderSpec, type Prep } from '../games/cafe/menu';
+import { AVOIDS, CHEF_DAY, CHOPPABLE, COOKABLE, POTTABLE, freePlayLevel, GAME_COOKING_NOTE, LEVELS, MUST_COOK, RECIPES, REQUESTS, type Level, type OrderSpec, type Prep } from '../games/cafe/menu';
 import { cafeReducer, COOK_SECONDS, isFinished, judge, patienceOf, PLATE_MAX, reshuffle, startCafe, starsFor, STIRS, type CafeAction, type CafeState, type Item } from '../games/cafe/model';
 
 const run = (s: CafeState, ...actions: CafeAction[]) => actions.reduce(cafeReducer, s);
@@ -27,6 +27,9 @@ const waysToServe = (l: Level, o: OrderSpec) => {
 };
 
 describe('menu data', () => {
+  it('Pip is the learning guide, not a café guest', () => {
+    for (const l of [...LEVELS, CHEF_DAY, freePlayLevel([...LEVELS, CHEF_DAY])]) for (const o of l.orders) expect(o.guest, l.id).not.toBe('pip');
+  });
   it('uses only known foods, and only foods the kitchen can prepare', () => {
     for (const r of Object.values(RECIPES))
       for (const n of r.needs) {

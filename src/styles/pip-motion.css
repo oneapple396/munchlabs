@@ -1,0 +1,201 @@
+/*
+ * Pip's motion: one short loop per expression, built from squash and stretch, blinks, glances and limb gestures.
+ * Gentle loops (breathing, blinking, glancing) repeat; big moves (jumps, cheers, waves) play a few times and settle.
+ * Pip stays still inside lesson screens (system.css). Nothing moves under reduced motion.
+ */
+.pipf {
+  overflow: visible;
+}
+.pipf .pipf-rig,
+.pipf .pipf-eye,
+.pipf .pipf-pupil,
+.pipf .pipf-arm-l,
+.pipf .pipf-arm-r,
+.pipf .pipf-fx {
+  transform-box: view-box;
+}
+
+/* Everyone blinks, now and then */
+.pipf.is-animated .pipf-eye {
+  animation: pipf-blink 4.8s infinite;
+}
+.pipf.is-animated .pipf-eye + .pipf-eye {
+  animation-delay: 0.04s;
+}
+
+/* Idle: a slow breath (neutral, happy) */
+.pipf-neutral.is-animated .pipf-rig,
+.pipf-happy.is-animated .pipf-rig {
+  animation: pipf-breathe 3.2s ease-in-out infinite;
+}
+.pipf-neutral.is-animated .pipf-pupil {
+  animation: pipf-glance 6.5s ease-in-out infinite;
+}
+.pipf-happy.is-animated .pipf-arm-l {
+  animation: pipf-swing-l 3.2s ease-in-out infinite;
+}
+.pipf-happy.is-animated .pipf-arm-r {
+  animation: pipf-swing-r 3.2s ease-in-out infinite;
+}
+
+/* Excited and celebrating: hops with squash on landing */
+.pipf-excited.is-animated .pipf-rig {
+  animation: pipf-hop 0.9s cubic-bezier(0.3, 0, 0.5, 1) 3;
+}
+.pipf-celebrate.is-animated .pipf-rig {
+  animation: pipf-jump 1.1s cubic-bezier(0.3, 0, 0.5, 1) 3;
+}
+.pipf-celebrate.is-animated .pipf-arm-l {
+  animation: pipf-cheer-l 0.55s ease-in-out 6 alternate;
+}
+.pipf-celebrate.is-animated .pipf-arm-r {
+  animation: pipf-cheer-r 0.55s ease-in-out 6 alternate;
+}
+.pipf-celebrate.is-animated .pipf-fx,
+.pipf-excited.is-animated .pipf-fx {
+  animation: pipf-twinkle 1.1s ease-in-out infinite;
+}
+
+/* Curious: a head tilt and a long look */
+.pipf-curious.is-animated .pipf-rig {
+  animation: pipf-tilt 3.4s ease-in-out infinite;
+}
+.pipf-curious.is-animated .pipf-pupil {
+  animation: pipf-look 3.4s ease-in-out infinite;
+}
+
+/* Thinking: a gentle sway while the thought bubbles rise */
+.pipf-think.is-animated .pipf-rig {
+  animation: pipf-sway 4s ease-in-out infinite;
+}
+.pipf-think.is-animated .pipf-fx {
+  animation: pipf-rise 2.2s ease-in-out infinite;
+}
+.pipf-think.is-animated .pipf-arm-r {
+  animation: pipf-tap 2.2s ease-in-out infinite;
+}
+
+/* Encouraging: a fist pump and a floating heart */
+.pipf-encourage.is-animated .pipf-arm-r {
+  animation: pipf-pump 1.1s ease-in-out 3;
+}
+.pipf-encourage.is-animated .pipf-rig {
+  animation: pipf-breathe 1.1s ease-in-out infinite;
+}
+.pipf-encourage.is-animated .pipf-fx {
+  animation: pipf-rise 2.2s ease-in-out infinite;
+}
+
+/* Surprised: a quick stretch, then settle */
+.pipf-surprise.is-animated .pipf-rig {
+  animation: pipf-pop 2.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) 2;
+}
+
+/* Gentle concern: small and slow */
+.pipf-concern.is-animated .pipf-rig {
+  animation: pipf-shrink 3.6s ease-in-out infinite;
+}
+
+/* Waving */
+.pipf-wave.is-animated .pipf-arm-r {
+  animation: pipf-wave 0.5s ease-in-out 8 alternate;
+}
+.pipf-wave.is-animated .pipf-rig {
+  animation: pipf-breathe 2s ease-in-out infinite;
+}
+.pipf-wave.is-animated .pipf-fx {
+  animation: pipf-twinkle 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes pipf-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+@keyframes pipf-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.985, 1.025); }
+}
+@keyframes pipf-glance {
+  0%, 40%, 100% { transform: translate(0, 0); }
+  50%, 62% { transform: translate(-1.6px, 0); }
+  70%, 82% { transform: translate(1.6px, -0.6px); }
+}
+@keyframes pipf-swing-l {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes pipf-swing-r {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-8deg); }
+}
+@keyframes pipf-hop {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.95); }
+  15% { transform: translateY(0) scale(0.97, 1.04); }
+  45% { transform: translateY(-9px) scale(0.98, 1.03); }
+  75% { transform: translateY(0) scale(1.06, 0.93); }
+}
+@keyframes pipf-jump {
+  0%, 100% { transform: translateY(0) scale(1.06, 0.92); }
+  18% { transform: translateY(0) scale(0.95, 1.06); }
+  48% { transform: translateY(-16px) scale(0.97, 1.04) rotate(-3deg); }
+  80% { transform: translateY(0) scale(1.08, 0.9); }
+}
+@keyframes pipf-cheer-l {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(12deg); }
+}
+@keyframes pipf-cheer-r {
+  from { transform: rotate(10deg); }
+  to { transform: rotate(-12deg); }
+}
+@keyframes pipf-twinkle {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0.55; transform: translateY(-2px); }
+}
+@keyframes pipf-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  30%, 70% { transform: rotate(-6deg); }
+}
+@keyframes pipf-look {
+  0%, 100% { transform: translate(0, 0); }
+  30%, 70% { transform: translate(1.4px, -0.8px); }
+}
+@keyframes pipf-sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes pipf-rise {
+  0% { opacity: 0; transform: translateY(4px); }
+  30%, 70% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-5px); }
+}
+@keyframes pipf-tap {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(-8deg); }
+  80% { transform: rotate(0deg); }
+  90% { transform: rotate(-8deg); }
+}
+@keyframes pipf-pump {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(-16deg); }
+  60% { transform: rotate(4deg); }
+}
+@keyframes pipf-pop {
+  0%, 60%, 100% { transform: scale(1, 1); }
+  8% { transform: scale(0.94, 1.08) translateY(-3px); }
+  20% { transform: scale(1.02, 0.98); }
+}
+@keyframes pipf-shrink {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  50% { transform: scale(1.01, 0.985) rotate(-1.5deg); }
+}
+@keyframes pipf-wave {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(16deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pipf.is-animated *,
+  .pipf.is-animated {
+    animation: none !important;
+  }
+}
