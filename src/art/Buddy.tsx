@@ -1,12 +1,11 @@
 import { useId, type CSSProperties } from 'react';
-import { Pip, type PipExpression } from './Pip';
 
 /**
  * Pip and friends: one character rig with different colours, ears and faces.
  * They are all the same shape on purpose, so no character's body is compared with another's.
  */
 export const BUDDIES = {
-  pip: { name: 'Pip', base: '#AEDD24', shade: '#5E9A0C', belly: '#E9FA8C', ears: 'antenna' },
+  pip: { name: 'Pip', base: '#9B7BF5', shade: '#7352D6', belly: '#D9CBFF', ears: 'antenna' },
   momo: { name: 'Momo', base: '#FF8F78', shade: '#E0614A', belly: '#FFD9CF', ears: 'round' },
   tiko: { name: 'Tiko', base: '#4FCB94', shade: '#2B9E6A', belly: '#CDF4E0', ears: 'horn' },
   sunny: { name: 'Sunny', base: '#FFCB52', shade: '#E39F22', belly: '#FFF0C4', ears: 'flop' },
@@ -112,11 +111,6 @@ const ARMS: Record<Pose, [string, string]> = {
 
 export function Buddy({ who = 'pip', mood = 'happy', pose = 'rest', size = 120, scarf = false, label, className, style }: { who?: BuddyId; mood?: Mood; pose?: Pose; size?: number | string; scarf?: boolean; label?: string; className?: string; style?: CSSProperties }) {
   const uid = useId();
-  // Pip is the green apple (src/art/Pip.tsx); the other friends keep the shared rig.
-  if (who === 'pip') {
-    const map: Record<Mood, PipExpression> = { happy: 'happy', wow: 'wow', chew: 'encourage', sleep: 'think', think: 'think', cheer: 'celebrate' };
-    return <Pip expression={map[mood]} motion={mood === 'cheer' ? 'cheer' : 'idle'} size={size} label={label} className={className} style={style} />;
-  }
   const c = BUDDIES[who];
   const [left, right] = ARMS[pose];
   const k = 'bd' + uid.replace(/[^a-zA-Z0-9]/g, '');

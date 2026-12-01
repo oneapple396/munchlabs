@@ -101,7 +101,7 @@ export function Judges() {
       <section className="judges-card">
         <h2>The AI: Pip and the Misconception Engine</h2>
         <p>
-          Many children hold specific wrong ideas about food, such as “only meat has protein” or “all carbs are sugar.” The engine notices when a child’s answers keep matching one of {MISCONCEPTIONS.length} known misconceptions. Pip, the green apple in lab goggles, is how it speaks: Pip suggests a short, optional challenge that explains the idea a new way, and says why.
+          Many children hold specific wrong ideas about food, such as “only meat has protein” or “all carbs are sugar.” The engine notices when a child’s answers keep matching one of {MISCONCEPTIONS.length} known misconceptions. Pip, the round violet alien, is how it speaks: Pip suggests a short, optional challenge that explains the idea a new way, and says why.
         </p>
         <ol className="judges-steps">
           <li>
