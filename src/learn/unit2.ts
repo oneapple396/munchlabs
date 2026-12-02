@@ -36,10 +36,10 @@ export const UNIT_2: Unit = {
         {
           kind: 'body',
           title: 'Muscles everywhere',
-          prompt: 'Tap the glowing spots.',
+          prompt: 'Tap each marker.',
           need: 3,
           spots: [
-            { label: 'Arm muscle', x: 44, y: 150, part: 'muscles', color: '#48C78E', icon: 'grow', text: 'Skeletal muscles are attached to bones by cord-like tendons. When a muscle tightens, it pulls the bone.' },
+            { label: 'Arm muscle', x: 47, y: 150, part: 'muscles', color: '#48C78E', icon: 'grow', text: 'Skeletal muscles are attached to bones by cord-like tendons. When a muscle tightens, it pulls the bone.' },
             { label: 'Heart', x: 100, y: 120, part: 'heart', color: '#FF8066', icon: 'heart-icon', text: 'Your heart is a different kind of muscle. It pumps blood all day and night.' },
             { label: 'Leg bones', x: 86, y: 246, part: 'bones', color: '#4385F5', icon: 'bone', text: 'Leg muscles pull on these bones when you walk, run and jump.' },
           ],

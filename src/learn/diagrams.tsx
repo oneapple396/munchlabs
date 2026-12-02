@@ -6,6 +6,7 @@ import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
 import { Picture } from '../art/propArt';
 import { getFood } from '../foods/foods';
+import { AnatomyFigure } from './anatomy';
 import type { Controller } from './screens';
 import { useTimeline } from './timeline';
 import type { Screen } from './types';
@@ -89,6 +90,11 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
     ctl.setAction({ label: enough ? 'Continue' : `Explore ${screen.need - seen.length} more`, enabled: enough, run: () => ctl.next() });
   }, [ctl, enough, seen.length, screen.need]);
   const spot = on === null ? null : screen.spots[on]!;
+  // The view eases in toward the picked spot, kept inside the frame; markers stay the same size on screen.
+  const zoom = spot ? 1.6 : 1;
+  const clamp = (v: number, lo: number) => Math.min(0, Math.max(lo, v));
+  const tx = spot ? clamp(100 - zoom * spot.x, 200 - 200 * zoom) : 0;
+  const ty = spot ? clamp(150 - zoom * spot.y, 300 - 300 * zoom) : 0;
   const pick = (i: number) => {
     play('pop');
     setOn(i);
@@ -99,16 +105,21 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
     <div className="screen diagram-screen">
       <Head title={screen.title} sub={screen.prompt} />
       <div className="body-diagram" style={{ ['--hi' as string]: spot?.color ?? '#FFD166' }}>
-        <svg viewBox="0 0 200 300" className={`body-svg ${spot ? 'is-zoomed' : ''}`} style={spot ? { transformOrigin: `${spot.x / 2}% ${spot.y / 3}%` } : undefined} role="group" aria-label="Body map">
-          <Figure highlight={spot?.part ?? null} />
-          {screen.spots.map((s, i) => (
-            <g key={s.label} className={`body-spot ${on === i ? 'is-on' : ''} ${seen.includes(i) ? 'is-seen' : ''}`} role="button" tabIndex={0} aria-label={s.label} aria-pressed={on === i} onClick={() => pick(i)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(i))}>
-              <circle cx={s.x} cy={s.y} r={15} className="spot-hit" />
-              <circle cx={s.x} cy={s.y} r={9} className="spot-ring" style={{ ['--c' as string]: s.color }} />
-              <circle cx={s.x} cy={s.y} r={4.5} className="spot-dot" style={{ ['--c' as string]: s.color }} />
+        <div className="body-stage">
+          <svg viewBox="0 0 200 300" className="body-svg" role="group" aria-label="Body map">
+            <g className="body-view" style={{ transform: `translate(${tx}px, ${ty}px) scale(${zoom})`, ['--z' as string]: 1 / zoom }}>
+            <AnatomyFigure active={spot?.part ?? null} />
+            {screen.spots.map((s, i) => (
+              <g key={s.label} className={`body-spot ${on === i ? 'is-on' : ''} ${seen.includes(i) ? 'is-seen' : ''}`} style={{ ['--c' as string]: s.color }} role="button" tabIndex={0} aria-label={s.label} aria-pressed={on === i} onClick={() => pick(i)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(i))}>
+                <circle cx={s.x} cy={s.y} r={14} className="spot-hit" />
+                <circle cx={s.x} cy={s.y} r={6.5} className="spot-halo" />
+                <circle cx={s.x} cy={s.y} r={6} className="spot-pin" />
+                <circle cx={s.x} cy={s.y} r={2.6} className="spot-dot" />
+              </g>
+            ))}
             </g>
-          ))}
-        </svg>
+          </svg>
+        </div>
         <div className="body-side">
           {spot && on !== null ? (
             <Callout id={on} tone={spot.color}>
@@ -129,7 +140,7 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
             </Callout>
           ) : (
             <div className="callout is-empty">
-              <Icon id="star" size={22} /> Tap a glowing spot.
+              <Icon id="star" size={22} /> Tap a marker to look inside.
             </div>
           )}
           <span className="seen-count">
