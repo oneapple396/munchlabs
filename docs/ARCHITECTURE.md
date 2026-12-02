@@ -28,7 +28,7 @@ React 18, strict TypeScript and Vite. Run-time dependencies: `react`, `react-dom
 
 **Content unlocks:** ids such as `blaster:unit4` are saved like game ids. `games.ts` `CONTENT_UNLOCKS` describes them for the reward dialog.
 
-**Add a unit:** write `unitN.ts` and add it to `UNITS`. Move it out of `FUTURE_UNITS`. Register its lesson, sticker and reward ids at the end of the lists in `progress/registry.ts`. Tests check that every lesson is registered, that every picture name exists, and that answers based on data match USDA.
+**Add a unit:** write `unitN.ts` and add it to `UNITS`. Register its lesson, sticker and reward ids at the end of the lists in `progress/registry.ts`. Tests check that every lesson is registered, that every picture name exists, and that answers based on data match USDA.
 
 ## Facts from data
 

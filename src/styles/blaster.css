@@ -68,13 +68,6 @@
   font-weight: 700;
   color: var(--ink-soft);
 }
-.blaster-note {
-  width: min(820px, calc(100% - 24px));
-  margin: 14px auto 0;
-  color: var(--ink-soft);
-  font-weight: 700;
-  font-size: 0.9rem;
-}
 
 .blaster {
   min-height: 100dvh;
@@ -151,24 +144,9 @@
   cursor: crosshair;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
 }
-.blaster-touch {
-  padding: 8px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  opacity: 0.7;
-}
-@media (hover: hover) and (pointer: fine) {
-  .blaster-touch {
-    display: none;
-  }
-}
 .blaster .icon-btn {
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
-}
-.blaster-goal-big {
-  font-weight: 800;
-  font-size: 1.1rem;
 }
 .toggle-row {
   display: flex;
@@ -350,7 +328,8 @@
 .ba-food {
   position: absolute;
   top: 0;
-  left: calc(10% + var(--i) * 18%);
+  /* five foods spread evenly, the last still fully inside on the narrowest phones */
+  left: calc((100% - 70px) * (0.04 + var(--i) * 0.23));
   display: grid;
   place-items: center;
   width: 70px;

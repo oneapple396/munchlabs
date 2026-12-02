@@ -26,11 +26,6 @@
 .board-stage > * {
   position: relative;
 }
-.lesson-plate .badge-col {
-  background: rgba(255, 255, 255, 0.9);
-  padding: 16px 20px;
-  border-radius: var(--r-m);
-}
 .board-plate {
   display: grid;
   justify-items: center;
@@ -156,9 +151,6 @@
   padding: 4px 12px 10px;
   scrollbar-width: thin;
 }
-.lesson-plate .board-stage {
-  padding-bottom: 0;
-}
 .game {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -171,43 +163,11 @@
   grid-template-rows: auto 1fr;
   overflow: clip;
 }
-.game > * {
+.game > *:not(.dialog-veil) {
   position: relative;
 }
 .game > .backdrop {
   position: absolute;
-}
-.game-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px clamp(12px, 2.5vw, 28px);
-  z-index: 3;
-}
-.game-top h1 {
-  font-size: clamp(1.5rem, 3.4vw, 2.3rem);
-  background: rgba(255, 255, 255, 0.85);
-  padding: 4px 20px 6px;
-  border-radius: 99px;
-}
-.book-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--tap);
-  padding: 0 18px;
-  border-radius: 99px;
-  background: #fff;
-  box-shadow: var(--lift);
-  font: 600 1.05rem/1 var(--display);
-}
-.book-btn b {
-  background: var(--violet-deep);
-  color: #fff;
-  border-radius: 99px;
-  padding: 3px 10px;
-  font-weight: 600;
 }
 .table {
   background: linear-gradient(transparent 46%, #f29580 46% calc(46% + 12px), transparent 0), repeating-linear-gradient(90deg, #fffaf4 0 84px, #ffd3c7 84px 168px) 0 100% / 100% 54% no-repeat;
@@ -216,12 +176,6 @@
   justify-items: center;
   gap: 18px;
   padding: 8px clamp(12px, 3vw, 36px) 32px;
-}
-.table-ask {
-  font: 600 1.4rem/1.2 var(--display);
-  background: rgba(255, 255, 255, 0.85);
-  padding: 8px 24px;
-  border-radius: 99px;
 }
 .guests {
   display: grid;
@@ -245,80 +199,11 @@
 .guest:hover {
   transform: translateY(-6px);
 }
-.guest-text {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  margin-top: -6px;
-  padding: 10px 12px 12px;
-  border-radius: var(--r-m);
-  background: #fff;
-  box-shadow: 0 5px 0 #cbd8ec;
-  position: relative;
-}
-.guest-text b {
-  font: 600 1.15rem/1.15 var(--display);
-}
-.guest-text span {
-  color: var(--ink-soft);
-  font-size: 0.95rem;
-}
-.guest-done {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #17794e;
-  color: #fff;
-}
-.guest-free .guest-text {
-  background: #ffe9b0;
-  box-shadow: 0 5px 0 #e3b75a;
-}
-.guest-plate {
-  height: 118px;
-  display: flex;
-  align-items: center;
-}
 
 .play {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 0;
-}
-.play-side {
-  width: min(330px, 30vw);
-  display: grid;
-  gap: 14px;
-  justify-items: start;
-}
-.play-guest {
-  display: grid;
-  gap: 12px;
-  width: 100%;
-}
-.play-guest .bubble {
-  order: -1;
-}
-.play-guest .bubble::after {
-  content: '';
-  position: absolute;
-  left: 60px;
-  bottom: -13px;
-  border: 14px solid transparent;
-  border-top-color: #fff;
-  border-bottom: 0;
-}
-.play-buddy {
-  width: clamp(90px, 17vh, 150px);
-  margin-left: 8px;
-}
-.play-buddy.is-jumping {
-  animation: jump 0.5s ease-in-out 6 alternate;
 }
 .goals {
   display: grid;
@@ -334,100 +219,6 @@
   background: #fff;
   font: 600 1.05rem/1.2 var(--display);
 }
-.goal-dot {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 3px dashed #8fa3c9;
-  display: grid;
-  place-items: center;
-}
-.goals .is-met .goal-dot {
-  border: 0;
-  background: #17794e;
-  color: #fff;
-}
-.play-side .badge-row {
-  background: #fff;
-  padding: 10px 14px;
-  border-radius: 99px;
-  justify-content: flex-start;
-}
-.color-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 4px solid color-mix(in srgb, var(--c) 60%, #fff);
-  background: #fff;
-  display: grid;
-  place-items: center;
-  color: var(--ink);
-}
-.color-badge.is-on {
-  background: var(--c);
-  border-color: var(--c);
-}
-.show-card {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 16px;
-  border-radius: var(--r-m);
-  background: #fff5dc;
-  font-family: var(--display);
-}
-.show-card b {
-  font-weight: 600;
-  margin-right: 6px;
-}
-.cloche {
-  position: absolute;
-  inset: -4%;
-  width: 108%;
-  z-index: 5;
-  animation: cloche 1.3s var(--ease) both;
-  pointer-events: none;
-}
-@keyframes cloche {
-  0% {
-    transform: translateY(-90%);
-    opacity: 0;
-  }
-  28%,
-  62% {
-    transform: none;
-    opacity: 1;
-  }
-  44% {
-    transform: rotate(2deg);
-  }
-  53% {
-    transform: rotate(-2deg);
-  }
-  100% {
-    transform: translateY(-110%) rotate(12deg);
-    opacity: 0;
-  }
-}
-.idea-flag {
-  position: absolute;
-  left: 50%;
-  top: -6px;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  border-radius: 99px;
-  background: var(--violet-deep);
-  color: #fff;
-  font: 600 1.1rem/1.1 var(--display);
-  white-space: nowrap;
-  z-index: 7;
-  pointer-events: none;
-  animation: flag 0.5s var(--spring);
-}
 @keyframes flag {
   from {
     transform: translate(-50%, 30px) scale(0.4);
@@ -440,68 +231,8 @@
   justify-items: center;
   max-width: 620px;
 }
-.done-why {
-  background: #fff;
-  padding: 10px 18px;
-  border-radius: var(--r-m);
-  text-align: center;
-  font-weight: 700;
-}
-.done-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  align-items: center;
-}
 .stage-done .shelf {
   display: none;
-}
-.idea-book {
-  width: min(680px, 100%);
-  display: grid;
-  gap: 12px;
-}
-.idea-book h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.8rem;
-}
-.idea-book ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px;
-}
-.idea-book li {
-  display: grid;
-  grid-template-columns: 92px 1fr;
-  gap: 10px;
-  align-items: center;
-  padding: 10px;
-  border-radius: var(--r-m);
-  background: var(--sky);
-  font-size: 0.95rem;
-}
-.idea-book li b {
-  font: 600 1.05rem/1.2 var(--display);
-}
-.idea-book li.is-found {
-  background: #e9e2ff;
-}
-.idea-art {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.idea-art b {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #fff;
-  font-size: 1.6rem !important;
 }
 
 @media (max-width: 1000px) {
@@ -512,32 +243,6 @@
     flex-direction: column;
     gap: 10px;
   }
-  .play-side {
-    width: 100%;
-    justify-items: center;
-    gap: 8px;
-  }
-  .play-guest {
-    grid-template-columns: 78px 1fr;
-    align-items: center;
-  }
-  .play-guest .bubble {
-    order: 1;
-    padding: 8px 14px;
-    font-size: 1.05rem;
-  }
-  .play-guest .bubble::after {
-    left: -12px;
-    bottom: auto;
-    top: calc(50% - 12px);
-    border: 12px solid transparent;
-    border-right-color: #fff;
-    border-left: 0;
-  }
-  .play-buddy {
-    width: 78px;
-    margin: 0;
-  }
   .goals {
     display: flex;
     flex-wrap: wrap;
@@ -547,32 +252,14 @@
     font-size: 0.95rem;
     padding: 5px 12px 5px 6px;
   }
-  .play-side .badge-row {
-    padding: 6px 12px;
-    gap: 6px 12px;
-  }
-  .lesson-plate .badge-col {
-    flex-direction: row;
-    padding: 8px 14px;
-    border-radius: 99px;
-  }
-  .lesson-plate .group-name {
-    display: none;
-  }
   .surface {
     width: min(70vw, 34vh, 340px);
     min-width: 200px;
-  }
-  .lesson-plate .board-stage {
-    justify-content: flex-start;
   }
   .shelf {
     position: sticky;
     bottom: 0;
     z-index: 8;
-  }
-  .lesson-plate .shelf {
-    position: static;
   }
 }
 @media (max-width: 640px) {
@@ -623,35 +310,9 @@
     white-space: nowrap;
     padding: 0.4em 1em;
   }
-  .done-buttons .btn {
-    font-size: 1rem;
-  }
-  .show-card {
-    padding: 2px 14px;
-  }
-  .show-card svg {
-    width: 36px;
-    height: 36px;
-  }
-  .game-top {
-    padding: 6px 10px;
-  }
-  .play-guest {
-    grid-template-columns: 60px 1fr;
-  }
-  .play-buddy {
-    width: 60px;
-  }
   .goals li {
     padding: 3px 10px 3px 4px;
     font-size: 0.9rem;
-  }
-  .goal-dot {
-    width: 22px;
-    height: 22px;
-  }
-  .play-side .badge-row {
-    padding: 4px 10px;
   }
   .shelf-name {
     font-size: 0.82rem;
@@ -659,38 +320,13 @@
   .shelf-tabs {
     padding-top: 4px;
   }
-  .play-side {
-    gap: 6px;
-  }
   .goals,
   .badge-row {
     gap: 6px;
   }
-  .play-side .group-dot {
-    width: 36px !important;
-    height: 36px !important;
-  }
-  .book-label {
-    display: none;
-  }
-  .game-top h1 {
-    white-space: nowrap;
-  }
-  .table-ask {
-    font-size: 1.15rem;
-    padding: 8px 16px;
-  }
   .tools .btn-big {
     min-height: 54px;
     font-size: 1.15rem;
-  }
-  .book-btn {
-    padding: 0 12px;
-    font-size: 0.95rem;
-  }
-  .game-top h1 {
-    font-size: 1.25rem;
-    padding: 4px 14px;
   }
 }
 
@@ -699,20 +335,12 @@
   .board-stage {
     flex-direction: row;
   }
-  .play-side {
-    width: 42%;
-  }
   .shelf {
     position: static;
   }
-  .surface,
-  .lesson-plate .surface {
+  .surface {
     width: 180px;
     min-width: 0;
-  }
-  .game-top {
-    padding-top: 4px;
-    padding-bottom: 4px;
   }
 }
 

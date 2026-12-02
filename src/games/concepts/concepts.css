@@ -73,10 +73,6 @@
   fill: #6b4a2b;
   letter-spacing: 0.04em;
 }
-.rc-sign {
-  font: 700 14px var(--body);
-  fill: #8b5a33;
-}
 .rc-hud {
   position: absolute;
   inset: 14px 16px auto;
@@ -119,11 +115,6 @@
 }
 .rc-guest.is-happy {
   animation: rc-bob 1.2s ease-in-out infinite;
-}
-@keyframes rc-bob {
-  50% {
-    transform: translate(-50%, -6px);
-  }
 }
 .rc-hearts i {
   position: absolute;
@@ -235,11 +226,6 @@
   background: #ffc94d;
   color: #fff;
   box-shadow: 0 4px 0 #e0a100;
-}
-@keyframes rc-pop {
-  50% {
-    transform: translateY(-4px) scale(1.03);
-  }
 }
 
 .rc-station {

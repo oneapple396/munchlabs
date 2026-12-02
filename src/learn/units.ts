@@ -5,12 +5,9 @@ import { UNIT_3 } from './unit3';
 import { UNIT_4 } from './unit4';
 import { UNIT_5 } from './unit5';
 import { UNIT_6 } from './unit6';
-import type { FutureUnit, Lesson, RewardStop, Unit } from './types';
+import type { Lesson, RewardStop, Unit } from './types';
 
 export const UNITS: Unit[] = [UNIT_1, UNIT_2, UNIT_3, UNIT_4, UNIT_5, UNIT_6];
-
-/** Every unit is written now; kept so a future unit can be announced without being a button. */
-export const FUTURE_UNITS: FutureUnit[] = [];
 
 export const ALL_LESSONS: Lesson[] = UNITS.flatMap((u) => u.lessons);
 export const ALL_REWARDS: RewardStop[] = UNITS.flatMap((u) => u.rewards);

@@ -317,7 +317,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
             )}
             {g && (mode === 'rush' || mode === 'normal') && (
               <span className="patience" aria-hidden="true">
-                <span style={{ width: `${Math.max(0, 100 - (g.waited / patienceOf(s)) * 100)}%` }} />
+                <span style={{ transform: `scaleX(${Math.max(0, 1 - g.waited / patienceOf(s)).toFixed(3)})` }} />
               </span>
             )}
             {s.event.type === 'served' && s.event.seat === i && (

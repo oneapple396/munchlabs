@@ -84,6 +84,4 @@ export const MISCONCEPTIONS = [
 ] as const satisfies readonly Misconception[];
 
 export type MisconceptionId = (typeof MISCONCEPTIONS)[number]['id'];
-
-export const conceptById = (id: string) => CONCEPTS.find((c) => c.id === id);
 export const misconceptionById = (id: string) => MISCONCEPTIONS.find((m) => m.id === id);

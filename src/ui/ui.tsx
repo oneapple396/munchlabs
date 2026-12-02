@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
 import { GROUP_INFO } from '../foods/foods';
@@ -131,39 +131,6 @@ export function Dialog({ title, onClose, children, className }: { title: string;
 
 const QUERY = '(prefers-reduced-motion: reduce)';
 export const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.(QUERY).matches;
-export function useReducedMotion() {
-  return useSyncExternalStore((fn) => {
-    const m = window.matchMedia?.(QUERY);
-    m?.addEventListener?.('change', fn);
-    return () => m?.removeEventListener?.('change', fn);
-  }, prefersReducedMotion);
-}
-
-/** Timers that are always cleared when the component goes away. With reduced motion they are short. */
-export function useTimers() {
-  const list = useRef(new Set<number>());
-  useEffect(() => {
-    const timers = list.current;
-    return () => timers.forEach((t) => clearTimeout(t));
-  }, []);
-  return {
-    after(ms: number, fn: () => void) {
-      const t = window.setTimeout(
-        () => {
-          list.current.delete(t);
-          fn();
-        },
-        prefersReducedMotion() ? Math.min(ms, 350) : ms,
-      );
-      list.current.add(t);
-    },
-    clear() {
-      list.current.forEach((t) => clearTimeout(t));
-      list.current.clear();
-    },
-  };
-}
-
 /** A short burst of shapes. Decorative; CSS hides it with reduced motion. */
 export const Burst = ({ show }: { show: boolean }) =>
   show ? (

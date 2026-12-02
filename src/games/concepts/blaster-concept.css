@@ -25,11 +25,6 @@
 .bc-bubble:nth-of-type(3n) {
   animation-delay: -2.6s;
 }
-@keyframes bc-float {
-  50% {
-    transform: translateY(-8px);
-  }
-}
 .bc-bubble.is-dim {
   opacity: 0.85;
 }
@@ -46,11 +41,6 @@
     linear-gradient(#7cf3a0, #7cf3a0) 50% 0 / 3px 12px no-repeat,
     linear-gradient(#7cf3a0, #7cf3a0) 50% 100% / 3px 12px no-repeat;
   animation: bc-spin 6s linear infinite;
-}
-@keyframes bc-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 .bc-bounce {
   position: absolute;

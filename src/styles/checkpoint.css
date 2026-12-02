@@ -950,7 +950,6 @@
   gap: 6px;
 }
 .runner-toggles .listen,
-.runner-toggles .listen-compact,
 .runner-toggles > button:first-child:not(.icon-btn) {
   height: 40px;
 }

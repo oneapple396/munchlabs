@@ -231,7 +231,9 @@
   background: linear-gradient(90deg, #ff8066, #ffd166 40%, #48c78e);
   background-size: 300% 100%;
   background-position: right;
-  transition: width 0.12s linear;
+  /* shrinks with a transform, not its width, so the bar never triggers layout while guests wait */
+  transform-origin: left center;
+  transition: transform 0.12s linear;
 }
 .cafe-hint {
   margin: 26px auto 6px;
@@ -383,10 +385,6 @@
 }
 .chop-dots i.is-on {
   background: #fff;
-}
-.wobble {
-  display: inline-block;
-  animation: wobble 0.25s;
 }
 @keyframes wobble {
   50% {
@@ -767,32 +765,6 @@
 /* ---- 2B: chop bits, free play, real-kitchen note ---- */
 .board-station .station-item {
   position: relative;
-}
-.chop-bits {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.chop-bits i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 9px;
-  height: 7px;
-  border-radius: 3px;
-  background: var(--c);
-  animation: chop-bit 520ms var(--ease) forwards;
-  --a: calc(var(--k) * 60deg - 150deg);
-}
-@keyframes chop-bit {
-  from {
-    transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(var(--a)) translateX(46px) scale(0.5);
-    opacity: 0;
-  }
 }
 .free-play {
   display: flex;
