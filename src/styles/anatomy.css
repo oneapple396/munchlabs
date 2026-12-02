@@ -30,7 +30,7 @@
 
 /* The systems */
 .anat-sys {
-  opacity: 0.3;
+  opacity: 0.14;
   filter: saturate(0.35);
   transition:
     opacity 0.6s ease,
@@ -46,12 +46,13 @@
 .anat-knee {
   opacity: 0;
 }
-.anat-eyes {
+.anat-eyes,
+.anat-eyes.is-back {
   opacity: 1;
-  filter: saturate(0.6);
+  filter: none;
 }
 .anatomy.has-focus .anat-eyes.is-back {
-  opacity: 0.55;
+  opacity: 1;
 }
 .anat-optic {
   opacity: 0;
@@ -184,5 +185,12 @@
   .anat-mend,
   .spot-halo {
     animation: none !important;
+  }
+}
+
+/* Phones: give the figure more room so every marker is a comfortable tap */
+@media (max-width: 760px) {
+  .body-stage .body-svg {
+    max-height: 54vh;
   }
 }

@@ -82,6 +82,29 @@ function Figure({ highlight, children }: { highlight: string | null; children?: 
   );
 }
 
+/**
+ * Where the body map's view sits: it eases in toward the picked spot (up to 1.6×), but never so far that any other
+ * marker leaves the frame, so every marker can always be tapped.
+ */
+export function bodyView(spots: { x: number; y: number }[], spot: { x: number; y: number } | null) {
+  const M = 24; // keep each marker, and its whole tap area, this far inside the frame
+  const clamp = (v: number, lo: number) => Math.min(0, Math.max(lo, v));
+  if (!spot) return { zoom: 1, tx: 0, ty: 0 };
+  for (let zoom = 1.6; zoom > 1; zoom -= 0.05) {
+    const tx = clamp(100 - zoom * spot.x, 200 - 200 * zoom);
+    const ty = clamp(150 - zoom * spot.y, 300 - 300 * zoom);
+    if (spots.every((s) => tx + zoom * s.x >= M && tx + zoom * s.x <= 200 - M && ty + zoom * s.y >= M && ty + zoom * s.y <= 300 - M)) return { zoom, tx, ty };
+  }
+  return { zoom: 1, tx: 0, ty: 0 };
+}
+
+/** Each marker's tap area: large, but never overlapping a neighbour's. */
+function hitRadius(spots: { x: number; y: number }[], i: number) {
+  const me = spots[i]!;
+  const near = Math.min(...spots.filter((_, j) => j !== i).map((s) => Math.hypot(s.x - me.x, s.y - me.y)));
+  return Math.max(10, Math.min(22, near / 2 - 1));
+}
+
 export function BodyMap({ screen, ctl }: Props<'body'>) {
   const [on, setOn] = useState<number | null>(null);
   const [seen, setSeen] = useState<number[]>([]);
@@ -90,11 +113,7 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
     ctl.setAction({ label: enough ? 'Continue' : `Explore ${screen.need - seen.length} more`, enabled: enough, run: () => ctl.next() });
   }, [ctl, enough, seen.length, screen.need]);
   const spot = on === null ? null : screen.spots[on]!;
-  // The view eases in toward the picked spot, kept inside the frame; markers stay the same size on screen.
-  const zoom = spot ? 1.6 : 1;
-  const clamp = (v: number, lo: number) => Math.min(0, Math.max(lo, v));
-  const tx = spot ? clamp(100 - zoom * spot.x, 200 - 200 * zoom) : 0;
-  const ty = spot ? clamp(150 - zoom * spot.y, 300 - 300 * zoom) : 0;
+  const { zoom, tx, ty } = bodyView(screen.spots, spot);
   const pick = (i: number) => {
     play('pop');
     setOn(i);
@@ -111,7 +130,7 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
             <AnatomyFigure active={spot?.part ?? null} />
             {screen.spots.map((s, i) => (
               <g key={s.label} className={`body-spot ${on === i ? 'is-on' : ''} ${seen.includes(i) ? 'is-seen' : ''}`} style={{ ['--c' as string]: s.color }} role="button" tabIndex={0} aria-label={s.label} aria-pressed={on === i} onClick={() => pick(i)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(i))}>
-                <circle cx={s.x} cy={s.y} r={14} className="spot-hit" />
+                <circle cx={s.x} cy={s.y} r={hitRadius(screen.spots, i)} className="spot-hit" />
                 <circle cx={s.x} cy={s.y} r={6.5} className="spot-halo" />
                 <circle cx={s.x} cy={s.y} r={6} className="spot-pin" />
                 <circle cx={s.x} cy={s.y} r={2.6} className="spot-dot" />
