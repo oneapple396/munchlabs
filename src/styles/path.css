@@ -7,13 +7,6 @@
   padding: 20px 16px 60px;
   background: linear-gradient(#fff3dc, #fff7e8);
 }
-.adventure-top {
-  width: min(560px, 100%);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
 .hello {
   display: flex;
   align-items: center;
@@ -330,24 +323,6 @@
 .unit.is-future .unit-num {
   background: #fff;
 }
-.ghosts {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  padding: 6px 0;
-}
-.ghosts span {
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  border: 6px dashed #e8d6b4;
-}
-.ghosts span:nth-child(2) {
-  transform: translateX(60px);
-}
-.ghosts span:nth-child(3) {
-  transform: translateX(-40px);
-}
 
 /* Sticker book and rewards */
 .sticker-book {
@@ -571,10 +546,6 @@
 }
 
 @media (max-width: 360px) {
-  .adventure-top {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
   .hello {
     min-width: 0;
   }
@@ -598,7 +569,6 @@
 }
 
 /* ---- 2C Adventure world ---- */
-.adventure-top,
 .unit-nav,
 .unit,
 .finale {
@@ -622,20 +592,6 @@
   display: grid;
   place-items: center;
   pointer-events: none;
-}
-.scenery-ground {
-  position: absolute;
-  bottom: -6px;
-  width: 120%;
-  height: 26px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--unit) 18%, #fff);
-}
-.scenery.is-big .scenery-ground {
-  height: 34px;
-}
-.scenery > :not(.scenery-ground) {
-  position: relative;
 }
 /* Raised nodes: press down like a physical button. */
 .node {

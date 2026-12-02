@@ -47,12 +47,6 @@
     transform: translateX(40px);
   }
 }
-.runner-listen {
-  position: absolute;
-  right: clamp(14px, 3vw, 32px);
-  top: 4px;
-  z-index: 2;
-}
 .runner-foot {
   position: sticky;
   bottom: 0;
@@ -943,28 +937,6 @@
 .spot-hit {
   fill: transparent;
 }
-.spot-ring {
-  fill: none;
-  stroke: var(--c);
-  stroke-width: 3;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ring 1.6s ease-out infinite;
-}
-.body-spot.is-seen .spot-ring {
-  animation: none;
-  opacity: 0.4;
-}
-.body-spot.is-on .spot-ring {
-  animation: none;
-  opacity: 1;
-  stroke-width: 4;
-}
-.body-spot:focus-visible .spot-ring {
-  stroke: var(--ink);
-  stroke-width: 4;
-  opacity: 1;
-}
 .spot-dot {
   fill: var(--c);
 }
@@ -1417,10 +1389,6 @@
 }
 
 @media (max-width: 760px) {
-  .runner-listen {
-    position: static;
-    justify-self: center;
-  }
   .plate-diagram,
   .body-diagram,
   .gut-diagram {
@@ -1574,11 +1542,6 @@
   .detect-card {
     padding: 8px;
     font-size: 0.92rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spot-ring {
-    animation: none;
   }
 }
 

@@ -847,5 +847,3 @@ export function PathProp({ id }: { id: PropId }) {
       return <Picnic k={k} />;
   }
 }
-
-export const ALL_PROPS: PropId[] = ['orchard', 'orange-tree', 'avocado-tree', 'windmill', 'henhouse', 'garden-carrot', 'garden-greens', 'garden-potato', 'crate', 'goal', 'well', 'cookpot', 'label', 'magnifier', 'dairy', 'globe', 'picnic'];

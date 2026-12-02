@@ -9,8 +9,6 @@ import { store, useProgress } from '../progress/store';
 /** Suggestions already shown in this visit, so Pip never repeats itself while the app is open. */
 const seenThisVisit = new Set<string>();
 /** For tests: forget the visit. */
-export const resetPipVisit = () => seenThisVisit.clear();
-
 const LESSONS = [...ALL_LESSONS, ...PRACTICE_IDS.map(practiceLesson)];
 
 /** The one suggestion Pip has for this place right now (fixed for the life of the card). */

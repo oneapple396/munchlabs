@@ -136,10 +136,3 @@ export interface Unit {
   rewards: RewardStop[];
 }
 
-/** A unit still being written: shown on the path as a place to come, never as a button. */
-export interface FutureUnit {
-  id: string;
-  number: number;
-  title: string;
-  about: string;
-}

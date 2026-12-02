@@ -123,15 +123,6 @@ export const GROUP_INFO: Record<FoodGroup, { name: string; one: string; color: s
   dairy: { name: 'Dairy and soy', one: 'dairy or soy food', color: '#4385F5', deep: '#1D55B8' },
 };
 
-export const COLOR_INFO: Record<FoodColor, { name: string; fill: string }> = {
-  red: { name: 'Red', fill: '#F0524B' },
-  orange: { name: 'Orange', fill: '#FF9447' },
-  yellow: { name: 'Yellow', fill: '#FFD166' },
-  green: { name: 'Green', fill: '#57BE5B' },
-  blue: { name: 'Blue and purple', fill: '#7A63D9' },
-  white: { name: 'White, tan, brown and black', fill: '#C9A27C' },
-};
-
 /**
  * Which groups a set of foods covers. Mixed foods bring all their groups; "either" foods (beans)
  * are placed in whichever group helps most, and never count twice.
@@ -152,8 +143,6 @@ export function groupsCovered(ids: readonly string[]): FoodGroup[] {
   tryFrom(0, fixed);
   return GROUPS.filter((g) => best.has(g));
 }
-
-export const colorsCovered = (ids: readonly string[]): FoodColor[] => [...new Set(ids.map((id) => getFood(id).color))];
 
 export function listWords(words: readonly string[]): string {
   if (words.length <= 1) return words[0] ?? '';

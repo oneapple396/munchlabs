@@ -483,6 +483,12 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
   ctx.setTransform(view.scale * dpr, 0, 0, view.scale * dpr, -camX * view.scale * dpr, -camY * view.scale * dpr);
   ctx.fillStyle = '#4FAE95';
   ctx.fillRect(camX - 10, camY - 10, viewW + 20, viewH + 20);
+  // The tiled floor in one fill (walls are painted over it below).
+  const pattern = floorPattern(ctx, view.scale * dpr);
+  if (pattern) {
+    ctx.fillStyle = pattern;
+    ctx.fillRect(Math.max(0, camX - T), Math.max(0, camY - T), viewW + 2 * T, viewH + 2 * T);
+  }
 
   const c0 = Math.max(0, Math.floor(camX / T) - 1);
   const c1 = Math.min(COLS - 1, Math.ceil((camX + viewW) / T) + 1);
@@ -524,26 +530,17 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
         }
         continue;
       }
-      // Polished tiles: a two-tone checker, a department tint, grout, and a soft gloss on every tile.
-      ctx.fillStyle = (r + c) % 2 ? '#EAD8BB' : '#F3E6CF';
-      ctx.fillRect(x, y, T, T);
+      // Polished tiles: a two-tone checker with grout and a soft gloss (the pattern above), plus a department tint.
+      if (!pattern) paintTile(ctx, x, y, (r + c) % 2 === 1);
       const tint = FLOOR_TINT[r]![c];
       if (tint) {
         ctx.fillStyle = tint;
         ctx.globalAlpha = (r + c) % 2 ? 0.7 : 0.9;
         ctx.fillRect(x, y, T, T);
         ctx.globalAlpha = 1;
+        // the tint covers the tile, so its grout and gloss go back on top
+        paintTileDetail(ctx, x, y);
       }
-      ctx.fillStyle = 'rgba(140,110,70,0.16)';
-      ctx.fillRect(x, y, T, 1.2);
-      ctx.fillRect(x, y, 1.2, T);
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      ctx.beginPath();
-      ctx.moveTo(x + 2, y + 2);
-      ctx.lineTo(x + T * 0.55, y + 2);
-      ctx.lineTo(x + 2, y + T * 0.55);
-      ctx.closePath();
-      ctx.fill();
       if (t === 'D') {
         // Entrance: welcome mat and glass doors
         ctx.fillStyle = '#58B67A';
@@ -671,12 +668,82 @@ export function drawStore(ctx: CanvasRenderingContext2D, w: World, view: { scale
 
   // A gentle vignette on the screen's edges, for depth. Drawn in screen space, then the camera is put back, because
   // the game draws its guide arrow in world space after this.
+  // It only changes with the screen size, so it is painted once into its own canvas and copied each frame.
   const camera = ctx.getTransform();
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const vg = ctx.createRadialGradient(view.cssW / 2, view.cssH / 2, Math.min(view.cssW, view.cssH) * 0.45, view.cssW / 2, view.cssH / 2, Math.max(view.cssW, view.cssH) * 0.75);
+  const cached = vignette(view.cssW, view.cssH, dpr);
+  if (cached) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(cached, 0, 0);
+  } else {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    paintVignette(ctx, view.cssW, view.cssH);
+  }
+  ctx.setTransform(camera);
+}
+
+function paintVignette(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.45, w / 2, h / 2, Math.max(w, h) * 0.75);
   vg.addColorStop(0, 'rgba(40,30,20,0)');
   vg.addColorStop(1, 'rgba(40,30,20,0.22)');
   ctx.fillStyle = vg;
-  ctx.fillRect(0, 0, view.cssW, view.cssH);
-  ctx.setTransform(camera);
+  ctx.fillRect(0, 0, w, h);
+}
+
+let vignetteCache: { key: string; canvas: HTMLCanvasElement } | null = null;
+function vignette(w: number, h: number, dpr: number): HTMLCanvasElement | null {
+  const key = [w, h, dpr].join(':');
+  if (vignetteCache?.key === key) return vignetteCache.canvas;
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const c = canvas.getContext?.('2d');
+  if (!c) return null;
+  c.scale(dpr, dpr);
+  paintVignette(c, w, h);
+  vignetteCache = { key, canvas };
+  return canvas;
+}
+
+/** One floor tile: its checker colour, then grout and gloss. */
+function paintTile(ctx: CanvasRenderingContext2D, x: number, y: number, dark: boolean) {
+  ctx.fillStyle = dark ? '#EAD8BB' : '#F3E6CF';
+  ctx.fillRect(x, y, T, T);
+  paintTileDetail(ctx, x, y);
+}
+function paintTileDetail(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  ctx.fillStyle = 'rgba(140,110,70,0.16)';
+  ctx.fillRect(x, y, T, 1.2);
+  ctx.fillRect(x, y, 1.2, T);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.beginPath();
+  ctx.moveTo(x + 2, y + 2);
+  ctx.lineTo(x + T * 0.55, y + 2);
+  ctx.lineTo(x + 2, y + T * 0.55);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/**
+ * The floor's 2 x 2 tile repeat, painted once at the screen's resolution and reused every frame, so the floor is a
+ * single fill instead of four draws per tile. Null where canvases can't be made (tests), and the floor is then
+ * painted tile by tile.
+ */
+let floorCache: { k: number; pattern: CanvasPattern } | null = null;
+function floorPattern(ctx: CanvasRenderingContext2D, scale: number): CanvasPattern | null {
+  const k = Math.max(1, Math.ceil(scale * 2) / 2);
+  if (floorCache?.k === k) return floorCache.pattern;
+  if (typeof document === 'undefined' || typeof DOMMatrix === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(2 * T * k);
+  canvas.height = Math.round(2 * T * k);
+  const c = canvas.getContext?.('2d');
+  if (!c) return null;
+  c.scale(k, k);
+  for (let r = 0; r < 2; r++) for (let col = 0; col < 2; col++) paintTile(c, col * T, r * T, (r + col) % 2 === 1);
+  const pattern = ctx.createPattern(canvas, 'repeat');
+  if (!pattern) return null;
+  pattern.setTransform(new DOMMatrix().scale(1 / k));
+  floorCache = { k, pattern };
+  return pattern;
 }

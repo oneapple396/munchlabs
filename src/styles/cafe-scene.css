@@ -16,7 +16,8 @@
     'hint hint'
     'kitchen pass';
 }
-.cafe.is-scene > * {
+/* the scene's layers stack above its backdrop (the dialog veil stays fixed over the whole screen) */
+.cafe.is-scene > *:not(.dialog-veil) {
   position: relative;
   z-index: 1;
 }

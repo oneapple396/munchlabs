@@ -1,4 +1,4 @@
-import { FOOD_BY_ID, getFood, groupsCovered } from '../../foods/foods';
+import { getFood, groupsCovered } from '../../foods/foods';
 import { amount, helps } from '../../foods/helpers';
 import type { FoodGroup } from '../../foods/types';
 
@@ -156,5 +156,3 @@ export function basketSummary(cart: readonly string[]): string[] {
   const colors = new Set(cart.map((id) => getFood(id).color)).size;
   return [`${cart.length} ${cart.length === 1 ? 'food' : 'foods'}`, `${groups.length} of 5 food groups`, `${colors} ${colors === 1 ? 'color' : 'colors'}`];
 }
-
-export const knownFood = (id: string) => FOOD_BY_ID.has(id);

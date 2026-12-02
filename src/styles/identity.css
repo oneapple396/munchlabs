@@ -408,9 +408,6 @@ body,
   background: var(--brand-light);
   color: var(--brand-text);
 }
-.path-box .scenery-ground {
-  background: color-mix(in srgb, var(--unit) 22%, var(--unit-light));
-}
 
 /* Where the journey goes next */
 .next-unit {
@@ -714,10 +711,6 @@ a:hover {
 /* Global celebrations and counters: brand */
 .unlock-banner {
   background: var(--brand-deep);
-}
-.cabinet-progress,
-.chapter-finds {
-  color: var(--brand-text);
 }
 
 /* Selection tokens: brand by default, the unit's colours inside a lesson */
