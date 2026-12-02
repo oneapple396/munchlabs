@@ -43,12 +43,12 @@ export const UNIT_1: Unit = {
         {
           kind: 'body',
           title: 'The busy body',
-          prompt: 'Tap each glowing spot to see what is using energy right now.',
+          prompt: 'Tap each marker to see what is using energy right now.',
           need: 4,
           spots: [
             { label: 'Brain', x: 100, y: 34, part: 'brain', color: '#9B7BF5', icon: 'star', text: 'Your brain uses energy to think, remember and dream, even at night.' },
             { label: 'Heart', x: 100, y: 120, part: 'heart', color: '#FF8066', icon: 'heart-icon', text: 'Your heart muscle beats all day and night to move blood.' },
-            { label: 'Muscles', x: 44, y: 150, part: 'muscles', color: '#48C78E', icon: 'bolt', text: 'Moving muscles uses lots of energy. Breathing muscles never stop.' },
+            { label: 'Muscles', x: 47, y: 150, part: 'muscles', color: '#48C78E', icon: 'bolt', text: 'Moving muscles uses lots of energy. Breathing muscles never stop.' },
             { label: 'Growing', x: 86, y: 246, part: 'bones', color: '#4385F5', icon: 'grow', text: 'Kids are growing all the time. Building new body parts takes energy and materials.' },
           ],
         },
@@ -650,15 +650,15 @@ export const UNIT_1: Unit = {
         {
           kind: 'body',
           title: 'The nutrient team at work',
-          prompt: 'Tap the glowing spots to see who helps where.',
+          prompt: 'Tap each marker to see who helps where.',
           need: 5,
           spots: [
             { label: 'Eyes: vitamin A', x: 100, y: 48, part: 'eyes', color: '#FF9447', icon: 'eye', text: 'Vitamin A helps your eyes see in dim light.', nutrient: 'vitaminA' },
-            { label: 'Muscles: protein', x: 44, y: 150, part: 'muscles', color: '#9B7BF5', icon: 'grow', text: 'Protein provides the amino acids to build and repair muscle.', nutrient: 'protein' },
+            { label: 'Muscles: protein', x: 47, y: 150, part: 'muscles', color: '#9B7BF5', icon: 'grow', text: 'Protein provides the amino acids to build and repair muscle.', nutrient: 'protein' },
             { label: 'Bones: calcium', x: 86, y: 246, part: 'bones', color: '#4385F5', icon: 'bone', text: 'Calcium helps build bones and teeth. Vitamin D helps your body absorb calcium.', nutrient: 'calcium' },
             { label: 'Healing: vitamin C', x: 118, y: 244, part: 'knee', color: '#FF8066', icon: 'skin', text: 'Vitamin C helps your body repair tissues and heal wounds.', nutrient: 'vitaminC' },
             { label: 'Gut: fiber', x: 100, y: 168, part: 'tummy', color: '#48C78E', icon: 'tummy', text: 'Fiber from plant foods helps food move through your gut.', nutrient: 'fiber' },
-            { label: 'Blood: iron', x: 140, y: 150, part: 'blood', color: '#E5484D', icon: 'heart-icon', text: 'Iron helps your blood carry oxygen all around you.', nutrient: 'iron' },
+            { label: 'Blood: iron', x: 150, y: 152, part: 'blood', color: '#E5484D', icon: 'heart-icon', text: 'Iron helps your blood carry oxygen all around you.', nutrient: 'iron' },
           ],
         },
         {

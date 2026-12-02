@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { foodsRichIn } from './richIn';
 import { labelled } from './speech';
 import { play } from '../audio/sound';
@@ -6,8 +6,9 @@ import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
 import { Picture } from '../art/propArt';
 import { getFood } from '../foods/foods';
-import { prefersReducedMotion } from '../ui/ui';
+import { AnatomyFigure } from './anatomy';
 import type { Controller } from './screens';
+import { useTimeline } from './timeline';
 import type { Screen } from './types';
 
 /**
@@ -16,20 +17,7 @@ import type { Screen } from './types';
  */
 type Props<K extends Screen['kind']> = { screen: Extract<Screen, { kind: K }>; ctl: Controller };
 
-const wait = (ms: number) => (prefersReducedMotion() ? Math.min(ms, 120) : ms);
 
-function useTimeline() {
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  return (steps: [number, () => void][]) => {
-    timers.current.forEach(clearTimeout);
-    let t = 0;
-    timers.current = steps.map(([ms, fn]) => {
-      t += wait(ms);
-      return window.setTimeout(fn, t);
-    });
-  };
-}
 
 const Head = ({ title, sub }: { title: string; sub?: string }) => (
   <header className="screen-head">
@@ -94,6 +82,29 @@ function Figure({ highlight, children }: { highlight: string | null; children?: 
   );
 }
 
+/**
+ * Where the body map's view sits: it eases in toward the picked spot (up to 1.6×), but never so far that any other
+ * marker leaves the frame, so every marker can always be tapped.
+ */
+export function bodyView(spots: { x: number; y: number }[], spot: { x: number; y: number } | null) {
+  const M = 24; // keep each marker, and its whole tap area, this far inside the frame
+  const clamp = (v: number, lo: number) => Math.min(0, Math.max(lo, v));
+  if (!spot) return { zoom: 1, tx: 0, ty: 0 };
+  for (let zoom = 1.6; zoom > 1; zoom -= 0.05) {
+    const tx = clamp(100 - zoom * spot.x, 200 - 200 * zoom);
+    const ty = clamp(150 - zoom * spot.y, 300 - 300 * zoom);
+    if (spots.every((s) => tx + zoom * s.x >= M && tx + zoom * s.x <= 200 - M && ty + zoom * s.y >= M && ty + zoom * s.y <= 300 - M)) return { zoom, tx, ty };
+  }
+  return { zoom: 1, tx: 0, ty: 0 };
+}
+
+/** Each marker's tap area: large, but never overlapping a neighbour's. */
+function hitRadius(spots: { x: number; y: number }[], i: number) {
+  const me = spots[i]!;
+  const near = Math.min(...spots.filter((_, j) => j !== i).map((s) => Math.hypot(s.x - me.x, s.y - me.y)));
+  return Math.max(10, Math.min(22, near / 2 - 1));
+}
+
 export function BodyMap({ screen, ctl }: Props<'body'>) {
   const [on, setOn] = useState<number | null>(null);
   const [seen, setSeen] = useState<number[]>([]);
@@ -102,6 +113,7 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
     ctl.setAction({ label: enough ? 'Continue' : `Explore ${screen.need - seen.length} more`, enabled: enough, run: () => ctl.next() });
   }, [ctl, enough, seen.length, screen.need]);
   const spot = on === null ? null : screen.spots[on]!;
+  const { zoom, tx, ty } = bodyView(screen.spots, spot);
   const pick = (i: number) => {
     play('pop');
     setOn(i);
@@ -112,16 +124,21 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
     <div className="screen diagram-screen">
       <Head title={screen.title} sub={screen.prompt} />
       <div className="body-diagram" style={{ ['--hi' as string]: spot?.color ?? '#FFD166' }}>
-        <svg viewBox="0 0 200 300" className={`body-svg ${spot ? 'is-zoomed' : ''}`} style={spot ? { transformOrigin: `${spot.x / 2}% ${spot.y / 3}%` } : undefined} role="group" aria-label="Body map">
-          <Figure highlight={spot?.part ?? null} />
-          {screen.spots.map((s, i) => (
-            <g key={s.label} className={`body-spot ${on === i ? 'is-on' : ''} ${seen.includes(i) ? 'is-seen' : ''}`} role="button" tabIndex={0} aria-label={s.label} aria-pressed={on === i} onClick={() => pick(i)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(i))}>
-              <circle cx={s.x} cy={s.y} r={15} className="spot-hit" />
-              <circle cx={s.x} cy={s.y} r={9} className="spot-ring" style={{ ['--c' as string]: s.color }} />
-              <circle cx={s.x} cy={s.y} r={4.5} className="spot-dot" style={{ ['--c' as string]: s.color }} />
+        <div className="body-stage">
+          <svg viewBox="0 0 200 300" className="body-svg" role="group" aria-label="Body map">
+            <g className="body-view" style={{ transform: `translate(${tx}px, ${ty}px) scale(${zoom})`, ['--z' as string]: 1 / zoom }}>
+            <AnatomyFigure active={spot?.part ?? null} />
+            {screen.spots.map((s, i) => (
+              <g key={s.label} className={`body-spot ${on === i ? 'is-on' : ''} ${seen.includes(i) ? 'is-seen' : ''}`} style={{ ['--c' as string]: s.color }} role="button" tabIndex={0} aria-label={s.label} aria-pressed={on === i} onClick={() => pick(i)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(i))}>
+                <circle cx={s.x} cy={s.y} r={hitRadius(screen.spots, i)} className="spot-hit" />
+                <circle cx={s.x} cy={s.y} r={6.5} className="spot-halo" />
+                <circle cx={s.x} cy={s.y} r={6} className="spot-pin" />
+                <circle cx={s.x} cy={s.y} r={2.6} className="spot-dot" />
+              </g>
+            ))}
             </g>
-          ))}
-        </svg>
+          </svg>
+        </div>
         <div className="body-side">
           {spot && on !== null ? (
             <Callout id={on} tone={spot.color}>
@@ -142,7 +159,7 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
             </Callout>
           ) : (
             <div className="callout is-empty">
-              <Icon id="star" size={22} /> Tap a glowing spot.
+              <Icon id="star" size={22} /> Tap a marker to look inside.
             </div>
           )}
           <span className="seen-count">

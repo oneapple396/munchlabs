@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { chartGuess, trailText } from './speech';
 import { play } from '../audio/sound';
 import { FoodArt } from '../art/foodArt';
@@ -7,8 +7,8 @@ import { Picture } from '../art/propArt';
 import { getFood } from '../foods/foods';
 import { NUTRIENT_WORDS, type NutrientKey } from '../foods/helpers';
 import { USDA } from '../foods/usda.generated';
-import { prefersReducedMotion } from '../ui/ui';
 import type { Controller } from './screens';
+import { useTimeline } from './timeline';
 import type { Screen } from './types';
 
 type Props<K extends Screen['kind']> = { screen: Extract<Screen, { kind: K }>; ctl: Controller };
@@ -22,18 +22,6 @@ const Head = ({ title, sub }: { title: string; sub?: string }) => (
   </header>
 );
 
-function useTimeline() {
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  return (steps: [number, () => void][]) => {
-    timers.current.forEach(clearTimeout);
-    let t = 0;
-    timers.current = steps.map(([ms, fn]) => {
-      t += prefersReducedMotion() ? Math.min(ms, 120) : ms;
-      return window.setTimeout(fn, t);
-    });
-  };
-}
 
 /* ------------------------------------------------------------------ Data chart */
 
