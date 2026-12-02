@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { foodsRichIn } from './richIn';
 import { labelled } from './speech';
 import { play } from '../audio/sound';
@@ -6,8 +6,8 @@ import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
 import { Picture } from '../art/propArt';
 import { getFood } from '../foods/foods';
-import { prefersReducedMotion } from '../ui/ui';
 import type { Controller } from './screens';
+import { useTimeline } from './timeline';
 import type { Screen } from './types';
 
 /**
@@ -16,20 +16,7 @@ import type { Screen } from './types';
  */
 type Props<K extends Screen['kind']> = { screen: Extract<Screen, { kind: K }>; ctl: Controller };
 
-const wait = (ms: number) => (prefersReducedMotion() ? Math.min(ms, 120) : ms);
 
-function useTimeline() {
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  return (steps: [number, () => void][]) => {
-    timers.current.forEach(clearTimeout);
-    let t = 0;
-    timers.current = steps.map(([ms, fn]) => {
-      t += wait(ms);
-      return window.setTimeout(fn, t);
-    });
-  };
-}
 
 const Head = ({ title, sub }: { title: string; sub?: string }) => (
   <header className="screen-head">
