@@ -1,0 +1,540 @@
+/*
+ * Opening a chest (pages/ChestOpening.tsx): a full green screen, the chest in the middle, three taps, the lid bursts
+ * open, the sticker rises out and the chest drops away. Everything moves with transform and opacity only, so it stays
+ * smooth; with reduced motion it simply fades between steps.
+ */
+.chest-show {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: start;
+  gap: 6px;
+  padding: max(28px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  color: #fff;
+  text-align: center;
+  background: radial-gradient(circle at 50% 46%, #8ee63f 0%, #58cc02 42%, #3d9600 100%);
+  animation: cs-bg-in 0.4s ease-out both;
+}
+.chest-show.is-golden {
+  background: radial-gradient(circle at 50% 46%, #7fdc3a 0%, #46b304 42%, #2c7d00 100%);
+}
+
+/* Soft rays of light turning slowly behind the chest; brighter once it opens */
+.cs-rays {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 180vmax;
+  height: 180vmax;
+  margin: -90vmax 0 0 -90vmax;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.16) 0deg 9deg, rgba(255, 255, 255, 0) 9deg 24deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 55%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 55%);
+  opacity: 0.55;
+  animation: cs-spin 26s linear infinite;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+.chest-show.is-open .cs-rays,
+.chest-show.is-fall .cs-rays,
+.chest-show.is-done .cs-rays {
+  opacity: 1;
+}
+
+.cs-eyebrow {
+  position: relative;
+  margin: 0;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.88;
+}
+.cs-title {
+  position: relative;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  line-height: 1.1;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+}
+.cs-dots {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-dots li {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+  transition:
+    background-color 0.2s ease,
+    transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.cs-dots li.is-on {
+  background: #fff;
+  transform: scale(1.25);
+}
+
+/* The stage: a square in the middle that the chest, reward, sparks and confetti share */
+.cs-stage {
+  position: relative;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: min(78vw, 330px, 46vh);
+  aspect-ratio: 1;
+}
+.cs-chest-wrap {
+  position: relative;
+  width: 100%;
+  animation: cs-arrive 0.65s cubic-bezier(0.2, 1.25, 0.35, 1) both;
+}
+.cs-chest {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cs-chest[aria-disabled='true'] {
+  cursor: default;
+}
+.cs-chest:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 6px;
+}
+.cs-wobble {
+  display: block;
+  transform-origin: 50% 92%;
+}
+.cs-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 10px 0 rgba(0, 0, 0, 0.12));
+}
+/* Waiting for the first tap: a gentle, inviting bounce */
+.chest-show.is-ready .cs-wobble.tap-0 {
+  animation: cs-idle 1.5s ease-in-out infinite;
+}
+.cs-wobble.tap-1 {
+  animation: cs-tap1 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.cs-wobble.tap-2 {
+  animation: cs-tap2 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.cs-wobble.tap-3 {
+  animation: cs-burst 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.cs-shadow {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -2%;
+  height: 7%;
+  border-radius: 50%;
+  background: rgba(0, 40, 0, 0.22);
+  z-index: -1;
+  transition: opacity 0.3s ease;
+}
+
+/* Light leaks from the seam, brighter with every tap */
+.cs-seam {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  filter: drop-shadow(0 0 6px #fff3b0) drop-shadow(0 0 14px #ffe066);
+}
+.cs-wobble.tap-1 .cs-seam {
+  opacity: 0.45;
+}
+.cs-wobble.tap-2 .cs-seam {
+  opacity: 0.9;
+}
+.cs-inside {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cs-lid {
+  transform-box: fill-box;
+  transform-origin: 8% 100%;
+  transition: transform 0.6s cubic-bezier(0.25, 1.5, 0.45, 1);
+}
+.cs-wobble.tap-2 .cs-lid {
+  transform: rotate(-4deg);
+}
+.chest-show.is-open .cs-lid,
+.chest-show.is-fall .cs-lid,
+.chest-show.is-done .cs-lid {
+  transform: rotate(-118deg);
+}
+.chest-show.is-open .cs-inside,
+.chest-show.is-fall .cs-inside,
+.chest-show.is-done .cs-inside,
+.chest-show.is-open .cs-wobble .cs-seam {
+  opacity: 1;
+}
+
+/* The reward rises out of the chest in a beam of light, then settles in the middle */
+.cs-reward {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  pointer-events: none;
+  animation: cs-rise 1s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+}
+.cs-reward > *:not(.cs-beam) {
+  position: relative;
+  filter: drop-shadow(0 8px 14px rgba(0, 60, 0, 0.3));
+}
+.chest-show.is-fall .cs-reward,
+.chest-show.is-done .cs-reward {
+  animation:
+    cs-rise 1s cubic-bezier(0.2, 1.2, 0.35, 1) both,
+    cs-settle 0.9s cubic-bezier(0.3, 1.2, 0.4, 1) 0.1s both;
+}
+.chest-show.is-done .cs-reward > *:not(.cs-beam) {
+  animation: cs-float 3s ease-in-out 0.6s infinite;
+}
+.cs-beam {
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 252, 214, 0.95) 0%, rgba(255, 236, 140, 0.5) 30%, rgba(255, 236, 140, 0) 62%);
+  animation: cs-beam 1.3s ease-out both;
+}
+
+/* After the reward is out, the chest drops off the bottom of the screen */
+.chest-show.is-fall .cs-chest-wrap,
+.chest-show.is-done .cs-chest-wrap {
+  animation: cs-fall 0.85s cubic-bezier(0.5, 0, 0.9, 0.45) both;
+}
+.chest-show.is-fall .cs-shadow,
+.chest-show.is-done .cs-shadow {
+  opacity: 0;
+}
+.chest-show.is-done .cs-chest-wrap {
+  visibility: hidden;
+}
+
+/* Sparkles from each tap */
+.cs-sparks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.cs-sparks i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #fff6c0;
+  box-shadow: 0 0 10px #ffe066;
+  animation: cs-spark 0.65s cubic-bezier(0.2, 0.8, 0.4, 1) both;
+}
+
+/* Confetti bursts up from the chest and floats down past the reward */
+.cs-confetti {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 3;
+}
+.cs-confetti i {
+  position: absolute;
+  width: 10px;
+  height: 15px;
+  border-radius: 3px;
+  opacity: 0;
+  animation: cs-confetti var(--t) cubic-bezier(0.25, 0.6, 0.45, 1) var(--delay) both;
+}
+
+/* The bottom: "Not now" while waiting, the reward's news and Continue once it's out */
+.cs-foot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  width: min(460px, 100%);
+}
+.cs-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  animation: cs-up 0.45s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+}
+.cs-line,
+.cs-game p {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.cs-finale {
+  font-family: var(--display);
+  font-size: 1.3rem;
+}
+.cs-game {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.cs-continue {
+  min-width: min(320px, 100%);
+  padding: 15px 44px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: #3d8f00;
+  font: 800 1.25rem/1 var(--display);
+  letter-spacing: 0.02em;
+  box-shadow: 0 5px 0 rgba(0, 50, 0, 0.25);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.cs-continue:hover {
+  transform: translateY(-1px);
+}
+.cs-continue:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 rgba(0, 50, 0, 0.25);
+}
+.cs-continue:focus-visible,
+.cs-later:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+}
+.cs-later {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: 700 1rem/1 var(--body);
+  cursor: pointer;
+}
+.cs-later:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.cs-later:disabled {
+  opacity: 0;
+}
+
+@keyframes cs-bg-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cs-arrive {
+  from {
+    transform: translate(var(--from-x, 0px), var(--from-y, -55vh)) scale(var(--from-s, 0.4));
+    opacity: 0.6;
+  }
+}
+@keyframes cs-idle {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  45% {
+    transform: translateY(-3%) scale(0.98, 1.03);
+  }
+  70% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+}
+@keyframes cs-tap1 {
+  0% {
+    transform: scale(1.06, 0.92);
+  }
+  35% {
+    transform: scale(0.96, 1.06) rotate(-4deg);
+  }
+  65% {
+    transform: scale(1.01, 0.99) rotate(3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cs-tap2 {
+  0% {
+    transform: scale(1.1, 0.88);
+  }
+  25% {
+    transform: scale(0.94, 1.09) translateY(-6%) rotate(-7deg);
+  }
+  45% {
+    transform: scale(1.02, 0.98) rotate(6deg);
+  }
+  65% {
+    transform: rotate(-4deg);
+  }
+  82% {
+    transform: rotate(2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cs-burst {
+  0% {
+    transform: scale(1.14, 0.84);
+  }
+  45% {
+    transform: scale(0.95, 1.08) translateY(-4%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cs-rise {
+  0% {
+    transform: translateY(14%) scale(0.15);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(-34%) scale(1.12);
+  }
+  100% {
+    transform: translateY(-26%) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes cs-settle {
+  from {
+    translate: 0 0;
+    scale: 1;
+  }
+  to {
+    translate: 0 24%;
+    scale: 1.15;
+  }
+}
+@keyframes cs-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+@keyframes cs-beam {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+}
+@keyframes cs-fall {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: translateY(-5%) rotate(-3deg);
+  }
+  100% {
+    transform: translateY(115vh) rotate(22deg);
+  }
+}
+@keyframes cs-spark {
+  from {
+    transform: rotate(var(--a)) translateY(-30px) scale(1) rotate(45deg);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(0.2) rotate(45deg);
+    opacity: 0;
+  }
+}
+@keyframes cs-confetti {
+  0% {
+    transform: translate(0, 10%) scale(0.4) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate(calc(var(--x) * 0.45), -42vh) scale(1) rotate(calc(var(--r) * 2));
+  }
+  100% {
+    transform: translate(var(--x), 70vh) scale(1) rotate(calc(var(--r) * 5));
+    opacity: 1;
+  }
+}
+@keyframes cs-up {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: no flying, wobbling or falling; each step fades in */
+@media (prefers-reduced-motion: reduce) {
+  .chest-show *,
+  .chest-show {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01s !important;
+  }
+  .cs-confetti,
+  .cs-sparks {
+    display: none;
+  }
+}
+.chest-show.is-calm .cs-confetti,
+.chest-show.is-calm .cs-sparks {
+  display: none;
+}
+.cs-dots.is-gone {
+  visibility: hidden;
+}
+/* the focus ring belongs to the waiting chest only, not to it opening and falling */
+.chest-show:not(.is-ready) .cs-chest:focus-visible {
+  outline: none;
+}
+/* "Play now" stands out on the green: warm orange, like the game it opens */
+.chest-show .cs-play,
+.chest-show .cs-play:hover {
+  background: #ff9600;
+  color: #fff;
+  box-shadow: 0 5px 0 #d06f00;
+  border-color: transparent;
+}
