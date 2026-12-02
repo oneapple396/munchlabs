@@ -20,29 +20,38 @@ export const findLesson = (id: string) => {
   return null;
 };
 
-/** A unit opens when the unit before it is finished (its last lesson done). Unit 1 is always open. */
-export function unitOpen(unit: Unit, done: ReadonlySet<string>): boolean {
+/** A chest or trophy right after this lesson that hasn't been opened yet: the path waits for it. */
+export const waitingReward = (lessonId: string, claimed: ReadonlySet<string>) => ALL_REWARDS.find((r) => r.after === lessonId && !claimed.has(r.id)) ?? null;
+
+/** Finished, and any chest after it opened: the next lesson (or unit) may start. */
+const passed = (lessonId: string, done: ReadonlySet<string>, claimed: ReadonlySet<string>) => done.has(lessonId) && !waitingReward(lessonId, claimed);
+
+/**
+ * A unit opens when the unit before it is finished (its last lesson done and its trophy opened). Unit 1 is always
+ * open. 'claimed' is the set of opened reward ids.
+ */
+export function unitOpen(unit: Unit, done: ReadonlySet<string>, claimed: ReadonlySet<string>): boolean {
   const i = UNITS.findIndex((u) => u.id === unit.id);
   if (i <= 0 || judgeOpenAll()) return true;
   const before = UNITS[i - 1]!;
-  return done.has(before.lessons[before.lessons.length - 1]!.id);
+  return passed(before.lessons[before.lessons.length - 1]!.id, done, claimed);
 }
 
 export type StopState = 'done' | 'next' | 'open' | 'locked';
 
 /**
- * Lessons open one after another. Finished lessons stay open forever.
- * `done` is the set of finished lesson ids.
+ * Lessons open one after another, and a chest or trophy on the path has to be opened before the lesson after it.
+ * Finished lessons stay open forever. 'done' is the set of finished lesson ids, 'claimed' the opened reward ids.
  */
-export function lessonStates(unit: Unit, done: ReadonlySet<string>): Record<string, StopState> {
+export function lessonStates(unit: Unit, done: ReadonlySet<string>, claimed: ReadonlySet<string>): Record<string, StopState> {
   const out: Record<string, StopState> = {};
-  if (!unitOpen(unit, done)) {
+  if (!unitOpen(unit, done, claimed)) {
     unit.lessons.forEach((l) => (out[l.id] = done.has(l.id) ? 'done' : 'locked'));
     return out;
   }
   let nextGiven = false;
   unit.lessons.forEach((l, i) => {
-    const previousDone = i === 0 || done.has(unit.lessons[i - 1]!.id) || judgeOpenAll();
+    const previousDone = i === 0 || passed(unit.lessons[i - 1]!.id, done, claimed) || judgeOpenAll();
     if (done.has(l.id)) out[l.id] = 'done';
     else if (previousDone && !nextGiven) {
       out[l.id] = 'next';

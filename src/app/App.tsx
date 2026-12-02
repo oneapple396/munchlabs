@@ -100,7 +100,7 @@ export function App() {
 
   if (route.page === 'lesson') {
     const found = findLesson(route.chapter);
-    const state = found && lessonStates(found.unit, new Set(Object.keys(progress.lessons)))[found.lesson.id];
+    const state = found && lessonStates(found.unit, new Set(Object.keys(progress.lessons)), new Set(progress.rewards))[found.lesson.id];
     // Development builds can open a lesson at a given screen (#/lesson/id/3) for checking layouts.
     // In development, a screen link (#/lesson/id/N) opens even a locked lesson, for layout checks.
     if (found && (state !== 'locked' || (import.meta.env.DEV && route.scene !== null))) return <LessonRunner key={found.lesson.id} unit={found.unit} lesson={found.lesson} start={import.meta.env.DEV ? (route.scene ?? 0) : 0} />;

@@ -38,7 +38,12 @@ const btn = (name: string | RegExp) => screen.getByRole('button', { name });
 const click = (name: string | RegExp) => fireEvent.click(btn(name));
 const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 const saved = () => JSON.parse(localStorage.getItem(BRAND.storageKey) ?? '{}');
-const finishLessons = (n: number) => UNIT.lessons.slice(0, n).forEach((l) => store.completeLesson(l.id));
+/** Finishes a lesson the way a child would leave it: done, and any chest or trophy after it opened. */
+const pass = (id: string) => {
+  store.completeLesson(id);
+  for (const r of UNITS.flatMap((u) => u.rewards)) if (r.after === id) store.claimReward(r.id);
+};
+const finishLessons = (n: number) => UNIT.lessons.slice(0, n).forEach((l) => pass(l.id));
 const sheetGo = () => click(/^(Continue|Finish)$/);
 const go = () => fireEvent.click(document.querySelector('.runner-go')!);
 
@@ -207,7 +212,7 @@ const ALL = UNITS.flatMap((u) => u.lessons.map((l, i) => ({ u, l, i })));
 const finishBefore = (id: string) => {
   for (const x of ALL) {
     if (x.l.id === id) return;
-    store.completeLesson(x.l.id);
+    pass(x.l.id);
   }
 };
 
@@ -248,7 +253,12 @@ describe('every Unit 1 lesson, played through', () => {
     }
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     goTo('#/adventure');
-    if (UNIT.lessons[i + 1]) expect(btn(new RegExp(`Lesson ${i + 2}: .*Ready`))).toBeInTheDocument();
+    // A chest right after this lesson has to be opened before the next lesson starts.
+    const chest = UNIT.rewards.find((r) => r.after === lesson.id);
+    if (UNIT.lessons[i + 1] && chest) {
+      expect(btn(new RegExp(`${chest.title}: ready to open`))).toBeInTheDocument();
+      expect(btn(new RegExp(`Lesson ${i + 2}: .*Locked`))).toBeInTheDocument();
+    } else if (UNIT.lessons[i + 1]) expect(btn(new RegExp(`Lesson ${i + 2}: .*Ready`))).toBeInTheDocument();
   });
 });
 
@@ -322,18 +332,42 @@ describe('inside a lesson', () => {
 });
 
 describe('rewards on the path', () => {
-  it('the chest opens once, after lesson 4, and gives its sticker', () => {
-    finishLessons(3);
-    // Lesson 4 in Unit 1 is now Carbs; the halfway chest follows it.
+  it('the chest after lesson 6 has to be opened, with three taps, before lesson 7', () => {
+    finishLessons(5);
+    // Lesson 6 in Unit 1 is Carbs; the halfway chest follows it.
     open('#/adventure');
     expect(btn(/Halfway treat: locked/)).toBeDisabled(); // only Unit 1 is open, so only its chest is on the page
     act(() => void store.completeLesson('fuel-carbs'));
+    // The next lesson waits for the chest, and the top card points at it.
+    expect(btn(/Lesson 7: .*Locked/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'A chest is waiting!' })).toBeInTheDocument();
     click(/Halfway treat: ready to open/);
-    expect(screen.getByRole('dialog', { name: 'Halfway treat' })).toBeInTheDocument();
-    tick(800);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    tick(700);
+    // Three taps open it; nothing is claimed before the third.
+    click(/Open the chest: tap 3 more times/);
+    click(/Open the chest: tap 2 more times/);
+    expect(saved().rewards ?? []).not.toContain('fuel-chest');
+    click(/Open the chest: tap 1 more time$/);
     expect(saved().stickers).toContain('sticker-halfway');
-    click('Back to the path');
+    tick(2000);
+    expect(screen.getByRole('heading', { name: 'Halfway star sticker!' })).toBeInTheDocument();
+    click('Continue');
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(btn(/Halfway treat: opened/)).toBeInTheDocument();
+    expect(btn(/Lesson 7: .*Ready/)).toBeInTheDocument();
+  });
+  it('"Not now" leaves the chest waiting and the next lesson locked', () => {
+    finishLessons(5);
+    act(() => void store.completeLesson('fuel-carbs'));
+    open('#/adventure');
+    click(/Open chest/);
+    tick(700);
+    click('Not now');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(saved().rewards ?? []).not.toContain('fuel-chest');
+    expect(btn(/Halfway treat: ready to open/)).toBeInTheDocument();
+    expect(btn(/Lesson 7: .*Locked/)).toBeInTheDocument();
   });
   it('the sticker book shows earned and empty stickers', () => {
     finishLessons(2);

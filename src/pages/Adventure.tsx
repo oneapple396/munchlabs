@@ -1,21 +1,21 @@
 import { LESSON_PROPS, PathProp } from '../adventure/PathProps';
 import { unitVars } from '../brand/unitThemes';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { go, href } from '../app/router';
+import { href } from '../app/router';
 import { play } from '../audio/sound';
 import { Icon } from '../art/icons';
 import { Pip } from '../art/Pip';
 import { Picture } from '../art/propArt';
-import { CONTENT_UNLOCKS, GAMES } from '../games/games';
 import { takeJustFinished } from '../learn/pathState';
 import type { Lesson, RewardStop, Unit } from '../learn/types';
 import { lessonStates, rewardReady, unitOpen, UNITS, type StopState } from '../learn/units';
-import { store, useProgress } from '../progress/store';
+import { useProgress } from '../progress/store';
 import { levelOf } from '../progress/xp';
 import { misconceptionById, type MisconceptionId } from '../learn/concepts';
 import { suspected, toCheck } from '../learn/learner';
 import { practiceLesson } from '../learn/practice';
 import { Burst, Button, Dialog } from '../ui/ui';
+import { ChestOpening } from './ChestOpening';
 import { Sticker } from '../ui/Sticker';
 import { PipNudge } from '../ui/PipCard';
 
@@ -49,55 +49,6 @@ export function StickerBook({ onClose }: { onClose: () => void }) {
   );
 }
 
-function RewardDialog({ reward, onClose }: { reward: RewardStop; onClose: () => void }) {
-  const [open, setOpen] = useState(false);
-  const games = GAMES.filter((g) => reward.unlocks?.includes(g.id));
-  const extras = (reward.unlocks ?? []).flatMap((id) => (CONTENT_UNLOCKS[id] ? [{ id, ...CONTENT_UNLOCKS[id]! }] : []));
-  const finale = reward.id === LAST_REWARD;
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      setOpen(true);
-      play('sticker');
-    }, 700);
-    play('unlock');
-    return () => clearTimeout(t);
-  }, []);
-  return (
-    <Dialog title={reward.title} onClose={onClose} className="reward-dialog">
-      <div className={`reward-stage ${open ? 'is-open' : ''}`}>
-        <span className="reward-chest">
-          <Picture id={reward.kind === 'chest' ? (open ? 'chest-open' : 'chest') : 'trophy'} size={150} />
-        </span>
-        {open && (
-          <span className="reward-sticker">
-            <Sticker id={reward.sticker.id} art={reward.sticker.art} label={reward.sticker.label} fresh size={120} />
-          </span>
-        )}
-        <Burst show={open} />
-      </div>
-      <h2>{open ? `${reward.sticker.label} sticker!` : reward.title}</h2>
-      {finale && open && <p className="reward-finale">You finished every unit. You’re a Meal Maker!</p>}
-      {extras.map((x) => (
-        <p key={x.id} className="reward-extra">
-          <Icon id="star" size={18} /> {x.text}
-        </p>
-      ))}
-      {games.map((g) => (
-        <div key={g.id} className="reward-game">
-          <p>
-            <b>{g.name}</b> is open in the Arcade!
-          </p>
-          <Button big tone="coral" iconAfter="next" onClick={() => go(href.play(g.id))}>
-            Play now
-          </Button>
-        </div>
-      ))}
-      <Button tone={games.length ? 'plain' : 'coral'} big={!games.length} onClick={onClose}>
-        Back to the path
-      </Button>
-    </Dialog>
-  );
-}
 type Stop = { type: 'lesson'; lesson: Lesson; number: number } | { type: 'reward'; reward: RewardStop } | { type: 'practice'; id: MisconceptionId; check?: boolean };
 
 /** Lessons and reward stops in order; optional practice stops join right after the last lesson finished in this unit. */
@@ -183,10 +134,11 @@ function LessonCard({ lesson, number, total, state, onClose }: { lesson: Lesson;
 function PathView({ unit, justFinished, practice }: { unit: Unit; justFinished: string | null; practice: { id: MisconceptionId; check?: boolean }[] }) {
   const progress = useProgress();
   const done = new Set(Object.keys(progress.lessons));
-  const states = lessonStates(unit, done);
+  const claimed = new Set(progress.rewards);
+  const states = lessonStates(unit, done, claimed);
   const stops = stopsOf(unit, done, practice);
   const [openStop, setOpenStop] = useState<string | null>(null);
-  const [claiming, setClaiming] = useState<RewardStop | null>(null);
+  const [claiming, setClaiming] = useState<{ reward: RewardStop; from: DOMRect | null } | null>(null);
   const count = unit.lessons.filter((l) => done.has(l.id)).length;
   const unlocking = justFinished ? unit.lessons[unit.lessons.findIndex((l) => l.id === justFinished) + 1]?.id : undefined;
   const box = useRef<HTMLDivElement>(null);
@@ -268,14 +220,14 @@ function PathView({ unit, justFinished, practice }: { unit: Unit; justFinished: 
                   className="reward-btn"
                   disabled={!ready && !claimed}
                   aria-label={`${r.title}: ${claimed ? 'opened' : ready ? 'ready to open' : 'locked'}`}
-                  onClick={() => {
+                  onClick={(e) => {
                     if (claimed) return;
-                    store.claimReward(r.id);
-                    setClaiming(r);
+                    play('tap');
+                    setClaiming({ reward: r, from: e.currentTarget.getBoundingClientRect() });
                   }}
                 >
                   <Picture id={r.kind === 'trophy' ? 'trophy' : claimed ? 'chest-open' : 'chest'} size={86} />
-                  {ready && !claimed && <span className="stop-flag">Open!</span>}
+                  {ready && !claimed && <span className="stop-flag">{r.kind === 'trophy' ? 'Open trophy' : 'Open chest'}</span>}
                 </button>
               </li>
             );
@@ -307,16 +259,50 @@ function PathView({ unit, justFinished, practice }: { unit: Unit; justFinished: 
           );
         })}
       </ol>
-      {claiming && <RewardDialog reward={claiming} onClose={() => setClaiming(null)} />}
+      {claiming && <ChestOpening reward={claiming.reward} from={claiming.from} finale={claiming.reward.id === LAST_REWARD} onClose={() => setClaiming(null)} />}
     </div>
   );
 }
 
-/** The lesson to do next: the first ready lesson in an open unit. */
-function upNext(done: ReadonlySet<string>): { unit: Unit; lesson: Lesson; number: number } | null {
+/** A chest or trophy that is ready and not opened yet, in an open unit: the path waits for it. */
+function waitingChest(done: ReadonlySet<string>, claimed: ReadonlySet<string>): { unit: Unit; reward: RewardStop } | null {
   for (const unit of UNITS) {
-    if (!unitOpen(unit, done)) continue;
-    const states = lessonStates(unit, done);
+    if (!unitOpen(unit, done, claimed)) continue;
+    const reward = unit.rewards.find((r) => rewardReady(r, done) && !claimed.has(r.id));
+    if (reward) return { unit, reward };
+  }
+  return null;
+}
+
+/** The chest waiting on the path, as the "up next" card: opening it is what unlocks the next lesson. */
+function ChestCard({ unit, reward, onOpen }: { unit: Unit; reward: RewardStop; onOpen: (from: DOMRect | null) => void }) {
+  const trophy = reward.kind === 'trophy';
+  const art = useRef<HTMLDivElement>(null);
+  return (
+    <section className="upnext upnext-chest" style={unitStyle(unit)} aria-labelledby="upnext-title">
+      <div className="upnext-text">
+        <p className="eyebrow">Up next · Unit {unit.number}</p>
+        <h2 id="upnext-title">{trophy ? 'Your trophy is waiting!' : 'A chest is waiting!'}</h2>
+        <p className="upnext-about">{trophy ? 'Open it to finish the unit and unlock the next one.' : 'Open it to collect your sticker and unlock the next lesson.'}</p>
+        <div className="upnext-actions">
+          <Button big tone="blue" className="btn-unit" iconAfter="next" onClick={() => onOpen(art.current?.getBoundingClientRect() ?? null)}>
+            {trophy ? 'Open trophy' : 'Open chest'}
+          </Button>
+        </div>
+      </div>
+      <div className="upnext-art" aria-hidden="true" ref={art}>
+        <Shapes />
+        <Picture id={trophy ? 'trophy' : 'chest'} size={150} />
+      </div>
+    </section>
+  );
+}
+
+/** The lesson to do next: the first ready lesson in an open unit. */
+function upNext(done: ReadonlySet<string>, claimed: ReadonlySet<string>): { unit: Unit; lesson: Lesson; number: number } | null {
+  for (const unit of UNITS) {
+    if (!unitOpen(unit, done, claimed)) continue;
+    const states = lessonStates(unit, done, claimed);
     const i = unit.lessons.findIndex((l) => states[l.id] === 'next');
     if (i >= 0) return { unit, lesson: unit.lessons[i]!, number: i + 1 };
   }
@@ -373,11 +359,11 @@ function UpNextCard({ next, first }: { next: { unit: Unit; lesson: Lesson; numbe
 }
 
 /** Units, with progress. Choosing one shows its lessons beside the list. */
-function UnitList({ done, selected, onSelect }: { done: ReadonlySet<string>; selected: string; onSelect: (id: string) => void }) {
+function UnitList({ done, claimed, selected, onSelect }: { done: ReadonlySet<string>; claimed: ReadonlySet<string>; selected: string; onSelect: (id: string) => void }) {
   return (
     <nav className="unit-list" aria-label="Units">
       {UNITS.map((u) => {
-        const open = unitOpen(u, done);
+        const open = unitOpen(u, done, claimed);
         const count = u.lessons.filter((l) => done.has(l.id)).length;
         return (
           <a
@@ -440,10 +426,11 @@ function NextUnitGate({ unit, open, onGo }: { unit: Unit; open: boolean; onGo?: 
 function UnitPanel({ unit, justFinished, practice, onNextUnit }: { unit: Unit; justFinished: string | null; practice: { id: MisconceptionId; check?: boolean }[]; onNextUnit?: (id: string) => void }) {
   const progress = useProgress();
   const done = new Set(Object.keys(progress.lessons));
-  const open = unitOpen(unit, done);
-  const states = lessonStates(unit, done);
+  const claimed = new Set(progress.rewards);
+  const open = unitOpen(unit, done, claimed);
+  const states = lessonStates(unit, done, claimed);
   const stops = open ? stopsOf(unit, done, practice) : unit.lessons.map((lesson, i) => ({ type: 'lesson' as const, lesson, number: i + 1 }));
-  const [claiming, setClaiming] = useState<RewardStop | null>(null);
+  const [claiming, setClaiming] = useState<{ reward: RewardStop; from: DOMRect | null } | null>(null);
   const count = unit.lessons.filter((l) => done.has(l.id)).length;
   const unlocking = justFinished ? unit.lessons[unit.lessons.findIndex((l) => l.id === justFinished) + 1]?.id : undefined;
   const before = UNITS[UNITS.indexOf(unit) - 1];
@@ -490,7 +477,7 @@ function UnitPanel({ unit, justFinished, practice, onNextUnit }: { unit: Unit; j
       {open ? (
         <>
           <PathView unit={unit} justFinished={justFinished} practice={practice} />
-          {UNITS[UNITS.indexOf(unit) + 1] && <NextUnitGate unit={UNITS[UNITS.indexOf(unit) + 1]!} open={unitOpen(UNITS[UNITS.indexOf(unit) + 1]!, done)} onGo={onNextUnit} />}
+          {UNITS[UNITS.indexOf(unit) + 1] && <NextUnitGate unit={UNITS[UNITS.indexOf(unit) + 1]!} open={unitOpen(UNITS[UNITS.indexOf(unit) + 1]!, done, claimed)} onGo={onNextUnit} />}
         </>
       ) : (
       <ol className="steps-rail">
@@ -523,20 +510,20 @@ function UnitPanel({ unit, justFinished, practice, onNextUnit }: { unit: Unit; j
                 </span>
                 <span className="step-text">
                   <b>{r.title}</b>
-                  <small>{claimed ? `Opened: ${r.sticker.label} sticker` : ready ? 'Ready to open!' : 'A sticker for finishing the lessons above'}</small>
+                  <small>{claimed ? `Opened: ${r.sticker.label} sticker` : ready ? 'Open it to unlock the next lesson!' : 'A sticker for finishing the lessons above'}</small>
                 </span>
                 <button
                   type="button"
                   className={`step-action ${ready && !claimed ? 'is-primary' : ''}`}
                   disabled={!ready && !claimed}
                   aria-label={`${r.title}: ${claimed ? 'opened' : ready ? 'ready to open' : 'locked'}`}
-                  onClick={() => {
+                  onClick={(e) => {
                     if (claimed) return;
-                    store.claimReward(r.id);
-                    setClaiming(r);
+                    play('tap');
+                    setClaiming({ reward: r, from: e.currentTarget.getBoundingClientRect() });
                   }}
                 >
-                  {claimed ? 'Opened' : ready ? 'Open' : 'Locked'}
+                  {claimed ? 'Opened' : ready ? 'Open chest' : 'Locked'}
                 </button>
               </li>
             );
@@ -570,7 +557,7 @@ function UnitPanel({ unit, justFinished, practice, onNextUnit }: { unit: Unit; j
         })}
       </ol>
       )}
-      {claiming && <RewardDialog reward={claiming} onClose={() => setClaiming(null)} />}
+      {claiming && <ChestOpening reward={claiming.reward} from={claiming.from} finale={claiming.reward.id === LAST_REWARD} onClose={() => setClaiming(null)} />}
     </section>
   );
 }
@@ -580,6 +567,7 @@ export function Adventure() {
   const [book, setBook] = useState(false);
   const [justFinished] = useState(takeJustFinished);
   const done = new Set(Object.keys(progress.lessons));
+  const claimed = new Set(progress.rewards);
   const totalStickers = UNITS.reduce((n, u) => n + u.lessons.length + u.rewards.length, 0);
   // At most two practice offers at a time, never ones just finished, so practice never piles up.
   const practice = [
@@ -589,7 +577,9 @@ export function Adventure() {
   const lv = levelOf(progress.xp);
   // Practice joins the path only in the unit the child is working in now.
   const currentUnit = [...UNITS].reverse().find((u) => u.lessons.some((l) => done.has(l.id)))?.id;
-  const next = upNext(done);
+  const next = upNext(done, claimed);
+  const waiting = waitingChest(done, claimed);
+  const [opening, setOpening] = useState<{ reward: RewardStop; from: DOMRect | null } | null>(null);
   const totalLessons = UNITS.reduce((n, u) => n + u.lessons.length, 0);
   const [selected, setSelected] = useState(() => next?.unit.id ?? currentUnit ?? UNITS[0]!.id);
   const unit = UNITS.find((u) => u.id === selected) ?? UNITS[0]!;
@@ -638,7 +628,11 @@ export function Adventure() {
         </div>
       </header>
 
-      {next && <UpNextCard next={next} first={done.size === 0} />}
+      {waiting ? (
+        <ChestCard unit={waiting.unit} reward={waiting.reward} onOpen={(from) => setOpening({ reward: waiting.reward, from })} />
+      ) : (
+        next && <UpNextCard next={next} first={done.size === 0} />
+      )}
       {progress.rewards.includes(LAST_REWARD) && (
         <section className="finale-card" aria-label="Every unit finished">
           <Pip expression="celebrate" motion="cheer" size={88} />
@@ -660,6 +654,7 @@ export function Adventure() {
           <h2 className="section-label">Units</h2>
           <UnitList
             done={done}
+            claimed={claimed}
             selected={unit.id}
             onSelect={(id) => {
               setSelected(id);
@@ -681,6 +676,7 @@ export function Adventure() {
         </div>
       </div>
       {book && <StickerBook onClose={() => setBook(false)} />}
+      {opening && <ChestOpening reward={opening.reward} from={opening.from} finale={opening.reward.id === LAST_REWARD} onClose={() => setOpening(null)} />}
     </main>
   );
 }

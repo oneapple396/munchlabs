@@ -152,8 +152,8 @@ describe('lesson structure, all units', () => {
   });
   it('unlocks lessons in order and opens the game after the last one', () => {
     const u = UNITS[0]!;
-    expect(Object.values(lessonStates(u, new Set()))).toEqual(u.lessons.map((_, i) => (i === 0 ? 'next' : 'locked')));
-    expect(lessonStates(u, new Set([u.lessons[0]!.id]))[u.lessons[1]!.id]).toBe('next');
+    expect(Object.values(lessonStates(u, new Set(), new Set()))).toEqual(u.lessons.map((_, i) => (i === 0 ? 'next' : 'locked')));
+    expect(lessonStates(u, new Set([u.lessons[0]!.id]), new Set())[u.lessons[1]!.id]).toBe('next');
     expect(unlocksAfter('fuel-challenge')).toEqual(['build-a-plate']);
     expect(GAMES.map((g) => g.after)).toEqual(['fuel-challenge', 'move-challenge', 'color-challenge']);
     expect(findLesson('nope')).toBeNull();
@@ -190,11 +190,26 @@ describe('facts match the USDA data, all units', () => {
   });
   it('opens each unit only after the one before it is finished', () => {
     const [u1, u2] = UNITS;
-    expect(Object.values(lessonStates(u2!, new Set())).every((x) => x === 'locked')).toBe(true);
-    expect(lessonStates(u2!, new Set(u1!.lessons.map((l) => l.id)))[u2!.lessons[0]!.id]).toBe('next');
+    expect(Object.values(lessonStates(u2!, new Set(), new Set())).every((x) => x === 'locked')).toBe(true);
+    const allU1 = new Set(u1!.lessons.map((l) => l.id));
+    // finishing unit 1 isn't enough: its trophy has to be opened first
+    expect(lessonStates(u2!, allU1, new Set())[u2!.lessons[0]!.id]).toBe('locked');
+    expect(lessonStates(u2!, allU1, new Set(u1!.rewards.map((r) => r.id)))[u2!.lessons[0]!.id]).toBe('next');
     expect(UNITS.map((u) => u.rewards.length)).toEqual([2, 2, 2, 2, 2, 2]);
     expect(ALL_LESSONS.length).toBeGreaterThanOrEqual(38);
     expect(ALL_LESSONS.length).toBeLessThanOrEqual(48);
+  });
+  it('keeps the lesson after a chest locked until the chest is opened', () => {
+    for (const u of UNITS)
+      for (const r of u.rewards) {
+        const i = u.lessons.findIndex((l) => l.id === r.after);
+        const after = u.lessons[i + 1];
+        if (!after) continue;
+        const done = new Set(ALL_LESSONS.slice(0, ALL_LESSONS.indexOf(u.lessons[i]!) + 1).map((l) => l.id));
+        const claimed = new Set(ALL_REWARDS.filter((x) => x.id !== r.id).map((x) => x.id));
+        expect(lessonStates(u, done, claimed)[after.id], `${r.id} not opened`).toBe('locked');
+        expect(lessonStates(u, done, new Set([...claimed, r.id]))[after.id], `${r.id} opened`).toBe('next');
+      }
   });
   it('comparison winners are clear', () => {
     for (const { lesson, s } of of('compare')) {
