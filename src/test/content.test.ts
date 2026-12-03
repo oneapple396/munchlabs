@@ -306,7 +306,8 @@ describe('whole project', () => {
   });
   it('makes no network requests of its own and loads nothing from other sites', () => {
     for (const f of files) expect(read(f), f).not.toMatch(/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image\(/);
-    for (const f of files.filter((x) => !x.endsWith('sources.ts') && !x.endsWith('usda.generated.ts'))) expect(read(f).replace(/http:\/\/www\.w3\.org\/2000\/svg/g, ''), f).not.toMatch(/https?:\/\//);
+    // Citation data only (sources' addresses, never fetched): MunchLabs's sources, USDA ids, and Nourish's knowledge explainers.
+    for (const f of files.filter((x) => !x.endsWith('sources.ts') && !x.endsWith('usda.generated.ts') && !x.endsWith(path.join('nourish', 'engine', 'data', 'knowledge.ts')))) expect(read(f).replace(/http:\/\/www\.w3\.org\/2000\/svg/g, ''), f).not.toMatch(/https?:\/\//);
   });
   it('does not inject raw HTML or run text as code', () => {
     for (const f of files) expect(read(f), f).not.toMatch(/dangerouslySetInnerHTML|\beval\(|new Function|innerHTML/);

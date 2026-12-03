@@ -1,0 +1,436 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { go, href } from '../app/router';
+import { play } from '../audio/sound';
+import { Buddy } from '../art/Buddy';
+import { Icon } from '../art/icons';
+import { allergenWords, grownUpStep, KID_SAFETY, kidGuide, kidRecipes, kidTips, timeLabel, type KidRecipe } from '../kitchen/kidKitchen';
+import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
+import type { CookingGuide } from '../nourish/kitchen/guide/compile';
+import { describeScene } from '../nourish/kitchen/render/describe';
+import { KEY_FRAME, SceneView, STAGE } from '../nourish/kitchen/render/SceneView';
+import type { CookStep, Scene } from '../nourish/kitchen/scene/schema';
+import type { Allergen } from '../nourish/preferences/types';
+import { Burst, Button, prefersReducedMotion } from '../ui/ui';
+
+/**
+ * The Kitchen: cook a real recipe step by step. Each step is shown as a little animated scene (the Nourish scene
+ * engine, src/nourish/kitchen), with its words explained and a timer where the recipe has one. Steps with a knife,
+ * the stove, a blender or a grater are grown-up steps: the child confirms a grown-up is helping before going on.
+ */
+export function Kitchen({ recipe }: { recipe: string | null }) {
+  const guide = useMemo(() => (recipe ? kidGuide(recipe) : null), [recipe]);
+  if (recipe && guide) return <CookAlong key={recipe} guide={guide} />;
+  return <RecipeList missing={!!recipe} />;
+}
+
+/* ------------------------------------------------------------------ The recipe list */
+
+function RecipeList({ missing }: { missing: boolean }) {
+  const recipes = kidRecipes();
+  return (
+    <main className="page kitchen-page">
+      <header className="page-head kitchen-head">
+        <div className="page-head-text">
+          <p className="eyebrow">Kitchen</p>
+          <h1>Cook something real</h1>
+          <p className="page-lead">Watch each step, then make it for real. Anything with a knife, the stove, a blender or a grater is a grown-up step, so cook with a grown-up nearby.</p>
+        </div>
+        <span className="kitchen-head-buddy" aria-hidden="true">
+          <Buddy who="sunny" mood="happy" pose="hold" size={110} />
+        </span>
+      </header>
+      {missing && (
+        <p className="kitchen-note" role="status">
+          That recipe isn’t in the Kitchen. Pick one below.
+        </p>
+      )}
+      <ul className="kitchen-grid" aria-label="Recipes">
+        {recipes.map((r) => (
+          <li key={r.id}>
+            <RecipeCard r={r} />
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+
+function RecipeCard({ r }: { r: KidRecipe }) {
+  const thumb = useMemo(() => thumbnailOf(r.id), [r.id]);
+  return (
+    <a className="kitchen-card" href={href.kitchen(r.id)}>
+      <span className="kitchen-thumb" aria-hidden="true">
+        {thumb && (
+          <svg viewBox={`0 0 ${STAGE.w} ${STAGE.h}`}>
+            <SceneView scene={thumb} t={KEY_FRAME[thumb.action] ?? 0.5} />
+          </svg>
+        )}
+      </span>
+      <span className="kitchen-card-body">
+        <b className="kitchen-card-title">{r.title}</b>
+        <span className="kitchen-chips">
+          <span className="chip">
+            <Icon id="clock" size={14} /> {timeLabel(r.minutes)}
+          </span>
+          <span className={`chip ${r.grownUpSteps ? 'is-grown-up' : 'is-solo'}`}>{r.grownUpSteps ? '1 grown-up step' : 'No grown-up steps'}</span>
+        </span>
+        {r.allergens.length > 0 && <span className="kitchen-allergens">Has {listWords(allergenWords(r.allergens))}</span>}
+      </span>
+    </a>
+  );
+}
+
+/** A picture of the recipe: the last animated moment of its last step (usually the dish coming together). */
+function thumbnailOf(id: string): Scene | null {
+  const g = kidGuide(id);
+  if (!g) return null;
+  for (const s of [...g.steps].reverse()) {
+    const sc = [...s.scenes].reverse().find((x) => x.action !== 'still');
+    if (sc) return sc;
+  }
+  return g.steps[0]?.scenes[0] ?? null;
+}
+
+const listWords = (w: string[]) => (w.length < 2 ? w.join('') : `${w.slice(0, -1).join(', ')} and ${w[w.length - 1]}`);
+
+/* ------------------------------------------------------------------ Cooking */
+
+function CookAlong({ guide }: { guide: CookingGuide }) {
+  // -1 is "get ready", then one index per step, then steps.length is "done".
+  const [at, setAt] = useState(-1);
+  const [helped, setHelped] = useState<Set<number>>(new Set());
+  const [have, setHave] = useState<Set<string>>(new Set());
+  const heading = useRef<HTMLHeadingElement>(null);
+  const steps = guide.steps;
+  const step = at >= 0 && at < steps.length ? steps[at]! : null;
+  const needsHelp = !!step && grownUpStep(step) && !helped.has(at);
+  const recipe = RECIPE_BY_ID[guide.recipeId];
+
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo?.({ top: 0 });
+  }, [at]);
+  const move = (to: number) => {
+    play(to > at ? 'pop' : 'tap');
+    if (to === steps.length) play('complete');
+    setAt(to);
+  };
+
+  if (at >= steps.length) return <Finished guide={guide} onAgain={() => setAt(-1)} />;
+
+  return (
+    <main className="page kitchen-cook">
+      <a className="kitchen-back" href={href.kitchen()}>
+        <Icon id="back" size={18} /> All recipes
+      </a>
+      <header className="kitchen-cook-head">
+        <p className="eyebrow">{step ? `Step ${at + 1} of ${steps.length}` : 'Get ready'}</p>
+        <h1 tabIndex={-1} ref={heading}>
+          {guide.title}
+        </h1>
+        <div className="kitchen-progress" role="progressbar" aria-label="Cooking progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={Math.max(0, at)}>
+          {steps.map((s, i) => (
+            <span key={s.id} className={`${i < at ? 'is-done' : i === at ? 'is-on' : ''} ${grownUpStep(s) ? 'is-grown-up' : ''}`} />
+          ))}
+        </div>
+      </header>
+
+      {!step ? (
+        <GetReady guide={guide} have={have} onHave={(k) => setHave((x) => toggle(x, k))} tips={kidTips(recipe?.tips ?? [])} allergens={kidRecipes().find((r) => r.id === guide.recipeId)?.allergens ?? []} />
+      ) : (
+        <StepView key={step.id} step={step} helped={helped.has(at)} onHelped={(v) => setHelped((x) => toggleTo(x, at, v))} />
+      )}
+
+      <nav className="kitchen-nav" aria-label="Steps">
+        {at > -1 && (
+          <Button tone="plain" icon="back" onClick={() => move(at - 1)}>
+            Back
+          </Button>
+        )}
+        <Button big iconAfter="next" disabled={needsHelp} onClick={() => move(at + 1)}>
+          {at === -1 ? 'Start cooking' : at === steps.length - 1 ? 'Finish' : 'Next step'}
+        </Button>
+      </nav>
+      {needsHelp && (
+        <p className="kitchen-nav-hint" role="status">
+          Tick “A grown-up is helping me” to go on.
+        </p>
+      )}
+    </main>
+  );
+}
+
+const toggle = (s: Set<string>, k: string) => {
+  const n = new Set(s);
+  if (n.has(k)) n.delete(k);
+  else n.add(k);
+  return n;
+};
+const toggleTo = (s: Set<number>, k: number, on: boolean) => {
+  const n = new Set(s);
+  if (on) n.add(k);
+  else n.delete(k);
+  return n;
+};
+
+function GetReady({ guide, have, onHave, tips, allergens }: { guide: CookingGuide; have: Set<string>; onHave: (k: string) => void; tips: string[]; allergens: Allergen[] }) {
+  return (
+    <section className="kitchen-ready">
+      {guide.adultSteps > 0 && (
+        <p className="kitchen-grown-up-banner">
+          <Icon id="knife" size={20} /> This recipe has {guide.adultSteps === 1 ? 'one grown-up step' : `${guide.adultSteps} grown-up steps`}. Cook with a grown-up nearby.
+        </p>
+      )}
+      {allergens.length > 0 && (
+        <p className="kitchen-allergy">
+          <Icon id="info" size={20} /> This has {listWords(allergenWords(allergens))}. If anyone eating it has a food allergy, check with a grown-up first, and read the labels on packaged foods.
+        </p>
+      )}
+      <div className="kitchen-ready-cols">
+        <div>
+          <h2>You need</h2>
+          <ul className="kitchen-list">
+            {guide.ingredients.map((i) => (
+              <li key={i.key}>
+                <label>
+                  <input type="checkbox" checked={have.has(i.key)} onChange={() => onHave(i.key)} />
+                  <span>
+                    <b>{i.amount}</b> {i.name}
+                    {i.note ? `, ${i.note}` : ''}
+                    {i.optional && <em> (if you like)</em>}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2>Tools</h2>
+          <ul className="kitchen-tools">
+            {guide.equipment.map((e) => (
+              <li key={e.id}>{e.label}</li>
+            ))}
+          </ul>
+          <p className="kitchen-small">Makes {guide.servings === 1 ? '1 serving' : `${guide.servings} servings`}. Wash your hands before you start.</p>
+          {tips.length > 0 && (
+            <div className="kitchen-tip">
+              <b>Tip</b> {tips[0]}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StepView({ step, helped, onHelped }: { step: CookStep; helped: boolean; onHelped: (v: boolean) => void }) {
+  const [term, setTerm] = useState<string | null>(null);
+  const grownUp = step.safety.filter((n) => n.adult);
+  const careful = step.safety.filter((n) => !n.adult);
+  const meaning = step.terms.find((t) => t.term === term);
+  return (
+    <section className={`kitchen-step ${grownUp.length ? 'is-grown-up' : ''}`}>
+      <ScenePlayer scenes={step.scenes} />
+      <div className="kitchen-step-text">
+        <p className="kitchen-step-words">{step.text}</p>
+        {step.ingredients.length > 0 && (
+          <p className="kitchen-step-uses">
+            <b>Uses:</b> {step.ingredients.map((i) => `${i.amount} ${i.name}`.trim()).join(' · ')}
+          </p>
+        )}
+        {step.terms.length > 0 && (
+          <div className="kitchen-terms">
+            <span className="kitchen-small">What does it mean?</span>
+            {step.terms.map((t) => (
+              <button key={t.term} type="button" className={`chip ${term === t.term ? 'is-on' : ''}`} aria-expanded={term === t.term} onClick={() => setTerm(term === t.term ? null : t.term)}>
+                {t.term}
+              </button>
+            ))}
+            {meaning && (
+              <p className="kitchen-meaning" role="status">
+                <b>{meaning.term}:</b> {meaning.text}
+              </p>
+            )}
+          </div>
+        )}
+        {step.lookFor && (
+          <p className="kitchen-look">
+            <Icon id="eye" size={18} /> Look for: {step.lookFor}
+          </p>
+        )}
+        {step.timer && <StepTimer seconds={step.timer.seconds} label={step.timer.label} />}
+        {careful.map((n) => (
+          <p key={n.kind} className="kitchen-careful">
+            <Icon id="info" size={18} /> {KID_SAFETY[n.kind]}
+          </p>
+        ))}
+        {grownUp.length > 0 && (
+          <div className="kitchen-gate">
+            <p>
+              <b>Grown-up step.</b> {KID_SAFETY[grownUp[0]!.kind]}
+            </p>
+            <label className="kitchen-gate-check">
+              <input type="checkbox" checked={helped} onChange={(e) => onHelped(e.target.checked)} /> A grown-up is helping me
+            </label>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** A countdown for steps that wait (chill, microwave, rest). It can't tell when food is ready: the words say what to look for. */
+function StepTimer({ seconds, label }: { seconds: number; label: string }) {
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (left === null || left <= 0) return;
+    const t = window.setTimeout(() => setLeft((x) => (x === null ? x : x - 1)), 1000);
+    if (left === 1) play('ding');
+    return () => clearTimeout(t);
+  }, [left]);
+  const long = seconds > 60 * 60;
+  const show = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+  return (
+    <div className="kitchen-timer">
+      <Icon id="clock" size={20} />
+      <span>
+        <b>{label}</b> {left === null ? show(seconds) : left > 0 ? show(left) : 'Time’s up! Check if it’s ready.'}
+      </span>
+      {!long && (
+        <button type="button" className="chip" onClick={() => setLeft(left === null || left <= 0 ? seconds : null)}>
+          {left === null || left <= 0 ? 'Start timer' : 'Stop'}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ The scene player */
+
+/** Plays a step's scenes in order, looping; stills instead with reduced motion. Pauses while off screen or hidden. */
+function ScenePlayer({ scenes }: { scenes: Scene[] }) {
+  const [reduced] = useState(prefersReducedMotion);
+  const [index, setIndex] = useState(0);
+  const scene = scenes[Math.min(index, scenes.length - 1)]!;
+  const animated = scene.action !== 'still';
+  const [playing, setPlaying] = useState(!reduced);
+  const [t, setT] = useState(reduced ? (KEY_FRAME[scene.action] ?? 0.5) : 0);
+  const clock = useRef(0);
+  const visible = useRef(true);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || !box.current) return;
+    const o = new IntersectionObserver(([e]) => (visible.current = !!e?.isIntersecting));
+    o.observe(box.current);
+    return () => o.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !animated) return;
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (document.hidden || !visible.current) {
+        last = 0;
+        return;
+      }
+      if (!last) last = now;
+      const dt = now - last;
+      last = now;
+      clock.current += Math.min(dt, 100) / scene.durationMs;
+      if (clock.current >= 1) {
+        clock.current = 0;
+        if (scenes.length > 1) setIndex((i) => nextScene(scenes, i));
+      }
+      setT(clock.current);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, animated, scene, scenes]);
+
+  const show = (i: number) => {
+    setIndex(i);
+    clock.current = 0;
+    setT(playing ? 0 : (KEY_FRAME[scenes[i]!.action] ?? 0.5));
+  };
+
+  return (
+    <div className="kitchen-player" ref={box}>
+      <svg viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} className="kitchen-scene" role="img" aria-label={describeScene(scene)}>
+        <SceneView scene={scene} t={animated ? t : 0} />
+      </svg>
+      <div className="kitchen-player-bar">
+        {animated ? (
+          <button
+            type="button"
+            className="chip"
+            onClick={() => {
+              if (!playing && clock.current === 0) setT(0);
+              setPlaying((p) => !p);
+            }}
+            aria-label={playing ? 'Pause the picture' : 'Play the picture'}
+          >
+            <Icon id={playing ? 'pause' : 'play'} size={16} /> {playing ? 'Pause' : 'Play'}
+          </button>
+        ) : (
+          <span className="kitchen-small">{scene.stillReason ?? 'A picture of this step.'}</span>
+        )}
+        {scenes.length > 1 && (
+          <ol className="kitchen-parts" aria-label="Parts of this step">
+            {scenes.map((s, i) => (
+              <li key={i}>
+                <button type="button" className={`chip ${i === index ? 'is-on' : ''}`} aria-current={i === index ? 'step' : undefined} onClick={() => show(i)}>
+                  {ACTION_NAME[s.action]}
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Still pictures don't end, so the loop skips past them when there is something to animate. */
+function nextScene(scenes: Scene[], i: number): number {
+  for (let k = 1; k <= scenes.length; k++) {
+    const j = (i + k) % scenes.length;
+    if (scenes[j]!.action !== 'still') return j;
+  }
+  return i;
+}
+
+const ACTION_NAME: Record<Scene['action'], string> = {
+  slice: 'Slice', dice: 'Dice', chop: 'Chop', grate: 'Grate', crack: 'Crack', pour: 'Pour', add: 'Add', stir: 'Stir', whisk: 'Whisk', mash: 'Mash', spread: 'Spread', sprinkle: 'Sprinkle', flip: 'Flip', transfer: 'Spoon out', cook: 'Cook',
+  simmer: 'Simmer', bake: 'Bake', preheat: 'Preheat', microwave: 'Microwave', toast: 'Toast', blend: 'Blend', chill: 'Chill', drain: 'Rinse', wrap: 'Fold', dip: 'Dip', rest: 'Wait', still: 'Picture',
+};
+
+/* ------------------------------------------------------------------ Finished */
+
+function Finished({ guide, onAgain }: { guide: CookingGuide; onAgain: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+  return (
+    <main className="page kitchen-done">
+      <div className="kitchen-done-card">
+        <Burst show />
+        <Buddy who="sunny" mood="cheer" pose="up" size={150} />
+        <p className="eyebrow">You did it!</p>
+        <h1 tabIndex={-1} ref={heading}>
+          You made {guide.title.charAt(0).toLowerCase() + guide.title.slice(1)}!
+        </h1>
+        <p className="page-lead">Enjoy it, and help tidy up. Wipe the counter and wash your hands.</p>
+        <div className="kitchen-done-actions">
+          <Button big iconAfter="next" onClick={() => go(href.kitchen())}>
+            Cook something else
+          </Button>
+          <Button tone="plain" onClick={onAgain}>
+            See the steps again
+          </Button>
+        </div>
+      </div>
+    </main>
+  );
+}
