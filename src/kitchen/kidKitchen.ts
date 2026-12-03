@@ -8,12 +8,20 @@ import type { Allergen } from '../nourish/preferences/types';
  * The Kitchen: real recipes from the Nourish collection (src/nourish, copied from the Nourish integration tag),
  * chosen and worded for children.
  *
- * Which recipes: those with at most one step that needs a grown-up, and never raw meat, the oven, boiling water or a
- * can opener. A grown-up step can't be skipped past: the child confirms a grown-up is helping before moving on.
+ * Which recipes: every recipe in the collection except those with raw meat, chicken or fish, which stay with grown-up
+ * cooks. Steps with a knife, the stove, the oven, boiling water, a blender, a grater or a can are grown-up steps: the
+ * child confirms a grown-up is helping before moving on, so none can be skipped past.
  * Nothing here shows calories, calorie targets or heart-health guidance (those stay in Nourish, for adults).
  */
-const NEVER_FOR_KIDS: ReadonlySet<SafetyNote['kind']> = new Set(['raw-meat', 'oven', 'boiling', 'can']);
-const MAX_GROWN_UP_STEPS = 1;
+const NEVER_FOR_KIDS: ReadonlySet<SafetyNote['kind']> = new Set(['raw-meat']);
+
+export type KidGroup = 'breakfast' | 'meals' | 'snacks' | 'treats';
+export const GROUPS: { id: KidGroup; label: string }[] = [
+  { id: 'breakfast', label: 'Breakfast' },
+  { id: 'meals', label: 'Lunch and dinner' },
+  { id: 'snacks', label: 'Snacks' },
+  { id: 'treats', label: 'Sweet treats' },
+];
 
 export interface KidRecipe {
   id: string;
@@ -21,6 +29,7 @@ export interface KidRecipe {
   minutes: number;
   grownUpSteps: number;
   allergens: Allergen[];
+  group: KidGroup;
 }
 
 const allergensOf = (r: Recipe): Allergen[] => {
@@ -28,6 +37,9 @@ const allergensOf = (r: Recipe): Allergen[] => {
   for (const line of r.ingredients) for (const a of INGREDIENT_BY_ID[line.ingredientId]?.contains ?? []) out.add(a);
   return [...out];
 };
+const SWEET_KINDS = new Set(['cookie', 'brownie', 'frozen-dessert', 'no-bake', 'baked-fruit', 'crisp', 'quick-bread']);
+const groupOf = (r: Recipe): KidGroup =>
+  r.mealTypes.includes('breakfast') ? 'breakfast' : r.mealTypes.includes('lunch') || r.mealTypes.includes('dinner') ? 'meals' : SWEET_KINDS.has(r.kind) || (r.mealTypes.includes('dessert') && !r.mealTypes.includes('snack')) ? 'treats' : 'snacks';
 
 let cache: KidRecipe[] | null = null;
 /** The recipes children can cook here, quickest first. */
@@ -35,41 +47,29 @@ export function kidRecipes(): KidRecipe[] {
   if (cache) return cache;
   cache = RECIPES.flatMap((r) => {
     const g = cookingGuide(r.id, []);
-    if (!g || g.adultSteps > MAX_GROWN_UP_STEPS) return [];
+    if (!g) return [];
     if (g.steps.some((s) => s.safety.some((n) => NEVER_FOR_KIDS.has(n.kind)))) return [];
-    return [{ id: r.id, title: r.title, minutes: r.minutes, grownUpSteps: g.adultSteps, allergens: allergensOf(r) }];
+    return [{ id: r.id, title: r.title, minutes: r.minutes, grownUpSteps: g.adultSteps, allergens: allergensOf(r), group: groupOf(r) }];
   }).sort((a, b) => a.minutes - b.minutes || a.title.localeCompare(b.title));
   return cache;
 }
 
 export const isKidRecipe = (id: string) => kidRecipes().some((r) => r.id === id);
+/** Recipes the Kitchen leaves to grown-up cooks (raw meat): the helper never suggests them. */
+export const grownUpOnlyRecipes = () => RECIPES.filter((r) => !isKidRecipe(r.id)).map((r) => r.id);
 
-/** The cooking guide for a kid recipe (the original version; swaps come later), or null if it isn't one. */
-export function kidGuide(id: string): CookingGuide | null {
-  if (!isKidRecipe(id) || !RECIPE_BY_ID[id]) return null;
-  const g = cookingGuide(id, []);
-  return g && { ...g, steps: joinPlaceFragments(g.steps) };
-}
+/** "No grown-up steps", "1 grown-up step", or "Cook together" when a grown-up is needed for several steps. */
+export const helpLabel = (n: number) => (n === 0 ? 'No grown-up steps' : n === 1 ? '1 grown-up step' : n <= 3 ? `${n} grown-up steps` : 'Cook together');
 
 /**
- * The step splitter sometimes leaves a place on its own ("In a small bowl."). For a child that reads as a step with
- * nothing to do, so it is joined to the step after it ("In a small bowl, rub the oats…"). The recipe's words are kept.
+ * The cooking guide for a kid recipe, as written or with swaps applied (rule ids from the Kitchen helper's answer),
+ * or null if it isn't one.
  */
-const PLACE_ONLY = /^(in|into|on|onto) [a-z ,-]{2,40}\.$/i;
-function joinPlaceFragments(steps: CookStep[]): CookStep[] {
-  const out: CookStep[] = [];
-  for (let i = 0; i < steps.length; i++) {
-    const s = steps[i]!;
-    const next = steps[i + 1];
-    if (next && PLACE_ONLY.test(s.text.trim()) && s.scenes.every((x) => x.action === 'still')) {
-      const lead = s.text.trim().replace(/\.$/, '');
-      out.push({ ...next, text: `${lead}, ${next.text.charAt(0).toLowerCase()}${next.text.slice(1)}`, safety: [...s.safety, ...next.safety.filter((n) => !s.safety.some((m) => m.kind === n.kind))] });
-      i++;
-      continue;
-    }
-    out.push(s);
-  }
-  return out;
+export function kidGuide(id: string, ruleIds: string[] = []): CookingGuide | null {
+  if (!isKidRecipe(id) || !RECIPE_BY_ID[id]) return null;
+  const g = cookingGuide(id, ruleIds) ?? (ruleIds.length ? cookingGuide(id, []) : null);
+  if (!g || g.steps.some((s) => s.safety.some((n) => NEVER_FOR_KIDS.has(n.kind)))) return null;
+  return { ...g, steps: joinPlaceFragments(g.steps) };
 }
 
 /** Safety notes said to a child: who does the risky part, in one short sentence. */
@@ -97,3 +97,24 @@ export const timeLabel = (minutes: number) => (minutes >= 120 ? 'Overnight' : mi
 /** Recipe tips worth showing a child: never about calories, fat or heart health. */
 const ADULT_TIP = /calor|kcal|saturated|sat fat|cholesterol|ldl|heart|diet|weight/i;
 export const kidTips = (tips: string[]) => tips.filter((t) => !ADULT_TIP.test(t));
+
+/**
+ * The step splitter sometimes leaves a place on its own ("In a small bowl."). For a child that reads as a step with
+ * nothing to do, so it is joined to the step after it ("In a small bowl, rub the oats…"). The recipe's words are kept.
+ */
+const PLACE_ONLY = /^(in|into|on|onto) [a-z ,-]{2,40}\.$/i;
+function joinPlaceFragments(steps: CookStep[]): CookStep[] {
+  const out: CookStep[] = [];
+  for (let i = 0; i < steps.length; i++) {
+    const s = steps[i]!;
+    const next = steps[i + 1];
+    if (next && PLACE_ONLY.test(s.text.trim()) && s.scenes.every((x) => x.action === 'still')) {
+      const lead = s.text.trim().replace(/\.$/, '');
+      out.push({ ...next, text: `${lead}, ${next.text.charAt(0).toLowerCase()}${next.text.slice(1)}`, safety: [...s.safety, ...next.safety.filter((n) => !s.safety.some((m) => m.kind === n.kind))] });
+      i++;
+      continue;
+    }
+    out.push(s);
+  }
+  return out;
+}
