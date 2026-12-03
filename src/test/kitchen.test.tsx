@@ -52,11 +52,17 @@ describe('the Kitchen: which recipes', () => {
 });
 
 describe('the Kitchen: cooking', () => {
-  it('is in the main navigation and lists the recipes', () => {
+  it('hides the recipes until the child asks; each one found is kept', () => {
+    localStorage.removeItem('ml.kitchen-found');
     open('#/kitchen');
     expect(screen.getByRole('link', { name: /Kitchen/ })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('heading', { name: 'Cook something real' })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /min|Overnight|hr/ }).length).toBe(kidRecipes().length);
+    expect(screen.getByRole('heading', { name: 'What do you want to cook?' })).toBeInTheDocument();
+    expect(screen.queryAllByRole('link', { name: /min ·|Overnight|grown-up step/ })).toHaveLength(0);
+    expect(screen.getByText(/No recipes yet/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('What would you like to cook?'), { target: { value: 'something crunchy and chocolatey' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(screen.getByRole('heading', { name: /Recipes you’ve found/ })).toHaveTextContent(`1 of ${kidRecipes().length}`);
+    expect(JSON.parse(localStorage.getItem('ml.kitchen-found')!)).toHaveLength(1);
   });
 
   it('a grown-up step cannot be skipped: Next waits until a grown-up is helping', () => {

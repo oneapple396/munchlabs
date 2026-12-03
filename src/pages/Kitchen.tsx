@@ -4,7 +4,7 @@ import { play } from '../audio/sound';
 import { Buddy } from '../art/Buddy';
 import { Icon } from '../art/icons';
 import { askKitchen, INTENT_NAME, type KitchenReply } from '../kitchen/askKitchen';
-import { allergenWords, GROUPS, grownUpStep, helpLabel, KID_SAFETY, kidGuide, kidRecipes, kidTips, timeLabel, type KidRecipe } from '../kitchen/kidKitchen';
+import { allergenWords, foundRecipes, grownUpStep, markFound, helpLabel, KID_SAFETY, kidGuide, kidRecipes, kidTips, timeLabel, type KidRecipe } from '../kitchen/kidKitchen';
 import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
 import type { CookingGuide } from '../nourish/kitchen/guide/compile';
 import { describeScene } from '../nourish/kitchen/render/describe';
@@ -28,14 +28,16 @@ export function Kitchen({ recipe, rules = [] }: { recipe: string | null; rules?:
 /* ------------------------------------------------------------------ The recipe list */
 
 function RecipeList({ missing }: { missing: boolean }) {
-  const recipes = kidRecipes();
+  // Recipes stay hidden until the child asks for one: the helper "finds" it, and it's kept here to cook again.
+  const [found, setFound] = useState(() => foundRecipes());
+  const recipes = kidRecipes().filter((r) => found.includes(r.id));
   return (
     <main className="page kitchen-page">
       <header className="page-head kitchen-head">
         <div className="page-head-text">
           <p className="eyebrow">Kitchen</p>
-          <h1>Cook something real</h1>
-          <p className="page-lead">Ask the Kitchen helper for an idea, or pick a recipe. Watch each step, then make it for real. Anything with a knife, heat, a blender or a grater is a grown-up step, so cook with a grown-up nearby.</p>
+          <h1>What do you want to cook?</h1>
+          <p className="page-lead">Tell the Kitchen helper what you feel like, and it finds a recipe for you. Anything with a knife, heat, a blender or a grater is a grown-up step, so cook with a grown-up nearby.</p>
         </div>
         <span className="kitchen-head-buddy" aria-hidden="true">
           <Buddy who="sunny" mood="happy" pose="hold" size={110} />
@@ -43,28 +45,26 @@ function RecipeList({ missing }: { missing: boolean }) {
       </header>
       {missing && (
         <p className="kitchen-note" role="status">
-          That recipe isn’t in the Kitchen. Pick one below.
+          That recipe isn’t in the Kitchen. Ask the helper for an idea instead.
         </p>
       )}
-      <AskHelper />
-      {GROUPS.map((g) => {
-        const list = recipes.filter((r) => r.group === g.id);
-        if (!list.length) return null;
-        return (
-          <section key={g.id} className="kitchen-group" aria-labelledby={`kg-${g.id}`}>
-            <h2 id={`kg-${g.id}`}>
-              {g.label} <span>{list.length}</span>
-            </h2>
-            <ul className="kitchen-grid">
-              {list.map((r) => (
-                <li key={r.id}>
-                  <RecipeCard r={r} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      <AskHelper onFound={() => setFound(foundRecipes())} />
+      <section className="kitchen-group" aria-labelledby="kg-found">
+        <h2 id="kg-found">
+          Recipes you’ve found <span>{recipes.length} of {kidRecipes().length}</span>
+        </h2>
+        {recipes.length ? (
+          <ul className="kitchen-grid">
+            {recipes.map((r) => (
+              <li key={r.id}>
+                <RecipeCard r={r} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="kitchen-empty">No recipes yet. Ask the helper above, and every recipe it finds for you is kept here.</p>
+        )}
+      </section>
     </main>
   );
 }
@@ -73,7 +73,7 @@ function RecipeList({ missing }: { missing: boolean }) {
 
 const EXAMPLES = ['Something crunchy and chocolatey', 'A quick snack with no peanuts', 'I have bananas, oats and yogurt', 'What can I use instead of eggs?', 'Something warm for dinner'];
 
-function AskHelper() {
+function AskHelper({ onFound }: { onFound: () => void }) {
   const [text, setText] = useState('');
   const [turns, setTurns] = useState<{ q: string; a: KitchenReply }[]>([]);
   const state = useRef<KitchenReply['state']>(undefined);
@@ -84,6 +84,10 @@ function AskHelper() {
     play('tap');
     const a = askKitchen(message, state.current);
     state.current = a.state;
+    if (a.recipe) {
+      markFound(a.recipe.id);
+      onFound();
+    }
     setTurns((t) => [...t, { q: message, a }].slice(-3));
     setText('');
     window.setTimeout(() => answerBox.current?.focus({ preventScroll: false }), 0);
@@ -93,7 +97,7 @@ function AskHelper() {
     <section className="kitchen-ask" aria-labelledby="ask-title">
       <div className="kitchen-ask-head">
         <h2 id="ask-title">Ask the Kitchen helper</h2>
-        <p className="kitchen-small">Tell it what you feel like, what you have, or what to swap. It picks from the recipes below.</p>
+        <p className="kitchen-small">Tell it what you feel like, what you have, or what to swap. Each recipe it finds is yours to keep.</p>
       </div>
       <form
         className="kitchen-ask-form"
@@ -287,6 +291,7 @@ const listWords = (w: string[]) => (w.length < 2 ? w.join('') : `${w.slice(0, -1
 /* ------------------------------------------------------------------ Cooking */
 
 function CookAlong({ guide }: { guide: CookingGuide }) {
+  useEffect(() => markFound(guide.recipeId), [guide.recipeId]);
   // -1 is "get ready", then one index per step, then steps.length is "done".
   const [at, setAt] = useState(-1);
   const [helped, setHelped] = useState<Set<number>>(new Set());

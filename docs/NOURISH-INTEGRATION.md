@@ -110,3 +110,16 @@ The holdout has been seen during Nourish's development. Its honest first-run fig
 1. Kid phrasings in the training data, cross-validation re-run, and a new sealed kid holdout.
 2. Kid-voice answer templates.
 3. Milestone 3C: connect the Kitchen helper and the learner model, for example a lesson on fiber suggesting a high-fiber Kitchen recipe.
+
+## Recipes are found, not listed (2026-12-02)
+
+- The Kitchen no longer shows its recipe list. A child asks the helper, and each recipe it suggests is "found".
+- Found recipes appear under "Recipes you've found" (n of 71). Opening a suggested alternative also counts.
+- Storage: only recipe ids, in this browser (`localStorage` key `ml.kitchen-found`).
+
+## Planned: swapping Nourish's AI for an API
+
+The PD plans to replace Nourish's local AI with a hosted model reached through an API key (not yet).
+- `askKitchen()` in `src/kitchen/askKitchen.ts` is the single place the page calls. Replacing what it calls inside keeps the page, the children's safety layer and the "found" recipes working.
+- **Keep the safety layer in front of any API.**
+- **Keep the key out of the browser code.** It would need a small server-side proxy, because anything shipped to the browser is public.
