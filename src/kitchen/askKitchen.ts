@@ -9,6 +9,7 @@ import { correctSpelling } from '../nourish/engine/nlp/spell';
 import { normalize } from '../nourish/engine/nlp/text';
 import { EMPTY_STATE } from '../nourish/engine/understand';
 import { grownUpOnlyRecipes, isKidRecipe } from './kidKitchen';
+import { kidChip, kidSay, kidSayAll } from './kidVoice';
 
 /**
  * The Kitchen helper: Nourish's real food-request AI (src/nourish/engine), run inside this app for children.
@@ -141,15 +142,16 @@ function toKid(a: NourishAnswer, ai: KitchenAI): KitchenReply {
     recipe = { id: r.id, title: r.title, summary: first.reason, minutes: r.minutes, activeMinutes: r.activeMinutes, noCook: !!r.noCook, equipment: r.equipment, servings: r.servings } as NourishAnswer['recipe'];
   }
   return {
-    text: lead || (recipe ? `How about ${recipe.title.toLowerCase()}?` : 'Here’s what I found.'),
-    points: [...kidLines(a.paragraphs ?? []).map(kidText).filter(Boolean), ...kidLines(a.reasons)],
+    text: kidSay(lead || (recipe ? `How about ${recipe.title.toLowerCase()}?` : 'Here’s what I found.')) ?? 'Here’s what I know!',
+    points: kidSayAll([...kidLines(a.paragraphs ?? []).map(kidText).filter(Boolean), ...kidLines(a.reasons)]),
     recipe: recipe && { id: recipe.id, title: recipe.title, summary: kidText(recipe.summary), minutes: recipe.minutes, ruleIds: a.cook?.recipeId === recipe.id ? a.cook.ruleIds : (recipe.ruleIds ?? []) },
     alternatives,
     swaps: a.substitutions && { ingredient: a.substitutions.ingredient, options: a.substitutions.options.map((o) => ({ to: o.to, how: kidText(o.how) })) },
     changes: a.modification?.changes.map((ch) => ({ from: ch.from, to: ch.to })),
     clarify: a.clarification?.options,
-    followUps: kidLines(a.followUps).slice(0, 4),
-    notes: kidLines(a.notes),
+    followUps: [...new Set(kidLines(a.followUps).map(kidChip))].slice(0, 4),
+    // Nourish adds "not sure about peanuts" even when its nut check passed; children only need the check.
+    notes: kidSayAll(kidLines(a.notes)).filter((n) => !(/^I’m not sure about (peanuts|nuts|tree nuts)/.test(n) && a.reasons.some((r) => /nut-free/.test(r)))),
     safety: false,
     ai,
     state: a.state,

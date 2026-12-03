@@ -211,3 +211,22 @@ describe('the Kitchen helper on the page', () => {
     expect(screen.getByRole('button', { name: 'Start cooking' })).toBeInTheDocument();
   });
 });
+
+describe('the Kitchen helper speaks to children', () => {
+  it('uses a warm, simple voice and drops grown-up caveats', () => {
+    expect(askKitchen('something crunchy and chocolatey', undefined, NOW).text).toMatch(/^Ooh, how about .+\? Yum!$/);
+    const swap = askKitchen('what can I use instead of eggs', undefined, NOW);
+    expect(swap.text).toMatch(/^Instead of egg, try /);
+    const all = (q: string) => {
+      const a = askKitchen(q, undefined, NOW);
+      return [a.text, ...a.points, ...a.notes].join(' ');
+    };
+    for (const q of ['why is fiber good for you', 'can I use oil instead of butter', 'hi', 'write me a poem'])
+      expect(all(q), q).not.toMatch(/USDA|not medical advice|I’m Nourish|food assistant/);
+    expect(askKitchen('Show me another!', askKitchen('something crunchy', undefined, NOW).state, NOW).recipe).toBeDefined();
+  });
+  it('never shows the confusing "not sure about peanuts" note next to a passed nut check', () => {
+    const a = askKitchen('a quick snack with no peanuts', undefined, NOW);
+    expect(a.notes.join(' ')).not.toMatch(/not sure about peanuts/);
+  });
+});
