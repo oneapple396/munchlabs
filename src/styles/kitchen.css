@@ -659,3 +659,12 @@
     flex-direction: column;
   }
 }
+.kitchen-empty {
+  margin: 0;
+  padding: 22px;
+  border: 2px dashed var(--line);
+  border-radius: var(--r-l);
+  color: var(--text-soft);
+  font-weight: 600;
+  text-align: center;
+}

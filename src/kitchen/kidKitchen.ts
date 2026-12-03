@@ -118,3 +118,29 @@ function joinPlaceFragments(steps: CookStep[]): CookStep[] {
   }
   return out;
 }
+
+/**
+ * Recipes the child has found by asking the Kitchen helper (or opening one it suggested). Only recipe ids are kept,
+ * in this browser; nothing personal. If storage is blocked it just lasts for this visit.
+ */
+const FOUND_KEY = 'ml.kitchen-found';
+let foundMemory: string[] = [];
+export function foundRecipes(): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FOUND_KEY) ?? '[]');
+    if (Array.isArray(raw)) foundMemory = raw.filter((x): x is string => typeof x === 'string' && isKidRecipe(x));
+  } catch {
+    /* blocked or corrupt: keep what this visit found */
+  }
+  return foundMemory;
+}
+export function markFound(id: string) {
+  if (!isKidRecipe(id)) return;
+  const next = [id, ...foundRecipes().filter((x) => x !== id)];
+  foundMemory = next;
+  try {
+    localStorage.setItem(FOUND_KEY, JSON.stringify(next));
+  } catch {
+    /* storage blocked */
+  }
+}
