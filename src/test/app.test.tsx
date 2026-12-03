@@ -186,7 +186,7 @@ describe('a new child', () => {
     expect(within(units).getAllByRole('link')).toHaveLength(6);
     expect(within(units).getByRole('link', { name: /Unit 6: Meal Makers\. Locked/ })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Adventure', 'Arcade']);
+    expect(within(nav).getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Adventure', 'Arcade', 'Kitchen']);
     goTo('#/arcade');
     for (const name of ['Restaurant Rush', 'Snack Blaster', 'Grocery Quest']) expect(screen.getByRole('link', { name: new RegExp(`^Play ${name}`) })).toHaveAttribute('href', expect.stringContaining('#/play/'));
   });

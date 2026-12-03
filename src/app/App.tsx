@@ -18,10 +18,13 @@ import { href, parseRoute, useHash, type Route } from './router';
 const lessonPage = deferred(() => import('../learn/LessonRunner').then((m) => m.LessonRunner));
 const judgesPage = deferred(() => import('../pages/Judges').then((m) => m.Judges));
 const grownUpsPage = deferred(() => import('../pages/GrownUps').then((m) => m.GrownUps));
+// The Kitchen carries the Nourish recipe and scene engine (src/nourish), so it loads only when opened.
+const kitchenPage = deferred(() => import('../pages/Kitchen').then((m) => m.Kitchen));
 const LessonRunner = lessonPage.View;
 const Judges = judgesPage.View;
 const GrownUps = grownUpsPage.View;
-export const preloadPages = () => Promise.all([lessonPage.preload(), judgesPage.preload(), grownUpsPage.preload()]);
+const Kitchen = kitchenPage.View;
+export const preloadPages = () => Promise.all([lessonPage.preload(), judgesPage.preload(), grownUpsPage.preload(), kitchenPage.preload()]);
 
 // Development only. The condition is false in production builds, so the page is left out entirely.
 const Gallery = import.meta.env.DEV ? lazy(() => import('../pages/Gallery')) : null;
@@ -35,7 +38,7 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
     if (first.current) first.current = false;
     else main.current?.focus({ preventScroll: true });
   }, [route.page]);
-  const tab = (page: 'adventure' | 'arcade', to: string, label: string, icon: string) => (
+  const tab = (page: 'adventure' | 'arcade' | 'kitchen', to: string, label: string, icon: string) => (
     <a className="tab" href={to} aria-current={route.page === page ? 'page' : undefined}>
       <Icon id={icon} size={20} /> <span>{label}</span>
     </a>
@@ -51,6 +54,7 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
           <nav className="tabs" aria-label="Main">
             {tab('adventure', href.adventure, 'Adventure', 'trail')}
             {tab('arcade', href.arcade, 'Arcade', 'arcade')}
+            {tab('kitchen', href.kitchen(), 'Kitchen', 'pot')}
           </nav>
         </div>
         <div className="shell-right">
@@ -94,7 +98,7 @@ export function App() {
     return () => window.clearTimeout(t);
   }, []);
   useEffect(() => {
-    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', 'grown-ups': 'For grown-ups', gallery: 'Gallery', judges: 'For judges', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
+    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', kitchen: 'Kitchen', 'grown-ups': 'For grown-ups', gallery: 'Gallery', judges: 'For judges', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
     if (route.page !== 'adventure') window.scrollTo(0, 0);
   }, [route.page]);
 
@@ -143,7 +147,7 @@ export function App() {
     );
   return (
     <Shell route={route}>
-      {route.page === 'arcade' ? <Arcade /> : route.page === 'grown-ups' ? <GrownUps /> : route.page === 'judges' ? <Judges /> : <Adventure />}
+      {route.page === 'arcade' ? <Arcade /> : route.page === 'kitchen' ? <Kitchen recipe={route.recipe} /> : route.page === 'grown-ups' ? <GrownUps /> : route.page === 'judges' ? <Judges /> : <Adventure />}
     </Shell>
   );
 }

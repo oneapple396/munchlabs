@@ -137,6 +137,18 @@
   font-size: 0.85rem;
   color: var(--text-soft);
 }
+/* Between phone and desktop widths, three tabs and the judges link fit by dropping the wordmark and tightening */
+@media (min-width: 721px) and (max-width: 980px) {
+  .shell .logo-word {
+    display: none;
+  }
+  .shell-left {
+    gap: 12px;
+  }
+  .shell .tab {
+    padding: 0 12px;
+  }
+}
 @media (max-width: 720px) {
   .shell-top-inner {
     height: 56px;
@@ -151,7 +163,7 @@
     inset: auto 0 0 0;
     z-index: 45;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 0;
     height: calc(64px + env(safe-area-inset-bottom));
     padding: 0 16px env(safe-area-inset-bottom);
