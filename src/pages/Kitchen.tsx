@@ -3,7 +3,8 @@ import { go, href } from '../app/router';
 import { play } from '../audio/sound';
 import { Buddy } from '../art/Buddy';
 import { Icon } from '../art/icons';
-import { allergenWords, grownUpStep, KID_SAFETY, kidGuide, kidRecipes, kidTips, timeLabel, type KidRecipe } from '../kitchen/kidKitchen';
+import { askKitchen, INTENT_NAME, type KitchenReply } from '../kitchen/askKitchen';
+import { allergenWords, GROUPS, grownUpStep, helpLabel, KID_SAFETY, kidGuide, kidRecipes, kidTips, timeLabel, type KidRecipe } from '../kitchen/kidKitchen';
 import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
 import type { CookingGuide } from '../nourish/kitchen/guide/compile';
 import { describeScene } from '../nourish/kitchen/render/describe';
@@ -13,13 +14,14 @@ import type { Allergen } from '../nourish/preferences/types';
 import { Burst, Button, prefersReducedMotion } from '../ui/ui';
 
 /**
- * The Kitchen: cook a real recipe step by step. Each step is shown as a little animated scene (the Nourish scene
- * engine, src/nourish/kitchen), with its words explained and a timer where the recipe has one. Steps with a knife,
- * the stove, a blender or a grater are grown-up steps: the child confirms a grown-up is helping before going on.
+ * The Kitchen: ask the Kitchen helper for an idea, or pick a recipe, then cook it step by step. The helper is
+ * Nourish's food-request AI (src/kitchen/askKitchen.ts around src/nourish/engine): a trained intent classifier plus
+ * deterministic rules for recipes, swaps and safety. Each cooking step is an animated scene (src/nourish/kitchen).
+ * Steps with a knife, heat, a blender or a grater are grown-up steps: the child confirms a grown-up is helping.
  */
-export function Kitchen({ recipe }: { recipe: string | null }) {
-  const guide = useMemo(() => (recipe ? kidGuide(recipe) : null), [recipe]);
-  if (recipe && guide) return <CookAlong key={recipe} guide={guide} />;
+export function Kitchen({ recipe, rules = [] }: { recipe: string | null; rules?: string[] }) {
+  const guide = useMemo(() => (recipe ? kidGuide(recipe, rules) : null), [recipe, rules.join('+')]);
+  if (recipe && guide) return <CookAlong key={recipe + rules.join('+')} guide={guide} />;
   return <RecipeList missing={!!recipe} />;
 }
 
@@ -33,7 +35,7 @@ function RecipeList({ missing }: { missing: boolean }) {
         <div className="page-head-text">
           <p className="eyebrow">Kitchen</p>
           <h1>Cook something real</h1>
-          <p className="page-lead">Watch each step, then make it for real. Anything with a knife, the stove, a blender or a grater is a grown-up step, so cook with a grown-up nearby.</p>
+          <p className="page-lead">Ask the Kitchen helper for an idea, or pick a recipe. Watch each step, then make it for real. Anything with a knife, heat, a blender or a grater is a grown-up step, so cook with a grown-up nearby.</p>
         </div>
         <span className="kitchen-head-buddy" aria-hidden="true">
           <Buddy who="sunny" mood="happy" pose="hold" size={110} />
@@ -44,14 +46,203 @@ function RecipeList({ missing }: { missing: boolean }) {
           That recipe isn’t in the Kitchen. Pick one below.
         </p>
       )}
-      <ul className="kitchen-grid" aria-label="Recipes">
-        {recipes.map((r) => (
-          <li key={r.id}>
-            <RecipeCard r={r} />
-          </li>
-        ))}
-      </ul>
+      <AskHelper />
+      {GROUPS.map((g) => {
+        const list = recipes.filter((r) => r.group === g.id);
+        if (!list.length) return null;
+        return (
+          <section key={g.id} className="kitchen-group" aria-labelledby={`kg-${g.id}`}>
+            <h2 id={`kg-${g.id}`}>
+              {g.label} <span>{list.length}</span>
+            </h2>
+            <ul className="kitchen-grid">
+              {list.map((r) => (
+                <li key={r.id}>
+                  <RecipeCard r={r} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </main>
+  );
+}
+
+/* ------------------------------------------------------------------ The Kitchen helper (Nourish's AI) */
+
+const EXAMPLES = ['Something crunchy and chocolatey', 'A quick snack with no peanuts', 'I have bananas, oats and yogurt', 'What can I use instead of eggs?', 'Something warm for dinner'];
+
+function AskHelper() {
+  const [text, setText] = useState('');
+  const [turns, setTurns] = useState<{ q: string; a: KitchenReply }[]>([]);
+  const state = useRef<KitchenReply['state']>(undefined);
+  const answerBox = useRef<HTMLDivElement>(null);
+  const ask = (q: string) => {
+    const message = q.trim().slice(0, 200);
+    if (!message) return;
+    play('tap');
+    const a = askKitchen(message, state.current);
+    state.current = a.state;
+    setTurns((t) => [...t, { q: message, a }].slice(-3));
+    setText('');
+    window.setTimeout(() => answerBox.current?.focus({ preventScroll: false }), 0);
+  };
+  const last = turns[turns.length - 1];
+  return (
+    <section className="kitchen-ask" aria-labelledby="ask-title">
+      <div className="kitchen-ask-head">
+        <h2 id="ask-title">Ask the Kitchen helper</h2>
+        <p className="kitchen-small">Tell it what you feel like, what you have, or what to swap. It picks from the recipes below.</p>
+      </div>
+      <form
+        className="kitchen-ask-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          ask(text);
+        }}
+      >
+        <label className="sr-only" htmlFor="ask-input">
+          What would you like to cook?
+        </label>
+        <input id="ask-input" value={text} maxLength={200} autoComplete="off" placeholder="Something crunchy with no peanuts…" onChange={(e) => setText(e.target.value)} />
+        <Button big iconAfter="next" disabled={!text.trim()} onClick={() => ask(text)}>
+          Ask
+        </Button>
+      </form>
+      {!last ? (
+        <div className="kitchen-examples" role="group" aria-label="Ideas to try">
+          {EXAMPLES.map((x) => (
+            <button key={x} type="button" className="chip" onClick={() => ask(x)}>
+              {x}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="kitchen-answer" ref={answerBox} tabIndex={-1} aria-live="polite">
+          <p className="kitchen-asked">
+            You asked: <b>{last.q}</b>
+            <button
+              type="button"
+              className="kitchen-reset"
+              onClick={() => {
+                state.current = undefined;
+                setTurns([]);
+              }}
+            >
+              Start over
+            </button>
+          </p>
+          <Answer a={last.a} onAsk={ask} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Answer({ a, onAsk }: { a: KitchenReply; onAsk: (q: string) => void }) {
+  const r = a.recipe;
+  const meta = r ? kidRecipes().find((x) => x.id === r.id) : undefined;
+  return (
+    <div className={`kitchen-reply ${a.safety ? 'is-safety' : ''}`}>
+      <p className="kitchen-reply-text">{a.text}</p>
+      {a.points.length > 0 && (
+        <ul className="kitchen-points">
+          {a.points.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+      )}
+      {a.changes && a.changes.length > 0 && (
+        <ul className="kitchen-changes" aria-label="Changes to the recipe">
+          {a.changes.map((c) => (
+            <li key={c.from + c.to}>
+              <span>{c.from}</span> <Icon id="next" size={14} /> <b>{c.to}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+      {a.swaps && (
+        <div className="kitchen-swaps">
+          <b>Instead of {a.swaps.ingredient}, try:</b>
+          <ul>
+            {a.swaps.options.slice(0, 4).map((o) => (
+              <li key={o.to}>
+                <b>{o.to}</b> {o.how}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {r && (
+        <a className="kitchen-pick" href={href.kitchen(r.id, r.ruleIds)}>
+          <span>
+            <b>{r.title}</b>
+            <small>
+              {timeLabel(r.minutes)}
+              {meta ? ` · ${helpLabel(meta.grownUpSteps)}` : ''}
+              {meta && meta.allergens.length ? ` · has ${listWords(allergenWords(meta.allergens))}` : ''}
+            </small>
+          </span>
+          <span className="kitchen-pick-go">
+            Cook it <Icon id="next" size={18} />
+          </span>
+        </a>
+      )}
+      {a.alternatives.length > 0 && (
+        <p className="kitchen-alts">
+          Or:{' '}
+          {a.alternatives.map((x, i) => (
+            <span key={x.id}>
+              {i > 0 && ' · '}
+              <a href={href.kitchen(x.id)}>{x.title}</a>
+            </span>
+          ))}
+        </p>
+      )}
+      {a.notes.length > 0 && <p className="kitchen-small">{a.notes[0]}</p>}
+      {a.followUps.length > 0 && (
+        <div className="kitchen-examples" role="group" aria-label="Ask next">
+          {a.followUps.map((x) => (
+            <button key={x} type="button" className="chip" onClick={() => onAsk(x)}>
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
+      <HowItWorked ai={a.ai} />
+    </div>
+  );
+}
+
+/** Shows the trained model's own guess next to the final decision, so it's clear which part is AI and which is rules. */
+function HowItWorked({ ai }: { ai: KitchenReply['ai'] }) {
+  return (
+    <details className="kitchen-how">
+      <summary>How the helper worked it out</summary>
+      <ul>
+        <li>
+          <b>Trained model:</b> its classifier (Naive Bayes, trained on 277 example requests) read this as <i>{INTENT_NAME[ai.classifier.intent]}</i>, {Math.round(ai.classifier.confidence * 100)}% sure
+          {ai.classifier.runnerUp ? ` (next guess: ${INTENT_NAME[ai.classifier.runnerUp.intent]}, ${Math.round(ai.classifier.runnerUp.confidence * 100)}%)` : ''}.
+        </li>
+        <li>
+          <b>Then rules:</b> {ai.final === 'kid-safety' ? 'a safety check for young cooks answered this one itself.' : <>it went with <i>{INTENT_NAME[ai.final]}</i>, then checked allergies, ranked recipes and worked out any swaps.</>}
+        </li>
+        {ai.fixes.length > 0 && (
+          <li>
+            <b>Spelling fixed:</b> {ai.fixes.join(', ')}
+          </li>
+        )}
+        {ai.understood.length > 0 && (
+          <li>
+            <b>Understood:</b> {ai.understood.join(', ')}
+          </li>
+        )}
+        <li>
+          <b>Time:</b> {ai.ms} ms, on this device. Nothing you type leaves it.
+        </li>
+      </ul>
+    </details>
   );
 }
 
@@ -72,7 +263,7 @@ function RecipeCard({ r }: { r: KidRecipe }) {
           <span className="chip">
             <Icon id="clock" size={14} /> {timeLabel(r.minutes)}
           </span>
-          <span className={`chip ${r.grownUpSteps ? 'is-grown-up' : 'is-solo'}`}>{r.grownUpSteps ? '1 grown-up step' : 'No grown-up steps'}</span>
+          <span className={`chip ${r.grownUpSteps ? 'is-grown-up' : 'is-solo'}`}>{helpLabel(r.grownUpSteps)}</span>
         </span>
         {r.allergens.length > 0 && <span className="kitchen-allergens">Has {listWords(allergenWords(r.allergens))}</span>}
       </span>

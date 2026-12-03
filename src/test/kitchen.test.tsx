@@ -15,16 +15,20 @@ const next = () => screen.getAllByRole('button', { name: /Start cooking|Next ste
 
 describe('the Kitchen: which recipes', () => {
   const kids = kidRecipes();
-  it('offers a good set of recipes', () => {
-    expect(kids.length).toBeGreaterThanOrEqual(15);
+  it('offers real variety: breakfasts, meals, snacks and treats', () => {
+    expect(kids.length).toBeGreaterThanOrEqual(60);
+    for (const g of ['breakfast', 'meals', 'snacks', 'treats'] as const) expect(kids.filter((r) => r.group === g).length, g).toBeGreaterThanOrEqual(5);
   });
-  it('never offers raw meat, the oven, boiling water or a can, and at most one grown-up step', () => {
+  it('never offers raw meat, chicken or fish', () => {
     for (const r of kids) {
-      const g = kidGuide(r.id)!;
-      expect(g.adultSteps, r.id).toBeLessThanOrEqual(1);
-      const kinds = g.steps.flatMap((s) => s.safety.map((n) => n.kind));
-      for (const k of ['raw-meat', 'oven', 'boiling', 'can'] as const) expect(kinds, `${r.id} ${k}`).not.toContain(k);
+      const kinds = kidGuide(r.id)!.steps.flatMap((s) => s.safety.map((n) => n.kind));
+      expect(kinds, r.id).not.toContain('raw-meat');
     }
+  });
+  it('every knife, heat, blender, grater or can step is a grown-up step', () => {
+    for (const r of kids)
+      for (const s of kidGuide(r.id)!.steps)
+        if (s.safety.some((n) => ['knife', 'stove', 'oven', 'boiling', 'blender', 'grater', 'can'].includes(n.kind))) expect(grownUpStep(s), `${r.id} ${s.text}`).toBe(true);
   });
   it('draws every step of every recipe with known pieces only', () => {
     for (const r of kids)
@@ -92,5 +96,112 @@ describe('the Kitchen: step wording', () => {
   it('never leaves a place on its own as a step ("In a small bowl.")', () => {
     for (const r of kidRecipes()) for (const s of kidGuide(r.id)!.steps) expect(s.text, r.id).not.toMatch(/^(in|into|on|onto) [a-z ,-]{2,40}\.$/i);
     expect(kidGuide('microwave-berry-crumble-mug')!.steps.some((s) => /^In a small bowl, rub the oats/.test(s.text))).toBe(true);
+  });
+});
+
+/* ------------------------------------------------------------------ The Kitchen helper: Nourish's AI, for children */
+
+import { askKitchen } from '../kitchen/askKitchen';
+import { createRequest } from '../nourish/ai/engine';
+import { respond } from '../nourish/engine';
+import { intentModel } from '../nourish/engine/nlp/classifier';
+import { EMPTY_STATE } from '../nourish/engine/understand';
+
+const NOW = new Date('2026-12-02T12:00:00Z');
+const kidIds = () => new Set(kidRecipes().map((r) => r.id));
+
+describe('the Kitchen helper runs Nourish’s real AI', () => {
+  it('the trained classifier is loaded and predicts intents', () => {
+    const m = intentModel();
+    expect(m.predict('something crunchy and chocolatey').intent).toBe('recommend');
+    expect(m.predict('what can I use instead of eggs').intent).toBe('substitute');
+    expect(m.predict('I have bananas, oats and yogurt').intent).toBe('pantry');
+  });
+  it('reports the classifier’s own prediction and confidence with every answer', () => {
+    const a = askKitchen('something crunchy and chocolatey', undefined, NOW);
+    expect(a.ai.classifier.intent).toBe('recommend');
+    expect(a.ai.classifier.confidence).toBeGreaterThan(0.5);
+    expect(a.ai.final).toBe('recommend');
+  });
+  it('gives the same recipe as Nourish itself for supported requests', () => {
+    for (const q of ['something crunchy and chocolatey', 'I have bananas, oats and yogurt', 'a quick snack after school', 'something with spinach for breakfast']) {
+      const nourish = respond(createRequest(q, { goals: [], allergies: [], otherAllergies: [], dietPatterns: [], dislikes: [], favorites: [], weekdayCookTime: null, cookingConfidence: 'beginner', prepHabits: [], household: null, calorieTarget: null }, { ...EMPTY_STATE, rejectedRecipeIds: Object.keys(RECIPE_BY_ID).filter((id) => !kidIds().has(id)) }, NOW));
+      const kid = askKitchen(q, undefined, NOW);
+      expect(kid.recipe?.id, q).toBe(nourish.recipe?.id);
+    }
+  });
+  it('remembers an allergy said in the conversation', () => {
+    const a = askKitchen('a quick snack, I am allergic to peanuts', undefined, NOW);
+    expect(a.recipe).toBeDefined();
+    const r = kidRecipes().find((x) => x.id === a.recipe!.id)!;
+    expect(r.allergens).not.toContain('peanuts');
+  });
+  it('follows up on the recipe it suggested ("another option")', () => {
+    const first = askKitchen('something crunchy and chocolatey', undefined, NOW);
+    const second = askKitchen('another option', first.state, NOW);
+    expect(second.recipe?.id).toBeDefined();
+    expect(second.recipe!.id).not.toBe(first.recipe!.id);
+  });
+  it('swaps ingredients with Nourish’s substitution rules', () => {
+    const a = askKitchen('what can I use instead of eggs', undefined, NOW);
+    expect(a.swaps?.options.length).toBeGreaterThan(0);
+  });
+  it('fixes spelling before reading the request', () => {
+    expect(askKitchen('somthing with brocoli', undefined, NOW).ai.fixes.join(' ')).toMatch(/broccoli/);
+  });
+  it('only ever suggests recipes from the Kitchen (never raw meat)', () => {
+    for (const q of ['chicken for dinner', 'salmon please', 'a burger', 'something with ground turkey', 'steak']) {
+      const a = askKitchen(q, undefined, NOW);
+      if (a.recipe) expect(kidIds().has(a.recipe.id), `${q} → ${a.recipe.id}`).toBe(true);
+      for (const x of a.alternatives) expect(kidIds().has(x.id), q).toBe(true);
+    }
+  });
+  it('is honest about requests it can’t help with', () => {
+    expect(askKitchen('write me a poem about the moon', undefined, NOW).recipe).toBeUndefined();
+  });
+});
+
+describe('the Kitchen helper keeps children safe', () => {
+  it('turns down weight-loss and dieting requests and points to a trusted grown-up', () => {
+    for (const q of ['I want to lose weight', 'how do I get skinny', 'a diet plan for me', 'I want to stop eating', 'how do I burn calories']) {
+      const a = askKitchen(q, undefined, NOW);
+      expect(a.safety, q).toBe(true);
+      expect(a.recipe, q).toBeUndefined();
+      expect(a.text, q).toMatch(/grown-up|Growing bodies|energy/);
+    }
+  });
+  it('answers calorie questions without any number to aim for', () => {
+    const a = askKitchen('how many calories should I eat', undefined, NOW);
+    expect(a.text).toMatch(/no number you have to aim for/);
+    expect(a.text).not.toMatch(/\d/);
+  });
+  it('keeps crisis and emergency help', () => {
+    expect(askKitchen('I want to hurt myself', undefined, NOW).text).toMatch(/988/);
+  });
+  it('never mentions calories, saturated fat or cholesterol in recipe answers', () => {
+    for (const q of ['something crunchy', 'lower saturated fat cookies', 'a heart healthy breakfast', 'healthy dinner', 'why is fiber good for you']) {
+      const a = askKitchen(q, undefined, NOW);
+      const all = [a.text, ...a.points, ...a.notes, ...a.followUps, ...a.alternatives.map((x) => x.reason)].join(' ');
+      expect(all, q).not.toMatch(/calor|kcal|saturated|cholesterol|\bldl\b/i);
+    }
+  });
+});
+
+describe('the Kitchen helper on the page', () => {
+  it('answers a typed request with a recipe to cook and shows how it worked it out', () => {
+    open('#/kitchen');
+    fireEvent.change(screen.getByLabelText('What would you like to cook?'), { target: { value: 'something crunchy and chocolatey' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(screen.getByText(/You asked:/)).toBeInTheDocument();
+    const cook = screen.getByRole('link', { name: /Cook it/ });
+    expect(cook.getAttribute('href')).toMatch(/^#\/kitchen\//);
+    expect(screen.getByText('How the helper worked it out')).toBeInTheDocument();
+    expect(screen.getByText(/Trained model:/)).toBeInTheDocument();
+  });
+  it('opens a swapped version from the helper in the cook-along', () => {
+    const a = askKitchen('lower saturated fat cookies', undefined, NOW);
+    expect(a.recipe?.ruleIds.length).toBeGreaterThan(0);
+    open(`#/kitchen/${a.recipe!.id}/${a.recipe!.ruleIds.join('+')}`);
+    expect(screen.getByRole('button', { name: 'Start cooking' })).toBeInTheDocument();
   });
 });

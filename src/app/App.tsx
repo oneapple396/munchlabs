@@ -147,7 +147,7 @@ export function App() {
     );
   return (
     <Shell route={route}>
-      {route.page === 'arcade' ? <Arcade /> : route.page === 'kitchen' ? <Kitchen recipe={route.recipe} /> : route.page === 'grown-ups' ? <GrownUps /> : route.page === 'judges' ? <Judges /> : <Adventure />}
+      {route.page === 'arcade' ? <Arcade /> : route.page === 'kitchen' ? <Kitchen recipe={route.recipe} rules={route.rules} /> : route.page === 'grown-ups' ? <GrownUps /> : route.page === 'judges' ? <Judges /> : <Adventure />}
     </Shell>
   );
 }

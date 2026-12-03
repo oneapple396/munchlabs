@@ -463,3 +463,199 @@
   background: color-mix(in srgb, var(--yellow) 22%, var(--surface));
   font-weight: 600;
 }
+
+/* The Kitchen helper */
+.kitchen-ask {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-l);
+  background: linear-gradient(160deg, var(--surface) 0%, color-mix(in srgb, var(--accent) 8%, var(--surface)) 100%);
+  box-shadow: 0 4px 0 var(--line);
+}
+.kitchen-ask h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.kitchen-ask-head .kitchen-small {
+  margin: 4px 0 0;
+}
+.kitchen-ask-form {
+  display: flex;
+  gap: 10px;
+}
+.kitchen-ask-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 2px solid var(--line-strong, var(--line));
+  border-radius: var(--r-m);
+  background: #fff;
+  color: var(--ink);
+  font: 600 1.05rem var(--body);
+}
+.kitchen-ask-form input:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.kitchen-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kitchen-page button.chip {
+  min-height: 40px;
+  cursor: pointer;
+}
+.kitchen-page button.chip:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.kitchen-answer {
+  display: grid;
+  gap: 10px;
+  outline: none;
+  animation: kitchen-in var(--mid) var(--ease) both;
+}
+.kitchen-asked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text-soft);
+}
+.kitchen-reset {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-soft);
+  font: 700 0.9rem var(--body);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.kitchen-reply {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  border: 2px solid var(--line);
+}
+.kitchen-reply.is-safety {
+  border-color: color-mix(in srgb, var(--violet) 45%, transparent);
+  background: color-mix(in srgb, var(--violet) 8%, var(--surface));
+}
+.kitchen-reply-text {
+  margin: 0;
+  font: 650 1.15rem/1.45 var(--display);
+}
+.kitchen-points,
+.kitchen-swaps ul,
+.kitchen-changes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}
+.kitchen-changes {
+  padding: 0;
+  list-style: none;
+}
+.kitchen-changes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.kitchen-swaps {
+  display: grid;
+  gap: 6px;
+}
+.kitchen-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--accent);
+  border-radius: var(--r-m);
+  background: var(--accent-soft);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform var(--fast) var(--ease);
+}
+.kitchen-pick:hover {
+  transform: translateY(-2px);
+}
+.kitchen-pick > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.kitchen-pick b {
+  font: 700 1.1rem var(--display);
+}
+.kitchen-pick small {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+.kitchen-pick-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-weight: 800;
+  color: var(--accent);
+}
+.kitchen-alts {
+  margin: 0;
+  font-weight: 600;
+}
+.kitchen-alts a {
+  color: var(--ink);
+}
+.kitchen-how {
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+  font-size: 0.92rem;
+  color: var(--text-soft);
+}
+.kitchen-how summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink-soft);
+  min-height: 32px;
+}
+.kitchen-how ul {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.kitchen-group {
+  display: grid;
+  gap: 12px;
+}
+.kitchen-group h2 {
+  margin: 8px 0 0;
+  font-size: 1.35rem;
+}
+.kitchen-group h2 span {
+  margin-left: 6px;
+  font-size: 0.95rem;
+  color: var(--text-soft);
+}
+@media (max-width: 760px) {
+  .kitchen-ask {
+    padding: 16px;
+  }
+  .kitchen-ask-form {
+    flex-direction: column;
+  }
+}
