@@ -11,7 +11,7 @@ describe('diagram timeline', () => {
 
   it('waits for a voice line to finish before the next step, so nothing is cut off', () => {
     vi.useFakeTimers();
-    let state: NarrationState = { available: true, speaking: false, text: null };
+    let state: NarrationState = { available: true, speaking: false, text: null, part: 0 };
     const listeners = new Set<() => void>();
     vi.spyOn(narrator, 'get').mockImplementation(() => state);
     vi.spyOn(narrator, 'subscribe').mockImplementation((fn) => (listeners.add(fn), () => void listeners.delete(fn)));

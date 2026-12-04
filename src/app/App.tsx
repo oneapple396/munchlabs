@@ -8,8 +8,9 @@ import { GAMES } from '../games/games';
 import { findLesson, lessonStates, UNITS } from '../learn/units';
 import { Adventure } from '../pages/Adventure';
 import { Arcade } from '../pages/Arcade';
-import { store, useProgress } from '../progress/store';
-import { Button } from '../ui/ui';
+import { useProgress } from '../progress/store';
+import { Button, SoundToggle } from '../ui/ui';
+import { narrator } from '../narration/narration';
 import { deferred } from './deferred';
 import { LoadGuard } from './LoadGuard';
 import { href, parseRoute, useHash, type Route } from './router';
@@ -32,7 +33,6 @@ const Gallery = import.meta.env.DEV ? lazy(() => import('../pages/Gallery')) : n
 function Shell({ route, children }: { route: Route; children: React.ReactNode }) {
   const main = useRef<HTMLDivElement>(null);
   const first = useRef(true);
-  const { sound } = useProgress().settings;
   useEffect(() => {
     // Screen readers and keyboards start at the new page; not on first load.
     if (first.current) first.current = false;
@@ -62,9 +62,7 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
             <span className="judges-tab-small">AI competition</span>
             <span>For judges: click here</span>
           </a>
-          <button type="button" className="icon-btn sound-toggle" aria-pressed={sound} aria-label={sound ? 'Sound effects on' : 'Sound effects off'} title={sound ? 'Sound effects on' : 'Sound effects off'} onClick={() => store.setSound(!sound)}>
-            <Icon id={sound ? 'music' : 'music-off'} />
-          </button>
+          <SoundToggle />
         </div>
         </div>
       </header>
@@ -91,7 +89,10 @@ export function App() {
   const route = parseRoute(useHash());
   const progress = useProgress();
 
-  useEffect(() => setSoundEnabled(progress.settings.sound), [progress.settings.sound]);
+  useEffect(() => {
+    setSoundEnabled(progress.settings.sound);
+    narrator.setMuted(!progress.settings.sound);
+  }, [progress.settings.sound]);
   useEffect(() => {
     // Once the first page is showing, quietly fetch the others so opening a lesson is instant.
     const t = window.setTimeout(() => void preloadPages().catch(() => {}), 1500);

@@ -12,7 +12,7 @@ import { Icon } from '../art/icons';
 import { GAMES } from '../games/games';
 import { narrator, useNarration, useStopOnLeave } from '../narration/narration';
 import { store, useProgress, type LessonResult } from '../progress/store';
-import { Burst, Button, IconButton, Listen } from '../ui/ui';
+import { Burst, Button, IconButton, Listen, setSound, SoundToggle } from '../ui/ui';
 import { Sticker } from '../ui/Sticker';
 import { SCREENS, type Controller } from './screens';
 import type { Lesson, Screen, Unit } from './types';
@@ -253,15 +253,20 @@ export function LessonRunner({ unit, lesson, practice, check = false, start = 0 
         </div>
         <div className="runner-toggles">
           <Listen text={spoken(screen)} compact />
+          <SoundToggle />
           {available && (
             <IconButton
-              icon={progress.settings.readAloud ? 'speak' : 'mute'}
+              icon="book"
+              className={progress.settings.readAloud ? 'is-on' : 'is-off'}
               label={progress.settings.readAloud ? 'Reading aloud is on' : 'Reading aloud is off'}
               pressed={progress.settings.readAloud}
               onClick={() => {
                 store.setReadAloud(!progress.settings.readAloud);
                 if (progress.settings.readAloud) narrator.stop();
-                else narrator.speak(spoken(screen));
+                else {
+                  if (narrator.isMuted()) setSound(true);
+                  narrator.speak(spoken(screen));
+                }
               }}
             />
           )}

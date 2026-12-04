@@ -19,6 +19,7 @@ import { PlateBoard } from '../plate/PlateBoard';
 import { Draggable } from '../ui/drag';
 import { GroupBadge } from '../ui/ui';
 import type { Screen } from './types';
+import { Read } from './ReadScreen';
 import { SORT_MISSED, chooseFeedback, choiceOrder, compareMissed, detectAnswer, detectHint, labelled, MATCH_DONE, ORDER_DONE, ORDER_FIRST, orderAfter, plateServed, plateShort, SORT_DONE, sortWrong } from './speech';
 
 export { choiceOrder };
@@ -45,9 +46,9 @@ export interface Controller {
   note(correct: boolean, prediction: boolean): void;
 }
 
-type Props<K extends Screen['kind']> = { screen: Extract<Screen, { kind: K }>; ctl: Controller };
+export type Props<K extends Screen['kind']> = { screen: Extract<Screen, { kind: K }>; ctl: Controller };
 
-const Title = ({ children, sub }: { children: ReactNode; sub?: string }) => (
+export const Title = ({ children, sub }: { children: ReactNode; sub?: string }) => (
   <header className="screen-head">
     <h1 tabIndex={-1} className="screen-title">
       {children}
@@ -67,7 +68,7 @@ function useShake(): [string | null, (key: string) => void] {
   return [key, setKey];
 }
 
-const useContinue = (ctl: Controller, enabled: boolean, label = 'Continue') => {
+export const useContinue = (ctl: Controller, enabled: boolean, label = 'Continue') => {
   useEffect(() => {
     ctl.setAction({ label, enabled, run: () => ctl.next() });
   }, [ctl, enabled, label]);
@@ -163,57 +164,6 @@ export function Learn({ screen, ctl }: Props<'learn'>) {
               </button>
             );
           })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** The opening explainer: a short read that answers the lesson's big question, with key words to tap open. */
-export function Read({ screen, ctl }: Props<'read'>) {
-  const [open, setOpen] = useState<string | null>(null);
-  useContinue(ctl, true);
-  const word = screen.words?.find((w) => w.term === open);
-  return (
-    <div className="screen screen-read">
-      <Title>{screen.title}</Title>
-      <article className="read-card">
-        {screen.art && (
-          <div className="read-art" aria-hidden="true">
-            <Picture id={screen.art} size={150} />
-          </div>
-        )}
-        {screen.paragraphs.map((p, i) => (
-          <p key={i} className={i === 0 ? 'read-lead' : undefined}>
-            {p}
-          </p>
-        ))}
-      </article>
-      {screen.words && (
-        <div className="read-words">
-          <span className="read-words-label">Key words</span>
-          <div className="read-word-row" role="group" aria-label="Key words to open">
-            {screen.words.map((w) => (
-              <button
-                key={w.term}
-                type="button"
-                className={`read-word ${open === w.term ? 'is-open' : ''}`}
-                aria-expanded={open === w.term}
-                onClick={() => {
-                  play('flip');
-                  setOpen(open === w.term ? null : w.term);
-                  if (open !== w.term) ctl.say(labelled(w.term, w.text));
-                }}
-              >
-                {w.term}
-              </button>
-            ))}
-          </div>
-          {word && (
-            <p className="read-meaning" aria-live="polite">
-              <b>{word.term}:</b> {word.text}
-            </p>
-          )}
         </div>
       )}
     </div>

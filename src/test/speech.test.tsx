@@ -6,6 +6,7 @@ import { screenSpeech } from '../learn/speech';
 import { UNITS } from '../learn/units';
 import { narrator } from '../narration/narration';
 import { narrationTexts } from '../narration/texts';
+import { partsOf } from '../narration/parts';
 import { reloadStore, store } from '../progress/store';
 
 /**
@@ -22,7 +23,7 @@ beforeAll(() => {
   localStorage.clear();
   reloadStore();
   store.setReadAloud(true);
-  vi.spyOn(narrator, 'get').mockReturnValue({ available: true, speaking: false, text: null });
+  vi.spyOn(narrator, 'get').mockReturnValue({ available: true, speaking: false, text: null, part: 0 });
   speak = vi.spyOn(narrator, 'speak').mockImplementation(() => {});
 });
 // The shared test setup resets saved progress before every test, so turn reading aloud on again each time:
@@ -57,7 +58,7 @@ describe('read-aloud covers everything', () => {
         render(<LessonRunner key={`${lesson.id}-${i}`} unit={unit} lesson={lesson} start={i} />);
         act(() => vi.advanceTimersByTime(100));
         tapAll();
-        for (const [text] of speak.mock.calls as [string][]) said.set(norm(text), `${lesson.id} screen ${i + 1}`);
+        for (const [text] of speak.mock.calls as [string][]) for (const part of partsOf(text)) said.set(norm(part), `${lesson.id} screen ${i + 1}`);
         cleanup();
       }
     }

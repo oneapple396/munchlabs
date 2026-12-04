@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { narrationKey } from './clips';
+import { narrationKey, partsOf } from './clips';
 
 /**
  * Reading aloud. In the browser every sentence plays its pregenerated clip (Kokoro-82M, made during development
@@ -9,7 +9,8 @@ import { narrationKey } from './clips';
  * speech service.
  * There is one speaker for the whole app: starting a new reading stops the old one.
  */
-export type NarrationState = { available: boolean; speaking: boolean; text: string | null };
+/** `part` is the index of the part now playing, for readings made of several parts (see PART in clips.ts). */
+export type NarrationState = { available: boolean; speaking: boolean; text: string | null; part: number };
 
 interface Env {
   synth: SpeechSynthesis | undefined;
@@ -32,7 +33,8 @@ const browserEnv = (): Env => ({
 });
 
 export class Narrator {
-  private state: NarrationState = { available: false, speaking: false, text: null };
+  private state: NarrationState = { available: false, speaking: false, text: null, part: 0 };
+  private muted = false;
   private listeners = new Set<() => void>();
   private voice: SpeechSynthesisVoice | null = null;
   private turn = 0;
@@ -53,7 +55,7 @@ export class Narrator {
   };
   private set(patch: Partial<NarrationState>) {
     const next = { ...this.state, ...patch };
-    if (next.available === this.state.available && next.speaking === this.state.speaking && next.text === this.state.text) return;
+    if (next.available === this.state.available && next.speaking === this.state.speaking && next.text === this.state.text && next.part === this.state.part) return;
     this.state = next;
     this.listeners.forEach((fn) => fn());
   }
@@ -63,47 +65,66 @@ export class Narrator {
     return () => void this.listeners.delete(fn);
   };
 
+  /** Sound switched off: nothing is read until it is switched back on, and any reading stops now. */
+  setMuted(on: boolean) {
+    this.muted = on;
+    if (on) this.stop();
+  }
+  isMuted = () => this.muted;
+
   speak(text: string) {
-    if (!text.trim()) return;
-    const a = this.env.clip?.(narrationKey(text)) ?? null;
-    if (!a && (!this.env.synth || !this.voice)) return;
-    const turn = ++this.turn;
-    this.audio?.pause();
-    if (a) {
-      this.env.synth?.cancel();
-      this.audio = a;
-      const done = () => turn === this.turn && this.set({ speaking: false, text: null });
-      a.onended = done;
-      a.onerror = done;
-      this.set({ speaking: true, text });
-      a.play().catch(done);
-      return;
+    const parts = partsOf(text);
+    if (!parts.length || this.muted) return;
+    if (!this.env.clip) {
+      if (!this.env.synth || !this.voice) return;
+      return this.device(text, parts.join(' '), ++this.turn);
     }
-    if (this.env.clip) return;
-    this.device(text, turn);
+    const turn = ++this.turn;
+    this.env.synth?.cancel();
+    this.audio?.pause();
+    // Each part plays its own clip, one after another; a part whose clip can't load is skipped.
+    const playPart = (i: number) => {
+      if (turn !== this.turn) return;
+      if (i >= parts.length) return this.set({ speaking: false, text: null, part: 0 });
+      const a = this.env.clip!(narrationKey(parts[i]!));
+      if (!a) return playPart(i + 1);
+      this.audio = a;
+      let moved = false;
+      const after = () => {
+        if (moved) return;
+        moved = true;
+        playPart(i + 1);
+      };
+      a.onended = after;
+      a.onerror = after;
+      this.set({ speaking: true, text, part: i });
+      // Blocked from playing (no tap yet): stop quietly rather than racing through the parts.
+      a.play().catch(() => turn === this.turn && this.set({ speaking: false, text: null, part: 0 }));
+    };
+    playPart(0);
   }
   /** The device voice, used when there is no clip. */
-  private device(text: string, turn: number) {
+  private device(text: string, said: string, turn: number) {
     const { synth } = this.env;
-    if (!synth || !this.voice) return this.set({ speaking: false, text: null });
+    if (!synth || !this.voice) return this.set({ speaking: false, text: null, part: 0 });
     synth.cancel();
-    const u = this.env.make(text);
+    const u = this.env.make(said);
     u.voice = this.voice;
     u.lang = this.voice.lang;
     u.rate = 0.92;
     const done = () => {
-      if (turn === this.turn) this.set({ speaking: false, text: null });
+      if (turn === this.turn) this.set({ speaking: false, text: null, part: 0 });
     };
     u.onend = done;
     u.onerror = done;
-    this.set({ speaking: true, text });
+    this.set({ speaking: true, text, part: 0 });
     synth.speak(u);
   }
   stop() {
     this.turn++;
     this.env.synth?.cancel();
     this.audio?.pause();
-    this.set({ speaking: false, text: null });
+    this.set({ speaking: false, text: null, part: 0 });
   }
 }
 
