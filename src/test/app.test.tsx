@@ -63,6 +63,7 @@ const pickGroups = (foods: string[], n: number) => {
 function solve(s: Screen) {
   switch (s.kind) {
     case 'learn':
+    case 'read':
     case 'jobs':
     case 'examples':
     case 'ranges':
@@ -266,8 +267,9 @@ describe('inside a lesson', () => {
   it('a wrong answer gets a kind hint, a retry, then the answer; nothing is lost; the engine notes the first try only', () => {
     finishLessons(2);
     open('#/lesson/fuel-groups');
-    solve(UNIT.lessons[2]!.screens[0]!);
+    solve(UNIT.lessons[2]!.screens[0]!); // the opening explainer
     solve(UNIT.lessons[2]!.screens[1]!);
+    solve(UNIT.lessons[2]!.screens[2]!);
     fireEvent.click(screen.getByRole('radio', { name: /Sunny is right/ }));
     go();
     expect(screen.getByText('Not quite. Try again!')).toBeInTheDocument();
@@ -281,6 +283,7 @@ describe('inside a lesson', () => {
   });
   it('a prediction is welcomed either way and explained', () => {
     open('#/lesson/fuel-why-eat');
+    solve(UNIT.lessons[0]!.screens[0]!); // the opening explainer
     fireEvent.click(screen.getByRole('radio', { name: /Only when I run and play/ }));
     go();
     expect(screen.getByText('Here’s what really happens')).toBeInTheDocument();
@@ -289,7 +292,8 @@ describe('inside a lesson', () => {
   it('a sorting mistake is explained and the item stays to try again', () => {
     finishLessons(2);
     open('#/lesson/fuel-groups');
-    solve(UNIT.lessons[2]!.screens[0]!);
+    solve(UNIT.lessons[2]!.screens[0]!); // the opening explainer
+    solve(UNIT.lessons[2]!.screens[1]!);
     click('Pick up Mango');
     click('Put Mango in Grains');
     expect(screen.getByText(/Not that one\. A mango grows from a flower/)).toBeInTheDocument();
@@ -324,6 +328,7 @@ describe('inside a lesson', () => {
   it('the plate diagram works from the keyboard', () => {
     finishLessons(2);
     open('#/lesson/fuel-groups');
+    solve(UNIT.lessons[2]!.screens[0]!); // the opening explainer
     const part = screen.getByRole('button', { name: /^Grains/ });
     fireEvent.keyDown(part, { key: 'Enter' });
     expect(part).toHaveAttribute('aria-pressed', 'true');
@@ -488,13 +493,13 @@ describe('sound and reading', () => {
     const stop = vi.spyOn(narrator, 'stop');
     open('#/lesson/fuel-why-eat');
     click('Listen');
-    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('When is your body using energy'));
+    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Your body is like a busy town'));
     click('Reading aloud is off');
     expect(store.get().settings.readAloud).toBe(true);
     const before = stop.mock.calls.length;
     solve(UNIT.lessons[0]!.screens[0]!);
     expect(stop.mock.calls.length).toBeGreaterThan(before);
-    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('The busy body'));
+    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('When is your body using energy'));
     const left = stop.mock.calls.length;
     goTo('#/adventure');
     expect(stop.mock.calls.length).toBeGreaterThan(left);
@@ -506,9 +511,10 @@ describe('reduced motion', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     finishLessons(5);
     open('#/lesson/fuel-carbs');
-    solve(UNIT.lessons[5]!.screens[0]!);
+    solve(UNIT.lessons[5]!.screens[0]!); // the opening explainer
     solve(UNIT.lessons[5]!.screens[1]!);
     solve(UNIT.lessons[5]!.screens[2]!);
+    solve(UNIT.lessons[5]!.screens[3]!);
     fireEvent.click(screen.getByRole('button', { name: 'Whole wheat bread' }));
     tick(450);
     expect(document.querySelector('.glucose.stage-4')).not.toBeNull();

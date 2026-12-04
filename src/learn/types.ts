@@ -43,6 +43,8 @@ export interface Tagged {
 export type Screen =
   /** A short explanation, optionally with notes to tap open. */
   | { kind: 'learn'; title: string; body: string; art?: Art; notes?: { label: string; art?: Art; text: string }[] }
+  /** The lesson's opening explainer: two or three short paragraphs that answer the big question before any quiz, plus key words to tap. */
+  | { kind: 'read'; title: string; paragraphs: string[]; art?: Art; words?: { term: string; text: string }[] }
   /** Cards to turn over one by one. */
   | { kind: 'reveal'; title: string; body?: string; cards: { art: Art; label: string; text: string }[] }
   /** Pick one answer, or every right answer when `multi`. */

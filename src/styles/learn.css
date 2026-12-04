@@ -2382,3 +2382,90 @@
 .plate-water {
   font-weight: 800;
 }
+
+/* The opening explainer (read screen): a calm card to read before any questions */
+.read-card {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 26px 28px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--line);
+  text-align: left;
+}
+.read-art {
+  justify-self: center;
+  margin: -6px 0 0;
+}
+.read-card p {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.read-card .read-lead {
+  font-size: 1.22rem;
+}
+.read-words {
+  display: grid;
+  gap: 10px;
+  width: min(760px, 100%);
+  margin: 18px auto 0;
+  text-align: left;
+}
+.read-words-label {
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+.read-word-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.read-word {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 1rem var(--body);
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--line);
+  transition: transform var(--fast) var(--ease);
+}
+.read-word:hover {
+  transform: translateY(-1px);
+}
+.read-word.is-open {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.read-meaning {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--r-m);
+  background: var(--accent-soft);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .read-card {
+    padding: 18px;
+  }
+  .read-art {
+    float: none;
+    margin: 0 auto;
+  }
+  .read-card p,
+  .read-card .read-lead {
+    font-size: 1.05rem;
+  }
+}

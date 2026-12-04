@@ -169,6 +169,57 @@ export function Learn({ screen, ctl }: Props<'learn'>) {
   );
 }
 
+/** The opening explainer: a short read that answers the lesson's big question, with key words to tap open. */
+export function Read({ screen, ctl }: Props<'read'>) {
+  const [open, setOpen] = useState<string | null>(null);
+  useContinue(ctl, true);
+  const word = screen.words?.find((w) => w.term === open);
+  return (
+    <div className="screen screen-read">
+      <Title>{screen.title}</Title>
+      <article className="read-card">
+        {screen.art && (
+          <div className="read-art" aria-hidden="true">
+            <Picture id={screen.art} size={150} />
+          </div>
+        )}
+        {screen.paragraphs.map((p, i) => (
+          <p key={i} className={i === 0 ? 'read-lead' : undefined}>
+            {p}
+          </p>
+        ))}
+      </article>
+      {screen.words && (
+        <div className="read-words">
+          <span className="read-words-label">Key words</span>
+          <div className="read-word-row" role="group" aria-label="Key words to open">
+            {screen.words.map((w) => (
+              <button
+                key={w.term}
+                type="button"
+                className={`read-word ${open === w.term ? 'is-open' : ''}`}
+                aria-expanded={open === w.term}
+                onClick={() => {
+                  play('flip');
+                  setOpen(open === w.term ? null : w.term);
+                  if (open !== w.term) ctl.say(labelled(w.term, w.text));
+                }}
+              >
+                {w.term}
+              </button>
+            ))}
+          </div>
+          {word && (
+            <p className="read-meaning" aria-live="polite">
+              <b>{word.term}:</b> {word.text}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Reveal({ screen, ctl }: Props<'reveal'>) {
   const [open, setOpen] = useState<number[]>([]);
   useContinue(ctl, open.length === screen.cards.length);
@@ -711,4 +762,4 @@ export function PlateScreen({ screen, ctl }: Props<'plate'>) {
   );
 }
 
-export const SCREENS = { ranges: Ranges, examples: Examples, learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin, steps: Steps, flavor: Flavor } as const;
+export const SCREENS = { ranges: Ranges, examples: Examples, read: Read, learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin, steps: Steps, flavor: Flavor } as const;
