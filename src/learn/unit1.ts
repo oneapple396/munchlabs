@@ -29,21 +29,6 @@ export const UNIT_1: Unit = {
       sources: ['metabolism', 'heart', 'childNutrition'],
       screens: [
         {
-          kind: 'read',
-          title: 'Why do we eat?',
-          art: 'apple',
-          paragraphs: [
-            'Your body is like a busy town that never closes. Even right now, while you sit still, your heart is pumping blood, your lungs are breathing in air, and your brain is thinking. All of that work needs energy, and your energy comes from food. In fact, most of the energy you use each day goes to these hidden jobs, not to running and playing.',
-            'Food also gives your body building materials. You are growing all the time: your bones get longer, your muscles get stronger, and a scraped knee grows new skin. Your body builds all of those new parts from the food you eat, a bit like building with blocks.',
-            'Different foods help in different ways. Some give your body energy, some help you grow, and some help your eyes, skin and gut do their jobs, so eating a mix of foods is a smart idea. Your body even tells you what it needs: feeling hungry means it wants more food, and feeling full means you have had enough for now.',
-          ],
-          words: [
-            { term: 'Energy', text: 'The power your body uses to breathe, think, move and grow. It comes from food.' },
-            { term: 'Nutrients', text: 'The useful parts of food that your body uses, like protein, vitamins and minerals.' },
-            { term: 'Hunger', text: 'Your body’s signal that it needs food. Feeling full is the signal that you have had enough.' },
-          ],
-        },
-        {
           kind: 'choose',
           predict: true,
           title: 'When is your body using energy?',

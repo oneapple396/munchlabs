@@ -1,4 +1,5 @@
 import { judgeOpenAll } from '../app/judge';
+import { INTROS } from './intros';
 import { UNIT_1 } from './unit1';
 import { UNIT_2 } from './unit2';
 import { UNIT_3 } from './unit3';
@@ -7,7 +8,10 @@ import { UNIT_5 } from './unit5';
 import { UNIT_6 } from './unit6';
 import type { Lesson, RewardStop, Unit } from './types';
 
-export const UNITS: Unit[] = [UNIT_1, UNIT_2, UNIT_3, UNIT_4, UNIT_5, UNIT_6];
+/** Every lesson opens with its short read (src/learn/intros.ts), so it explains before it asks. */
+const withIntro = (u: Unit): Unit => ({ ...u, lessons: u.lessons.map((l) => (INTROS[l.id] ? { ...l, screens: [INTROS[l.id]!, ...l.screens] } : l)) });
+
+export const UNITS: Unit[] = [UNIT_1, UNIT_2, UNIT_3, UNIT_4, UNIT_5, UNIT_6].map(withIntro);
 
 export const ALL_LESSONS: Lesson[] = UNITS.flatMap((u) => u.lessons);
 export const ALL_REWARDS: RewardStop[] = UNITS.flatMap((u) => u.rewards);

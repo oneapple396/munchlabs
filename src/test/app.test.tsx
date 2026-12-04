@@ -267,8 +267,9 @@ describe('inside a lesson', () => {
   it('a wrong answer gets a kind hint, a retry, then the answer; nothing is lost; the engine notes the first try only', () => {
     finishLessons(2);
     open('#/lesson/fuel-groups');
-    solve(UNIT.lessons[2]!.screens[0]!);
+    solve(UNIT.lessons[2]!.screens[0]!); // the opening explainer
     solve(UNIT.lessons[2]!.screens[1]!);
+    solve(UNIT.lessons[2]!.screens[2]!);
     fireEvent.click(screen.getByRole('radio', { name: /Sunny is right/ }));
     go();
     expect(screen.getByText('Not quite. Try again!')).toBeInTheDocument();
@@ -291,7 +292,8 @@ describe('inside a lesson', () => {
   it('a sorting mistake is explained and the item stays to try again', () => {
     finishLessons(2);
     open('#/lesson/fuel-groups');
-    solve(UNIT.lessons[2]!.screens[0]!);
+    solve(UNIT.lessons[2]!.screens[0]!); // the opening explainer
+    solve(UNIT.lessons[2]!.screens[1]!);
     click('Pick up Mango');
     click('Put Mango in Grains');
     expect(screen.getByText(/Not that one\. A mango grows from a flower/)).toBeInTheDocument();
@@ -326,6 +328,7 @@ describe('inside a lesson', () => {
   it('the plate diagram works from the keyboard', () => {
     finishLessons(2);
     open('#/lesson/fuel-groups');
+    solve(UNIT.lessons[2]!.screens[0]!); // the opening explainer
     const part = screen.getByRole('button', { name: /^Grains/ });
     fireEvent.keyDown(part, { key: 'Enter' });
     expect(part).toHaveAttribute('aria-pressed', 'true');
@@ -508,9 +511,10 @@ describe('reduced motion', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     finishLessons(5);
     open('#/lesson/fuel-carbs');
-    solve(UNIT.lessons[5]!.screens[0]!);
+    solve(UNIT.lessons[5]!.screens[0]!); // the opening explainer
     solve(UNIT.lessons[5]!.screens[1]!);
     solve(UNIT.lessons[5]!.screens[2]!);
+    solve(UNIT.lessons[5]!.screens[3]!);
     fireEvent.click(screen.getByRole('button', { name: 'Whole wheat bread' }));
     tick(450);
     expect(document.querySelector('.glucose.stage-4')).not.toBeNull();
