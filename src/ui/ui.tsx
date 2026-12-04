@@ -4,6 +4,8 @@ import { Icon } from '../art/icons';
 import { GROUP_INFO } from '../foods/foods';
 import type { FoodGroup } from '../foods/types';
 import { narrator, useNarration } from '../narration/narration';
+import { store, useProgress } from '../progress/store';
+import { setSoundEnabled } from '../audio/sound';
 
 type Tone = 'blue' | 'mint' | 'coral' | 'violet' | 'plain';
 
@@ -40,6 +42,29 @@ export function IconButton({ icon, label, onClick, href, className, pressed }: {
   );
 }
 
+/** The one Sound switch: off silences everything (sound effects and the reading voice) at once, on brings both back. */
+export function SoundToggle({ className }: { className?: string }) {
+  const on = useProgress().settings.sound;
+  return (
+    <button
+      type="button"
+      className={`icon-btn sound-toggle ${className ?? ''}`}
+      aria-pressed={on}
+      aria-label={on ? 'Sound is on' : 'Sound is off'}
+      title={on ? 'Sound is on: tap to turn all sound off' : 'Sound is off: tap to turn sound on'}
+      onClick={() => setSound(!on)}
+    >
+      <Icon id={on ? 'speak' : 'mute'} />
+    </button>
+  );
+}
+/** Switches sound right away (not only after the next render), so a tap is heard or silenced at once. */
+export function setSound(on: boolean) {
+  setSoundEnabled(on);
+  narrator.setMuted(!on);
+  store.setSound(on);
+}
+
 /** Play, stop and replay reading for one piece of text. */
 export function Listen({ text, compact }: { text: string; compact?: boolean }) {
   const { available, speaking, text: current } = useNarration();
@@ -53,6 +78,8 @@ export function Listen({ text, compact }: { text: string; compact?: boolean }) {
       </span>
     );
   const play = () => {
+    // Pressing Listen while sound is off means "I want to hear this": sound comes back on.
+    if (narrator.isMuted()) setSound(true);
     narrator.speak(text);
     setPlayed(true);
   };

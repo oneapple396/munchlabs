@@ -42,6 +42,8 @@ let enabled = true;
 
 export const setSoundEnabled = (on: boolean) => {
   enabled = on;
+  // Switching off silences sounds already playing too, not only new ones.
+  if (ctx) void (on ? ctx.resume() : ctx.suspend()).catch(() => {});
 };
 
 export type Out = { a: BaseAudioContext; out: AudioNode };

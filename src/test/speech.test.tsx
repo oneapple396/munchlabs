@@ -22,7 +22,7 @@ beforeAll(() => {
   localStorage.clear();
   reloadStore();
   store.setReadAloud(true);
-  vi.spyOn(narrator, 'get').mockReturnValue({ available: true, speaking: false, text: null });
+  vi.spyOn(narrator, 'get').mockReturnValue({ available: true, speaking: false, text: null, part: 0 });
   speak = vi.spyOn(narrator, 'speak').mockImplementation(() => {});
 });
 // The shared test setup resets saved progress before every test, so turn reading aloud on again each time:

@@ -1,4 +1,5 @@
 import { getFood, GROUP_INFO, listWords } from '../foods/foods';
+import { PART } from '../narration/parts';
 import { helps, helpersOf } from '../foods/helpers';
 import { GROUPS, type FoodGroup } from '../foods/types';
 import type { Screen } from './types';
@@ -9,6 +10,8 @@ import type { Screen } from './types';
  * pregenerated clip (a test checks this).
  */
 
+/** One section of an explainer as it is read aloud: its heading, then its text. */
+export const readSection = (x: { head: string; text: string }) => `${sentence(x.head)} ${x.text.trim()}`;
 const sentence = (x: string) => (/[.!?…”]$/.test(x.trim()) ? x.trim() : `${x.trim()}.`);
 const join = (...parts: (string | undefined | false)[]) =>
   parts
@@ -57,7 +60,8 @@ export function introText(s: Screen): string {
     case 'jobs':
       return join(s.title, s.body);
     case 'read':
-      return join(s.title, ...s.paragraphs);
+      // One part per section, so the diagram can follow the reading (see PART).
+      return [sentence(s.title), ...s.sections.map((x) => readSection(x))].join(PART);
     default:
       return join(s.title, 'prompt' in s ? s.prompt : undefined);
   }

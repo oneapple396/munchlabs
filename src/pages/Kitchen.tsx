@@ -12,6 +12,27 @@ import { KEY_FRAME, SceneView, STAGE } from '../nourish/kitchen/render/SceneView
 import type { CookStep, Scene } from '../nourish/kitchen/scene/schema';
 import type { Allergen } from '../nourish/preferences/types';
 import { Burst, Button, prefersReducedMotion } from '../ui/ui';
+import { foodDrawing } from '../art/foodArt';
+
+/** A small food picture, for chips and decorations. */
+const Bite = ({ id, size = 22 }: { id: string; size?: number }) => (
+  <svg className="kitchen-bite" viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
+    {foodDrawing(id)}
+  </svg>
+);
+/** Floating shapes and foods behind the Kitchen: its own look, like a picnic tablecloth. */
+const Confetti = () => (
+  <div className="kitchen-confetti" aria-hidden="true">
+    {['strawberries', 'carrot', 'banana', 'broccoli', 'orange', 'blueberries'].map((id, i) => (
+      <span key={id} className={`kc-food kc-${i}`}>
+        <Bite id={id} size={54} />
+      </span>
+    ))}
+    {Array.from({ length: 8 }, (_, i) => (
+      <span key={i} className={`kc-shape kc-s${i}`} />
+    ))}
+  </div>
+);
 
 /**
  * The Kitchen: ask the Kitchen helper for an idea, or pick a recipe, then cook it step by step. The helper is
@@ -33,11 +54,17 @@ function RecipeList({ missing }: { missing: boolean }) {
   const recipes = kidRecipes().filter((r) => found.includes(r.id));
   return (
     <main className="page kitchen-page">
+      <Confetti />
       <header className="page-head kitchen-head">
         <div className="page-head-text">
-          <p className="eyebrow">Kitchen</p>
           <h1>What do you want to cook?</h1>
-          <p className="page-lead">Tell the Kitchen helper what you feel like, and it finds a recipe for you. Anything with a knife, heat, a blender or a grater is a grown-up step, so cook with a grown-up nearby.</p>
+          <p className="kitchen-rule">
+            <span className="kitchen-rule-icons">
+              <Icon id="knife" size={18} />
+              <Icon id="flame" size={18} />
+            </span>
+            Knife or heat? Grab a grown-up!
+          </p>
         </div>
         <span className="kitchen-head-buddy" aria-hidden="true">
           <Buddy who="sunny" mood="happy" pose="hold" size={110} />
@@ -51,18 +78,20 @@ function RecipeList({ missing }: { missing: boolean }) {
       <AskHelper onFound={() => setFound(foundRecipes())} />
       <section className="kitchen-group" aria-labelledby="kg-found">
         <h2 id="kg-found">
-          Recipes you’ve found <span>{recipes.length} of {kidRecipes().length}</span>
+          <Icon id="star" size={22} /> Recipes you’ve found <span>{recipes.length} of {kidRecipes().length}</span>
         </h2>
         {recipes.length ? (
           <ul className="kitchen-grid">
-            {recipes.map((r) => (
-              <li key={r.id}>
+            {recipes.map((r, i) => (
+              <li key={r.id} className={`kc-tone-${i % 5}`}>
                 <RecipeCard r={r} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="kitchen-empty">No recipes yet. Ask the helper above, and every recipe it finds for you is kept here.</p>
+          <p className="kitchen-empty">
+            <Bite id="cookie" size={40} /> No recipes yet. Ask above!
+          </p>
         )}
       </section>
     </main>
@@ -71,7 +100,13 @@ function RecipeList({ missing }: { missing: boolean }) {
 
 /* ------------------------------------------------------------------ The Kitchen helper (Nourish's AI) */
 
-const EXAMPLES = ['Something crunchy and chocolatey', 'A quick snack with no peanuts', 'I have bananas, oats and yogurt', 'What can I use instead of eggs?', 'Something warm for dinner'];
+const EXAMPLES: [string, string][] = [
+  ['Something crunchy and chocolatey', 'cookie'],
+  ['A quick snack with no peanuts', 'apple'],
+  ['I have bananas, oats and yogurt', 'banana'],
+  ['What can I use instead of eggs?', 'egg'],
+  ['Something warm for dinner', 'pasta'],
+];
 
 function AskHelper({ onFound }: { onFound: () => void }) {
   const [text, setText] = useState('');
@@ -96,8 +131,10 @@ function AskHelper({ onFound }: { onFound: () => void }) {
   return (
     <section className="kitchen-ask" aria-labelledby="ask-title">
       <div className="kitchen-ask-head">
+        <span className="kitchen-ask-buddy" aria-hidden="true">
+          <Icon id="pot" size={26} />
+        </span>
         <h2 id="ask-title">Ask the Kitchen helper</h2>
-        <p className="kitchen-small">Tell it what you feel like, what you have, or what to swap. Each recipe it finds is yours to keep.</p>
       </div>
       <form
         className="kitchen-ask-form"
@@ -116,9 +153,9 @@ function AskHelper({ onFound }: { onFound: () => void }) {
       </form>
       {!last ? (
         <div className="kitchen-examples" role="group" aria-label="Ideas to try">
-          {EXAMPLES.map((x) => (
-            <button key={x} type="button" className="chip" onClick={() => ask(x)}>
-              {x}
+          {EXAMPLES.map(([x, food], i) => (
+            <button key={x} type="button" className={`chip kc-chip kc-tone-${i % 5}`} onClick={() => ask(x)}>
+              <Bite id={food} /> {x}
             </button>
           ))}
         </div>
@@ -317,7 +354,7 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
   return (
     <main className="page kitchen-cook">
       <a className="kitchen-back" href={href.kitchen()}>
-        <Icon id="back" size={18} /> All recipes
+        <Icon id="back" size={18} /> Recipes
       </a>
       <header className="kitchen-cook-head">
         <p className="eyebrow">{step ? `Step ${at + 1} of ${steps.length}` : 'Get ready'}</p>
@@ -374,12 +411,12 @@ function GetReady({ guide, have, onHave, tips, allergens }: { guide: CookingGuid
     <section className="kitchen-ready">
       {guide.adultSteps > 0 && (
         <p className="kitchen-grown-up-banner">
-          <Icon id="knife" size={20} /> This recipe has {guide.adultSteps === 1 ? 'one grown-up step' : `${guide.adultSteps} grown-up steps`}. Cook with a grown-up nearby.
+          <Icon id="knife" size={20} /> {guide.adultSteps === 1 ? 'one grown-up step' : `${guide.adultSteps} grown-up steps`}
         </p>
       )}
       {allergens.length > 0 && (
         <p className="kitchen-allergy">
-          <Icon id="info" size={20} /> This has {listWords(allergenWords(allergens))}. If anyone eating it has a food allergy, check with a grown-up first, and read the labels on packaged foods.
+          <Icon id="info" size={20} /> This has {listWords(allergenWords(allergens))}. Allergies? Ask a grown-up first.
         </p>
       )}
       <div className="kitchen-ready-cols">
@@ -407,7 +444,10 @@ function GetReady({ guide, have, onHave, tips, allergens }: { guide: CookingGuid
               <li key={e.id}>{e.label}</li>
             ))}
           </ul>
-          <p className="kitchen-small">Makes {guide.servings === 1 ? '1 serving' : `${guide.servings} servings`}. Wash your hands before you start.</p>
+          <p className="kitchen-ready-chips">
+            <span className="chip kc-tone-2">Makes {guide.servings}</span>
+            <span className="chip kc-tone-3">Wash hands first</span>
+          </p>
           {tips.length > 0 && (
             <div className="kitchen-tip">
               <b>Tip</b> {tips[0]}
@@ -617,7 +657,7 @@ function Finished({ guide, onAgain }: { guide: CookingGuide; onAgain: () => void
         <h1 tabIndex={-1} ref={heading}>
           You made {guide.title.charAt(0).toLowerCase() + guide.title.slice(1)}!
         </h1>
-        <p className="page-lead">Enjoy it, and help tidy up. Wipe the counter and wash your hands.</p>
+        <p className="page-lead">Enjoy! Then wipe the counter and wash your hands.</p>
         <div className="kitchen-done-actions">
           <Button big iconAfter="next" onClick={() => go(href.kitchen())}>
             Cook something else

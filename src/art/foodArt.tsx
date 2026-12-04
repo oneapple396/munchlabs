@@ -702,6 +702,8 @@ const ART: Record<string, () => ReactElement> = {
 
 Object.assign(ART, ART2);
 export const FOOD_ART_IDS = Object.keys(ART);
+/** A food picture's shapes alone (drawn in a 100 by 100 box), for placing inside a bigger drawing. */
+export const foodDrawing = (id: string) => ART[id]?.() ?? null;
 
 export function FoodArt({ id, size, shadow = true, className }: { id: string; size?: number | string; shadow?: boolean; className?: string }) {
   const draw = ART[id];

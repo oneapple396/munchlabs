@@ -476,10 +476,10 @@ describe('for grown-ups', () => {
 });
 
 describe('sound and reading', () => {
-  it('sound effects can be turned off and stay off', () => {
+  it('sound can be turned off and stay off', () => {
     open('#/adventure');
-    click('Sound effects on');
-    expect(btn('Sound effects off')).toBeInTheDocument();
+    click('Sound is on');
+    expect(btn('Sound is off')).toBeInTheDocument();
     expect(saved().settings.sound).toBe(false);
   });
   it('says when no voice is available, and lessons still work', () => {
@@ -488,7 +488,7 @@ describe('sound and reading', () => {
     solve(UNIT.lessons[0]!.screens[0]!);
   });
   it('reads each screen, follows the lesson, and stops on leaving', () => {
-    vi.spyOn(narrator, 'get').mockReturnValue({ available: true, speaking: false, text: null });
+    vi.spyOn(narrator, 'get').mockReturnValue({ available: true, speaking: false, text: null, part: 0 });
     const speak = vi.spyOn(narrator, 'speak');
     const stop = vi.spyOn(narrator, 'stop');
     open('#/lesson/fuel-why-eat');
