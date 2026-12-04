@@ -56,6 +56,8 @@ export function introText(s: Screen): string {
     case 'learn':
     case 'jobs':
       return join(s.title, s.body);
+    case 'read':
+      return join(s.title, ...s.paragraphs);
     default:
       return join(s.title, 'prompt' in s ? s.prompt : undefined);
   }
@@ -121,6 +123,9 @@ export function screenSpeech(s: Screen): string[] {
   switch (s.kind) {
     case 'learn':
       for (const n of s.notes ?? []) out.push(n.text);
+      break;
+    case 'read':
+      for (const w of s.words ?? []) out.push(labelled(w.term, w.text));
       break;
     case 'reveal':
       for (const c of s.cards) out.push(labelled(c.label, c.text));

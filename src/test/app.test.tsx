@@ -63,6 +63,7 @@ const pickGroups = (foods: string[], n: number) => {
 function solve(s: Screen) {
   switch (s.kind) {
     case 'learn':
+    case 'read':
     case 'jobs':
     case 'examples':
     case 'ranges':
@@ -281,6 +282,7 @@ describe('inside a lesson', () => {
   });
   it('a prediction is welcomed either way and explained', () => {
     open('#/lesson/fuel-why-eat');
+    solve(UNIT.lessons[0]!.screens[0]!); // the opening explainer
     fireEvent.click(screen.getByRole('radio', { name: /Only when I run and play/ }));
     go();
     expect(screen.getByText('Here’s what really happens')).toBeInTheDocument();
@@ -488,13 +490,13 @@ describe('sound and reading', () => {
     const stop = vi.spyOn(narrator, 'stop');
     open('#/lesson/fuel-why-eat');
     click('Listen');
-    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('When is your body using energy'));
+    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Your body is like a busy town'));
     click('Reading aloud is off');
     expect(store.get().settings.readAloud).toBe(true);
     const before = stop.mock.calls.length;
     solve(UNIT.lessons[0]!.screens[0]!);
     expect(stop.mock.calls.length).toBeGreaterThan(before);
-    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('The busy body'));
+    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('When is your body using energy'));
     const left = stop.mock.calls.length;
     goTo('#/adventure');
     expect(stop.mock.calls.length).toBeGreaterThan(left);

@@ -47,6 +47,8 @@ const foodsIn = (s: Screen): string[] => {
 };
 const artIn = (s: Screen): string[] => {
   switch (s.kind) {
+    case 'read':
+      return [s.art].filter((x): x is string => !!x);
     case 'learn':
       return [s.art, ...(s.notes ?? []).map((n) => n.art)].filter((x): x is string => !!x);
     case 'reveal':
@@ -121,7 +123,7 @@ describe('lesson structure, all units', () => {
     }
   });
   it('teaches before it asks: every lesson opens with a teaching screen', () => {
-    const teaching = new Set(['learn', 'reveal', 'plate-groups', 'body', 'digestion', 'glucose', 'protein', 'jobs', 'oxygen', 'bone', 'origin', 'label', 'steps', 'chart']);
+    const teaching = new Set(['read', 'learn', 'reveal', 'plate-groups', 'body', 'digestion', 'glucose', 'protein', 'jobs', 'oxygen', 'bone', 'origin', 'label', 'steps', 'chart']);
     // A prediction or a claim to judge also opens a lesson well: it makes the learner think before being told.
     const opens = (s: Screen) => teaching.has(s.kind) || (s.kind === 'choose' && (!!s.predict || !!s.speaker));
     // Challenge lessons review, so they may open with a question.
