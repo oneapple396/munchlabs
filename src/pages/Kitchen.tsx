@@ -4,6 +4,7 @@ import { play } from '../audio/sound';
 import { Buddy } from '../art/Buddy';
 import { Icon } from '../art/icons';
 import { askKitchen, INTENT_NAME, type KitchenReply } from '../kitchen/askKitchen';
+import { askRemote, fromRemote, remoteKitchenEnabled } from '../kitchen/remoteKitchen';
 import { allergenWords, foundRecipes, grownUpStep, markFound, helpLabel, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, kidTips, timeLabel, WORLD, type KidRecipe } from '../kitchen/kidKitchen';
 import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
 import type { CookingGuide } from '../nourish/kitchen/guide/compile';
@@ -111,21 +112,36 @@ const EXAMPLES: [string, string][] = [
 function AskHelper({ onFound }: { onFound: () => void }) {
   const [text, setText] = useState('');
   const [turns, setTurns] = useState<{ q: string; a: KitchenReply }[]>([]);
+  const [busy, setBusy] = useState(false);
   const state = useRef<KitchenReply['state']>(undefined);
   const answerBox = useRef<HTMLDivElement>(null);
-  const ask = (q: string) => {
-    const message = q.trim().slice(0, 200);
-    if (!message) return;
-    play('tap');
-    const a = askKitchen(message, state.current);
-    state.current = a.state;
+  const remote = remoteKitchenEnabled();
+  const show = (message: string, a: KitchenReply) => {
     if (a.recipe) {
       markFound(a.recipe.id);
       onFound();
     }
     setTurns((t) => [...t, { q: message, a }].slice(-3));
-    setText('');
     window.setTimeout(() => answerBox.current?.focus({ preventScroll: false }), 0);
+  };
+  const ask = async (q: string) => {
+    const message = q.trim().slice(0, 200);
+    if (!message || busy) return;
+    play('tap');
+    setText('');
+    // The on-device engine always runs first: its child-safety screen answers weight, dieting, calorie, medical and
+    // crisis messages itself (never sent anywhere), and its answer is the fallback if the AI service can't help.
+    const before = state.current;
+    const local = askKitchen(message, before);
+    state.current = local.state;
+    if (!remote || local.safety) return show(message, local);
+    setBusy(true);
+    const prev = turns[turns.length - 1];
+    const previous = prev && prev.a.ai.source === 'llm' ? { question: prev.q, recipeIds: [prev.a.recipe?.id, ...prev.a.alternatives.map((x) => x.id)].filter((x): x is string => !!x) } : undefined;
+    const r = await askRemote(message, previous);
+    setBusy(false);
+    const fromAI = r.ok ? fromRemote(r.reply, r.ms, message, local.state) : null;
+    show(message, fromAI ?? (!r.ok && r.message ? { ...local, notice: r.message } : local));
   };
   const last = turns[turns.length - 1];
   return (
@@ -147,10 +163,16 @@ function AskHelper({ onFound }: { onFound: () => void }) {
           What would you like to cook?
         </label>
         <input id="ask-input" value={text} maxLength={200} autoComplete="off" placeholder="Something crunchy with no peanuts…" onChange={(e) => setText(e.target.value)} />
-        <Button big iconAfter="next" disabled={!text.trim()} onClick={() => ask(text)}>
+        <Button big iconAfter="next" disabled={!text.trim() || busy} onClick={() => ask(text)}>
           Ask
         </Button>
       </form>
+      {remote && <p className="kitchen-small kitchen-privacy">Your question goes to an AI helper to answer it. Don’t type your name or where you live.</p>}
+      {busy && (
+        <p className="kitchen-small" role="status">
+          Thinking…
+        </p>
+      )}
       <div className="kitchen-world" role="group" aria-labelledby="kw-title">
         <p id="kw-title" className="kitchen-world-title">
           Cook around the world
@@ -196,6 +218,11 @@ function Answer({ a, onAsk }: { a: KitchenReply; onAsk: (q: string) => void }) {
   const meta = r ? kidRecipes().find((x) => x.id === r.id) : undefined;
   return (
     <div className={`kitchen-reply ${a.safety ? 'is-safety' : ''}`}>
+      {a.notice && (
+        <p className="kitchen-small kitchen-notice" role="status">
+          {a.notice} Here’s an answer from the Kitchen’s own helper instead.
+        </p>
+      )}
       <p className="kitchen-reply-text">{a.text}</p>
       {a.points.length > 0 && (
         <ul className="kitchen-points">
@@ -268,6 +295,23 @@ function Answer({ a, onAsk }: { a: KitchenReply; onAsk: (q: string) => void }) {
 
 /** Shows the trained model's own guess next to the final decision, so it's clear which part is AI and which is rules. */
 function HowItWorked({ ai }: { ai: KitchenReply['ai'] }) {
+  if (ai.source === 'llm')
+    return (
+      <details className="kitchen-how">
+        <summary>How the helper worked it out</summary>
+        <ul>
+          <li>
+            <b>Language model:</b> an AI language model (from OpenAI) read your question on this site’s server and wrote the answer.
+          </li>
+          <li>
+            <b>Real recipes only:</b> it could only pick from the Kitchen’s own recipes, and the allergies and foods you said to leave out were checked again here.
+          </li>
+          <li>
+            <b>Time:</b> {ai.ms} ms. Your question was sent to answer it. This site doesn’t save it.
+          </li>
+        </ul>
+      </details>
+    );
   return (
     <details className="kitchen-how">
       <summary>How the helper worked it out</summary>
@@ -290,7 +334,7 @@ function HowItWorked({ ai }: { ai: KitchenReply['ai'] }) {
           </li>
         )}
         <li>
-          <b>Time:</b> {ai.ms} ms, on this device. Nothing you type leaves it.
+          <b>Time:</b> {ai.ms} ms, worked out on this device.
         </li>
       </ul>
     </details>

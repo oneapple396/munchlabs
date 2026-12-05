@@ -8,6 +8,8 @@ import { screenSafety, type SafetyFlag } from '../nourish/engine/nlp/safety';
 import { correctSpelling } from '../nourish/engine/nlp/spell';
 import { normalize } from '../nourish/engine/nlp/text';
 import { EMPTY_STATE } from '../nourish/engine/understand';
+import { kitchenCatalog } from './catalog';
+import { applyRequest } from './foodMatch';
 import { grownUpOnlyRecipes, isKidRecipe } from './kidKitchen';
 import { kidChip, kidSay, kidSayAll } from './kidVoice';
 
@@ -27,6 +29,8 @@ import { kidChip, kidSay, kidSayAll } from './kidVoice';
  */
 
 export interface KitchenAI {
+  /** 'llm' when the language model on this site's server answered (src/kitchen/remoteKitchen.ts); local otherwise. */
+  source?: 'llm';
   /** What the trained classifier predicted for the message on its own, with its confidence (0–1). */
   classifier: { intent: NourishIntent; confidence: number; runnerUp?: { intent: NourishIntent; confidence: number } };
   /** The pipeline's final reading of the request (rules can override the classifier when they are sure). */
@@ -49,6 +53,8 @@ export interface KitchenReply {
   followUps: string[];
   notes: string[];
   safety: boolean;
+  /** A message from the AI service when it couldn't answer (the on-device engine answered instead). */
+  notice?: string;
   ai: KitchenAI;
   state?: ConversationState;
 }
@@ -124,7 +130,31 @@ export function askKitchen(message: string, state?: ConversationState, now = new
   const base = state ?? EMPTY_STATE;
   const seeded: ConversationState = { ...base, rejectedRecipeIds: [...new Set([...(base.rejectedRecipeIds ?? []), ...grownUpOnlyRecipes()])] };
   const a: NourishAnswer = respond(createRequest(message, KID_CONTEXT, seeded, now));
-  return toKid(a, ai(a.intent, kidLines(a.understood)));
+  return obeyRequest(message, toKid(a, ai(a.intent, kidLines(a.understood))));
+}
+
+/**
+ * The same request rules the server applies to the language model (src/kitchen/foodMatch.js): a food the child
+ * names must be in every recipe offered, "less salt" puts the lowest-sodium one first, and when nothing has that food
+ * the answer says so instead of offering something unrelated. Swaps and recipe changes are left as they are.
+ */
+function obeyRequest(message: string, kid: KitchenReply): KitchenReply {
+  if (kid.safety || kid.swaps || kid.changes?.length) return kid;
+  const picked = [kid.recipe?.id, ...kid.alternatives.map((x) => x.id)].filter((x): x is string => !!x);
+  const rules = applyRequest(message, kitchenCatalog(), picked);
+  if (!rules.changed) return kid;
+  const [first, ...rest] = rules.ids.map((id) => RECIPE_BY_ID[id]!).filter(Boolean);
+  const state = kid.state && { ...kid.state, activeRecipeId: first?.id ?? null, shownRecipeIds: [...new Set([...(kid.state.shownRecipeIds ?? []), ...rules.ids])] };
+  return {
+    ...kid,
+    text: rules.text ?? (first ? `How about ${first.title.charAt(0).toLowerCase()}${first.title.slice(1)}? Sounds tasty!` : 'What else would you like to cook?'),
+    points: [],
+    notes: [],
+    clarify: undefined,
+    recipe: first && { id: first.id, title: first.title, summary: kidText(first.summary), minutes: first.minutes, ruleIds: [] },
+    alternatives: rest.map((r) => ({ id: r.id, title: r.title, reason: '' })),
+    state,
+  };
 }
 
 function toKid(a: NourishAnswer, ai: KitchenAI): KitchenReply {

@@ -59,6 +59,7 @@ export function GrownUps() {
       <section>
         <h2>Privacy</h2>
         <p>There are no accounts, ads or trackers, and no personal information is asked for. Progress stays in this browser. Reading aloud plays recordings that come with the site, made ahead of time, so no text is sent away to be spoken.</p>
+        <p>The Kitchen helper sends the question a child types, and nothing else, to an AI service (OpenAI) through this site’s server to write a short answer. This site does not save it, and no name or other identifier goes with it. Questions about weight, dieting, health or other worries are answered on the device and never sent. If the AI service can’t be reached, the helper answers on the device instead.</p>
       </section>
       <section>
         <h2>Back up or move progress</h2>
