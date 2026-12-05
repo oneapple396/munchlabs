@@ -51,6 +51,16 @@ async function onDevice(C: RecognitionCtor): Promise<boolean> {
   return false;
 }
 
+/** Whether on-device speech is ready; checked (and installed) ahead of time, never while a tap waits. */
+let localReady: boolean | null = null;
+let warming: Promise<void> | null = null;
+/** Gets on-device speech ready in the background, so a tap can start listening at once. */
+export function prepareListening() {
+  const C = ctor();
+  if (!C || warming) return;
+  warming = onDevice(C).then((ok) => void (localReady = ok));
+}
+
 export interface Listening {
   stop: () => void;
 }
@@ -65,7 +75,10 @@ export async function listen(handlers: { onStart: (local: boolean) => void; onWo
     handlers.onError('Talking isn’t available in this browser. You can type instead.');
     return null;
   }
-  const local = await onDevice(C);
+  // Listening must start inside the tap itself: browsers refuse the microphone ("not-allowed") when anything is
+  // awaited first. So the on-device check is only read here; if it isn't ready yet, the browser's service is used.
+  prepareListening();
+  const local = localReady === true;
   const r = new C();
   r.lang = LANG;
   r.interimResults = true;
@@ -88,8 +101,10 @@ export async function listen(handlers: { onStart: (local: boolean) => void; onWo
   r.onerror = (e) => {
     finished = true;
     handlers.onError(
-      e.error === 'not-allowed' || e.error === 'service-not-allowed'
-        ? 'The microphone is turned off for this site. A grown-up can allow it in the browser’s settings, or you can type instead.'
+      e.error === 'not-allowed'
+        ? 'The microphone is blocked for this site. A grown-up can tap the lock next to the web address and allow the microphone, or you can type instead.'
+        : e.error === 'service-not-allowed' || e.error === 'network' || e.error === 'language-not-supported'
+          ? 'This browser can’t turn talking into words. Try Chrome, Edge or Safari, or type instead.'
         : e.error === 'no-speech'
           ? 'I didn’t hear anything. Tap the microphone and try again.'
           : 'I couldn’t hear that. Please try again, or type instead.',

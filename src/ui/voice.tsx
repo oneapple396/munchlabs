@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../art/icons';
 import { narrator, useNarration } from '../narration/narration';
-import { canListen, listen, type Listening } from '../voice/listen';
+import { canListen, listen, prepareListening, type Listening } from '../voice/listen';
 import { setSound } from './ui';
 
 /**
@@ -12,7 +12,10 @@ export function MicButton({ onWords, onAsk, disabled }: { onWords: (text: string
   const [state, setState] = useState<'idle' | 'starting' | 'listening'>('idle');
   const [note, setNote] = useState<string | null>(null);
   const session = useRef<Listening | null>(null);
-  useEffect(() => () => session.current?.stop(), []);
+  useEffect(() => {
+    prepareListening();
+    return () => session.current?.stop();
+  }, []);
   if (!canListen()) return null;
   const start = async () => {
     if (state !== 'idle') {

@@ -4,6 +4,8 @@ import { App, preloadPages } from '../app/App';
 import { getFood } from '../foods/foods';
 import { kidSafetyText } from '../kitchen/askKitchen';
 import { guess, makeRound, poolFor, TASKS, type Example } from '../teach/model';
+import { listen } from '../voice/listen';
+import { vi } from 'vitest';
 
 beforeAll(() => preloadPages());
 
@@ -93,5 +95,21 @@ describe('Ask Pip', () => {
     expect(screen.getByText(/grown-up you trust/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Close Ask Pip' }));
     expect(screen.queryByRole('dialog', { name: 'Ask Pip' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Talking to Pip', () => {
+  it('starts listening inside the tap, before any check finishes (or the browser blocks the microphone)', () => {
+    const start = vi.fn();
+    class FakeRecognition {
+      static available = () => new Promise<string>(() => {});
+      start = start;
+      stop() {}
+      abort() {}
+    }
+    vi.stubGlobal('webkitSpeechRecognition', FakeRecognition);
+    void listen({ onStart() {}, onWords() {}, onDone() {}, onError() {} });
+    expect(start).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
   });
 });

@@ -74,4 +74,29 @@ describe('narration', () => {
     u.onerror?.call(u, {} as SpeechSynthesisErrorEvent);
     expect(n.get().speaking).toBe(false);
   });
+  it('reads AI answers in a young, higher voice, and lessons in the usual one', () => {
+    const david = { name: 'Microsoft David - English (United States)', lang: 'en-US', localService: true };
+    const zira = { name: 'Microsoft Zira - English (United States)', lang: 'en-US', localService: true };
+    const { n, synth } = make([david, zira]);
+    n.sayLive('Food is fuel!');
+    expect(synth.current!.voice).toMatchObject({ name: zira.name });
+    expect(synth.current!.pitch).toBe(1.8);
+    n.speak('A lesson line.');
+    expect(synth.current!.voice).toMatchObject({ name: david.name });
+    expect(synth.current!.pitch).toBeUndefined();
+    // "Female" is not a deep voice just because it contains "male".
+    const only = make([{ name: 'English Female', lang: 'en-GB', localService: true }, { name: 'English Male', lang: 'en-US', localService: true }]);
+    only.n.sayLive('Hi!');
+    expect(only.synth.current!.voice).toMatchObject({ name: 'English Female' });
+  });
+  it('uses a child’s voice (Microsoft Ana) for AI answers when the browser has one', () => {
+    const ana = { name: 'Microsoft Ana Online (Natural) - English (United States)', lang: 'en-US', localService: false };
+    const { n, synth } = make([{ name: 'Microsoft Zira', lang: 'en-US', localService: true }, ana]);
+    n.sayLive('Hi!');
+    expect(synth.current!.voice).toMatchObject({ name: ana.name });
+    expect(synth.current!.pitch).toBe(1.1);
+    // Lessons never use an online voice.
+    n.speak('A lesson line.');
+    expect(synth.current!.voice).toMatchObject({ name: 'Microsoft Zira' });
+  });
 });

@@ -37,6 +37,9 @@ export class Narrator {
   private muted = false;
   private listeners = new Set<() => void>();
   private voice: SpeechSynthesisVoice | null = null;
+  /** The voice for AI answers: a lighter (usually female) local voice, raised in pitch so Pip sounds young. */
+  private liveVoice: SpeechSynthesisVoice | null = null;
+  private kidVoice: SpeechSynthesisVoice | null = null;
   private turn = 0;
   private audio: HTMLAudioElement | null = null;
 
@@ -51,6 +54,14 @@ export class Narrator {
     // Prefer the better-sounding local voices some devices ship ("Natural", "Enhanced", "Premium"), then US English.
     const better = (v: SpeechSynthesisVoice) => /natural|enhanced|premium|neural/i.test(v.name);
     this.voice = local.find((v) => better(v) && /^en[-_]us/i.test(v.lang)) ?? local.find(better) ?? local.find((v) => /^en[-_]us/i.test(v.lang)) ?? local[0] ?? null;
+    // Lighter voices that most devices ship (Windows, macOS/iOS, Android, ChromeOS); deep male voices last.
+    const light = /\b(zira|aria|jenny|samantha|karen|moira|tessa|fiona|victoria|allison|ava|susan|serena|nicky|female|girl|child|kid)\b/i;
+    const deep = /\b(david|mark|guy|daniel|alex|fred|male|man)\b/i;
+    // A real child's voice first: Microsoft "Ana" (a girl's voice; in Edge it is an online voice, so the AI's answer
+    // text, never the child's own words, goes to Microsoft's speech service to be read). Otherwise a lighter voice,
+    // raised a lot in pitch so Pip sounds like a cartoon kid.
+    this.kidVoice = voices.find((v) => /^en([-_]|$)/i.test(v.lang) && /\b(ana|child|kid)\b/i.test(v.name)) ?? null;
+    this.liveVoice = this.kidVoice ?? local.find((v) => light.test(v.name) && /^en[-_]us/i.test(v.lang)) ?? local.find((v) => light.test(v.name)) ?? local.find((v) => !deep.test(v.name)) ?? this.voice;
     this.set({ available: this.voice !== null || !!this.env.clip });
   };
   private set(patch: Partial<NarrationState>) {
@@ -104,26 +115,28 @@ export class Narrator {
     playPart(0);
   }
   /**
-   * Reads words written just now by an AI helper (the Recipe Helper, Ask Pip), which have no recorded clip. Only the
-   * device's own built-in voice is used (a local voice: nothing is sent to a speech service). Does nothing when sound
-   * is off or the device has no local English voice.
+   * Reads words written just now by an AI helper (the Recipe Helper, Ask Pip), which have no recorded clip, in a kid's
+   * voice (see pickVoice). Does nothing when sound is off or the device has no English voice.
    */
   sayLive(text: string) {
     if (this.muted || !text.trim()) return;
     this.audio?.pause();
-    this.device(text, text, ++this.turn);
+    this.device(text, text, ++this.turn, true);
   }
   /** Whether sayLive can speak on this device. */
   canSayLive = () => !!this.env.synth && this.voice !== null;
   /** The device voice, used when there is no clip. */
-  private device(text: string, said: string, turn: number) {
+  private device(text: string, said: string, turn: number, young = false) {
     const { synth } = this.env;
-    if (!synth || !this.voice) return this.set({ speaking: false, text: null, part: 0 });
+    const voice = young ? (this.liveVoice ?? this.voice) : this.voice;
+    if (!synth || !voice) return this.set({ speaking: false, text: null, part: 0 });
     synth.cancel();
     const u = this.env.make(said);
-    u.voice = this.voice;
-    u.lang = this.voice.lang;
-    u.rate = 0.92;
+    u.voice = voice;
+    u.lang = voice.lang;
+    // A young voice: a child's voice as it is, or another voice raised high. Pitch runs 0 to 2 (1 is the voice's own).
+    u.rate = young ? 1 : 0.92;
+    if (young) u.pitch = voice === this.kidVoice ? 1.1 : 1.8;
     const done = () => {
       if (turn === this.turn) this.set({ speaking: false, text: null, part: 0 });
     };
