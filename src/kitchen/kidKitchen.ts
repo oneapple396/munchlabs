@@ -48,7 +48,8 @@ export const WORLD: { id: Cuisine; label: string; food: string }[] = [
   { id: 'russian', label: 'Russian', food: 'mushrooms' },
   { id: 'indian', label: 'Indian', food: 'lentils' },
 ];
-const cuisineOf = (r: Recipe) => (r.cuisine?.length === 1 ? WORLD.find((w) => w.id === r.cuisine![0])?.label : undefined);
+/** The recipe's home cuisine from the chips ("Chinese" for a dish tagged both Asian and Chinese). */
+const cuisineOf = (r: Recipe) => WORLD.find((w) => r.cuisine?.includes(w.id))?.label;
 
 const allergensOf = (r: Recipe): Allergen[] => {
   const out = new Set<Allergen>();

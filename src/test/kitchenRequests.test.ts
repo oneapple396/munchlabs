@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { askKitchen } from '../kitchen/askKitchen';
 import { kitchenCatalog } from '../kitchen/catalog';
-import { nutrientWish, requestedFoods } from '../kitchen/foodMatch';
+import { nutrientWish, requestedCuisine, requestedFoods } from '../kitchen/foodMatch';
 
 const byId = (id: string) => kitchenCatalog().find((r) => r.id === id)!;
 const hasTuna = (id: string) => byId(id).ingredients.some((i) => /tuna/.test(i));
@@ -38,5 +38,24 @@ describe('the on-device helper obeys the same request rules', () => {
     expect(nutrientWish('less sodium')?.key).toBe('sodium');
     expect(nutrientWish('not too salty')?.key).toBe('sodium');
     expect(nutrientWish('something crunchy')).toBeNull();
+  });
+});
+
+describe('cuisines on the on-device helper', () => {
+  it('regression: chicken in a Chinese style gives a Chinese chicken dish', () => {
+    const a = askKitchen('Could I have some sort of chicken in a Chinese style');
+    expect(a.recipe?.id).toBe('chicken-broccoli-stir-fry');
+  });
+
+  it('a cuisine chip only offers that cuisine', () => {
+    for (const c of ['Chinese', 'Japanese', 'Korean', 'French', 'Italian', 'American', 'Russian', 'Indian']) {
+      const a = askKitchen(`Something ${c}`);
+      for (const id of [a.recipe?.id, ...a.alternatives.map((x) => x.id)].filter(Boolean)) expect(byId(id!).cuisine).toBe(c);
+    }
+  });
+
+  it('"french fries" is not French food', () => {
+    expect(requestedCuisine('can I have french fries')).toBeNull();
+    expect(requestedCuisine('something French')).toBe('French');
   });
 });

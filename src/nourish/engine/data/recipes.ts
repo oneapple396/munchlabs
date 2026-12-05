@@ -1,6 +1,7 @@
 import type { IngredientLine } from '../nutrition/types';
 import { MORE_RECIPES } from './recipes-more';
 import { WORLD_RECIPES } from './recipes-world';
+import { WORLD_RECIPES_2 } from './recipes-world-2';
 
 /**
  * Nourish recipe collection: original recipes written for this project (no scraped or third-party
@@ -774,6 +775,6 @@ const CORE_RECIPES: Recipe[] = [
 ];
 
 /** Core collection (Milestones 2–4) plus recipes added in the quality sprint. */
-export const RECIPES: Recipe[] = [...CORE_RECIPES, ...MORE_RECIPES, ...WORLD_RECIPES];
+export const RECIPES: Recipe[] = [...CORE_RECIPES, ...MORE_RECIPES, ...WORLD_RECIPES, ...WORLD_RECIPES_2];
 
 export const RECIPE_BY_ID: Record<string, Recipe> = Object.fromEntries(RECIPES.map((r) => [r.id, r]));

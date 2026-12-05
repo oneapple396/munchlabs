@@ -168,3 +168,41 @@ describe('requests that name a food or want less salt (model mocked)', () => {
     expect(sys).toMatch(/sodium 384 mg/);
   });
 });
+
+describe('cuisines (model mocked)', () => {
+  const model = (recipeIds, answer = 'Try this one!') => ({ choices: [{ message: { content: JSON.stringify({ answer, recipeIds, followUps: [] }) } }] });
+  const byId = (id) => CATALOG.find((r) => r.id === id);
+
+  it('regression: Chinese-style chicken offers a Chinese chicken dish, never a burrito bowl', () => {
+    // Before the fix the model was told only chicken mattered and offered the chicken burrito bowl.
+    const q = 'Could I have some sort of chicken in a Chinese style';
+    const r = readModelReply(model(['chicken-burrito-bowl'], 'There isn’t a Chinese chicken recipe, try the burrito bowl.'), q);
+    expect(r.recipeIds.length).toBeGreaterThan(0);
+    for (const id of r.recipeIds) {
+      expect(byId(id).cuisine).toBe('Chinese');
+      expect(byId(id).ingredients.some((i) => /chicken/.test(i))).toBe(true);
+    }
+    expect(openAIRequest({ question: q }, 'test-model').messages.some((m) => m.role === 'system' && /Chinese food with chicken\. Only these recipes fit: chicken-broccoli-stir-fry/.test(m.content))).toBe(true);
+  });
+
+  it('dishes tagged Asian and Chinese count as Chinese for the model', () => {
+    expect(byId('veggie-fried-rice').cuisine).toBe('Chinese');
+  });
+
+  it('when no dish has both, offers that cuisine’s dishes and says so', () => {
+    const r = readModelReply(model(['chicken-burrito-bowl']), 'French chicken please');
+    expect(r.answer).toMatch(/^I don’t have a French dish with chicken yet\. How about /);
+    for (const id of r.recipeIds) expect(byId(id).cuisine).toBe('French');
+  });
+
+  it('every cuisine on the chips has at least 7 dishes', () => {
+    for (const c of ['Chinese', 'Japanese', 'Korean', 'French', 'Italian', 'American', 'Russian', 'Indian']) expect(CATALOG.filter((r) => r.cuisine === c).length).toBeGreaterThanOrEqual(7);
+  });
+});
+
+describe('recipe names in answers', () => {
+  it('replaces a recipe id written in the answer with its title', () => {
+    const r = readModelReply({ choices: [{ message: { content: JSON.stringify({ answer: 'Try tomato-white-bean-pasta tonight!', recipeIds: ['tomato-white-bean-pasta'], followUps: [] }) } }] }, 'Italian pasta with no nuts');
+    expect(r.answer).toBe(`Try ${CATALOG.find((x) => x.id === 'tomato-white-bean-pasta').title} tonight!`);
+  });
+});

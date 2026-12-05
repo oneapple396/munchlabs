@@ -386,12 +386,13 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
   useEffect(() => markFound(guide.recipeId), [guide.recipeId]);
   // -1 is "get ready", then one index per step, then steps.length is "done".
   const [at, setAt] = useState(-1);
-  const [helped, setHelped] = useState<Set<number>>(new Set());
+  // One promise at the start covers the whole recipe: a grown-up is cooking with the child.
+  const [helping, setHelping] = useState(false);
   const [have, setHave] = useState<Set<string>>(new Set());
   const heading = useRef<HTMLHeadingElement>(null);
   const steps = guide.steps;
   const step = at >= 0 && at < steps.length ? steps[at]! : null;
-  const needsHelp = !!step && grownUpStep(step) && !helped.has(at);
+  const needsHelp = at === -1 && guide.adultSteps > 0 && !helping;
   const recipe = RECIPE_BY_ID[guide.recipeId];
 
   useEffect(() => {
@@ -424,9 +425,9 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
       </header>
 
       {!step ? (
-        <GetReady guide={guide} have={have} onHave={(k) => setHave((x) => toggle(x, k))} tips={kidTips(recipe?.tips ?? [])} allergens={kidRecipes().find((r) => r.id === guide.recipeId)?.allergens ?? []} />
+        <GetReady guide={guide} have={have} onHave={(k) => setHave((x) => toggle(x, k))} tips={kidTips(recipe?.tips ?? [])} allergens={kidRecipes().find((r) => r.id === guide.recipeId)?.allergens ?? []} helping={helping} onHelping={setHelping} />
       ) : (
-        <StepView key={step.id} step={step} helped={helped.has(at)} onHelped={(v) => setHelped((x) => toggleTo(x, at, v))} />
+        <StepView key={step.id} step={step} />
       )}
 
       <nav className="kitchen-nav" aria-label="Steps">
@@ -441,7 +442,7 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
       </nav>
       {needsHelp && (
         <p className="kitchen-nav-hint" role="status">
-          Tick “A grown-up is helping me” to go on.
+          Tick “A grown-up is helping me” to start cooking.
         </p>
       )}
     </main>
@@ -454,20 +455,21 @@ const toggle = (s: Set<string>, k: string) => {
   else n.add(k);
   return n;
 };
-const toggleTo = (s: Set<number>, k: number, on: boolean) => {
-  const n = new Set(s);
-  if (on) n.add(k);
-  else n.delete(k);
-  return n;
-};
-
-function GetReady({ guide, have, onHave, tips, allergens }: { guide: CookingGuide; have: Set<string>; onHave: (k: string) => void; tips: string[]; allergens: Allergen[] }) {
+function GetReady({ guide, have, onHave, tips, allergens, helping, onHelping }: { guide: CookingGuide; have: Set<string>; onHave: (k: string) => void; tips: string[]; allergens: Allergen[]; helping: boolean; onHelping: (v: boolean) => void }) {
   return (
     <section className="kitchen-ready">
       {guide.adultSteps > 0 && (
-        <p className="kitchen-grown-up-banner">
-          <Icon id="knife" size={20} /> {guide.adultSteps === 1 ? 'one grown-up step' : `${guide.adultSteps} grown-up steps`}
-        </p>
+        <div className="kitchen-gate">
+          <p className="kitchen-grown-up-banner">
+            <Icon id="knife" size={20} /> {guide.adultSteps === 1 ? 'one grown-up step' : `${guide.adultSteps} grown-up steps`}
+          </p>
+          <p>
+            <b>Cook this one together.</b> A grown-up does the {guide.adultSteps === 1 ? 'step' : 'steps'} with a knife, heat or sharp tools.
+          </p>
+          <label className="kitchen-gate-check">
+            <input type="checkbox" checked={helping} onChange={(e) => onHelping(e.target.checked)} /> A grown-up is helping me
+          </label>
+        </div>
       )}
       {allergens.length > 0 && (
         <p className="kitchen-allergy">
@@ -547,7 +549,7 @@ function Inside({ id, ruleIds }: { id: string; ruleIds: string[] }) {
   );
 }
 
-function StepView({ step, helped, onHelped }: { step: CookStep; helped: boolean; onHelped: (v: boolean) => void }) {
+function StepView({ step }: { step: CookStep }) {
   const [term, setTerm] = useState<string | null>(null);
   const grownUp = step.safety.filter((n) => n.adult);
   const careful = step.safety.filter((n) => !n.adult);
@@ -593,9 +595,6 @@ function StepView({ step, helped, onHelped }: { step: CookStep; helped: boolean;
             <p>
               <b>Grown-up step.</b> {KID_SAFETY[grownUp[0]!.kind]}
             </p>
-            <label className="kitchen-gate-check">
-              <input type="checkbox" checked={helped} onChange={(e) => onHelped(e.target.checked)} /> A grown-up is helping me
-            </label>
           </div>
         )}
       </div>

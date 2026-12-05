@@ -16,6 +16,7 @@ import { applyRequest, requestHint } from '../../src/kitchen/foodMatch.js';
 /** @type {CatalogRecipe[]} */
 export const CATALOG = /** @type {any} */ (catalog);
 const IDS = new Set(CATALOG.map((r) => r.id));
+const TITLE_BY_ID = new Map(CATALOG.map((r) => [r.id, r.title]));
 
 export const MAX_QUESTION = 200;
 export const MAX_ANSWER = 360;
@@ -51,6 +52,7 @@ Rules for every answer:
 - Never use these words or ideas, even if the child does: healthy, unhealthy, junk, good food, bad food, diet, calories, weight, skinny, thin, cheat, naughty, guilt, superfood. Talk about what foods do (energy, growing, a happy tummy) instead. If asked about calories, say that food gives the body energy and every body needs a different amount, without using the word.
 - Never give numbers for nutrients (grams, milligrams, percentages). Cooking times in minutes are fine.
 - Write plain text only: no markdown, asterisks, bullet points or emoji.
+- In the answer, call recipes by their titles, never by their ids (ids go only in recipeIds).
 - Recipes with raw meat or fish are for grown-up cooks and are not on the list. Any chicken on the list is already cooked, so don't talk about cooking raw chicken.
 - No medical advice. For questions about illness, bodies, allergies being safe, or how much to eat, say to ask a parent or another grown-up they trust.
 - Never ask for or repeat personal information such as names, ages, schools or addresses.
@@ -157,8 +159,10 @@ export function readModelReply(completion, question = '') {
     return null;
   }
   if (!out || typeof out.answer !== 'string') return null;
-  // The page shows plain text, so markdown marks the model sometimes adds are dropped.
-  const answer = shorten(clean(out.answer.replace(/\*\*|__|[*`#]/g, '')));
+  // The page shows plain text, so markdown marks the model sometimes adds are dropped, and any recipe id it writes in
+  // the answer is replaced with the recipe's title.
+  const titled = out.answer.replace(/\b[a-z0-9]+(?:-[a-z0-9]+)+\b/g, (/** @type {string} */ w) => TITLE_BY_ID.get(w) ?? w);
+  const answer = shorten(clean(titled.replace(/\*\*|__|[*`#]/g, '')));
   if (!answer || NEVER_SAY.test(answer)) return null;
   const recipeIds = [...new Set(Array.isArray(out.recipeIds) ? out.recipeIds : [])].filter((x) => typeof x === 'string' && IDS.has(x)).slice(0, MAX_RECIPES);
   const followUps = (Array.isArray(out.followUps) ? out.followUps : [])

@@ -84,16 +84,19 @@ describe('the Kitchen: cooking', () => {
     expect(JSON.parse(localStorage.getItem('ml.kitchen-found')!)).toHaveLength(1);
   });
 
-  it('a grown-up step cannot be skipped: Next waits until a grown-up is helping', () => {
+  it('a recipe with grown-up steps starts only once a grown-up is helping, asked once at the start', () => {
     open('#/kitchen/apple-pb-crunch');
     expect(screen.getByText(/one grown-up step/)).toBeInTheDocument();
     expect(screen.getByText(/This has peanuts/)).toBeInTheDocument();
+    expect(next()).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'A grown-up is helping me' }));
+    expect(next()).toBeEnabled();
     fireEvent.click(next());
     const g = kidGuide('apple-pb-crunch')!;
     expect(grownUpStep(g.steps[0]!)).toBe(true);
+    // The grown-up step still says who does the risky part, without asking again.
     expect(screen.getByText(/Grown-up step\./)).toBeInTheDocument();
-    expect(next()).toBeDisabled();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'A grown-up is helping me' }));
+    expect(screen.queryByRole('checkbox', { name: 'A grown-up is helping me' })).toBeNull();
     expect(next()).toBeEnabled();
     // Every step plays through to the end, and the child sees what they made.
     for (let i = 0; i < g.steps.length; i++) act(() => void fireEvent.click(next()));
@@ -102,6 +105,7 @@ describe('the Kitchen: cooking', () => {
 
   it('explains cooking words and shows the animated picture with a text alternative', () => {
     open('#/kitchen/apple-pb-crunch');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'A grown-up is helping me' }));
     fireEvent.click(next());
     expect(screen.getByRole('img', { name: /./ })).toBeInTheDocument();
     const word = screen.getByRole('button', { name: 'Slice' });

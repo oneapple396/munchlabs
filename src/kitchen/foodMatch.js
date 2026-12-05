@@ -11,7 +11,7 @@
  * Plain JavaScript (with foodMatch.d.ts for types) so the server can use it without a build step.
  */
 
-/** @typedef {{ id: string, title: string, ingredients: string[], perServing: Record<string, number> | null }} MatchRecipe */
+/** @typedef {{ id: string, title: string, cuisine?: string, ingredients: string[], perServing: Record<string, number> | null }} MatchRecipe */
 /** @typedef {{ key: string, label: string, ask: RegExp, has: RegExp, parent?: string }} FoodGroup */
 
 const SEAFOOD = /\b(tuna|salmon|cod|tilapia|trout|shrimp|prawns?|crab|sardines?|anchov\w*|fish|scallops?|clams?|mussels?|lobster)\b/i;
@@ -77,16 +77,42 @@ export function nutrientWish(question) {
 /** @param {MatchRecipe} r @param {FoodGroup} g */
 const hasFood = (r, g) => r.ingredients.some((i) => g.has.test(i));
 
+/** Cuisines on the "Cook around the world" chips, as the Kitchen's recipes label them. */
+const CUISINES = [
+  { label: 'Chinese', ask: /\b(chinese|china)\b/i },
+  { label: 'Japanese', ask: /\b(japanese|japan)\b/i },
+  { label: 'Korean', ask: /\b(korean|korea)\b/i },
+  { label: 'French', ask: /\b(french(?! fries)|france)\b/i },
+  { label: 'Italian', ask: /\b(italian|italy)\b/i },
+  { label: 'American', ask: /\b(american|america|usa)\b/i },
+  { label: 'Russian', ask: /\b(russian|russia)\b/i },
+  { label: 'Indian', ask: /\b(indian|india)\b/i },
+];
+
+/**
+ * The cuisine a question asks for ("Chinese style"), or null.
+ * @param {string} question
+ * @returns {string | null}
+ */
+export function requestedCuisine(question) {
+  for (const c of CUISINES) {
+    const m = c.ask.exec(question);
+    if (m && !NOT_BEFORE.test(question.slice(Math.max(0, m.index - 30), m.index))) return c.label;
+  }
+  return null;
+}
+
 /**
  * Applies the rules to recipes picked for a question (by the language model or the on-device engine).
  * Returns the ids to offer, best first, and the plain words to say when the picks had to change.
  * @param {string} question
  * @param {MatchRecipe[]} recipes the Kitchen's kid recipes
  * @param {string[]} picked ids chosen for this question, best first
- * @returns {{ ids: string[], changed: boolean, text: string | null, foods: string[], wish: NutrientWish | null }}
+ * @returns {{ ids: string[], changed: boolean, text: string | null, foods: string[], cuisine: string | null, wish: NutrientWish | null }}
  */
 export function applyRequest(question, recipes, picked) {
   const foods = requestedFoods(question);
+  const cuisine = requestedCuisine(question);
   const wish = nutrientWish(question);
   const byId = new Map(recipes.map((r) => [r.id, r]));
   const amount = (/** @type {MatchRecipe} */ r) => r.perServing?.[wish?.key ?? ''] ?? (wish?.lower ? Infinity : -Infinity);
@@ -94,15 +120,27 @@ export function applyRequest(question, recipes, picked) {
   const rank = (xs) => (wish ? [...xs].sort((a, b) => (wish.lower ? amount(a) - amount(b) : amount(b) - amount(a))) : xs);
   const pickedRecipes = picked.map((id) => byId.get(id)).filter((r) => !!r);
   const label = foods.map((g) => g.label).join(' and ');
+  const what = [cuisine, label].filter(Boolean).join(' ');
+  const keys = foods.map((g) => g.key);
+  const out = (/** @type {string[]} */ ids, /** @type {boolean} */ changed, /** @type {string | null} */ text) => ({ ids, changed, text, foods: keys, cuisine, wish });
 
-  if (!foods.length) {
-    if (!wish || pickedRecipes.length < 2) return { ids: picked, changed: false, text: null, foods: [], wish };
+  if (!foods.length && !cuisine) {
+    if (!wish || pickedRecipes.length < 2) return out(picked, false, null);
     const ids = rank(pickedRecipes).map((r) => r.id);
-    return { ids, changed: ids[0] !== picked[0], text: null, foods: [], wish };
+    return out(ids, ids[0] !== picked[0], null);
   }
 
-  const pool = recipes.filter((r) => foods.every((g) => hasFood(r, g)));
+  const ofCuisine = (/** @type {MatchRecipe} */ r) => !cuisine || r.cuisine === cuisine;
+  const pool = recipes.filter((r) => ofCuisine(r) && foods.every((g) => hasFood(r, g)));
   if (!pool.length) {
+    if (cuisine && foods.length) {
+      // No dish has both: offer that cuisine's dishes, and say so.
+      const dishes = rank(recipes.filter(ofCuisine));
+      const first = dishes[0];
+      const text = first ? `I don’t have a ${cuisine} dish with ${label} yet. How about ${lower(first.title)}? It’s a ${cuisine} favourite.` : `I don’t have any ${what} recipes yet. What else would you like?`;
+      return out(dishes.slice(0, 3).map((r) => r.id), true, text);
+    }
+    if (!foods.length) return out([], true, `I don’t have any ${cuisine} recipes yet. What else would you like?`);
     // Nothing in the Kitchen has it. Offer the wider group if there is one ("no shrimp, but tuna"), never something unrelated.
     const parent = foods.length === 1 && foods[0]?.parent ? FOOD_GROUPS.find((g) => g.key === foods[0]?.parent) : undefined;
     const wider = parent ? rank(recipes.filter((r) => hasFood(r, parent))) : [];
@@ -111,22 +149,22 @@ export function applyRequest(question, recipes, picked) {
     const text = ids.length
       ? `I don’t have any ${label} recipes in the Kitchen. For ${parent?.label}, I only have ${listWords(kinds)} dishes. How about ${lower(wider[0]?.title ?? '')}?`
       : `I don’t have any ${label} recipes in the Kitchen yet.${foods.some((g) => g.key === 'chicken' || g.key === 'meat') ? ' Recipes with raw meat are for grown-up cooks.' : ''} What else would you like?`;
-    return { ids, changed: true, text, foods: foods.map((g) => g.key), wish };
+    return out(ids, true, text);
   }
 
   const kept = pickedRecipes.filter((r) => pool.includes(r));
   const ordered = wish ? rank(pool) : [...kept, ...pool.filter((r) => !kept.includes(r))];
   const ids = ordered.slice(0, 3).map((r) => r.id);
   const changed = ids[0] !== picked[0] || pickedRecipes.some((r) => !pool.includes(r));
-  if (!changed) return { ids, changed, text: null, foods: foods.map((g) => g.key), wish };
+  if (!changed) return out(ids, false, null);
   const first = ordered[0];
   const onlyTuna = foods.some((g) => g.key === 'seafood') && pool.every((r) => r.ingredients.some((i) => /\btuna\b/i.test(i)));
-  const text = `Here’s ${aOrAn(label)} ${label} idea${wish ? ` with ${wish.label}` : ''}: ${lower(first?.title ?? '')}!${onlyTuna ? ' All the Kitchen’s seafood recipes use tuna.' : ''}`;
-  return { ids, changed, text, foods: foods.map((g) => g.key), wish };
+  const text = `Here’s ${aOrAn(what)} ${what} idea${wish ? ` with ${wish.label}` : ''}: ${lower(first?.title ?? '')}!${onlyTuna ? ' All the Kitchen’s seafood recipes use tuna.' : ''}`;
+  return out(ids, true, text);
 }
 
 /** @param {string} s */
-const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const lower = (s) => (/^(Chinese|Japanese|Korean|French|Italian|American|Russian|Indian|Greek|Mexican|Thai|Caprese|Margherita|Olivier|Niçoise)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 /** @param {string} w */
 const aOrAn = (w) => (/^[aeiou]/i.test(w) ? 'an' : 'a');
 /** @param {string[]} w */
@@ -140,9 +178,14 @@ const listWords = (w) => (w.length < 2 ? w.join('') : `${w.slice(0, -1).join(', 
  */
 export function requestHint(question, recipes) {
   const r = applyRequest(question, recipes, []);
-  if (!r.foods.length && !r.wish) return null;
-  const parts = [];
-  if (r.foods.length) parts.push(r.ids.length ? `The child asked for ${r.foods.join(' and ')}. Only these recipes fit${r.wish ? `, ${r.wish.label} first` : ''}: ${r.ids.join(', ')}.` : `The child asked for ${r.foods.join(' and ')}. No recipe on the list has it: say so plainly and choose no recipes.`);
-  else if (r.wish) parts.push(`The child wants ${r.wish.label}: prefer recipes with ${r.wish.lower ? 'less' : 'more'} ${r.wish.key} per serving.`);
-  return parts.join(' ');
+  if (!r.foods.length && !r.cuisine && !r.wish) return null;
+  const what = [r.cuisine && `${r.cuisine} food`, r.foods.join(' and ')].filter(Boolean).join(' with ');
+  if (r.foods.length || r.cuisine) {
+    const both = r.cuisine && r.foods.length;
+    const fits = recipes.filter((x) => (!r.cuisine || x.cuisine === r.cuisine) && requestedFoods(question).every((g) => g.has && x.ingredients.some((i) => g.has.test(i))));
+    if (fits.length) return `The child asked for ${what}. Only these recipes fit${r.wish ? `, ${r.wish.label} first` : ''}: ${r.ids.join(', ')}.`;
+    if (both) return `The child asked for ${what}. No recipe has both: say so plainly, and offer these ${r.cuisine} dishes instead: ${r.ids.join(', ')}.`;
+    return `The child asked for ${what}. No recipe on the list has it: say so plainly and choose no recipes.`;
+  }
+  return `The child wants ${r.wish?.label}: prefer recipes with ${r.wish?.lower ? 'less' : 'more'} ${r.wish?.key} per serving.`;
 }
