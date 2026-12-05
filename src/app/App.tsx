@@ -25,6 +25,11 @@ const LessonRunner = lessonPage.View;
 const Judges = judgesPage.View;
 const GrownUps = grownUpsPage.View;
 const Kitchen = kitchenPage.View;
+/**
+ * The "For judges" header tab is hidden for now at the Project Director's request (2026-12-04). Keep the tab, the
+ * #/judges page and all their code: don't delete them in clean-ups. Set this back to true to show the tab again.
+ */
+export const SHOW_JUDGES_TAB = false;
 export const preloadPages = () => Promise.all([lessonPage.preload(), judgesPage.preload(), grownUpsPage.preload(), kitchenPage.preload()]);
 
 // Development only. The condition is false in production builds, so the page is left out entirely.
@@ -58,10 +63,12 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
           </nav>
         </div>
         <div className="shell-right">
-          <a className="judges-tab" href={href.judges} aria-current={route.page === 'judges' ? 'page' : undefined}>
-            <span className="judges-tab-small">AI competition</span>
-            <span>For judges: click here</span>
-          </a>
+          {SHOW_JUDGES_TAB && (
+            <a className="judges-tab" href={href.judges} aria-current={route.page === 'judges' ? 'page' : undefined}>
+              <span className="judges-tab-small">AI competition</span>
+              <span>For judges: click here</span>
+            </a>
+          )}
           <SoundToggle />
         </div>
         </div>
