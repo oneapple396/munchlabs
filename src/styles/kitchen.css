@@ -689,10 +689,8 @@
   position: fixed;
   inset: 0;
   z-index: -2;
-  background:
-    linear-gradient(90deg, rgb(255 90 95 / 0.16) 50%, transparent 50%) 0 0 / 64px 64px,
-    linear-gradient(rgb(255 90 95 / 0.16) 50%, transparent 50%) 0 0 / 64px 64px,
-    #fff6e6;
+  /* The same beige page as the Adventure and Arcade. */
+  background: var(--beige);
 }
 .kitchen-confetti {
   position: fixed;
