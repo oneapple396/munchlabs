@@ -1,0 +1,6 @@
+# Cloudflare Pages (munchlabs.pages.dev). Build with `npm run build`, deploy with `npm run deploy:pages`.
+# KEYGEN_URL and KEYGEN_TOKEN are secrets of the Pages project, never in this file.
+name = "munchlabs"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]

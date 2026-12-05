@@ -10,7 +10,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "foods:usda": "node scripts/fetch-usda.mjs",
-    "kitchen:catalog": "vite-node scripts/kitchen-catalog.ts"
+    "kitchen:catalog": "vite-node scripts/kitchen-catalog.ts",
+    "deploy:pages": "npm run build && wrangler pages deploy dist --project-name munchlabs --branch main",
+    "dev:pages": "wrangler pages dev dist"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.0",
@@ -30,6 +32,7 @@
     "jsdom": "^25.0.1",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "wrangler": "^4.171.0"
   }
 }
