@@ -1,7 +1,7 @@
 import { practiceLesson } from '../learn/practice';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { App, preloadPages } from '../app/App';
+import { App, preloadPages, SHOW_JUDGES_TAB } from '../app/App';
 import { parseRoute } from '../app/router';
 import { BRAND } from '../brand/brand';
 import { getFood } from '../foods/foods';
@@ -566,8 +566,11 @@ describe('for the judges', () => {
     expect(screen.queryByText(/Finish the lessons before this one/)).toBeNull();
     setJudgeOpenAll(false);
   });
-  it('every page outside lessons and games has the judges tab', () => {
+  it('the judges tab is hidden for now, but the judges page still opens by its address', () => {
     open('#/arcade');
-    expect(screen.getByRole('link', { name: /For judges/ })).toHaveAttribute('href', '#/judges');
+    expect(SHOW_JUDGES_TAB).toBe(false);
+    expect(screen.queryByRole('link', { name: /For judges/ })).toBeNull();
+    open('#/judges');
+    expect(screen.getByRole('heading', { name: 'For the judges' })).toBeInTheDocument();
   });
 });
