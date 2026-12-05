@@ -23,7 +23,7 @@ export default defineConfig({
       name: 'dev-api',
       configureServer(server) {
         server.middlewares.use(async (req, res, next) => {
-          const route = /^\/api\/(kitchen|pip|fridge)\b/.exec(req.url ?? '')?.[1];
+          const route = /^\/api\/(kitchen|pip|fridge|quest|checkup)\b/.exec(req.url ?? '')?.[1];
           if (!route) return next();
           if (req.method !== 'POST') return next();
           try {

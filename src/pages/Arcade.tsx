@@ -3,6 +3,7 @@ import { href } from '../app/router';
 import { Buddy } from '../art/Buddy';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
+import { Pip } from '../art/Pip';
 import { GAMES } from '../games/games';
 import { useProgress } from '../progress/store';
 
@@ -136,19 +137,35 @@ export function Arcade() {
           <GameCard key={g.id} id={g.id} />
         ))}
       </ul>
-      <a className="teach-promo" href={href.teach}>
-        <span className="teach-promo-icon" aria-hidden="true">
-          <Icon id="robot" size={56} />
-        </span>
-        <span className="teach-promo-text">
-          <span className="game-tile-tag">Learn how AI learns</span>
-          <b>Teach the AI</b>
-          <span>Teach a real AI to sort foods with your own examples, then test it on foods it has never seen. Can you trick it?</span>
-        </span>
-        <span className="game-tile-play">
-          Play <Icon id="next" size={18} />
-        </span>
-      </a>
+      <section className="ai-games" aria-labelledby="ai-games-title">
+        <h2 id="ai-games-title">New! Games made by AI, just for you</h2>
+        <a className="quest-promo is-checkup" href={href.checkup}>
+          <span className="quest-promo-icon" aria-hidden="true">
+            <Pip expression="curious" motion="idle" size={96} />
+          </span>
+          <span className="quest-promo-text">
+            <span className="game-tile-tag">AI tips, just for you</span>
+            <b>Pip’s Food Check-up</b>
+            <span>Answer 5 quick questions about what you eat and drink. Pip’s AI finds your food superpowers, gives you two level-ups and picks recipes to cook!</span>
+          </span>
+          <span className="game-tile-play">
+            Play <Icon id="next" size={18} />
+          </span>
+        </a>
+        <a className="quest-promo is-quest" href={href.quest}>
+          <span className="quest-promo-icon" aria-hidden="true">
+            <Pip expression="wave" motion="idle" size={96} />
+          </span>
+          <span className="quest-promo-text">
+            <span className="game-tile-tag">A story made by AI</span>
+            <b>Pip’s Food Quest</b>
+            <span>Pick an adventure, a superpower and the foods you love. Pip’s AI writes a story quest just for you, full of food science!</span>
+          </span>
+          <span className="game-tile-play">
+            Play <Icon id="next" size={18} />
+          </span>
+        </a>
+      </section>
     </main>
   );
 }

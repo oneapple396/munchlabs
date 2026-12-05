@@ -457,7 +457,7 @@ function HowItWorked({ ai }: { ai: KitchenReply['ai'] }) {
   );
 }
 
-function RecipeCard({ r }: { r: KidRecipe }) {
+export function RecipeCard({ r }: { r: KidRecipe }) {
   const thumb = useMemo(() => thumbnailOf(r.id), [r.id]);
   return (
     <a className="kitchen-card" href={href.kitchen(r.id)}>

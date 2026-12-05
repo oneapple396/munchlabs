@@ -1,0 +1,177 @@
+/* Pip's Food Quest (src/pages/Quest.tsx) and its Arcade card. Bright, chunky, story-book. */
+.quest-promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 18px 22px;
+  border: 3px solid #2b2350;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #ffe08a 0%, #ffb4d0 50%, #c9a8ff 100%);
+  box-shadow: 0 6px 0 #2b2350;
+  color: #2b2350;
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.quest-promo:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #2b2350; }
+.quest-promo-icon { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 26px; background: #fff; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.08); }
+.quest-promo-text { flex: 1 1 260px; display: grid; gap: 2px; font-weight: 600; }
+.quest-promo-text b { font: 800 1.6rem var(--display); }
+
+.quest { width: min(860px, 100% - 32px); margin: 0 auto; padding: 18px 0 40px; display: grid; gap: 14px; color: #2b2350; }
+.quest-head { display: flex; align-items: center; gap: 14px; }
+.quest-head h1 { margin: 2px 0 0; font: 800 clamp(1.7rem, 4vw, 2.3rem) var(--display); }
+.quest-step { margin: 6px 0 0; font-weight: 800; color: var(--ink-soft); }
+.quest-ask { margin: 0; font: 800 clamp(1.35rem, 3.4vw, 1.8rem) var(--display); }
+.quest-sub { margin: -6px 0 0; font-weight: 600; color: var(--ink-soft); }
+
+.quest-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.quest-card {
+  display: grid;
+  gap: 4px;
+  min-height: 104px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 60%);
+  color: #fff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 65%, #000);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--c) 60%, #000);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.quest-card b { font: 800 1.35rem var(--display); }
+.quest-card span { font-weight: 700; opacity: 0.95; }
+.quest-card:hover { transform: translateY(-3px); box-shadow: 0 9px 0 color-mix(in srgb, var(--c) 65%, #000); }
+.quest-card:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 65%, #000); }
+.quest-card.is-on { outline: 4px solid #2b2350; outline-offset: 3px; }
+
+.quest-foods { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.quest-food {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 6px 12px;
+  border: 3px solid #e7defa;
+  border-radius: 20px;
+  background: #fff;
+  color: #2b2350;
+  font: 800 0.9rem var(--body);
+  cursor: pointer;
+  box-shadow: 0 4px 0 #e7defa;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.quest-food:hover:not(:disabled) { transform: translateY(-2px); border-color: #c9b4ff; }
+.quest-food:disabled { opacity: 0.45; cursor: default; }
+.quest-food.is-on { border-color: #7c4dff; background: #f2ecff; box-shadow: 0 4px 0 #7c4dff; }
+.quest-food-check { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #7c4dff; color: #fff; }
+
+.quest-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+.quest-nav.is-sticky { position: sticky; bottom: 12px; z-index: 5; padding: 10px; border-radius: 22px; background: rgb(255 252 245 / 0.95); box-shadow: 0 4px 18px rgb(43 35 80 / 0.12); }
+
+.quest-loading { display: grid; justify-items: center; gap: 12px; padding: 40px 16px; border-radius: 26px; background: linear-gradient(135deg, #fff3c4, #f2e6ff); text-align: center; }
+.quest-loading p { margin: 0; font: 800 1.35rem var(--display); }
+.quest-loading-dots { display: flex; gap: 8px; }
+.quest-loading-dots i { width: 14px; height: 14px; border-radius: 50%; background: #7c4dff; animation: quest-bounce 0.9s ease-in-out infinite; }
+.quest-loading-dots i:nth-child(2) { animation-delay: 0.15s; background: #ff9600; }
+.quest-loading-dots i:nth-child(3) { animation-delay: 0.3s; background: #58cc02; }
+.quest-loading-foods { display: flex; gap: 12px; }
+.quest-loading-foods > * { animation: quest-bounce 1.4s ease-in-out infinite; }
+.quest-loading-foods > *:nth-child(2) { animation-delay: 0.25s; }
+.quest-loading-foods > *:nth-child(3) { animation-delay: 0.5s; }
+@keyframes quest-bounce { 50% { transform: translateY(-10px); } }
+
+.quest-play-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.quest-play-head h1 { margin: 0; font: 800 clamp(1.4rem, 3.6vw, 1.9rem) var(--display); }
+.quest-dots { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.quest-dots li { width: 34px; height: 12px; border-radius: 99px; background: #e7defa; }
+.quest-dots li.is-done { background: #58cc02; }
+.quest-dots li.is-now { background: #7c4dff; }
+.quest-scene { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; border: 3px solid #2b2350; border-radius: 24px; background: #fff; box-shadow: 0 5px 0 #2b2350; animation: quest-in 0.35s ease; }
+.quest-scene p { margin: 0 0 8px; font-size: 1.12rem; line-height: 1.55; font-weight: 600; }
+.quest-scene .quest-intro { color: #7c4dff; font-weight: 800; }
+.quest-scene h2 { margin: 4px 0 10px; font: 800 1.35rem var(--display); line-height: 1.35; }
+@keyframes quest-in { from { opacity: 0; transform: translateY(10px); } }
+
+.quest-choices { display: grid; gap: 10px; }
+.quest-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 12px 18px;
+  border: 3px solid #2b2350;
+  border-radius: 20px;
+  background: #fff;
+  color: #2b2350;
+  font: 800 1.15rem var(--body);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #2b2350;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+.quest-choice:hover:not(:disabled) { transform: translateY(-2px); background: #f7f2ff; }
+.quest-choice:disabled { cursor: default; }
+.quest-choice.is-right { background: #d7f7c2; border-color: #3f9a00; box-shadow: 0 5px 0 #3f9a00; color: #245800; }
+.quest-choice.is-wrong { background: #ffe1d9; border-color: #c2410c; box-shadow: 0 5px 0 #c2410c; }
+.quest-choice.is-dim { opacity: 0.5; }
+
+.quest-why { display: grid; gap: 8px; justify-items: start; padding: 16px 20px; border-radius: 22px; animation: quest-in 0.3s ease; }
+.quest-why.is-right { background: #e8fbdc; }
+.quest-why.is-wrong { background: #fff1e6; }
+.quest-why b { font: 800 1.3rem var(--display); }
+.quest-why p { margin: 0; font-size: 1.08rem; line-height: 1.55; font-weight: 600; }
+
+.quest-badge { display: grid; justify-items: center; gap: 4px; padding: 22px 18px; border-radius: 28px; background: linear-gradient(135deg, #ffe08a, #ffb4d0 55%, #c9a8ff); box-shadow: 0 6px 0 #2b2350; border: 3px solid #2b2350; text-align: center; }
+.quest-badge h2 { margin: 0; font: 800 clamp(1.6rem, 4.6vw, 2.4rem) var(--display); }
+.quest-badge p { margin: 0; font-weight: 700; }
+.quest-badge-label { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85rem; }
+.quest-stars { display: flex; gap: 6px; color: #fff; }
+.quest-stars i { display: grid; color: rgb(255 255 255 / 0.55); }
+.quest-stars i.is-on { color: #ffcf00; filter: drop-shadow(0 2px 0 #b45309); }
+.quest-stars i.is-on svg { fill: currentColor; }
+.quest-plate, .quest-try { display: grid; gap: 8px; justify-items: start; padding: 18px 20px; border-radius: 24px; background: #fff; border: 3px solid #58cc02; box-shadow: 0 5px 0 #3f9a00; }
+.quest-try { border-color: #ff9600; box-shadow: 0 5px 0 #cc6d00; }
+.quest-plate h3, .quest-try h3 { margin: 0; font: 800 1.3rem var(--display); }
+.quest-plate p, .quest-try p { margin: 0; font-size: 1.08rem; line-height: 1.55; font-weight: 600; }
+.quest-plate-foods { display: flex; gap: 10px; }
+.quest-note { margin: 4px 0 0; font-size: 0.85rem; color: var(--ink-soft); font-weight: 600; }
+
+@media (max-width: 560px) {
+  .quest-head .pip, .quest-scene > :first-child { display: none; }
+  .quest-scene { padding: 14px 16px; }
+  .quest-foods { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* The Arcade's AI games, side by side on wide screens. */
+.ai-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 24px; }
+.ai-games h2 { grid-column: 1 / -1; margin: 0; font: 800 1.5rem var(--display); color: #2b2350; }
+.ai-games .quest-promo { margin-top: 0; align-content: start; }
+.quest-promo.is-checkup { background: linear-gradient(135deg, #b9f3a0 0%, #8fe3ff 55%, #b8c6ff 100%); }
+
+/* Pip's Food Check-up */
+.checkup-start { display: grid; gap: 12px; justify-items: start; padding: 22px; border: 3px solid #2b2350; border-radius: 26px; background: linear-gradient(135deg, #eafbe0, #e4f4ff); box-shadow: 0 6px 0 #2b2350; }
+.checkup-start h2 { margin: 0; font: 800 1.6rem var(--display); }
+.checkup-start p { margin: 0; font-size: 1.1rem; line-height: 1.55; font-weight: 600; }
+.checkup-promise { display: flex; align-items: center; gap: 6px; color: #3f9a00; font-weight: 800 !important; }
+.checkup-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.checkup-answers .quest-card { min-height: 84px; align-content: center; }
+.checkup-group { display: grid; gap: 10px; }
+.checkup-group h3 { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font: 800 1.35rem var(--display); }
+.checkup-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.checkup-card { position: relative; display: grid; gap: 6px; align-content: start; padding: 16px 18px; border-radius: 22px; background: #fff; border: 3px solid #58cc02; box-shadow: 0 5px 0 #3f9a00; }
+.checkup-card b { font: 800 1.2rem var(--display); }
+.checkup-card p { margin: 0; line-height: 1.5; font-weight: 600; }
+.checkup-card.is-power { background: #effbe6; }
+.checkup-card.is-level { border-color: #ff9600; box-shadow: 0 5px 0 #cc6d00; background: #fff6e8; padding-top: 22px; }
+.checkup-tip { font-size: 1.08rem; font-weight: 800 !important; color: #2b2350; }
+.checkup-num { position: absolute; top: -14px; left: 16px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ff9600; color: #fff; font-weight: 800; box-shadow: 0 2px 0 #cc6d00; }
+.checkup-recipes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.checkup-recipes li { display: grid; gap: 6px; align-content: start; }
+.checkup-recipes li > p { margin: 0; font-weight: 700; color: var(--ink-soft); }
+.checkup-cheer { margin: 4px 0 0; font: 800 1.25rem var(--display); text-align: center; color: #7c4dff; }

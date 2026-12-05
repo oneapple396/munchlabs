@@ -21,18 +21,20 @@ const judgesPage = deferred(() => import('../pages/Judges').then((m) => m.Judges
 const grownUpsPage = deferred(() => import('../pages/GrownUps').then((m) => m.GrownUps));
 // The Kitchen carries the Nourish recipe and scene engine (src/nourish), so it loads only when opened.
 const kitchenPage = deferred(() => import('../pages/Kitchen').then((m) => m.Kitchen));
-const teachPage = deferred(() => import('../pages/TeachAI').then((m) => m.TeachAI));
+const questPage = deferred(() => import('../pages/Quest').then((m) => m.Quest));
+const checkupPage = deferred(() => import('../pages/Checkup').then((m) => m.Checkup));
 const LessonRunner = lessonPage.View;
 const Judges = judgesPage.View;
 const GrownUps = grownUpsPage.View;
 const Kitchen = kitchenPage.View;
-const TeachAI = teachPage.View;
+const Quest = questPage.View;
+const Checkup = checkupPage.View;
 /**
  * The "For judges" header tab is hidden for now at the Project Director's request (2026-12-04). Keep the tab, the
  * #/judges page and all their code: don't delete them in clean-ups. Set this back to true to show the tab again.
  */
 export const SHOW_JUDGES_TAB = false;
-export const preloadPages = () => Promise.all([lessonPage.preload(), judgesPage.preload(), grownUpsPage.preload(), kitchenPage.preload(), teachPage.preload()]);
+export const preloadPages = () => Promise.all([lessonPage.preload(), judgesPage.preload(), grownUpsPage.preload(), kitchenPage.preload(), questPage.preload(), checkupPage.preload()]);
 
 // Development only. The condition is false in production builds, so the page is left out entirely.
 const Gallery = import.meta.env.DEV ? lazy(() => import('../pages/Gallery')) : null;
@@ -108,7 +110,7 @@ export function App() {
     return () => window.clearTimeout(t);
   }, []);
   useEffect(() => {
-    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', teach: 'Teach the AI', kitchen: 'Kitchen', 'grown-ups': 'For grown-ups', gallery: 'Gallery', judges: 'For judges', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
+    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', quest: 'Pip’s Food Quest', checkup: 'Pip’s Food Check-up', kitchen: 'Kitchen', 'grown-ups': 'For grown-ups', gallery: 'Gallery', judges: 'For judges', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
     if (route.page !== 'adventure') window.scrollTo(0, 0);
   }, [route.page]);
 
@@ -157,7 +159,7 @@ export function App() {
     );
   return (
     <Shell route={route}>
-      {route.page === 'arcade' ? <Arcade /> : route.page === 'teach' ? <TeachAI /> : route.page === 'kitchen' ? <Kitchen recipe={route.recipe} rules={route.rules} /> : route.page === 'grown-ups' ? <GrownUps /> : route.page === 'judges' ? <Judges /> : <Adventure />}
+      {route.page === 'arcade' ? <Arcade /> : route.page === 'quest' ? <Quest /> : route.page === 'checkup' ? <Checkup /> : route.page === 'kitchen' ? <Kitchen recipe={route.recipe} rules={route.rules} /> : route.page === 'grown-ups' ? <GrownUps /> : route.page === 'judges' ? <Judges /> : <Adventure />}
     </Shell>
   );
 }

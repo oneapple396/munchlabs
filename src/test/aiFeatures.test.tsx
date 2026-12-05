@@ -1,9 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { App, preloadPages } from '../app/App';
-import { getFood } from '../foods/foods';
 import { kidSafetyText } from '../kitchen/askKitchen';
-import { guess, makeRound, poolFor, TASKS, type Example } from '../teach/model';
+import { findings, localResult } from '../checkup/result';
+import { fallbackQuest } from '../quest/fallback';
+import { POWERS } from '../quest/options';
+import { kidRecipes } from '../kitchen/kidKitchen';
+import { LEVEL_UPS } from '../checkup/questions';
 import { listen } from '../voice/listen';
 import { vi } from 'vitest';
 
@@ -14,69 +17,68 @@ const open = (hash: string) => {
   return render(<App />);
 };
 
-/** A repeatable random number source, so tests always teach the same foods. */
-const seeded = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+const tap = (name: RegExp | string) => fireEvent.click(screen.getByRole('button', { name }));
 
-describe('Teach the AI: the model', () => {
-  it('learns fruit from vegetables from correct examples', () => {
-    let right = 0;
-    let total = 0;
-    for (let s = 1; s <= 20; s++) {
-      const { teach, test } = makeRound('fruit-veg', seeded(s));
-      const examples: Example[] = teach.map((id) => ({ id, label: getFood(id).groups[0]! }));
-      for (const id of test) {
-        total++;
-        if (guess(examples, id)!.label === getFood(id).groups[0]) right++;
-      }
-    }
-    expect(right / total).toBeGreaterThan(0.65);
-  });
-
-  it('copies the mistakes in its examples', () => {
-    const fruits = poolFor(['fruit']).map((f) => f.id);
-    const veg = poolFor(['vegetable']).map((f) => f.id);
-    // Every fruit taught as a vegetable and every vegetable as a fruit: it now gets fruit wrong.
-    const examples: Example[] = [...fruits.slice(0, 5).map((id) => ({ id, label: 'vegetable' as const })), ...veg.slice(0, 5).map((id) => ({ id, label: 'fruit' as const }))];
-    const wrong = fruits.slice(5).filter((id) => guess(examples, id)!.label === 'vegetable').length;
-    expect(wrong / fruits.slice(5).length).toBeGreaterThan(0.6);
-  });
-
-  it('teaches every group at least once, and never tests a taught food', () => {
-    for (const t of TASKS) {
-      const { teach, test } = makeRound(t.id, seeded(7));
-      expect(teach).toHaveLength(t.teach);
-      expect(test).toHaveLength(t.test);
-      for (const g of t.groups) expect(teach.some((id) => getFood(id).groups[0] === g)).toBe(true);
-      expect(test.filter((id) => teach.includes(id))).toEqual([]);
+describe('Pip’s Food Quest', () => {
+  it('has a ready-made quest for every power, with exactly one right answer each time', () => {
+    for (const p of POWERS) {
+      const q = fallbackQuest({ theme: 'space', power: p.id, loves: ['banana', 'egg'], unsure: 'broccoli' });
+      expect(q.rounds.length).toBeGreaterThanOrEqual(3);
+      for (const r of q.rounds) expect(r.choices.filter((c) => c.right)).toHaveLength(1);
+      expect(q.finale.plate).toContain('Banana and Egg');
+      expect(q.finale.tryIt).toMatch(/grown-up/);
     }
   });
 
-  it('explains each guess with the nearest examples', () => {
-    const g = guess([{ id: 'apple', label: 'fruit' }, { id: 'carrot', label: 'vegetable' }, { id: 'banana', label: 'fruit' }], 'mango')!;
-    expect(g.like).toHaveLength(3);
-    expect(g.of).toBe(3);
+  it('is played from taps only, from the Arcade to the badge', async () => {
+    open('#/arcade');
+    expect(screen.getByRole('link', { name: /Pip’s Food Quest/ })).toHaveAttribute('href', '#/quest');
+    open('#/quest');
+    tap(/Jungle explorer/);
+    tap(/Strong muscles/);
+    tap('Banana');
+    tap('Egg');
+    tap(/Next \(2 picked\)/);
+    tap('Broccoli');
+    tap(/Start my quest/);
+    for (let i = 0; i < 3; i++) {
+      await screen.findAllByRole('button', { name: /./ });
+      expect(document.querySelectorAll('.quest-choice')).toHaveLength(3);
+      fireEvent.click(document.querySelector('.quest-choice')!);
+      tap(/Keep going|Finish the quest/);
+    }
+    expect(await screen.findByText(/Your power plate for tonight/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Explorer challenge' })).toBeInTheDocument();
   });
 });
 
-describe('Teach the AI: the page', () => {
-  it('teaches, tests and explains, with nothing sent anywhere', () => {
-    open('#/teach');
-    fireEvent.click(screen.getByRole('button', { name: /Fruit or vegetable\?/ }));
-    for (let i = 0; i < 8; i++) fireEvent.click(screen.getAllByRole('button', { name: /Fruits|Vegetables/ })[0]!);
-    expect(screen.getByRole('heading', { name: /Test time!/ })).toBeInTheDocument();
-    for (let i = 0; i < 6; i++) {
-      fireEvent.click(screen.getByRole('button', { name: 'What does the AI think?' }));
-      expect(screen.getByText(/The AI thinks:/)).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: /Next food|See how it did/ }));
-    }
-    expect(screen.getByRole('heading', { name: /The AI got \d of 6 right!/ })).toBeInTheDocument();
-    // Everything was taught as one group, so some labels differ from the food group book, and it says so.
-    expect(screen.getByText(/the AI believed you/)).toBeInTheDocument();
+describe('Pip’s Food Check-up', () => {
+  it('finds superpowers and at most two level-ups, sweet drinks and plants first', () => {
+    const f = findings({ plants: 'none', drink: 'soda', snack: 'sweets', breakfast: 'rarely', meals: 'packaged' });
+    expect(f.levelUps).toEqual(['drinks', 'plants']);
+    expect(f.strengths).toEqual([]);
+    const all = findings({ plants: 'lots', drink: 'water', snack: 'fruit', breakfast: 'daily', meals: 'home' });
+    expect(all.levelUps).toEqual(['explore']);
+    expect(all.strengths).toHaveLength(5);
   });
 
-  it('is in the Arcade', () => {
-    open('#/arcade');
-    expect(screen.getByRole('link', { name: /Teach the AI/ })).toHaveAttribute('href', '#/teach');
+  it('suggests only real Kitchen recipes', () => {
+    const ids = new Set(kidRecipes().map((r) => r.id));
+    for (const l of Object.values(LEVEL_UPS)) for (const id of l.recipes) expect(ids.has(id)).toBe(true);
+    const r = localResult({ plants: 'few', drink: 'juice', snack: 'crackers', breakfast: 'daily', meals: 'mix' });
+    expect(r.recipes).toHaveLength(2);
+    expect(r.levelUps.map((l) => l.title)).toEqual(['Water first', 'Add a color']);
+  });
+
+  it('asks five questions and shows superpowers, level-ups and recipes, never saying anything is wrong', async () => {
+    open('#/checkup');
+    tap(/Start my check-up/);
+    for (const a of ['1 or 2 times', 'Juice', 'Crackers or bread', 'Every day', 'Cooked at home']) tap(a);
+    expect(await screen.findByText('Your food superpowers')).toBeInTheDocument();
+    expect(screen.getByText('Morning fueler')).toBeInTheDocument();
+    expect(screen.getByText('Water first')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /min/ }).length).toBeGreaterThanOrEqual(2);
+    expect(document.querySelector('main')!.textContent).not.toMatch(/\b(wrong|bad|unhealthy|junk)\b/i);
   });
 });
 
