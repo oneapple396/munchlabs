@@ -88,6 +88,18 @@ const KID_SAFETY_TEXT: Record<SafetyFlag | 'kid-weight', string> = {
   'allergy-guarantee': 'I can’t promise any food is safe for an allergy. Ask a grown-up to read the labels with you before you cook or eat it.',
 };
 
+/**
+ * The child-safety screen on its own, for other places a child can ask the AI (Ask Pip in lessons): weight, dieting,
+ * crisis and medical messages are answered here, on the device, and never sent anywhere. Null when the message is fine
+ * to send.
+ */
+export function kidSafetyText(message: string): string | null {
+  const flag = screenSafety(normalize(message));
+  if (!KID_STOP.test(message) && !flag) return null;
+  const key = flag && flag !== 'restriction' && flag !== 'minor-weight' ? flag : KID_STOP.test(message) ? 'kid-weight' : flag!;
+  return KID_SAFETY_TEXT[key].replace(/ I can help you find something tasty to cook instead!$/, '');
+}
+
 /** Calorie questions: children get the idea of energy and hunger cues, never a number to aim for. */
 const CALORIE_QUESTION = /\b(calorie|calories|kcal)\b/i;
 const CALORIE_TEXT = 'Calories are a way to measure the energy in food. Growing bodies need plenty of energy, and every body needs a different amount, so there’s no number you have to aim for. Eat when you’re hungry and stop when you’re comfortably full. The Calories lesson in the Adventure tells you more!';

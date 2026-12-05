@@ -18,6 +18,8 @@ import { SCREENS, type Controller } from './screens';
 import type { Lesson, Screen, Unit } from './types';
 import { markJustFinished } from './pathState';
 import { PipNudge } from '../ui/PipCard';
+import { AskPip } from './AskPip';
+import { findLesson } from './units';
 
 type Sheet = { tone: 'right' | 'try' | 'answer' | 'reveal'; text: string; matched?: boolean } | null;
 type Action = { label: string; enabled: boolean } | null;
@@ -303,6 +305,7 @@ export function LessonRunner({ unit, lesson, practice, check = false, start = 0 
           )
         )}
       </footer>
+      {findLesson(lesson.id) && <AskPip lessonId={lesson.id} lessonTitle={lesson.title} />}
     </div>
   );
 }

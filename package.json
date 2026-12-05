@@ -12,7 +12,8 @@
     "foods:usda": "node scripts/fetch-usda.mjs",
     "kitchen:catalog": "vite-node scripts/kitchen-catalog.ts",
     "deploy:pages": "npm run build && wrangler pages deploy dist --project-name munchlabs --branch main",
-    "dev:pages": "wrangler pages dev dist"
+    "dev:pages": "wrangler pages dev dist",
+    "pip:facts": "vite-node scripts/lesson-facts.ts"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.0",

@@ -136,6 +136,19 @@ export function Arcade() {
           <GameCard key={g.id} id={g.id} />
         ))}
       </ul>
+      <a className="teach-promo" href={href.teach}>
+        <span className="teach-promo-icon" aria-hidden="true">
+          <Icon id="robot" size={56} />
+        </span>
+        <span className="teach-promo-text">
+          <span className="game-tile-tag">Learn how AI learns</span>
+          <b>Teach the AI</b>
+          <span>Teach a real AI to sort foods with your own examples, then test it on foods it has never seen. Can you trick it?</span>
+        </span>
+        <span className="game-tile-play">
+          Play <Icon id="next" size={18} />
+        </span>
+      </a>
     </main>
   );
 }

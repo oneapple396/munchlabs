@@ -103,6 +103,18 @@ export class Narrator {
     };
     playPart(0);
   }
+  /**
+   * Reads words written just now by an AI helper (the Recipe Helper, Ask Pip), which have no recorded clip. Only the
+   * device's own built-in voice is used (a local voice: nothing is sent to a speech service). Does nothing when sound
+   * is off or the device has no local English voice.
+   */
+  sayLive(text: string) {
+    if (this.muted || !text.trim()) return;
+    this.audio?.pause();
+    this.device(text, text, ++this.turn);
+  }
+  /** Whether sayLive can speak on this device. */
+  canSayLive = () => !!this.env.synth && this.voice !== null;
   /** The device voice, used when there is no clip. */
   private device(text: string, said: string, turn: number) {
     const { synth } = this.env;

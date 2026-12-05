@@ -14,6 +14,9 @@ import type { CookStep, Scene } from '../nourish/kitchen/scene/schema';
 import type { Allergen } from '../nourish/preferences/types';
 import { Burst, Button, prefersReducedMotion } from '../ui/ui';
 import { foodDrawing } from '../art/foodArt';
+import { findFoods } from '../kitchen/fridge';
+import { useProgress } from '../progress/store';
+import { HearIt, MicButton } from '../ui/voice';
 import { KINDS, LEAVE_OUT, narrowQuestion, secondChoices, type Choice, type Kind } from '../kitchen/narrow';
 
 /** A small food picture, for chips and decorations. */
@@ -157,10 +160,12 @@ function AskHelper({ onFound }: { onFound: () => void }) {
           What would you like to cook?
         </label>
         <input id="ask-input" value={text} maxLength={200} autoComplete="off" placeholder="Or type your own question…" onChange={(e) => setText(e.target.value)} />
+        <MicButton onWords={setText} onAsk={ask} disabled={busy} />
         <Button big iconAfter="next" disabled={!text.trim() || busy} onClick={() => ask(text)}>
           Ask
         </Button>
       </form>
+      {remote && !last && <SnapFridge onAsk={ask} busy={busy} />}
       {remote && <p className="kitchen-small kitchen-privacy">Your question goes to an AI helper to answer it. Don’t type your name or where you live.</p>}
       {busy && (
         <p className="kitchen-small" role="status">
@@ -246,7 +251,84 @@ function ThreeTaps({ onAsk, busy }: { onAsk: (q: string) => void; busy: boolean 
   );
 }
 
+/**
+ * Snap your fridge: a grown-up takes a photo of the food in the fridge or cupboard, an AI spots the foods the
+ * Kitchen's recipes use, the child unticks any it got wrong, and the Recipe Helper is asked "I have …". The photo is
+ * shrunk here first, sent once, and never saved.
+ */
+function SnapFridge({ onAsk, busy }: { onAsk: (q: string) => void; busy: boolean }) {
+  const [state, setState] = useState<'idle' | 'looking' | 'found'>('idle');
+  const [foods, setFoods] = useState<string[]>([]);
+  const [off, setOff] = useState<Set<string>>(new Set());
+  const [note, setNote] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    setNote(null);
+    setState('looking');
+    const r = await findFoods(file);
+    if (input.current) input.current.value = '';
+    if (!r.ok) {
+      setState('idle');
+      return setNote(r.message);
+    }
+    if (!r.foods.length) {
+      setState('idle');
+      return setNote('I couldn’t spot any foods I know in that photo. Try a closer photo of the fridge shelves.');
+    }
+    play('pop');
+    setFoods(r.foods);
+    setOff(new Set());
+    setState('found');
+  };
+  const chosen = foods.filter((f) => !off.has(f));
+  return (
+    <div className="kitchen-fridge">
+      <div className="kitchen-fridge-head">
+        <span className="kitchen-fridge-icon" aria-hidden="true">
+          <Icon id="camera" size={26} />
+        </span>
+        <div>
+          <p className="kitchen-fridge-title">Snap your fridge</p>
+          <p className="kitchen-small">Ask a grown-up to take a photo of the food in your fridge or cupboard. Food only, no people! An AI spots the foods, and the photo isn’t saved.</p>
+        </div>
+        <label className={`btn btn-mint kitchen-fridge-btn ${state === 'looking' || busy ? 'is-disabled' : ''}`}>
+          <Icon id="camera" /> <span>{state === 'looking' ? 'Looking…' : state === 'found' ? 'New photo' : 'Take a photo'}</span>
+          <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" disabled={state === 'looking' || busy} onChange={(e) => pick(e.target.files?.[0])} />
+        </label>
+      </div>
+      {note && (
+        <p className="kitchen-small kitchen-notice" role="status">
+          {note}
+        </p>
+      )}
+      {state === 'found' && (
+        <div className="kitchen-fridge-found" role="group" aria-label="Foods spotted in the photo">
+          <p className="kitchen-small">I can see these. Tap any I got wrong:</p>
+          <div className="kitchen-examples">
+            {foods.map((f, i) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={!off.has(f)}
+                className={`chip kc-chip kc-tone-${i % 5} ${off.has(f) ? 'is-off' : ''}`}
+                onClick={() => setOff((s) => (s.has(f) ? new Set([...s].filter((x) => x !== f)) : new Set([...s, f])))}
+              >
+                {off.has(f) ? <s>{f}</s> : f}
+              </button>
+            ))}
+          </div>
+          <Button tone="coral" iconAfter="next" disabled={!chosen.length || busy} onClick={() => onAsk(`I have ${listWords(chosen.slice(0, 6))}. What can I make?`)}>
+            Find recipes with these
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Answer({ a, onAsk }: { a: KitchenReply; onAsk: (q: string) => void }) {
+  const progress = useProgress();
   const r = a.recipe;
   const meta = r ? kidRecipes().find((x) => x.id === r.id) : undefined;
   return (
@@ -257,6 +339,7 @@ function Answer({ a, onAsk }: { a: KitchenReply; onAsk: (q: string) => void }) {
         </p>
       )}
       <p className="kitchen-reply-text">{a.text}</p>
+      <HearIt text={a.text} auto={progress.settings.readAloud} />
       {a.points.length > 0 && (
         <ul className="kitchen-points">
           {a.points.map((x) => (

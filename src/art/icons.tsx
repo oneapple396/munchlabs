@@ -42,6 +42,25 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11" />
     </>
   ),
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+      <path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 8h3l2-3h6l2 3h3v11H4Z" />
+      <circle cx="12" cy="13" r="3.500" />
+    </>
+  ),
+  robot: (
+    <>
+      <rect x="5" y="8" width="14" height="11" rx="3" />
+      <path d="M12 4v4M9 13h.01M15 13h.01M9.500 16.500h5" />
+      <circle cx="12" cy="3.500" r="1.200" fill="currentColor" />
+    </>
+  ),
   mute: (
     <>
       <path d="M4 10v4h4l5 4V6L8 10Z" fill="currentColor" />

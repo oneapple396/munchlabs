@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 export type Route =
   | { page: 'adventure' }
   | { page: 'arcade' }
+  | { page: 'teach' }
   | { page: 'kitchen'; recipe: string | null; rules: string[] }
   | { page: 'grown-ups' }
   | { page: 'judges' }
@@ -14,7 +15,7 @@ export type Route =
 
 export function parseRoute(hash: string): Route {
   const [page, a, b] = hash.replace(/^#\/?/, '').split('/');
-  if (page === 'arcade' || page === 'grown-ups' || page === 'gallery' || page === 'judges') return { page };
+  if (page === 'arcade' || page === 'teach' || page === 'grown-ups' || page === 'gallery' || page === 'judges') return { page };
   if (page === 'kitchen') return { page, recipe: a || null, rules: b ? b.split('+').filter(Boolean) : [] };
   if (page === 'lesson' && a) return { page, chapter: a, scene: b && /^\d{1,3}$/.test(b) ? Number(b) - 1 : null };
   if (page === 'play' && a) return { page, game: a, mission: b || null };
@@ -25,6 +26,7 @@ export function parseRoute(hash: string): Route {
 export const href = {
   adventure: '#/adventure',
   arcade: '#/arcade',
+  teach: '#/teach',
   kitchen: (recipe?: string, rules: string[] = []) => `#/kitchen${recipe ? `/${recipe}${rules.length ? `/${rules.join('+')}` : ''}` : ''}`,
   grownUps: '#/grown-ups',
   judges: '#/judges',

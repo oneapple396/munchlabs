@@ -18,19 +18,21 @@ export default defineConfig({
       },
     },
     {
-      // Dev server only: runs the Kitchen helper's server code (api/kitchen.js) at /api/kitchen, as Vercel does in
+      // Dev server only: runs the AI routes (api/kitchen.js, api/pip.js, api/fridge.js) at /api/…, as Vercel does in
       // production, so `npm run dev` can use the language model. The key stays in this Node process.
       name: 'dev-api',
       configureServer(server) {
-        server.middlewares.use('/api/kitchen', async (req, res, next) => {
+        server.middlewares.use(async (req, res, next) => {
+          const route = /^\/api\/(kitchen|pip|fridge)\b/.exec(req.url ?? '')?.[1];
+          if (!route) return next();
           if (req.method !== 'POST') return next();
           try {
             const chunks: Buffer[] = [];
             for await (const c of req) chunks.push(c as Buffer);
             const headers = new Headers();
             for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
-            const mod = (await server.ssrLoadModule('/api/kitchen.js')) as { POST: (r: Request) => Promise<Response> };
-            const out = await mod.POST(new Request(`http://${req.headers.host}/api/kitchen`, { method: 'POST', headers, body: Buffer.concat(chunks) }));
+            const mod = (await server.ssrLoadModule(`/api/${route}.js`)) as { POST: (r: Request) => Promise<Response> };
+            const out = await mod.POST(new Request(`http://${req.headers.host}/api/${route}`, { method: 'POST', headers, body: Buffer.concat(chunks) }));
             res.statusCode = out.status;
             out.headers.forEach((v, k) => res.setHeader(k, v));
             res.end(await out.text());
