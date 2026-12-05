@@ -1,0 +1,124 @@
+/* Main navigation: three chunky, bright buttons, each in its own colour (Adventure green, Arcade purple, Kitchen
+   orange), with a pressed-down 3D edge. The page you are on is lifted, ringed in white and marked with a dot.
+   Loaded last so it wins over the older tab styles. */
+.shell .tabs {
+  gap: 10px;
+}
+.shell .tab.tab-adventure {
+  --tab: #58cc02;
+  --tab-deep: #3f9a00;
+  --tab-light: #89e219;
+}
+.shell .tab.tab-arcade {
+  --tab: #a560f2;
+  --tab-deep: #7337c4;
+  --tab-light: #c89bff;
+}
+.shell .tab.tab-kitchen {
+  --tab: #ff9600;
+  --tab-deep: #cc6d00;
+  --tab-light: #ffc24a;
+}
+.shell .tabs .tab,
+.shell .tabs .tab:hover,
+.shell .tabs .tab[aria-current] {
+  position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px 0 8px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--tab-light) 0%, var(--tab) 55%);
+  color: #fff;
+  font: 800 1rem var(--display, var(--body));
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  text-shadow: 0 1px 0 var(--tab-deep);
+  box-shadow: 0 5px 0 var(--tab-deep), inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+.shell .tabs .tab svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--tab-deep);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+}
+.shell .tabs .tab:hover {
+  filter: brightness(1.06) saturate(1.1);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 0 var(--tab-deep), inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+}
+.shell .tabs .tab:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--tab-deep);
+}
+.shell .tabs .tab:focus-visible {
+  outline: 3px solid #1c1640;
+  outline-offset: 3px;
+}
+/* The page you are on: a white ring and a dot under it. */
+.shell .tabs .tab[aria-current] {
+  box-shadow: 0 5px 0 var(--tab-deep), 0 0 0 3px #fff, 0 0 0 6px var(--tab), inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+}
+.shell .tabs .tab[aria-current]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--tab);
+}
+.shell .tabs .tab:not([aria-current]) {
+  filter: saturate(0.92);
+}
+
+@media (min-width: 721px) and (max-width: 980px) {
+  .shell .tabs .tab,
+  .shell .tabs .tab:hover,
+  .shell .tabs .tab[aria-current] {
+    padding: 0 14px 0 7px;
+    font-size: 0.95rem;
+  }
+}
+
+/* Phones: the bottom bar holds three big colour buttons, side by side. */
+@media (max-width: 720px) {
+  .shell .tabs {
+    gap: 10px;
+    height: calc(76px + env(safe-area-inset-bottom));
+    padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+    align-items: start;
+    background: rgba(255, 252, 245, 0.97);
+  }
+  .shell .tabs .tab,
+  .shell .tabs .tab:hover,
+  .shell .tabs .tab[aria-current] {
+    flex-direction: column;
+    gap: 2px;
+    height: 54px;
+    padding: 4px 4px 6px;
+    border-radius: 16px;
+    font-size: 0.82rem;
+  }
+  .shell .tabs .tab svg {
+    width: 26px;
+    height: 26px;
+    padding: 4px;
+    border-radius: 9px;
+  }
+  .shell .tabs .tab[aria-current]::after {
+    display: none;
+  }
+}

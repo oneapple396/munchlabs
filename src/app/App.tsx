@@ -46,7 +46,7 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
     else main.current?.focus({ preventScroll: true });
   }, [route.page]);
   const tab = (page: 'adventure' | 'arcade' | 'kitchen', to: string, label: string, icon: string) => (
-    <a className="tab" href={to} aria-current={route.page === page ? 'page' : undefined}>
+    <a className={`tab tab-${page}`} href={to} aria-current={route.page === page ? 'page' : undefined}>
       <Icon id={icon} size={20} /> <span>{label}</span>
     </a>
   );

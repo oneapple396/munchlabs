@@ -26,6 +26,7 @@ import './styles/anatomy.css';
 import './styles/chest.css';
 import './styles/kitchen.css';
 import './styles/ai.css';
+import './styles/nav.css';
 import { App } from './app/App';
 
 createRoot(document.getElementById('root')!).render(
