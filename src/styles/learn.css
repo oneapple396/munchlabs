@@ -2702,3 +2702,60 @@
     font-size: 1.02rem;
   }
 }
+
+/* Every explainer with a live diagram: the diagram on top, its words right under it, one part at a time. */
+.read-layout.has-stage.text-under {
+  grid-template-columns: 1fr;
+  width: min(760px, 100%);
+}
+.text-under .live-stage {
+  position: static;
+}
+.read-now {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 2px solid color-mix(in srgb, var(--unit, var(--accent)) 45%, var(--line));
+  border-radius: var(--r-l);
+  background: var(--surface);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--unit, var(--accent)) 35%, var(--line));
+}
+.read-now.is-reading {
+  border-color: var(--unit, var(--accent));
+}
+.read-now-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 800 1.25rem var(--display, var(--body));
+}
+.read-now-head .read-num {
+  flex: none;
+  background: var(--unit, var(--accent));
+  color: #fff;
+}
+.read-now-text {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.65;
+}
+.read-now-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.read-now-count {
+  font-weight: 700;
+  color: var(--ink-soft, var(--ink));
+  opacity: 0.75;
+}
+@media (max-width: 520px) {
+  .read-now-text {
+    font-size: 1.05rem;
+  }
+  .read-now-count {
+    display: none;
+  }
+}

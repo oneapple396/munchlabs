@@ -494,7 +494,8 @@ describe('sound and reading', () => {
     open('#/lesson/fuel-why-eat');
     click('Listen');
     expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Your body is like a busy town'));
-    click('Reading aloud is off');
+    // Lessons have one Listen button; reading every screen by itself is a saved setting (off by default).
+    act(() => store.setReadAloud(true));
     expect(store.get().settings.readAloud).toBe(true);
     const before = stop.mock.calls.length;
     solve(UNIT.lessons[0]!.screens[0]!);

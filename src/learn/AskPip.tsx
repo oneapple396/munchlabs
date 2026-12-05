@@ -18,7 +18,19 @@ export const PIP_API = '/api/pip';
 
 type Answer = { q: string; text: string; followUps: string[]; local?: boolean };
 
-const STARTERS = ['Tell me a fun fact', 'Can you explain it more simply?', 'Why does this matter?'];
+/** Questions a child might ask about any lesson: some to understand it, some just for fun. */
+export const STARTERS = [
+  'Tell me a fun fact!',
+  'Can you say it in a simpler way?',
+  'Why does this matter for me?',
+  'What’s the weirdest thing about this?',
+  'Does this happen to animals too?',
+  'What if this didn’t happen at all?',
+  'Can you give me a silly example?',
+  'Is it the same for grown-ups?',
+  'How can I spot this at dinner tonight?',
+  'Quiz me with one question!',
+];
 
 export async function askPip(lessonId: string, question: string, fetcher: typeof fetch = fetch): Promise<{ ok: true; answer: string; followUps: string[] } | { ok: false; message: string }> {
   const sorry = 'Pip can’t answer right now. Try again later, or ask a grown-up.';
@@ -38,6 +50,7 @@ export function AskPip({ lessonId, lessonTitle }: { lessonId: string; lessonTitl
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<Answer | null>(null);
+  const [asked, setAsked] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -59,6 +72,7 @@ export function AskPip({ lessonId, lessonTitle }: { lessonId: string; lessonTitl
     if (!question || busy) return;
     play('tap');
     setText('');
+    setAsked((a) => [...a, question]);
     const safe = kidSafetyText(question);
     if (safe) return setAnswer({ q: question, text: safe, followUps: [], local: true });
     if (!remoteKitchenEnabled()) return setAnswer({ q: question, text: 'Pip can answer questions when the site is online. Ask a grown-up for now!', followUps: [], local: true });
@@ -99,7 +113,7 @@ export function AskPip({ lessonId, lessonTitle }: { lessonId: string; lessonTitl
             </p>
           )}
           <div className="ask-pip-chips">
-            {(answer?.followUps.length ? answer.followUps : STARTERS).map((s) => (
+            {[...new Set([...(answer?.followUps ?? []), ...STARTERS.filter((q) => !asked.includes(q))])].map((s) => (
               <button key={s} type="button" className="chip" disabled={busy} onClick={() => ask(s)}>
                 {s}
               </button>

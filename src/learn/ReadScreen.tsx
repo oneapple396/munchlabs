@@ -61,7 +61,7 @@ export function Read({ screen, ctl }: Props<'read'>) {
   return (
     <div className="screen screen-read">
       <Title>{screen.title}</Title>
-      <div className={`read-layout ${scene ? 'has-stage' : ''}`}>
+      <div className={`read-layout ${scene ? 'has-stage' : ''} ${scene ? 'text-under' : ''}`}>
         {scene ? (
           <Stage
             scene={screen.scene!}
@@ -84,6 +84,19 @@ export function Read({ screen, ctl }: Props<'read'>) {
             </div>
           )
         )}
+        {scene ? (
+          <ReadNow
+            sections={screen.sections}
+            at={active}
+            reading={reading}
+            go={(i) => {
+              play('tap');
+              setChosen(i);
+              // Reading the whole explainer moves on by itself; tapping a part while it reads stops it there.
+              if (reading) narrator.stop();
+            }}
+          />
+        ) : (
         <ol className="read-sections" ref={list}>
           {screen.sections.map((s, i) => (
             <li key={i} data-i={i}>
@@ -99,6 +112,7 @@ export function Read({ screen, ctl }: Props<'read'>) {
             </li>
           ))}
         </ol>
+        )}
       </div>
       {screen.words && (
         <div className="read-words">
@@ -128,6 +142,34 @@ export function Read({ screen, ctl }: Props<'read'>) {
         </div>
       )}
     </div>
+  );
+}
+
+/** The words for the part the diagram shows, right under it: the child reads them, or presses Listen to hear them. */
+function ReadNow({ sections, at, reading, go }: { sections: { head: string; text: string }[]; at: number; reading: boolean; go: (i: number) => void }) {
+  const s = sections[at]!;
+  const last = sections.length - 1;
+  return (
+    <section className={`read-now ${reading ? 'is-reading' : ''}`} aria-live="polite" aria-label={`Part ${at + 1} of ${sections.length}`}>
+      <h3 className="read-now-head">
+        <span className="read-num" aria-hidden="true">
+          {at + 1}
+        </span>
+        {s.head}
+      </h3>
+      <p className="read-now-text">{s.text}</p>
+      <div className="read-now-nav">
+        <button type="button" className="btn btn-plain" disabled={at === 0} onClick={() => go(at - 1)}>
+          ‹ Back
+        </button>
+        <span className="read-now-count">
+          Part {at + 1} of {sections.length}
+        </span>
+        <button type="button" className="btn btn-blue" disabled={at === last} onClick={() => go(at + 1)}>
+          Next part ›
+        </button>
+      </div>
+    </section>
   );
 }
 
