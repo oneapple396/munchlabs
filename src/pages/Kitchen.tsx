@@ -5,7 +5,7 @@ import { Buddy } from '../art/Buddy';
 import { Icon } from '../art/icons';
 import { askKitchen, INTENT_NAME, type KitchenReply } from '../kitchen/askKitchen';
 import { askRemote, fromRemote, remoteKitchenEnabled } from '../kitchen/remoteKitchen';
-import { allergenWords, foundRecipes, grownUpStep, markFound, helpLabel, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, kidTips, timeLabel, WORLD, type KidRecipe } from '../kitchen/kidKitchen';
+import { allergenWords, foundRecipes, kidIngredient, grownUpStep, markFound, helpLabel, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, kidTips, timeLabel, type KidRecipe } from '../kitchen/kidKitchen';
 import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
 import type { CookingGuide } from '../nourish/kitchen/guide/compile';
 import { describeScene } from '../nourish/kitchen/render/describe';
@@ -14,6 +14,7 @@ import type { CookStep, Scene } from '../nourish/kitchen/scene/schema';
 import type { Allergen } from '../nourish/preferences/types';
 import { Burst, Button, prefersReducedMotion } from '../ui/ui';
 import { foodDrawing } from '../art/foodArt';
+import { KINDS, LEAVE_OUT, narrowQuestion, secondChoices, type Choice, type Kind } from '../kitchen/narrow';
 
 /** A small food picture, for chips and decorations. */
 const Bite = ({ id, size = 22 }: { id: string; size?: number }) => (
@@ -101,14 +102,6 @@ function RecipeList({ missing }: { missing: boolean }) {
 
 /* ------------------------------------------------------------------ The Kitchen helper (Nourish's AI) */
 
-const EXAMPLES: [string, string][] = [
-  ['Something crunchy and chocolatey', 'cookie'],
-  ['A quick snack with no peanuts', 'apple'],
-  ['I have bananas, oats and yogurt', 'banana'],
-  ['What can I use instead of eggs?', 'egg'],
-  ['Something warm for dinner', 'pasta'],
-];
-
 function AskHelper({ onFound }: { onFound: () => void }) {
   const [text, setText] = useState('');
   const [turns, setTurns] = useState<{ q: string; a: KitchenReply }[]>([]);
@@ -152,6 +145,7 @@ function AskHelper({ onFound }: { onFound: () => void }) {
         </span>
         <h2 id="ask-title">Ask the Recipe Helper</h2>
       </div>
+      {!last && <ThreeTaps onAsk={ask} busy={busy} />}
       <form
         className="kitchen-ask-form"
         onSubmit={(e) => {
@@ -162,7 +156,7 @@ function AskHelper({ onFound }: { onFound: () => void }) {
         <label className="sr-only" htmlFor="ask-input">
           What would you like to cook?
         </label>
-        <input id="ask-input" value={text} maxLength={200} autoComplete="off" placeholder="Something crunchy with no peanuts…" onChange={(e) => setText(e.target.value)} />
+        <input id="ask-input" value={text} maxLength={200} autoComplete="off" placeholder="Or type your own question…" onChange={(e) => setText(e.target.value)} />
         <Button big iconAfter="next" disabled={!text.trim() || busy} onClick={() => ask(text)}>
           Ask
         </Button>
@@ -173,25 +167,7 @@ function AskHelper({ onFound }: { onFound: () => void }) {
           Thinking…
         </p>
       )}
-      <div className="kitchen-world" role="group" aria-labelledby="kw-title">
-        <p id="kw-title" className="kitchen-world-title">
-          Cook around the world
-        </p>
-        {WORLD.map((w, i) => (
-          <button key={w.id} type="button" className={`chip kc-chip kc-tone-${i % 5}`} onClick={() => ask(`Something ${w.label}`)}>
-            <Bite id={w.food} /> {w.label}
-          </button>
-        ))}
-      </div>
-      {!last ? (
-        <div className="kitchen-examples" role="group" aria-label="Ideas to try">
-          {EXAMPLES.map(([x, food], i) => (
-            <button key={x} type="button" className={`chip kc-chip kc-tone-${i % 5}`} onClick={() => ask(x)}>
-              <Bite id={food} /> {x}
-            </button>
-          ))}
-        </div>
-      ) : (
+      {last && (
         <div className="kitchen-answer" ref={answerBox} tabIndex={-1} aria-live="polite">
           <p className="kitchen-asked">
             You asked: <b>{last.q}</b>
@@ -210,6 +186,63 @@ function AskHelper({ onFound }: { onFound: () => void }) {
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Three quick questions, broad to narrow: what kind of food, then a taste (or a part of the world), then any food
+ * allergy. The answers go to the Recipe Helper as one question.
+ */
+function ThreeTaps({ onAsk, busy }: { onAsk: (q: string) => void; busy: boolean }) {
+  const [kind, setKind] = useState<Kind | null>(null);
+  const [second, setSecond] = useState<Choice | null>(null);
+  const step = !kind ? 1 : !second ? 2 : 3;
+  const heading = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (step > 1) heading.current?.focus();
+  }, [step]);
+  const two = kind ? secondChoices(kind) : null;
+  const question = step === 1 ? 'What are you in the mood for?' : step === 2 ? two!.question : 'Any food allergies?';
+  const picked = [KINDS.find((k) => k.id === kind)?.label, second?.label].filter(Boolean).join(' · ');
+  const tap = (f: () => void) => {
+    play('tap');
+    f();
+  };
+  return (
+    <div className="kitchen-taps" role="group" aria-labelledby="kt-q">
+      <div className="kitchen-taps-head">
+        <span className="kitchen-taps-count">Question {step} of 3</span>
+        {picked && <span className="kitchen-taps-picked">{picked}</span>}
+        {step > 1 && (
+          <button type="button" className="kitchen-reset" onClick={() => (step === 3 ? setSecond(null) : setKind(null))}>
+            Back
+          </button>
+        )}
+      </div>
+      <p id="kt-q" className="kitchen-taps-q" ref={heading} tabIndex={-1}>
+        {question}
+      </p>
+      <div className="kitchen-examples">
+        {step === 1 &&
+          KINDS.map((k, i) => (
+            <button key={k.id} type="button" className={`chip kc-chip kc-tone-${i % 5}`} onClick={() => tap(() => setKind(k.id))}>
+              <Bite id={k.food} /> {k.label}
+            </button>
+          ))}
+        {step === 2 &&
+          two!.choices.map((c, i) => (
+            <button key={c.id} type="button" className={`chip kc-chip kc-tone-${i % 5}`} onClick={() => tap(() => setSecond(c))}>
+              {c.food && <Bite id={c.food} />} {c.label}
+            </button>
+          ))}
+        {step === 3 &&
+          LEAVE_OUT.map((o, i) => (
+            <button key={o.id} type="button" disabled={busy} className={`chip kc-chip kc-tone-${i % 5}`} onClick={() => onAsk(narrowQuestion(kind!, second!, o.id))}>
+              {o.label}
+            </button>
+          ))}
+      </div>
+    </div>
   );
 }
 
@@ -480,7 +513,7 @@ function GetReady({ guide, have, onHave, tips, allergens, helping, onHelping }: 
         <div>
           <h2>You need</h2>
           <ul className="kitchen-list">
-            {guide.ingredients.map((i) => (
+            {guide.ingredients.map((g) => ({ key: g.key, optional: g.optional, ...kidIngredient(g) })).map((i) => (
               <li key={i.key}>
                 <label>
                   <input type="checkbox" checked={have.has(i.key)} onChange={() => onHave(i.key)} />
@@ -561,7 +594,7 @@ function StepView({ step }: { step: CookStep }) {
         <p className="kitchen-step-words">{step.text}</p>
         {step.ingredients.length > 0 && (
           <p className="kitchen-step-uses">
-            <b>Uses:</b> {step.ingredients.map((i) => `${i.amount} ${i.name}`.trim()).join(' · ')}
+            <b>Uses:</b> {step.ingredients.map((g) => kidIngredient(g)).map((i) => `${i.amount} ${i.name}`.trim()).join(' · ')}
           </p>
         )}
         {step.terms.length > 0 && (

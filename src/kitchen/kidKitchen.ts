@@ -185,3 +185,48 @@ export function markFound(id: string) {
     /* storage blocked */
   }
 }
+
+/**
+ * An ingredient as a child shops for it: just the food and how much ("Half a carrot", "1 cup brown rice"), not what is
+ * done to it later ("finely diced", "drained and rinsed"): the steps say that. Words that say which food to get stay
+ * ("cooked rice", "ripe banana", "or soy milk").
+ */
+export function kidIngredient(i: { ingredientId?: string; amount: string; name: string; note?: string }): { amount: string; name: string; note?: string } {
+  // The short name drops words like "cooked" and "frozen" ("brown rice"), but they matter when shopping.
+  const full = (i.ingredientId && INGREDIENT_BY_ID[i.ingredientId]?.name.toLowerCase()) || '';
+  const adjectives: string[] = [/^cooked\b/.test(full) ? 'cooked' : '', /^frozen\b/.test(full) ? 'frozen' : ''].filter(Boolean);
+  const notes: string[] = [];
+  for (const part of (i.note ?? '').split(/,\s*|\s+and\s+/)) {
+    const p = part.trim().toLowerCase();
+    const kind = KEEP_KIND[p];
+    if (kind) adjectives.push(kind);
+    else if (KEEP_NOTE.has(p)) notes.push(p);
+  }
+  const words = [...new Set(adjectives)].filter((a) => !i.name.toLowerCase().includes(a));
+  const name = [...words, i.name].join(' ');
+  const part = PART_OF[i.amount];
+  const out = part ? { amount: `${part} ${/^[aeiou]/i.test(name) ? 'an' : 'a'}`, name } : { amount: i.amount, name };
+  return notes.length ? { ...out, note: notes.join(', ') } : out;
+}
+/** Note words that say which food to buy, as the word to put before its name. */
+const KEEP_KIND: Record<string, string> = {
+  cooked: 'cooked',
+  'cooked, ideally cold': 'cooked',
+  frozen: 'frozen',
+  'frozen chunks': 'frozen',
+  ripe: 'ripe',
+  'very ripe': 'very ripe',
+  large: 'large',
+  firm: 'firm',
+  flaky: 'flaky',
+  'air-popped': 'air-popped',
+  shelled: 'shelled',
+  red: 'red',
+  'red onion': 'red',
+  'finely chopped red onion': 'red',
+  'red lentils': 'red',
+};
+/** Notes kept after the name: a kind of pasta, or another milk. */
+const KEEP_NOTE = new Set(['spaghetti', 'penne', 'small shapes', 'or soy milk']);
+/** Part of one whole food, in words. */
+const PART_OF: Record<string, string> = { '⅛': 'An eighth of', '½': 'Half', '¼': 'A quarter of', '¾': 'Three quarters of', '⅓': 'A third of', '⅔': 'Two thirds of' };

@@ -7,11 +7,13 @@
  * - "Less salt / sodium" or "less sugar" ranks those recipes by what one serving holds (lowest first);
  *   "more protein / fibre" ranks highest first.
  * - If no kid recipe has that food, the answer says so plainly instead of offering something unrelated.
+ * - An allergy or food the question says to keep out ("I'm allergic to milk", "no peanuts") is never in a recipe
+ *   offered, whatever else it asks for.
  *
  * Plain JavaScript (with foodMatch.d.ts for types) so the server can use it without a build step.
  */
 
-/** @typedef {{ id: string, title: string, cuisine?: string, ingredients: string[], perServing: Record<string, number> | null }} MatchRecipe */
+/** @typedef {{ id: string, title: string, cuisine?: string, allergens?: string[], ingredients: string[], perServing: Record<string, number> | null }} MatchRecipe */
 /** @typedef {{ key: string, label: string, ask: RegExp, has: RegExp, parent?: string }} FoodGroup */
 
 const SEAFOOD = /\b(tuna|salmon|cod|tilapia|trout|shrimp|prawns?|crab|sardines?|anchov\w*|fish|scallops?|clams?|mussels?|lobster)\b/i;
@@ -56,6 +58,37 @@ export function requestedFoods(question) {
     return false;
   });
   return found.filter((g) => !found.some((x) => x.parent === g.key));
+}
+
+/** Allergen words a child may use, as the recipes' allergen ids. */
+const ALLERGEN_WORDS = [
+  { id: 'peanuts', word: /\bpeanuts?\b/gi },
+  { id: 'tree-nuts', word: /\b(tree ?nuts?|nuts|almonds?|walnuts?|cashews?|pecans?)\b/gi },
+  { id: 'eggs', word: /\beggs?\b/gi },
+  { id: 'milk', word: /\b(milk|dairy|lactose)\b/gi },
+  { id: 'wheat', word: /\b(wheat|gluten)\b/gi },
+  { id: 'fish', word: /\bfish\b/gi },
+  { id: 'shellfish', word: /\b(shellfish|shrimps?|prawns?|crabs?)\b/gi },
+  { id: 'soy', word: /\b(soy|soya)\b/gi },
+  { id: 'sesame', word: /\bsesame\b/gi },
+];
+
+/**
+ * Allergens a question says to keep out: "I'm allergic to milk", "no peanuts", "without eggs", "gluten-free".
+ * Every recipe offered must be free of them, whatever else the question asks for ("cheesy" with a milk allergy).
+ * @param {string} question
+ * @returns {string[]}
+ */
+export function avoidedAllergens(question) {
+  return ALLERGEN_WORDS.filter(({ word }) => {
+    const re = new RegExp(word.source, 'gi');
+    for (let m = re.exec(question); m; m = re.exec(question)) {
+      const before = question.slice(Math.max(0, m.index - 30), m.index);
+      const after = question.slice(m.index + m[0].length);
+      if (NOT_BEFORE.test(before) || NOT_AFTER.test(after) || /\b(allergic|allergy|allergies|can'?t (have|eat))\b/i.test(before)) return true;
+    }
+    return false;
+  }).map((a) => a.id);
 }
 
 /** @typedef {{ key: 'sodium' | 'sugars' | 'protein' | 'fiber', lower: boolean, label: string }} NutrientWish */
@@ -111,6 +144,14 @@ export function requestedCuisine(question) {
  * @returns {{ ids: string[], changed: boolean, text: string | null, foods: string[], cuisine: string | null, wish: NutrientWish | null }}
  */
 export function applyRequest(question, recipes, picked) {
+  // Allergies first: recipes with an allergen the question keeps out are never offered.
+  const avoid = avoidedAllergens(question);
+  const safe = (/** @type {MatchRecipe} */ r) => !avoid.some((a) => (r.allergens ?? []).includes(a));
+  const everything = recipes;
+  const allById = new Map(everything.map((r) => [r.id, r]));
+  const unsafe = picked.some((id) => { const r = allById.get(id); return !!r && !safe(r); });
+  picked = picked.filter((id) => { const r = allById.get(id); return !r || safe(r); });
+  recipes = recipes.filter(safe);
   const foods = requestedFoods(question);
   const cuisine = requestedCuisine(question);
   const wish = nutrientWish(question);
@@ -125,13 +166,21 @@ export function applyRequest(question, recipes, picked) {
   const out = (/** @type {string[]} */ ids, /** @type {boolean} */ changed, /** @type {string | null} */ text) => ({ ids, changed, text, foods: keys, cuisine, wish });
 
   if (!foods.length && !cuisine) {
-    if (!wish || pickedRecipes.length < 2) return out(picked, false, null);
+    if (!wish || pickedRecipes.length < 2) return out(picked, unsafe, null);
     const ids = rank(pickedRecipes).map((r) => r.id);
-    return out(ids, ids[0] !== picked[0], null);
+    return out(ids, unsafe || ids[0] !== picked[0], null);
   }
 
   const ofCuisine = (/** @type {MatchRecipe} */ r) => !cuisine || r.cuisine === cuisine;
   const pool = recipes.filter((r) => ofCuisine(r) && foods.every((g) => hasFood(r, g)));
+  if (!pool.length && avoid.length && everything.some((r) => ofCuisine(r) && foods.every((g) => hasFood(r, g)))) {
+    // There are recipes with that food, but they all have the allergen: say so, and offer safe ones.
+    const others = pickedRecipes.length ? pickedRecipes : rank(recipes.filter(ofCuisine));
+    const first = others[0];
+    const has = listWords(avoid.map((a) => ALLERGEN_LABEL[a] ?? a));
+    const text = first ? `The Kitchen’s ${what} recipes all have ${has} in them, so how about ${lower(first.title)}?` : `The Kitchen’s ${what} recipes all have ${has} in them. What else would you like?`;
+    return out(others.slice(0, 3).map((r) => r.id), true, text);
+  }
   if (!pool.length) {
     if (cuisine && foods.length) {
       // No dish has both: offer that cuisine's dishes, and say so.
@@ -155,7 +204,7 @@ export function applyRequest(question, recipes, picked) {
   const kept = pickedRecipes.filter((r) => pool.includes(r));
   const ordered = wish ? rank(pool) : [...kept, ...pool.filter((r) => !kept.includes(r))];
   const ids = ordered.slice(0, 3).map((r) => r.id);
-  const changed = ids[0] !== picked[0] || pickedRecipes.some((r) => !pool.includes(r));
+  const changed = unsafe || ids[0] !== picked[0] || pickedRecipes.some((r) => !pool.includes(r));
   if (!changed) return out(ids, false, null);
   const first = ordered[0];
   const onlyTuna = foods.some((g) => g.key === 'seafood') && pool.every((r) => r.ingredients.some((i) => /\btuna\b/i.test(i)));
@@ -165,6 +214,8 @@ export function applyRequest(question, recipes, picked) {
 
 /** @param {string} s */
 const lower = (s) => (/^(Chinese|Japanese|Korean|French|Italian|American|Russian|Indian|Greek|Mexican|Thai|Caprese|Margherita|Olivier|Niçoise)\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+/** @type {Record<string, string>} */
+const ALLERGEN_LABEL = { peanuts: 'peanuts', 'tree-nuts': 'tree nuts', eggs: 'eggs', milk: 'milk', wheat: 'wheat', fish: 'fish', shellfish: 'shellfish', soy: 'soy', sesame: 'sesame' };
 /** @param {string} w */
 const aOrAn = (w) => (/^[aeiou]/i.test(w) ? 'an' : 'a');
 /** @param {string[]} w */

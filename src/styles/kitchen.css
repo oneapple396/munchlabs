@@ -954,3 +954,40 @@
   font-size: 0.8rem;
   opacity: 0.8;
 }
+
+/* Three taps: the Recipe Helper's broad-to-narrow questions, above the type-your-own box. */
+.kitchen-taps {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 2.5px solid var(--k-ink);
+  border-radius: var(--r-l);
+  box-shadow: 3px 3px 0 var(--k-ink);
+}
+.kitchen-taps-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.kitchen-taps-count {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--k-ink);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.kitchen-taps-picked {
+  font-weight: 700;
+  color: var(--k-ink);
+}
+.kitchen-taps-head .kitchen-reset { margin-left: auto; }
+.kitchen-taps-q {
+  margin: 10px 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--k-ink);
+}
+.kitchen-taps-q:focus { outline: none; }
+.kitchen-taps-q:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

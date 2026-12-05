@@ -2,6 +2,7 @@ import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
 import { extractSlots } from '../nourish/engine/nlp/slots';
 import type { ConversationState } from '../nourish/ai/types';
 import type { KitchenReply } from './askKitchen';
+import { avoidedAllergens } from './foodMatch.js';
 import { kidRecipes } from './kidKitchen';
 
 /**
@@ -44,11 +45,14 @@ export async function askRemote(question: string, previous?: { question: string;
   }
 }
 
-/** Allergens and left-out foods the child named in this question or earlier in the conversation. */
+/**
+ * Allergens and left-out foods the child named in this question or earlier in the conversation. Plain words count as
+ * well as "allergic to" ("no peanuts", "without eggs", "gluten-free"), read by the shared request rules.
+ */
 export function avoidList(question: string, state?: ConversationState): { allergens: Set<string>; ingredients: Set<string> } {
   const slots = extractSlots(question);
   return {
-    allergens: new Set<string>([...slots.allergies, ...(state?.hard?.allergies ?? [])]),
+    allergens: new Set<string>([...slots.allergies, ...avoidedAllergens(question), ...(state?.hard?.allergies ?? [])]),
     ingredients: new Set<string>([...slots.exclude, ...(state?.kitchen?.missing ?? [])]),
   };
 }

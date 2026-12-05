@@ -227,9 +227,15 @@ describe('the Kitchen helper on the page', () => {
     expect(screen.getByText('How the helper worked it out')).toBeInTheDocument();
     expect(screen.getByText(/Trained model:/)).toBeInTheDocument();
   });
-  it('a cuisine chip finds a dish from that cuisine, and the recipe shows one serving’s nutrients without calories', () => {
+  it('three taps, broad to narrow, find a dish from a cuisine, and the recipe shows one serving’s nutrients without calories', () => {
     const page = open('#/kitchen');
-    fireEvent.click(screen.getByRole('button', { name: 'Korean' }));
+    expect(screen.getByText('Question 1 of 3')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Food from around the world/ }));
+    expect(screen.getByText('Which part of the world?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Korean/ }));
+    expect(screen.getByText('Any food allergies?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'No allergies, show me!' }));
+    expect(screen.getByText('Something Korean')).toBeInTheDocument();
     const cook = screen.getByRole('link', { name: /Cook it/ });
     const id = cook.getAttribute('href')!.split('/')[2]!;
     expect(RECIPE_BY_ID[id]!.cuisine).toContain('korean');
