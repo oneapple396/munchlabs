@@ -1,5 +1,7 @@
 import { INGREDIENT_BY_ID } from '../nourish/engine/data/ingredients';
-import { RECIPE_BY_ID, RECIPES, type Recipe } from '../nourish/engine/data/recipes';
+import { RECIPE_BY_ID, RECIPES, type Cuisine, type Recipe } from '../nourish/engine/data/recipes';
+import { resolvedLines } from '../nourish/engine/plan';
+import { calculateNutrition } from '../nourish/engine/nutrition/calculator';
 import { cookingGuide, type CookingGuide } from '../nourish/kitchen/guide/compile';
 import type { CookStep, SafetyNote } from '../nourish/kitchen/scene/schema';
 import type { Allergen } from '../nourish/preferences/types';
@@ -11,7 +13,8 @@ import type { Allergen } from '../nourish/preferences/types';
  * Which recipes: every recipe in the collection except those with raw meat, chicken or fish, which stay with grown-up
  * cooks. Steps with a knife, the stove, the oven, boiling water, a blender, a grater or a can are grown-up steps: the
  * child confirms a grown-up is helping before moving on, so none can be skipped past.
- * Nothing here shows calories, calorie targets or heart-health guidance (those stay in Nourish, for adults).
+ * Nothing here shows calories, calorie targets or heart-health guidance (those stay in Nourish, for adults). Each recipe
+ * shows what one serving holds (carbohydrates, fibre, protein, sugars, fat, salt) in grams, from USDA data.
  */
 const NEVER_FOR_KIDS: ReadonlySet<SafetyNote['kind']> = new Set(['raw-meat']);
 
@@ -30,7 +33,22 @@ export interface KidRecipe {
   grownUpSteps: number;
   allergens: Allergen[];
   group: KidGroup;
+  /** Where the dish comes from, when it clearly has one home cuisine ("Korean"). */
+  cuisine?: string;
 }
+
+/** Home cuisines a child can explore in the Kitchen, in the order the chips show them. */
+export const WORLD: { id: Cuisine; label: string; food: string }[] = [
+  { id: 'chinese', label: 'Chinese', food: 'bok-choy' },
+  { id: 'japanese', label: 'Japanese', food: 'sushi' },
+  { id: 'korean', label: 'Korean', food: 'rice' },
+  { id: 'french', label: 'French', food: 'bread' },
+  { id: 'italian', label: 'Italian', food: 'pasta' },
+  { id: 'american', label: 'American', food: 'sweet-potato' },
+  { id: 'russian', label: 'Russian', food: 'mushrooms' },
+  { id: 'indian', label: 'Indian', food: 'lentils' },
+];
+const cuisineOf = (r: Recipe) => (r.cuisine?.length === 1 ? WORLD.find((w) => w.id === r.cuisine![0])?.label : undefined);
 
 const allergensOf = (r: Recipe): Allergen[] => {
   const out = new Set<Allergen>();
@@ -49,7 +67,7 @@ export function kidRecipes(): KidRecipe[] {
     const g = cookingGuide(r.id, []);
     if (!g) return [];
     if (g.steps.some((s) => s.safety.some((n) => NEVER_FOR_KIDS.has(n.kind)))) return [];
-    return [{ id: r.id, title: r.title, minutes: r.minutes, grownUpSteps: g.adultSteps, allergens: allergensOf(r), group: groupOf(r) }];
+    return [{ id: r.id, title: r.title, minutes: r.minutes, grownUpSteps: g.adultSteps, allergens: allergensOf(r), group: groupOf(r), ...(cuisineOf(r) ? { cuisine: cuisineOf(r) } : {}) }];
   }).sort((a, b) => a.minutes - b.minutes || a.title.localeCompare(b.title));
   return cache;
 }
@@ -70,6 +88,28 @@ export function kidGuide(id: string, ruleIds: string[] = []): CookingGuide | nul
   const g = cookingGuide(id, ruleIds) ?? (ruleIds.length ? cookingGuide(id, []) : null);
   if (!g || g.steps.some((s) => s.safety.some((n) => NEVER_FOR_KIDS.has(n.kind)))) return null;
   return { ...g, steps: joinPlaceFragments(g.steps) };
+}
+
+export interface KidNutrition {
+  carbs: number;
+  fiber: number;
+  sugars: number;
+  protein: number;
+  fat: number;
+  /** Milligrams of sodium. */
+  sodium: number;
+}
+/**
+ * What one serving holds, from USDA data, with any swaps applied. Grams are whole numbers (sodium in mg). Calories are
+ * deliberately left out for children. Null if any ingredient can't be counted, so a child never sees a half-total.
+ */
+export function kidNutrition(id: string, ruleIds: string[] = []): KidNutrition | null {
+  const r = RECIPE_BY_ID[id];
+  if (!r) return null;
+  const n = calculateNutrition(resolvedLines(r, ruleIds), r.servings);
+  if (n.missing.length) return null;
+  const g = (k: keyof KidNutrition) => Math.round(n.perServing[k] ?? 0);
+  return { carbs: g('carbs'), fiber: g('fiber'), sugars: g('sugars'), protein: g('protein'), fat: g('fat'), sodium: g('sodium') };
 }
 
 /** Safety notes said to a child: who does the risky part, in one short sentence. */

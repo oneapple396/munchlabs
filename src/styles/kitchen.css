@@ -888,3 +888,71 @@
 .kitchen-cook .kitchen-tools li:nth-child(5n + 4) { background: #e5d9ff; }
 .kitchen-cook .kitchen-tools li:nth-child(5n + 5) { background: #d3ebff; }
 .kitchen-cook .kitchen-ready h2 { color: var(--k-ink); }
+
+/* Cook around the world: a row of cuisine chips under the ask box. */
+.kitchen-world {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.kitchen-world-title {
+  margin: 0 6px 0 0;
+  font-weight: 800;
+  color: var(--k-ink);
+}
+.chip.is-cuisine {
+  background: var(--k-ink);
+  color: #fff;
+}
+
+/* In one serving: colourful nutrient tiles on the get-ready page. */
+.kitchen-inside {
+  padding: 18px 22px;
+  background: var(--surface);
+  border: 2.5px solid var(--k-ink);
+  border-radius: var(--r-l);
+}
+.kitchen-inside .kitchen-small {
+  margin: 10px 0 0;
+}
+.kitchen-inside h2 {
+  margin: 0 0 10px;
+}
+.kitchen-inside ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+.kitchen-inside li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 8px;
+  background: var(--tone, #fff);
+  border: 2.5px solid var(--k-ink);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--k-ink);
+  color: var(--k-ink);
+}
+.kitchen-inside li b {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.kitchen-inside li small {
+  font-size: 0.85rem;
+  margin-left: 2px;
+}
+.kitchen-inside li span {
+  font-weight: 800;
+}
+.kitchen-inside li em {
+  font-style: normal;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}

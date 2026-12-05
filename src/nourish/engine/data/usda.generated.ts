@@ -3418,5 +3418,397 @@ export const USDA: Record<string, UsdaFood> = {
         "usda": "1 tsp"
       }
     }
+  },
+  "bok-choy": {
+    "fdcId": 170390,
+    "description": "Cabbage, chinese (pak-choi), raw",
+    "per100g": {
+      "protein": 1.5,
+      "fat": 0.2,
+      "carbs": 2.18,
+      "kcal": 13,
+      "fiber": 1,
+      "sodium": 65,
+      "satFat": 0.027,
+      "sugars": 1.18
+    },
+    "units": {
+      "cup": {
+        "grams": 70,
+        "source": "usda",
+        "usda": "1 cup, shredded"
+      },
+      "tbsp": {
+        "grams": 4.38,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 1.46,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "millet": {
+    "fdcId": 168871,
+    "description": "Millet, cooked",
+    "per100g": {
+      "protein": 3.51,
+      "fat": 1,
+      "carbs": 23.67,
+      "kcal": 119,
+      "fiber": 1.3,
+      "sodium": 2,
+      "satFat": 0.172,
+      "sugars": 0.13
+    },
+    "units": {
+      "cup": {
+        "grams": 174,
+        "source": "usda",
+        "usda": "1 cup"
+      },
+      "tbsp": {
+        "grams": 10.88,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 3.63,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "nori": {
+    "fdcId": 168458,
+    "description": "Seaweed, laver, raw",
+    "per100g": {
+      "protein": 5.81,
+      "fat": 0.28,
+      "carbs": 5.11,
+      "kcal": 35,
+      "fiber": 0.3,
+      "sodium": 48,
+      "satFat": 0.061,
+      "sugars": 0.49
+    },
+    "units": {}
+  },
+  "miso": {
+    "fdcId": 172442,
+    "description": "Miso",
+    "per100g": {
+      "protein": 12.79,
+      "fat": 6.01,
+      "carbs": 25.37,
+      "kcal": 198,
+      "fiber": 5.4,
+      "sodium": 3728,
+      "satFat": 1.025,
+      "sugars": 6.2
+    },
+    "units": {
+      "cup": {
+        "grams": 275,
+        "source": "usda",
+        "usda": "1 cup"
+      },
+      "tbsp": {
+        "grams": 17.19,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 5.73,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "soba": {
+    "fdcId": 168907,
+    "description": "Noodles, japanese, soba, cooked",
+    "per100g": {
+      "protein": 5.06,
+      "fat": 0.1,
+      "carbs": 21.44,
+      "kcal": 99,
+      "fiber": null,
+      "sodium": 60,
+      "satFat": 0.019,
+      "sugars": null
+    },
+    "units": {
+      "cup": {
+        "grams": 114,
+        "source": "usda",
+        "usda": "1 cup"
+      },
+      "tbsp": {
+        "grams": 7.13,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 2.38,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "bean-sprouts": {
+    "fdcId": 169957,
+    "description": "Mung beans, mature seeds, sprouted, raw",
+    "per100g": {
+      "protein": 3.04,
+      "fat": 0.18,
+      "carbs": 5.94,
+      "kcal": 30,
+      "fiber": 1.8,
+      "sodium": 6,
+      "satFat": 0.046,
+      "sugars": 4.13
+    },
+    "units": {
+      "cup": {
+        "grams": 104,
+        "source": "usda",
+        "usda": "1 cup"
+      },
+      "tbsp": {
+        "grams": 6.5,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 2.17,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "eggplant": {
+    "fdcId": 169228,
+    "description": "Eggplant, raw",
+    "per100g": {
+      "protein": 0.98,
+      "fat": 0.18,
+      "carbs": 5.88,
+      "kcal": 25,
+      "fiber": 3,
+      "sodium": 2,
+      "satFat": 0.034,
+      "sugars": 3.53
+    },
+    "units": {
+      "cup": {
+        "grams": 82,
+        "source": "usda",
+        "usda": "1 cup, cubes"
+      },
+      "tbsp": {
+        "grams": 5.13,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 1.71,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "buckwheat-flour": {
+    "fdcId": 170687,
+    "description": "Buckwheat flour, whole-groat",
+    "per100g": {
+      "protein": 12.62,
+      "fat": 3.1,
+      "carbs": 70.59,
+      "kcal": 335,
+      "fiber": 10,
+      "sodium": 11,
+      "satFat": 0.677,
+      "sugars": 2.6
+    },
+    "units": {
+      "cup": {
+        "grams": 120,
+        "source": "usda",
+        "usda": "1 cup"
+      },
+      "tbsp": {
+        "grams": 7.5,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 2.5,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "buckwheat": {
+    "fdcId": 170686,
+    "description": "Buckwheat groats, roasted, cooked",
+    "per100g": {
+      "protein": 3.38,
+      "fat": 0.62,
+      "carbs": 19.94,
+      "kcal": 92,
+      "fiber": 2.7,
+      "sodium": 4,
+      "satFat": 0.134,
+      "sugars": 0.9
+    },
+    "units": {
+      "cup": {
+        "grams": 168,
+        "source": "usda",
+        "usda": "1 cup"
+      },
+      "tbsp": {
+        "grams": 10.5,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 3.5,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "beets": {
+    "fdcId": 169145,
+    "description": "Beets, raw",
+    "per100g": {
+      "protein": 1.61,
+      "fat": 0.17,
+      "carbs": 9.56,
+      "kcal": 43,
+      "fiber": 2.8,
+      "sodium": 78,
+      "satFat": 0.027,
+      "sugars": 6.76
+    },
+    "units": {
+      "piece": {
+        "grams": 82,
+        "source": "usda",
+        "usda": "1 beet (2\" dia)"
+      },
+      "cup": {
+        "grams": 136,
+        "source": "usda",
+        "usda": "1 cup"
+      },
+      "tbsp": {
+        "grams": 8.5,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 2.83,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "cabbage": {
+    "fdcId": 169975,
+    "description": "Cabbage, raw",
+    "per100g": {
+      "protein": 1.28,
+      "fat": 0.1,
+      "carbs": 5.8,
+      "kcal": 25,
+      "fiber": 2.5,
+      "sodium": 18,
+      "satFat": 0.034,
+      "sugars": 3.2
+    },
+    "units": {
+      "cup": {
+        "grams": 89,
+        "source": "usda",
+        "usda": "1 cup, chopped"
+      },
+      "tbsp": {
+        "grams": 5.56,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 1.85,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "dill": {
+    "fdcId": 172233,
+    "description": "Dill weed, fresh",
+    "per100g": {
+      "protein": 3.46,
+      "fat": 1.12,
+      "carbs": 7.02,
+      "kcal": 43,
+      "fiber": 2.1,
+      "sodium": 61,
+      "satFat": 0.06,
+      "sugars": null
+    },
+    "units": {
+      "cup": {
+        "grams": 8.9,
+        "source": "usda",
+        "usda": "1 cup sprigs"
+      },
+      "tbsp": {
+        "grams": 0.56,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 0.19,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
+  },
+  "water": {
+    "fdcId": 173647,
+    "description": "Beverages, water, tap, drinking",
+    "per100g": {
+      "protein": 0,
+      "fat": 0,
+      "carbs": 0,
+      "kcal": 0,
+      "fiber": 0,
+      "sodium": 4,
+      "satFat": 0,
+      "sugars": 0
+    },
+    "units": {
+      "cup": {
+        "grams": 237,
+        "source": "usda",
+        "usda": "1 serving 8 fl oz"
+      },
+      "tbsp": {
+        "grams": 14.81,
+        "source": "derived",
+        "usda": "cup ÷ 16"
+      },
+      "tsp": {
+        "grams": 4.94,
+        "source": "derived",
+        "usda": "cup ÷ 48"
+      }
+    }
   }
 };

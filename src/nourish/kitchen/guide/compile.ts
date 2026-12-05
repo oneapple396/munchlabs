@@ -782,6 +782,9 @@ interface PrepJob {
   text: (name: string, amount: string) => string;
 }
 
+const PURE_CUT = /^(cut|slice|thinly slice|dice|chop|finely chop|mince|grate|peel|shred|trim)\b/i;
+const OTHER_WORK = /\b(boil|cook|serve|add|stir|mix|put|place|toss|heat|bake|fry|simmer|set|spread|roll|pour|whisk|mash|blend|squeeze|keep|save)\b/i;
+
 function prepJobs(line: IngredientLine, recipeText: string): PrepJob[] {
   const note = (line.note ?? '').toLowerCase();
   const ready = /\bcooked\b|thawed|shelled|air-popped|frozen/.test(note);
@@ -914,8 +917,19 @@ export function cookingGuide(recipeId: string, ruleIds: string[] = [], servings?
       push('prep', l.optional ? `${text.replace(/\.$/, '')} (optional).` : text, b.prep(l.ingredientId, j.kind, j.cut), !!l.optional, [l.ingredientId]);
     }
   }
-  // Cooking, in recipe order.
-  for (const step of stepTexts) for (const part of splitStep(step)) push('cook', part.text, part.clauses.flatMap((c) => b.clause(c)).slice(0, 6));
+  // Cooking, in recipe order. A part that only cuts things the prep steps already cut is skipped, so a child
+  // isn't asked to slice the same mushrooms twice.
+  const prepped = new Set(steps.flatMap((s) => s.ingredients.map((i) => i.ingredientId)));
+  const onlyCutting = (text: string) => {
+    if (!PURE_CUT.test(text) || OTHER_WORK.test(text)) return false;
+    const ids = findMentions(text, lines).map((m) => m.id);
+    return ids.length > 0 && ids.every((id) => prepped.has(id));
+  };
+  for (const step of stepTexts)
+    for (const part of splitStep(step)) {
+      if (onlyCutting(part.text)) continue;
+      push('cook', part.text, part.clauses.flatMap((c) => b.clause(c)).slice(0, 6));
+    }
 
   // An amount that is used across several steps is shown as the recipe's total.
   const uses = new Map<string, number>();

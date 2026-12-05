@@ -4,7 +4,7 @@ import { play } from '../audio/sound';
 import { Buddy } from '../art/Buddy';
 import { Icon } from '../art/icons';
 import { askKitchen, INTENT_NAME, type KitchenReply } from '../kitchen/askKitchen';
-import { allergenWords, foundRecipes, grownUpStep, markFound, helpLabel, KID_SAFETY, kidGuide, kidRecipes, kidTips, timeLabel, type KidRecipe } from '../kitchen/kidKitchen';
+import { allergenWords, foundRecipes, grownUpStep, markFound, helpLabel, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, kidTips, timeLabel, WORLD, type KidRecipe } from '../kitchen/kidKitchen';
 import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
 import type { CookingGuide } from '../nourish/kitchen/guide/compile';
 import { describeScene } from '../nourish/kitchen/render/describe';
@@ -151,6 +151,16 @@ function AskHelper({ onFound }: { onFound: () => void }) {
           Ask
         </Button>
       </form>
+      <div className="kitchen-world" role="group" aria-labelledby="kw-title">
+        <p id="kw-title" className="kitchen-world-title">
+          Cook around the world
+        </p>
+        {WORLD.map((w, i) => (
+          <button key={w.id} type="button" className={`chip kc-chip kc-tone-${i % 5}`} onClick={() => ask(`Something ${w.label}`)}>
+            <Bite id={w.food} /> {w.label}
+          </button>
+        ))}
+      </div>
       {!last ? (
         <div className="kitchen-examples" role="group" aria-label="Ideas to try">
           {EXAMPLES.map(([x, food], i) => (
@@ -305,6 +315,7 @@ function RecipeCard({ r }: { r: KidRecipe }) {
             <Icon id="clock" size={14} /> {timeLabel(r.minutes)}
           </span>
           <span className={`chip ${r.grownUpSteps ? 'is-grown-up' : 'is-solo'}`}>{helpLabel(r.grownUpSteps)}</span>
+          {r.cuisine && <span className="chip is-cuisine">{r.cuisine}</span>}
         </span>
         {r.allergens.length > 0 && <span className="kitchen-allergens">Has {listWords(allergenWords(r.allergens))}</span>}
       </span>
@@ -455,6 +466,39 @@ function GetReady({ guide, have, onHave, tips, allergens }: { guide: CookingGuid
           )}
         </div>
       </div>
+      <Inside id={guide.recipeId} ruleIds={guide.ruleIds} />
+    </section>
+  );
+}
+
+/** What one serving holds: grams from USDA data, never calories. */
+const INSIDE: { key: 'carbs' | 'fiber' | 'protein' | 'sugars' | 'fat' | 'sodium'; label: string; job: string; unit: string }[] = [
+  { key: 'carbs', label: 'Carbs', job: 'energy', unit: 'g' },
+  { key: 'fiber', label: 'Fibre', job: 'happy tummy', unit: 'g' },
+  { key: 'protein', label: 'Protein', job: 'growing', unit: 'g' },
+  { key: 'sugars', label: 'Sugars', job: 'quick energy', unit: 'g' },
+  { key: 'fat', label: 'Fat', job: 'brain and body', unit: 'g' },
+  { key: 'sodium', label: 'Salt (sodium)', job: 'a little goes far', unit: 'mg' },
+];
+function Inside({ id, ruleIds }: { id: string; ruleIds: string[] }) {
+  const n = useMemo(() => kidNutrition(id, ruleIds), [id, ruleIds.join('+')]);
+  if (!n) return null;
+  return (
+    <section className="kitchen-inside" aria-labelledby="ki-title">
+      <h2 id="ki-title">In one serving</h2>
+      <ul>
+        {INSIDE.map((x, i) => (
+          <li key={x.key} className={`kc-tone-${i % 5}`}>
+            <b>
+              {n[x.key]}
+              <small>{x.unit}</small>
+            </b>
+            <span>{x.label}</span>
+            <em>{x.job}</em>
+          </li>
+        ))}
+      </ul>
+      <p className="kitchen-small">Sugars include the sugar in fruit and milk. Numbers from USDA food data.</p>
     </section>
   );
 }

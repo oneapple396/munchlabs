@@ -1,5 +1,6 @@
 import type { IngredientLine } from '../nutrition/types';
 import { MORE_RECIPES } from './recipes-more';
+import { WORLD_RECIPES } from './recipes-world';
 
 /**
  * Nourish recipe collection: original recipes written for this project (no scraped or third-party
@@ -10,7 +11,7 @@ import { MORE_RECIPES } from './recipes-more';
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'dessert';
 export type Flavor = 'chocolate' | 'sweet' | 'savory' | 'salty' | 'fruity' | 'spicy' | 'cheesy' | 'nutty' | 'fresh';
 export type Texture = 'crunchy' | 'creamy' | 'chewy' | 'soft' | 'crispy' | 'warm' | 'cold' | 'juicy';
-export type Cuisine = 'american' | 'mexican' | 'italian' | 'asian' | 'chinese' | 'japanese' | 'thai' | 'indian' | 'mediterranean' | 'greek' | 'middle-eastern';
+export type Cuisine = 'american' | 'mexican' | 'italian' | 'asian' | 'chinese' | 'japanese' | 'thai' | 'indian' | 'mediterranean' | 'greek' | 'middle-eastern' | 'korean' | 'french' | 'russian';
 export type Equipment = 'oven' | 'stovetop' | 'microwave' | 'blender' | 'freezer' | 'fridge' | 'toaster';
 export type RecipeKind =
   | 'cookie' | 'brownie' | 'quick-bread' | 'pancake' | 'no-bake' | 'snack' | 'frozen-dessert' | 'yogurt-bowl'
@@ -773,6 +774,6 @@ const CORE_RECIPES: Recipe[] = [
 ];
 
 /** Core collection (Milestones 2–4) plus recipes added in the quality sprint. */
-export const RECIPES: Recipe[] = [...CORE_RECIPES, ...MORE_RECIPES];
+export const RECIPES: Recipe[] = [...CORE_RECIPES, ...MORE_RECIPES, ...WORLD_RECIPES];
 
 export const RECIPE_BY_ID: Record<string, Recipe> = Object.fromEntries(RECIPES.map((r) => [r.id, r]));

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { App, preloadPages } from '../app/App';
-import { grownUpStep, KID_SAFETY, kidGuide, kidRecipes, kidTips } from '../kitchen/kidKitchen';
+import { grownUpStep, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, kidTips, WORLD } from '../kitchen/kidKitchen';
 import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
 import { validateScene } from '../nourish/kitchen/scene/schema';
 
@@ -48,6 +48,25 @@ describe('the Kitchen: which recipes', () => {
   });
   it('lists allergens from the ingredients', () => {
     expect(kids.find((r) => r.id === 'apple-pb-crunch')!.allergens).toContain('peanuts');
+  });
+  it('cooks around the world: at least five recipes from each cuisine on the chips', () => {
+    for (const w of WORLD) expect(kids.filter((r) => r.cuisine === w.label).length, w.label).toBeGreaterThanOrEqual(5);
+  });
+  it('shows what one serving holds for every recipe, from complete USDA data', () => {
+    for (const r of kids) {
+      const n = kidNutrition(r.id);
+      expect(n, r.id).not.toBeNull();
+      expect(n!.carbs + n!.protein + n!.fat, r.id).toBeGreaterThan(0);
+    }
+  });
+  it('never asks a child to cut the same thing twice', () => {
+    const CUT = /^(cut|slice|thinly slice|dice|chop|finely chop|mince|grate|peel|shred|trim)\b/i;
+    for (const r of kids) {
+      const g = kidGuide(r.id)!;
+      const prepped = new Set(g.steps.filter((s) => s.phase === 'prep').flatMap((s) => s.ingredients.map((i) => i.ingredientId)));
+      const again = g.steps.filter((s) => s.phase === 'cook' && CUT.test(s.text) && s.ingredients.length && s.ingredients.every((i) => prepped.has(i.ingredientId)));
+      expect(again.map((s) => s.text), r.id).toEqual([]);
+    }
   });
 });
 
@@ -203,6 +222,19 @@ describe('the Kitchen helper on the page', () => {
     expect(cook.getAttribute('href')).toMatch(/^#\/kitchen\//);
     expect(screen.getByText('How the helper worked it out')).toBeInTheDocument();
     expect(screen.getByText(/Trained model:/)).toBeInTheDocument();
+  });
+  it('a cuisine chip finds a dish from that cuisine, and the recipe shows one serving’s nutrients without calories', () => {
+    const page = open('#/kitchen');
+    fireEvent.click(screen.getByRole('button', { name: 'Korean' }));
+    const cook = screen.getByRole('link', { name: /Cook it/ });
+    const id = cook.getAttribute('href')!.split('/')[2]!;
+    expect(RECIPE_BY_ID[id]!.cuisine).toContain('korean');
+    page.unmount();
+    open(`#/kitchen/${id}`);
+    const inside = screen.getByRole('heading', { name: 'In one serving' }).closest('section')!;
+    expect(inside).toHaveTextContent(/Carbs/);
+    expect(inside).toHaveTextContent(/Protein/);
+    expect(inside.textContent).not.toMatch(/calor|kcal/i);
   });
   it('opens a swapped version from the helper in the cook-along', () => {
     const a = askKitchen('lower saturated fat cookies', undefined, NOW);

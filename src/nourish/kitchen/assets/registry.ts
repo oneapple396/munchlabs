@@ -88,6 +88,13 @@ const DEFS: Record<string, Omit<AssetDef, 'id'>> = {
   corn: A('bits', 'bits', '#F6CB3F', '#CE9A1E', '#FFE58A', 'kernel'),
   edamame: A('bits', 'bits', '#8CC152', '#5F9134', '#BCE08C', 'bean'),
   olives: A('bits', 'bits', '#4A3F52', '#2F2836', '#7A6C86', 'berry', { cut: true }),
+  'bok-choy': A('leafy', 'leaf', '#5DAE4E', '#3B8236', '#9BD98A', 'leaf', { cut: true, cooked: '#3F8A3A' }),
+  eggplant: A('zucchini', 'produce', '#5B3A78', '#3C2452', '#8662A6', 'cube', { cut: true, long: true, flesh: '#F1E9C9', cooked: '#B08A5A' }),
+  beets: A('potato', 'produce', '#8E1F48', '#62112F', '#B84A72', 'cube', { ...GRATE, flesh: '#B0225A', cooked: '#9A1F4E' }),
+  cabbage: A('leafy', 'leaf', '#A9D483', '#7AAA58', '#D3EDB8', 'leaf', { cut: true, cooked: '#C9D98E' }),
+  dill: A('herb', 'leaf', '#6DAA4C', '#4B8132', '#9FD07F', 'leaf', { cut: true }),
+  nori: A('leafy', 'leaf', '#24402E', '#142A1C', '#3E6248', 'leaf', { cut: true }),
+  'bean-sprouts': A('bits', 'bits', '#F6F1DC', '#D5CBA6', '#FFFFFF', 'stick'),
   'canned-tomatoes': A('can', 'liquid', '#D8452F', '#A93022', '#F27A62', 'cube'),
 
   // Proteins
@@ -121,6 +128,9 @@ const DEFS: Record<string, Omit<AssetDef, 'id'>> = {
   'pumpkin-seeds': A('bits', 'bits', '#7F9B4E', '#587033', '#A9C17C', 'bean'),
   'chia-seeds': A('bits', 'bits', '#5E5A66', '#3D3A45', '#8C8795', 'grain'),
   'chocolate-chips': A('bag', 'bits', '#5B3626', '#3C2116', '#85594A', 'berry', { melt: true }),
+  millet: A('bits', 'bits', '#F2D27A', '#C9A54A', '#FBE7B0', 'grain'),
+  buckwheat: A('bits', 'bits', '#A87A4F', '#7C5634', '#C99E74', 'grain'),
+  soba: A('pasta', 'bits', '#9A7B5C', '#6F563D', '#BFA284', 'noodle'),
   breadcrumbs: A('bag', 'powder', '#E0B673', '#B68845', '#F2D6A5', 'flake'),
 
   // Dairy and fats
@@ -131,6 +141,7 @@ const DEFS: Record<string, Omit<AssetDef, 'id'>> = {
   feta: A('block', 'produce', '#FCFAF4', '#D5D0C4', '#FFFFFF', 'cube', { cut: true, flesh: '#FFFFFF' }),
   'greek-yogurt': A('tub', 'paste', '#FDFBF6', '#DCD8CE', '#FFFFFF', 'chunk'),
   'cottage-cheese': A('tub', 'paste', '#FBF8EE', '#D9D3C2', '#FFFFFF', 'chunk'),
+  water: A('bottle', 'liquid', '#BFE6FF', '#7FC3EE', '#E8F6FF', 'bit'),
   milk: A('carton', 'liquid', '#FFFFFF', '#DCE6F2', '#FFFFFF', 'bit'),
   'soy-milk': A('carton', 'liquid', '#F6ECD6', '#D8C9A6', '#FFF8E8', 'bit'),
   'heavy-cream': A('carton', 'liquid', '#FFF9EC', '#E2D6BC', '#FFFFFF', 'bit'),
@@ -140,6 +151,7 @@ const DEFS: Record<string, Omit<AssetDef, 'id'>> = {
   'sesame-oil': A('bottle', 'liquid', '#B9772F', '#8A5319', '#DBA062', 'bit'),
 
   // Spreads, sauces and sweeteners
+  miso: A('tub', 'paste', '#D9A35A', '#AD7A35', '#ECC58C', 'chunk'),
   'peanut-butter': A('jar', 'paste', '#C98A45', '#99622A', '#E2B075', 'chunk'),
   tahini: A('jar', 'paste', '#D9B98A', '#AB8A58', '#EDD6B2', 'chunk'),
   hummus: A('tub', 'paste', '#E5CB97', '#BD9F65', '#F4E3BF', 'chunk'),
@@ -164,6 +176,7 @@ const DEFS: Record<string, Omit<AssetDef, 'id'>> = {
   'cocoa-powder': A('bag', 'powder', '#6B4030', '#48281C', '#8F604D', 'grain'),
   'baking-soda': A('shaker', 'powder', '#FFFFFF', '#DCE4EE', '#FFFFFF', 'grain'),
   'baking-powder': A('shaker', 'powder', '#FDFCF8', '#DAD7CE', '#FFFFFF', 'grain'),
+  'buckwheat-flour': A('bag', 'powder', '#C9B49A', '#9F8A70', '#E2D2BE', 'grain'),
   'ground-flaxseed': A('bag', 'powder', '#B58A58', '#886337', '#D3AF83', 'grain'),
   salt: A('shaker', 'powder', '#FFFFFF', '#D5DFEB', '#FFFFFF', 'grain'),
   'black-pepper': A('shaker', 'powder', '#4B474C', '#2E2B30', '#77727A', 'grain'),

@@ -204,9 +204,12 @@ const CUISINE_WORDS: Record<Cuisine, string[]> = {
   greek: ['greek'],
   'middle-eastern': ['middle eastern', 'lebanese', 'israeli', 'turkish'],
   american: ['american', 'diner'],
+  korean: ['korean', 'korea'],
+  french: ['french', 'france'],
+  russian: ['russian', 'russia'],
 };
 /** Asking for a broad style also matches its narrower styles. */
-export const CUISINE_FAMILY: Partial<Record<Cuisine, Cuisine[]>> = { asian: ['asian', 'chinese', 'japanese', 'thai'], mediterranean: ['mediterranean', 'greek', 'middle-eastern'], greek: ['greek', 'mediterranean'] };
+export const CUISINE_FAMILY: Partial<Record<Cuisine, Cuisine[]>> = { asian: ['asian', 'chinese', 'japanese', 'thai', 'korean'], mediterranean: ['mediterranean', 'greek', 'middle-eastern'], greek: ['greek', 'mediterranean'] };
 
 const DISH_WORDS: [RecipeKind[], string[]][] = [
   [['taco'], ['taco', 'tacos']],
