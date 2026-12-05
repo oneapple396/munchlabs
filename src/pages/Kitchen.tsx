@@ -150,7 +150,7 @@ function AskHelper({ onFound }: { onFound: () => void }) {
         <span className="kitchen-ask-buddy" aria-hidden="true">
           <Icon id="pot" size={26} />
         </span>
-        <h2 id="ask-title">Ask the Kitchen helper</h2>
+        <h2 id="ask-title">Ask the Recipe Helper</h2>
       </div>
       <form
         className="kitchen-ask-form"
@@ -220,7 +220,7 @@ function Answer({ a, onAsk }: { a: KitchenReply; onAsk: (q: string) => void }) {
     <div className={`kitchen-reply ${a.safety ? 'is-safety' : ''}`}>
       {a.notice && (
         <p className="kitchen-small kitchen-notice" role="status">
-          {a.notice} Here’s an answer from the Kitchen’s own helper instead.
+          {a.notice} Here’s an answer from the Recipe Helper on this device instead.
         </p>
       )}
       <p className="kitchen-reply-text">{a.text}</p>
