@@ -206,8 +206,8 @@ export class ProgressStore {
     return before;
   }
 
-  setReadAloud(on: boolean) {
-    this.set({ ...this.state, settings: { ...this.state.settings, readAloud: on } });
+  setAutoRead(on: boolean) {
+    this.set({ ...this.state, settings: { ...this.state.settings, autoRead: on } });
   }
   setSound(on: boolean) {
     this.set({ ...this.state, settings: { ...this.state.settings, sound: on } });

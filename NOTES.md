@@ -40,3 +40,9 @@ Prediction screens no longer promise "no wrong answers": a wrong guess shows "No
   MyPlate) and water (guide 6 cups) into at most 3 groups to eat more of; the results show both plates and bars.
   It is the first game in the Arcade.
 - The Kitchen opens with only the found recipes; "See all 127 recipes" shows every recipe, with filters by kind.
+
+## Lessons read themselves aloud (2026-12-05)
+The saved setting `settings.autoRead` (was `readAloud`, off) is now on by default, also for old saves. In a lesson, each
+new screen is read as soon as it opens (after Continue). The lesson header shows Listen and Mute: Mute stops the voice
+and keeps the next screens quiet; pressing Listen reads the screen and turns reading by itself back on. The same setting
+lets Ask Pip, the Recipe Helper and the Quest read their answers, and the café read customers' orders.

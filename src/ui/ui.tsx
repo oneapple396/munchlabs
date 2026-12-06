@@ -65,9 +65,14 @@ export function setSound(on: boolean) {
   store.setSound(on);
 }
 
-/** Play, stop and replay reading for one piece of text. */
-export function Listen({ text, compact }: { text: string; compact?: boolean }) {
+/**
+ * Play, stop and replay reading for one piece of text. With `auto` (lessons), it also controls reading aloud by
+ * itself: while that is on, each new screen is read as soon as it opens and a Mute button shows; Mute stops the voice
+ * and keeps new screens quiet, until Listen is pressed again, which turns reading by itself back on.
+ */
+export function Listen({ text, compact, auto }: { text: string; compact?: boolean; auto?: boolean }) {
   const { available, speaking, text: current } = useNarration();
+  const autoOn = useProgress().settings.autoRead;
   const [played, setPlayed] = useState(false);
   useEffect(() => setPlayed(false), [text]);
   const mine = speaking && current === text;
@@ -80,15 +85,31 @@ export function Listen({ text, compact }: { text: string; compact?: boolean }) {
   const play = () => {
     // Pressing Listen while sound is off means "I want to hear this": sound comes back on.
     if (narrator.isMuted()) setSound(true);
+    if (auto) store.setAutoRead(true);
     narrator.speak(text);
     setPlayed(true);
   };
   return (
     <span className="listen">
-      <button type="button" className="listen-btn" onClick={play}>
+      <button type="button" className="listen-btn" onClick={play} title={auto && !autoOn ? 'Read this screen, and read the next screens by themselves again' : undefined}>
         <Icon id={mine || played ? 'replay' : 'speak'} size={22} /> {mine ? 'Start over' : played ? 'Listen again' : 'Listen'}
       </button>
-      {mine && (
+      {auto ? (
+        autoOn && (
+          <button
+            type="button"
+            className="listen-btn is-mute"
+            aria-label="Mute"
+            title="Stop reading out loud. New screens stay quiet until you press Listen."
+            onClick={() => {
+              narrator.stop();
+              store.setAutoRead(false);
+            }}
+          >
+            <Icon id="mute" size={22} /> Mute
+          </button>
+        )
+      ) : mine && (
         <button type="button" className="listen-btn" onClick={() => narrator.stop()}>
           <Icon id="stop" size={22} /> Stop
         </button>

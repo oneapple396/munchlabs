@@ -22,13 +22,13 @@ beforeAll(() => {
   vi.useFakeTimers();
   localStorage.clear();
   reloadStore();
-  store.setReadAloud(true);
+  store.setAutoRead(true);
   vi.spyOn(narrator, 'get').mockReturnValue({ available: true, speaking: false, text: null, part: 0 });
   speak = vi.spyOn(narrator, 'speak').mockImplementation(() => {});
 });
 // The shared test setup resets saved progress before every test, so turn reading aloud on again each time:
 // this test follows the real automatic read-aloud path, not only the Listen button.
-beforeEach(() => store.setReadAloud(true));
+beforeEach(() => store.setAutoRead(true));
 afterAll(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();

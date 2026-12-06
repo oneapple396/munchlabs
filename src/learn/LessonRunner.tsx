@@ -50,7 +50,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
       if (to.level > from.level) play('levelup');
       else if (result.sticker) play('sticker');
     }, 700);
-    if (progress.settings.readAloud) narrator.speak(`Lesson complete! You learned: ${lesson.learned.join(' ')}`);
+    if (progress.settings.autoRead) narrator.speak(`Lesson complete! You learned: ${lesson.learned.join(' ')}`);
     return () => {
       clearTimeout(t1);
       narrator.stop();
@@ -124,7 +124,7 @@ export function LessonRunner({ unit, lesson, practice, check = false, start = 0 
   const [praise] = useState(() => Math.floor(Math.random() * PRAISE.length));
   const run = useRef<() => void>(() => {});
   const reading = useRef(false);
-  reading.current = progress.settings.readAloud && available;
+  reading.current = progress.settings.autoRead && available;
   const screen = lesson.screens[index]!;
   const last = lesson.screens.length - 1;
   const mainRef = useRef<HTMLDivElement>(null);
@@ -254,7 +254,7 @@ export function LessonRunner({ unit, lesson, practice, check = false, start = 0 
         </div>
         </div>
         <div className="runner-toggles">
-          <Listen text={spoken(screen)} compact />
+          <Listen text={spoken(screen)} compact auto />
         </div>
         </div>
       </header>

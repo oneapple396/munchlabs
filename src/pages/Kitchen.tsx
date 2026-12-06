@@ -388,7 +388,7 @@ function Answer({ a, onAsk }: { a: KitchenReply; onAsk: (q: string) => void }) {
         </p>
       )}
       <p className="kitchen-reply-text">{a.text}</p>
-      <HearIt text={a.text} auto={progress.settings.readAloud} />
+      <HearIt text={a.text} auto={progress.settings.autoRead} />
       {a.points.length > 0 && (
         <ul className="kitchen-points">
           {a.points.map((x) => (

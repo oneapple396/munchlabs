@@ -118,7 +118,7 @@ export function AskPip({ lessonId, lessonTitle }: { lessonId: string; lessonTitl
             <div className="ask-pip-answer" aria-live="polite">
               <p className="ask-pip-q">You asked: {answer.q}</p>
               <p className="ask-pip-a">{answer.text}</p>
-              <HearIt text={answer.text} auto={progress.settings.readAloud} />
+              <HearIt text={answer.text} auto={progress.settings.autoRead} />
             </div>
           ) : (
             !busy && <p className="ask-pip-hello">Hi! I’m Pip. Tap a question, or ask me your own by typing or talking.</p>

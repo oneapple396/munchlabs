@@ -19,7 +19,7 @@ export interface Progress {
   unlockedGames: string[];
   games: Record<string, GameProgress>;
   lastLesson: string | null;
-  settings: { readAloud: boolean; sound: boolean };
+  settings: { autoRead: boolean; sound: boolean };
   /** Experience points from lessons and games. Only ever goes up. Not a measure of understanding. */
   xp: number;
   /** The Misconception Engine's local learner model. Never leaves this browser and is not in restore codes. */
@@ -37,7 +37,7 @@ export const emptyProgress = (epoch = 0): Progress => ({
   unlockedGames: [],
   games: {},
   lastLesson: null,
-  settings: { readAloud: false, sound: true },
+  settings: { autoRead: true, sound: true },
   xp: 0,
   learner: emptyLearner(),
 });
@@ -67,7 +67,7 @@ export function sanitize(raw: unknown): Progress {
   }
   p.lastLesson = typeof raw.lastLesson === 'string' && ID.test(raw.lastLesson) ? raw.lastLesson : null;
   if (isObj(raw.settings)) {
-    p.settings.readAloud = raw.settings.readAloud === true;
+    p.settings.autoRead = raw.settings.autoRead !== false;
     p.settings.sound = raw.settings.sound !== false;
   }
   p.xp = count(raw.xp, 1e7);
@@ -121,7 +121,7 @@ export const MIGRATIONS: Record<number, Migration> = {
     version: 2,
     epoch: old.epoch,
     unlockedGames: old.unlockedGames,
-    settings: { readAloud: isObj(old.settings) && old.settings.readAloud === true, sound: true },
+    settings: { autoRead: true, sound: true },
     legacy: { chapters: old.chapters, games: old.games, currentChapter: old.currentChapter },
   }),
   /**

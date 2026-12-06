@@ -189,7 +189,7 @@ function Shift({ level, mode, onExit }: { level: Level; mode: Mode; onExit: () =
   useEffect(() => {
     const cue = CUES[s.event.type];
     if (cue) play(cue);
-    if (s.event.type === 'arrive' && progress.settings.readAloud) narrator.speak(s.event.text);
+    if (s.event.type === 'arrive' && progress.settings.autoRead) narrator.speak(s.event.text);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per event
   }, [s.event.n]);
   useEffect(() => {

@@ -496,17 +496,28 @@ describe('sound and reading', () => {
     vi.spyOn(narrator, 'get').mockReturnValue({ available: true, speaking: false, text: null, part: 0 });
     const speak = vi.spyOn(narrator, 'speak');
     const stop = vi.spyOn(narrator, 'stop');
+    // Reading by itself is on to start with: the first screen is read as it opens, and each new one after Continue.
+    expect(store.get().settings.autoRead).toBe(true);
     open('#/lesson/fuel-why-eat');
-    click('Listen');
     expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('Your body is like a busy town'));
-    // Lessons have one Listen button; reading every screen by itself is a saved setting (off by default).
-    act(() => store.setReadAloud(true));
-    expect(store.get().settings.readAloud).toBe(true);
     const before = stop.mock.calls.length;
     solve(UNIT.lessons[0]!.screens[0]!);
-    solve(UNIT.lessons[0]!.screens[1]!);
     expect(stop.mock.calls.length).toBeGreaterThan(before);
+    expect(speak).toHaveBeenLastCalledWith(expect.stringContaining(UNIT.lessons[0]!.screens[1]!.title));
+    // Mute stops the voice and keeps the next screens quiet…
+    click('Mute');
+    expect(store.get().settings.autoRead).toBe(false);
+    const quiet = speak.mock.calls.length;
+    solve(UNIT.lessons[0]!.screens[1]!);
+    expect(speak.mock.calls.length).toBe(quiet);
+    expect(screen.queryByRole('button', { name: 'Mute' })).toBeNull();
+    // …until Listen is pressed: it reads this screen and turns reading by itself back on.
+    click('Listen');
+    expect(store.get().settings.autoRead).toBe(true);
     expect(speak).toHaveBeenLastCalledWith(expect.stringContaining('When is your body using energy'));
+    fireEvent.click(screen.getByRole('radio', { name: /All the time, even asleep/ }));
+    go();
+    expect(speak.mock.calls.length).toBeGreaterThan(quiet + 1);
     const left = stop.mock.calls.length;
     goTo('#/adventure');
     expect(stop.mock.calls.length).toBeGreaterThan(left);

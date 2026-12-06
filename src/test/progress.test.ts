@@ -13,7 +13,7 @@ const memory = (start: Record<string, string> = {}) => {
   return s;
 };
 const make = (s: StorageLike | null) => new ProgressStore(s, RULES, KEY);
-const v1Save = { version: 1, epoch: 0, currentChapter: 'fuel-up', chapters: { 'fuel-up': { position: 6, furthest: 6, completed: true, finds: ['day:moon'] } }, unlockedGames: ['build-a-plate'], games: { 'build-a-plate': { missions: ['lunchbox'], ideas: ['quesadilla'] } }, settings: { readAloud: true } };
+const v1Save = { version: 1, epoch: 0, currentChapter: 'fuel-up', chapters: { 'fuel-up': { position: 6, furthest: 6, completed: true, finds: ['day:moon'] } }, unlockedGames: ['build-a-plate'], games: { 'build-a-plate': { missions: ['lunchbox'], ideas: ['quesadilla'] } }, settings: { autoRead: true } };
 
 const rich = (): Progress => ({
   ...emptyProgress(),
@@ -37,7 +37,7 @@ describe('reading saves', () => {
     expect(p.lessons).toEqual({ 'fuel-why-eat': 2 });
     expect(p.stickers).toEqual(['sticker-a']);
     expect(p.games['build-a-plate']!.levels).toEqual({ 'cafe-1': 3 });
-    expect(p.settings).toEqual({ readAloud: false, sound: false });
+    expect(p.settings).toEqual({ autoRead: true, sound: false });
   });
 });
 
@@ -47,7 +47,7 @@ describe('migration from Milestone 1', () => {
     expect(r.status).toBe('migrated');
     expect(r.progress.version).toBe(LATEST);
     expect(r.progress.unlockedGames).toEqual(['build-a-plate']);
-    expect(r.progress.settings).toEqual({ readAloud: true, sound: true });
+    expect(r.progress.settings).toEqual({ autoRead: true, sound: true });
     expect(r.progress.legacy).toMatchObject({ chapters: v1Save.chapters, games: v1Save.games });
     expect(r.progress.lessons).toEqual({});
   });
@@ -60,7 +60,7 @@ describe('migration from Milestone 1', () => {
     expect(make(s).get().unlockedGames).toEqual(['build-a-plate']);
   });
   it('a beta (v2) save keeps everything and starts XP from what was already done', () => {
-    const v2 = { version: 2, epoch: 'e1', lessons: { 'fuel-why-eat': 1, 'fuel-journey': 2 }, stickers: ['sticker-fuel-why-eat'], rewards: {}, unlockedGames: ['build-a-plate'], games: { 'build-a-plate': { levels: { 'cafe-1': 3, 'cafe-2': 1 } } }, settings: { readAloud: false, sound: true } };
+    const v2 = { version: 2, epoch: 'e1', lessons: { 'fuel-why-eat': 1, 'fuel-journey': 2 }, stickers: ['sticker-fuel-why-eat'], rewards: {}, unlockedGames: ['build-a-plate'], games: { 'build-a-plate': { levels: { 'cafe-1': 3, 'cafe-2': 1 } } }, settings: { autoRead: false, sound: true } };
     const s = memory({ [KEY]: JSON.stringify(v2) });
     const p = make(s).get();
     expect(p.version).toBe(3);

@@ -296,7 +296,7 @@ export function Quest() {
           {round === 0 && <p className="quest-intro">{story.intro}</p>}
           <p>{r.scene}</p>
           <h2>{r.question}</h2>
-          <HearIt text={read} auto={progress.settings.readAloud} />
+          <HearIt text={read} auto={progress.settings.autoRead} />
         </div>
       </section>
       <div className={`quest-answer-row ${answered ? 'has-why' : ''}`}>
