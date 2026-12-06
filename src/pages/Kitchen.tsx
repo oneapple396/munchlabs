@@ -17,6 +17,9 @@ import { foodDrawing } from '../art/foodArt';
 import { findFoods } from '../kitchen/fridge';
 import { useProgress } from '../progress/store';
 import { HearIt, MicButton } from '../ui/voice';
+import { beatsBetween, beatsFor, stepSpeech } from '../kitchen/cookSounds';
+import { narrator } from '../narration/narration';
+import { setSound } from '../ui/ui';
 import { KINDS, LEAVE_OUT, narrowQuestion, secondChoices, type Choice, type Kind } from '../kitchen/narrow';
 
 /** A small food picture, for chips and decorations. */
@@ -674,6 +677,7 @@ function StepView({ step }: { step: CookStep }) {
     <section className={`kitchen-step ${grownUp.length ? 'is-grown-up' : ''}`}>
       <ScenePlayer scenes={step.scenes} />
       <div className="kitchen-step-text">
+        <StepVoice step={step} />
         <p className="kitchen-step-words">{step.text}</p>
         {step.ingredients.length > 0 && (
           <p className="kitchen-step-uses">
@@ -718,6 +722,22 @@ function StepView({ step }: { step: CookStep }) {
   );
 }
 
+/**
+ * Each step is read aloud by itself when it opens (in Pip's kid voice), with a button to hear it again. One switch
+ * turns the voice and the kitchen sounds off together, and back on.
+ */
+function StepVoice({ step }: { step: CookStep }) {
+  const on = useProgress().settings.sound;
+  return (
+    <div className="kitchen-voice">
+      <HearIt text={stepSpeech(step)} auto />
+      <button type="button" className={`kitchen-mute ${on ? '' : 'is-off'}`} aria-pressed={!on} onClick={() => setSound(!on)}>
+        <Icon id={on ? 'speak' : 'mute'} size={20} /> {on ? 'Voice and sounds on' : 'Muted'}
+      </button>
+    </div>
+  );
+}
+
 /** A countdown for steps that wait (chill, microwave, rest). It can't tell when food is ready: the words say what to look for. */
 function StepTimer({ seconds, label }: { seconds: number; label: string }) {
   const [left, setLeft] = useState<number | null>(null);
@@ -757,6 +777,7 @@ function ScenePlayer({ scenes }: { scenes: Scene[] }) {
   const clock = useRef(0);
   const visible = useRef(true);
   const box = useRef<HTMLDivElement>(null);
+  const beats = useMemo(() => beatsFor(scene), [scene]);
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined' || !box.current) return;
@@ -778,7 +799,10 @@ function ScenePlayer({ scenes }: { scenes: Scene[] }) {
       if (!last) last = now;
       const dt = now - last;
       last = now;
+      const from = clock.current;
       clock.current += Math.min(dt, 100) / scene.durationMs;
+      // Kitchen sounds from Restaurant Rush, in time with the picture; quieter while a step is being read.
+      for (const b of beatsBetween(beats, from, Math.min(1, clock.current))) play(b.cue, narrator.get().speaking ? 0.35 : 0.8);
       if (clock.current >= 1) {
         clock.current = 0;
         if (scenes.length > 1) setIndex((i) => nextScene(scenes, i));
@@ -787,7 +811,7 @@ function ScenePlayer({ scenes }: { scenes: Scene[] }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, animated, scene, scenes]);
+  }, [playing, animated, scene, scenes, beats]);
 
   const show = (i: number) => {
     setIndex(i);

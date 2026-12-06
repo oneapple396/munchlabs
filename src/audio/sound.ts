@@ -134,9 +134,17 @@ export function preview(cue: Cue) {
 
 export const soundEnabled = () => enabled;
 
-export function play(cue: Cue) {
+/** Plays a cue. `level` (0–1) plays it quieter, for example under a reading voice. */
+export function play(cue: Cue, level = 1) {
   const o = audio();
-  if (o) renderCue(cue, o);
+  if (!o) return;
+  if (level >= 1) return renderCue(cue, o);
+  const g = o.a.createGain();
+  g.gain.value = Math.max(0, level);
+  g.connect(o.out);
+  renderCue(cue, { a: o.a, out: g });
+  // Let the node go once the cue has finished (the longest cue is under 1.5 s).
+  setTimeout(() => g.disconnect(), 2000);
 }
 
 /** Every cue, for the development audio preview. */

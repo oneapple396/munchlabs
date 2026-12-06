@@ -12,3 +12,14 @@
 - Voice: `src/voice/listen.ts` uses the browser's speech recognition (on the device where the browser supports `processLocally`; the page says when it might not be). The key has no speech-to-text model, so nothing is sent to OpenAI for voice. Mic taps start listening at once (`prepareListening` checks on-device speech ahead of time; awaiting anything first makes browsers refuse the microphone). AI answers are read by `narrator.sayLive` in a kid's voice: Microsoft "Ana" (a child's voice; an online voice in Edge, so the answer text goes to Microsoft) when the browser has it, otherwise a lighter local voice at pitch 1.8. Lessons keep their recorded Kokoro clips and never use an online voice. A truly offline kid voice would need Kokoro in the browser (kokoro-js, about 90 MB) pitched up.
 - Pip's Food Quest (`#/quest`, `src/pages/Quest.tsx`, `POST /api/quest` in `api/_lib/questAI.js`): the child taps a theme, a body power, up to 3 favourite foods and one food they're unsure of (ids from `src/quest/options.js`, nothing typed); the AI writes a 4-round story quest from the power's lessons and the lessons they've finished, then a power plate and a try-it challenge. Every line is checked (one right answer per question, `pipMaySay`); otherwise `src/quest/fallback.ts` plays.
 - Pip's Food Check-up (`#/checkup`, `src/pages/Checkup.tsx`, `POST /api/checkup` in `api/_lib/checkupAI.js`): five tap questions (`src/checkup/questions.js`); fixed rules (`src/checkup/result.js`) find superpowers and at most two level-ups (sweet drinks, then fruits and vegetables, first); the AI writes them up and picks two real Kitchen recipes. Never says anything is wrong; `localResult` is the ready-made fallback.
+
+## Renamed to Nourish (2026-12-05)
+The product is now called Nourish (src/brand/brand.ts; the logo word reads Nour**ish**). Colours, Pip and fonts are unchanged.
+The repository, the munchlabs.vercel.app address, the `ml.progress` storage key and the `ML-` restore-code prefix stay the
+same on purpose, so saved progress and old codes keep working. The standalone Nourish app (Projects/nourish) is untouched.
+
+## Cooking guide: read aloud and kitchen sounds (2026-12-05)
+Each recipe step is read aloud by itself in Pip's kid voice when it opens (src/kitchen/cookSounds.ts `stepSpeech`), with
+Hear it / Stop and one "Voice and sounds on / Muted" switch (the site-wide sound setting). The animated pictures play the
+Restaurant Rush café sounds in time with the action (knife strokes, sizzle, stir, splash, timer), quieter while a step is
+read. On a computer screen a whole step (picture, words, Next) fits without scrolling down to 680 px tall.

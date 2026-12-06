@@ -991,3 +991,80 @@
 }
 .kitchen-taps-q:focus { outline: none; }
 .kitchen-taps-q:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Each step is read aloud by itself; one switch mutes the voice and the kitchen sounds together. */
+.kitchen-voice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.kitchen-mute {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #58cc02;
+  box-shadow: 0 4px 0 #3f9a00;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.kitchen-mute.is-off {
+  background: #8a94a6;
+  box-shadow: 0 4px 0 #5f6878;
+}
+.kitchen-mute:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #3f9a00;
+}
+.kitchen-mute:focus-visible {
+  outline: 3px solid #1cb0f6;
+  outline-offset: 3px;
+}
+
+/* On a computer screen a whole cooking step fits without scrolling: tighter spacing, and the picture shrinks a
+   little on shorter screens so the words and the Next button stay in view. */
+@media (min-width: 761px) {
+  .kitchen-cook {
+    padding-top: 14px;
+    gap: 12px;
+  }
+  .kitchen-back {
+    min-height: 32px;
+  }
+  .kitchen-cook-head {
+    gap: 2px;
+  }
+  .kitchen-cook-head h1 {
+    font-size: clamp(1.5rem, 3.2vw, 2rem);
+  }
+  .kitchen-step {
+    gap: 18px;
+  }
+  .kitchen-scene {
+    max-height: max(240px, calc(100dvh - 390px));
+  }
+  .kitchen-player-bar {
+    padding: 6px 10px;
+  }
+  .kitchen-step-text {
+    gap: 10px;
+  }
+  .kitchen-step-words {
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+  }
+  .kitchen-voice {
+    margin-bottom: 0;
+  }
+  .kitchen-nav {
+    position: sticky;
+    bottom: 0;
+    padding: 8px 0;
+  }
+}

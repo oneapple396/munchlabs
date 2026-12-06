@@ -4,8 +4,8 @@
  * `storageKey` is deliberately not derived from the name: a rename must never orphan saved progress.
  */
 export const BRAND = {
-  name: 'MunchLabs',
-  nameParts: ['Munch', 'Labs'] as const,
+  name: 'Nourish',
+  nameParts: ['Nour', 'ish'] as const,
   tagline: 'Explore food. Play with ideas.',
   description: 'A free learning adventure about food, with lessons and games for curious kids.',
   guide: 'Pip',
