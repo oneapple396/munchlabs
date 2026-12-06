@@ -1,64 +1,62 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { href } from '../app/router';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
 import { Pip } from '../art/Pip';
 import { play } from '../audio/sound';
+import { kidSafetyText } from '../kitchen/askKitchen';
 import { remoteKitchenEnabled } from '../kitchen/remoteKitchen';
 import { narrator } from '../narration/narration';
 import { useProgress } from '../progress/store';
 import { fallbackQuest } from '../quest/fallback';
-import { MAX_LOVES, POWERS, QUEST_FOODS, THEMES } from '../quest/options';
+import { CHARACTERS, ERAS, FOOD_PICKS, MAX_CHARACTERS, QUEST_FOODS, STORY_MAX, THEMES, type QuestOption } from '../quest/options';
 import type { Quest as QuestStory, QuestChoices } from '../quest/types';
 import { Button } from '../ui/ui';
-import { HearIt } from '../ui/voice';
+import { HearIt, MicButton } from '../ui/voice';
 
 /**
- * Pip's Food Quest: the child taps a story theme, a body "power" to grow, up to three favourite foods and one food
- * they're not sure about. The site's server (api/quest.js) asks an AI to write a short story quest just for them:
- * questions about their power that use their own foods and the lessons they've finished, then a power plate made
- * from their favourites and a gentle try-it challenge. Nothing is typed and nothing is saved; if the AI can't be
- * reached, a quest written ahead of time is played instead.
+ * Pip's Food Quest, a story maker in five steps: the child taps a place, a time in history, one or two characters and
+ * two foods, then tells their own story with them, by typing or talking. Pip's AI (api/quest.js) then tells its own
+ * version just for fun, with a true fact about each food. Nothing is saved. Worries about weight or bodies are answered
+ * on the device and the story is not sent; if the AI can't be reached, Pip tells a story made from templates.
  */
 export const QUEST_API = '/api/quest';
 
-export async function fetchQuest(choices: QuestChoices, learned: string[], fetcher: typeof fetch = fetch): Promise<QuestStory | null> {
+export async function fetchQuest(choices: QuestChoices, fetcher: typeof fetch = fetch): Promise<QuestStory | null> {
   try {
-    const res = await fetcher(QUEST_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...choices, learned }), signal: AbortSignal.timeout(60_000) });
+    const res = await fetcher(QUEST_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(choices), signal: AbortSignal.timeout(60_000) });
     if (!res.ok) return null;
     const q = (await res.json()) as QuestStory;
-    return q && Array.isArray(q.rounds) && q.rounds.length ? q : null;
+    return q && Array.isArray(q.parts) && q.parts.length && Array.isArray(q.facts) ? q : null;
   } catch {
     return null;
   }
 }
 
-type Step = 'theme' | 'power' | 'loves' | 'unsure' | 'loading' | 'play' | 'end';
+type Step = 'theme' | 'era' | 'characters' | 'foods' | 'story' | 'loading' | 'result';
+const STEPS: Step[] = ['theme', 'era', 'characters', 'foods', 'story'];
+const WAITING = ['Pip is reading your story…', 'Pip is dreaming up its own version…', 'Adding a little food science…', 'Almost ready, storyteller!'];
 
-const shuffle = <T,>(xs: T[]) => {
-  const a = [...xs];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j]!, a[i]!];
-  }
-  return a;
-};
-
-const WAITING = ['Pip is writing your story…', 'Mixing in your favourite foods…', 'Adding a little food science…', 'Almost ready, hero!'];
+const byId = (xs: QuestOption[], id: string | null) => xs.find((x) => x.id === id);
+const join = (a: string, b: string) => (a && b ? `${a.trimEnd()} ${b.trim()}` : a || b.trim()).slice(0, STORY_MAX);
 
 export function Quest() {
   const progress = useProgress();
   const [step, setStep] = useState<Step>('theme');
   const [theme, setTheme] = useState<string | null>(null);
-  const [power, setPower] = useState<string | null>(null);
-  const [loves, setLoves] = useState<string[]>([]);
-  const [unsure, setUnsure] = useState<string | null>(null);
-  const [story, setStory] = useState<QuestStory | null>(null);
+  const [era, setEra] = useState<string | null>(null);
+  const [characters, setCharacters] = useState<string[]>([]);
+  const [foods, setFoods] = useState<string[]>([]);
+  const [story, setStory] = useState('');
+  const [result, setResult] = useState<QuestStory | null>(null);
+  const [told, setTold] = useState('');
+  const [safety, setSafety] = useState<string | null>(null);
   const [ai, setAi] = useState(true);
-  const [round, setRound] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
   const [wait, setWait] = useState(0);
+  // Spoken words are added after what was already written when the child started talking.
+  const storyNow = useRef('');
+  const spokenFrom = useRef<string | null>(null);
+  storyNow.current = story;
 
   useEffect(() => () => narrator.stop(), []);
   useEffect(() => {
@@ -69,91 +67,129 @@ export function Quest() {
   useEffect(() => {
     // Some browsers return a promise from scrollTo; an effect must return nothing.
     window.scrollTo?.({ top: 0 });
-  }, [step, round]);
+  }, [step]);
 
-  const choices: QuestChoices | null = theme && power && loves.length ? { theme, power, loves, unsure } : null;
-  const order = useMemo(() => story?.rounds.map((r) => shuffle(r.choices.map((_, i) => i))) ?? [], [story]);
-
-  const begin = async () => {
-    if (!choices) return;
+  const go = (s: Step) => {
     play('tap');
-    setStep('loading');
+    narrator.stop();
+    setStep(s);
+  };
+
+  const tell = async () => {
+    if (!theme || !era || !characters.length || foods.length !== FOOD_PICKS) return;
+    const mine = story.trim();
+    const worry = mine ? kidSafetyText(mine) : null;
+    // A worry is answered here and never sent: Pip writes its version from the picks alone.
+    const choices: QuestChoices = { theme, era, characters, foods, story: worry ? '' : mine };
+    go('loading');
     setWait(0);
-    const learned = Object.keys(progress.lessons);
-    const q = remoteKitchenEnabled() ? await fetchQuest(choices, learned) : null;
+    setTold(mine);
+    setSafety(worry);
+    const q = remoteKitchenEnabled() ? await fetchQuest(choices) : null;
     setAi(!!q);
-    setStory(q ?? fallbackQuest(choices));
-    setRound(0);
-    setPicked(null);
-    setScore(0);
-    setStep('play');
+    setResult(q ?? fallbackQuest(choices));
+    setStep('result');
   };
 
   const head = (
     <header className="quest-head">
-      <Pip expression={step === 'end' ? 'celebrate' : step === 'loading' ? 'think' : 'wave'} motion={step === 'loading' ? 'think' : 'idle'} size={84} />
+      <Pip expression={step === 'result' ? 'celebrate' : step === 'loading' ? 'think' : 'wave'} motion={step === 'loading' ? 'think' : 'idle'} size={84} />
       <div>
-        <span className="game-tile-tag">Made by AI, just for you</span>
+        <span className="game-tile-tag">Make a story with Pip’s AI</span>
         <h1>Pip’s Food Quest</h1>
       </div>
     </header>
   );
 
-  if (step === 'theme' || step === 'power')
+  const picks = (
+    <ul className="quest-picks" aria-label="Your story picks">
+      {[byId(THEMES, theme), byId(ERAS, era), ...characters.map((id) => byId(CHARACTERS, id))].map(
+        (o) =>
+          o && (
+            <li key={o.id} style={{ ['--c' as string]: o.color }}>
+              <span aria-hidden="true">{o.icon}</span> {o.name}
+            </li>
+          ),
+      )}
+      {foods.map((id) => (
+        <li key={id} className="is-food">
+          <FoodArt id={id} size={28} shadow={false} /> {QUEST_FOODS.find((f) => f.id === id)?.name}
+        </li>
+      ))}
+    </ul>
+  );
+
+  if (step === 'theme' || step === 'era' || step === 'characters') {
+    const n = STEPS.indexOf(step);
+    const list = step === 'theme' ? THEMES : step === 'era' ? ERAS : CHARACTERS;
+    const ask = step === 'theme' ? 'Where does your story happen?' : step === 'era' ? 'When does it happen?' : `Who is in your story? Pick 1 or ${MAX_CHARACTERS}.`;
     return (
       <main className="quest">
         {head}
-        <p className="quest-step">Step {step === 'theme' ? 1 : 2} of 4</p>
-        <h2 className="quest-ask">{step === 'theme' ? 'Pick your adventure!' : 'What power do you want to grow?'}</h2>
-        <div className="quest-cards">
-          {(step === 'theme' ? THEMES : POWERS).map((o, i) => {
-            const on = (step === 'theme' ? theme : power) === o.id;
+        <p className="quest-step">Step {n + 1} of 5</p>
+        <h2 className="quest-ask">{ask}</h2>
+        {n > 0 && picks}
+        <div className="quest-cards is-small" role="group" aria-label={ask}>
+          {list.map((o) => {
+            const on = step === 'theme' ? theme === o.id : step === 'era' ? era === o.id : characters.includes(o.id);
+            const full = step === 'characters' && !on && characters.length >= MAX_CHARACTERS;
             return (
               <button
                 key={o.id}
                 type="button"
                 className={`quest-card ${on ? 'is-on' : ''}`}
-                style={{ ['--c' as string]: 'color' in o ? o.color : ['#58cc02', '#e2553b', '#4b6bfb', '#ff9600', '#a560f2', '#14a6c9'][i % 6] }}
+                style={{ ['--c' as string]: o.color }}
                 aria-pressed={on}
+                disabled={full}
                 onClick={() => {
-                  play('tap');
                   if (step === 'theme') {
                     setTheme(o.id);
-                    setStep('power');
+                    go('era');
+                  } else if (step === 'era') {
+                    setEra(o.id);
+                    go('characters');
                   } else {
-                    setPower(o.id);
-                    setStep('loves');
+                    play('tap');
+                    setCharacters(on ? characters.filter((x) => x !== o.id) : [...characters, o.id]);
                   }
                 }}
               >
+                <i className="quest-card-icon" aria-hidden="true">
+                  {o.icon}
+                </i>
                 <b>{o.name}</b>
-                <span>{'hint' in o ? o.hint : `Learn the food science of ${o.short.toLowerCase()}`}</span>
+                {o.hint && <span>{o.hint}</span>}
               </button>
             );
           })}
         </div>
-        {step === 'power' && (
-          <div className="quest-nav">
-            <Button tone="plain" icon="back" onClick={() => setStep('theme')}>
+        {n > 0 && (
+          <div className="quest-nav is-sticky">
+            <Button tone="plain" icon="back" onClick={() => go(STEPS[n - 1]!)}>
               Back
             </Button>
+            {step === 'characters' && (
+              <Button tone="mint" big iconAfter="next" disabled={!characters.length} onClick={() => go('foods')}>
+                {characters.length ? `Next (${characters.length} picked)` : 'Pick a character'}
+              </Button>
+            )}
           </div>
         )}
       </main>
     );
+  }
 
-  if (step === 'loves' || step === 'unsure') {
-    const lovesStep = step === 'loves';
+  if (step === 'foods')
     return (
       <main className="quest">
         {head}
-        <p className="quest-step">Step {lovesStep ? 3 : 4} of 4</p>
-        <h2 className="quest-ask">{lovesStep ? `Pick up to ${MAX_LOVES} foods you love` : 'Is there a food you’re not sure about yet?'}</h2>
-        {!lovesStep && <p className="quest-sub">Pip will invite you to a tiny explorer bite. You can skip this.</p>}
-        <div className="quest-foods" role="group" aria-label={lovesStep ? 'Foods you love' : 'A food you’re not sure about'}>
-          {QUEST_FOODS.filter((f) => lovesStep || !loves.includes(f.id)).map((f) => {
-            const on = lovesStep ? loves.includes(f.id) : unsure === f.id;
-            const full = lovesStep && !on && loves.length >= MAX_LOVES;
+        <p className="quest-step">Step 4 of 5</p>
+        <h2 className="quest-ask">Pick {FOOD_PICKS} foods for your story</h2>
+        {picks}
+        <div className="quest-foods" role="group" aria-label="Foods for your story">
+          {QUEST_FOODS.map((f) => {
+            const on = foods.includes(f.id);
+            const full = !on && foods.length >= FOOD_PICKS;
             return (
               <button
                 key={f.id}
@@ -163,8 +199,7 @@ export function Quest() {
                 disabled={full}
                 onClick={() => {
                   play('tap');
-                  if (lovesStep) setLoves(on ? loves.filter((x) => x !== f.id) : [...loves, f.id]);
-                  else setUnsure(on ? null : f.id);
+                  setFoods(on ? foods.filter((x) => x !== f.id) : [...foods, f.id]);
                 }}
               >
                 <FoodArt id={f.id} size={56} shadow={false} />
@@ -179,24 +214,65 @@ export function Quest() {
           })}
         </div>
         <div className="quest-nav is-sticky">
-          <Button tone="plain" icon="back" onClick={() => setStep(lovesStep ? 'power' : 'loves')}>
+          <Button tone="plain" icon="back" onClick={() => go('characters')}>
             Back
           </Button>
-          {lovesStep ? (
-            <Button tone="mint" big iconAfter="next" disabled={!loves.length} onClick={() => setStep('unsure')}>
-              {loves.length ? `Next (${loves.length} picked)` : 'Pick a food'}
-            </Button>
-          ) : (
-            <Button tone="mint" big iconAfter="next" onClick={begin}>
-              {unsure ? 'Start my quest!' : 'Skip and start my quest!'}
-            </Button>
-          )}
+          <Button tone="mint" big iconAfter="next" disabled={foods.length !== FOOD_PICKS} onClick={() => go('story')}>
+            {foods.length === FOOD_PICKS ? 'Next: tell your story' : `Pick ${FOOD_PICKS - foods.length} more`}
+          </Button>
         </div>
       </main>
     );
-  }
 
-  if (step === 'loading' || !story)
+  if (step === 'story')
+    return (
+      <main className="quest">
+        {head}
+        <p className="quest-step">Step 5 of 5</p>
+        <h2 className="quest-ask">Now tell your story!</h2>
+        <p className="quest-sub">Use everything you picked. Type it, or tap the microphone and tell it out loud.</p>
+        {picks}
+        <section className="quest-write">
+          <label htmlFor="quest-story">Your story</label>
+          <textarea
+            id="quest-story"
+            value={story}
+            maxLength={STORY_MAX}
+            rows={7}
+            placeholder="Once upon a time…"
+            onChange={(e) => setStory(e.target.value)}
+          />
+          <div className="quest-write-row">
+            <MicButton
+              onWords={(words) => {
+                if (spokenFrom.current === null) spokenFrom.current = storyNow.current;
+                setStory(join(spokenFrom.current, words));
+              }}
+              onAsk={(words) => {
+                setStory(join(spokenFrom.current ?? storyNow.current, words));
+                spokenFrom.current = null;
+              }}
+            />
+            <span className="quest-count">
+              {story.length} / {STORY_MAX}
+            </span>
+          </div>
+          <p className="quest-privacy">
+            <Icon id="lock" size={16} /> Don’t put your name or where you live in your story.
+          </p>
+        </section>
+        <div className="quest-nav is-sticky">
+          <Button tone="plain" icon="back" onClick={() => go('foods')}>
+            Back
+          </Button>
+          <Button tone="mint" big iconAfter="next" onClick={tell}>
+            {story.trim() ? 'Done! Show Pip’s version' : 'Skip and show Pip’s version'}
+          </Button>
+        </div>
+      </main>
+    );
+
+  if (step === 'loading' || !result)
     return (
       <main className="quest">
         {head}
@@ -208,7 +284,7 @@ export function Quest() {
           </span>
           <p>{WAITING[wait]}</p>
           <div className="quest-loading-foods" aria-hidden="true">
-            {loves.map((id) => (
+            {foods.map((id) => (
               <FoodArt key={id} id={id} size={64} />
             ))}
           </div>
@@ -216,132 +292,74 @@ export function Quest() {
       </main>
     );
 
-  if (step === 'end') {
-    const stars = Math.round((score / story.rounds.length) * 3);
-    return (
-      <main className="quest is-end">
-        {head}
-        <section className="quest-badge" aria-label="Your quest badge">
-          <span className="quest-stars" aria-label={`${stars} of 3 stars`}>
-            {[0, 1, 2].map((i) => (
-              <i key={i} className={i < stars ? 'is-on' : ''}>
-                <Icon id="star" size={36} />
-              </i>
-            ))}
-          </span>
-          <p className="quest-badge-label">Quest complete! You are now…</p>
-          <h2>{story.finale.badge}</h2>
-          <p>
-            You answered {score} of {story.rounds.length} right.{score < story.rounds.length / 2 ? ' Every hero learns something new on a quest. Play again to grow your power!' : ''}
-          </p>
-        </section>
-        <div className="quest-end-row">
-        <section className="quest-plate">
-          <h3>Your power plate for tonight</h3>
-          <div className="quest-plate-foods" aria-hidden="true">
-            {loves.map((id) => (
-              <FoodArt key={id} id={id} size={58} />
-            ))}
-          </div>
-          <p>{story.finale.plate}</p>
-          <HearIt text={story.finale.plate} />
-        </section>
-        {story.finale.tryIt && (
-          <section className="quest-try">
-            <h3>Explorer challenge</h3>
-            {unsure && <FoodArt id={unsure} size={58} />}
-            <p>{story.finale.tryIt}</p>
+  const pipRead = `${result.title}. ${result.parts.join(' ')}`;
+  return (
+    <main className="quest is-end">
+      {head}
+      {picks}
+      {safety && (
+        <p className="quest-safety" role="note">
+          {safety}
+        </p>
+      )}
+      <div className={`quest-stories ${told ? '' : 'is-one'}`}>
+        {told && (
+          <section className="quest-story is-mine" aria-label="Your story">
+            <h2>Your story</h2>
+            <p className="quest-story-text">{told}</p>
+            <HearIt text={told} />
           </section>
         )}
-        </div>
-        <div className="quest-nav">
-          <Button tone="violet" big icon="replay" onClick={begin}>
-            New story, same choices
-          </Button>
-          <Button
-            tone="plain"
-            big
-            onClick={() => {
-              setStory(null);
-              setLoves([]);
-              setUnsure(null);
-              setStep('theme');
-            }}
-          >
-            Start a new quest
-          </Button>
-        </div>
-        <QuestNote ai={ai} />
-      </main>
-    );
-  }
-
-  const r = story.rounds[round]!;
-  const answered = picked !== null;
-  const last = round === story.rounds.length - 1;
-  const read = `${round === 0 ? `${story.intro} ` : ''}${r.scene} ${r.question}`;
-  return (
-    <main className="quest">
-      <header className="quest-play-head">
-        <h1>{story.title}</h1>
-        <ol className="quest-dots" aria-label={`Part ${round + 1} of ${story.rounds.length}`}>
-          {story.rounds.map((_, i) => (
-            <li key={i} className={i < round ? 'is-done' : i === round ? 'is-now' : ''} />
+        <section className="quest-story is-pip" aria-label="Pip’s version">
+          <span className="quest-story-tag">Pip’s version, just for fun</span>
+          <h2>{result.title}</h2>
+          {result.parts.map((p, i) => (
+            <p key={i}>{p}</p>
           ))}
-        </ol>
-      </header>
-      <section className="quest-scene" key={round}>
-        <Pip expression={answered ? (r.choices[picked!]!.right ? 'celebrate' : 'encourage') : 'curious'} size={72} />
-        <div>
-          {round === 0 && <p className="quest-intro">{story.intro}</p>}
-          <p>{r.scene}</p>
-          <h2>{r.question}</h2>
-          <HearIt text={read} auto={progress.settings.autoRead} />
-        </div>
-      </section>
-      <div className={`quest-answer-row ${answered ? 'has-why' : ''}`}>
-      <div className="quest-choices">
-        {(order[round] ?? [0, 1, 2]).map((ci) => {
-          const c = r.choices[ci]!;
-          const state = !answered ? '' : c.right ? 'is-right' : ci === picked ? 'is-wrong' : 'is-dim';
-          return (
-            <button
-              key={ci}
-              type="button"
-              className={`quest-choice ${state}`}
-              disabled={answered}
-              onClick={() => {
-                setPicked(ci);
-                play(c.right ? 'right' : 'nudge');
-                if (c.right) setScore((s) => s + 1);
-              }}
-            >
-              {c.text}
-              {answered && c.right && <Icon id="check" size={22} />}
-            </button>
-          );
-        })}
+          <HearIt text={pipRead} auto={progress.settings.autoRead} />
+        </section>
       </div>
-      {answered && (
-        <div className={`quest-why ${r.choices[picked!]!.right ? 'is-right' : 'is-wrong'}`} role="alert">
-          <b>{r.choices[picked!]!.right ? 'Yes! You got it!' : 'Good try!'}</b>
-          <p>{r.choices[picked!]!.right ? r.choices[picked!]!.why : `${r.choices[picked!]!.why} ${r.choices.find((c) => c.right)!.why}`}</p>
-          <Button
-            tone="mint"
-            big
-            iconAfter="next"
-            onClick={() => {
-              play('tap');
-              narrator.stop();
-              setPicked(null);
-              if (last) setStep('end');
-              else setRound(round + 1);
-            }}
-          >
-            {last ? 'Finish the quest' : 'Keep going'}
-          </Button>
-        </div>
-      )}
+      <section className="quest-facts" aria-label="Food facts from the story">
+        <h3>Food science in the story</h3>
+        <ul>
+          {result.facts.map((f, i) => (
+            <li key={f.food}>
+              {foods[i] && <FoodArt id={foods[i]!} size={48} shadow={false} />}
+              <span>
+                <b>{f.food}</b> {f.fact}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="quest-cheer">
+        <Icon id="star" size={22} /> {result.cheer}
+      </p>
+      <div className="quest-nav">
+        <Button tone="violet" big icon="replay" onClick={tell}>
+          Another Pip version
+        </Button>
+        <Button tone="plain" big icon="back" onClick={() => go('story')}>
+          Change my story
+        </Button>
+        <Button
+          tone="plain"
+          big
+          onClick={() => {
+            narrator.stop();
+            setResult(null);
+            setStory('');
+            setTold('');
+            setSafety(null);
+            setCharacters([]);
+            setFoods([]);
+            setTheme(null);
+            setEra(null);
+            go('theme');
+          }}
+        >
+          Start a new story
+        </Button>
       </div>
       <QuestNote ai={ai} />
     </main>
@@ -351,7 +369,7 @@ export function Quest() {
 function QuestNote({ ai }: { ai: boolean }) {
   return (
     <p className="quest-note">
-      {ai ? 'An AI wrote this story from your choices. AI can make mistakes, so check big questions with a grown-up. Nothing you picked is saved.' : 'The AI isn’t available right now, so Pip picked a story it wrote earlier.'}{' '}
+      {ai ? 'An AI wrote Pip’s version from your picks and your story. AI can make mistakes, so check big questions with a grown-up. Nothing is saved.' : 'The AI isn’t available right now, so Pip told a story it made from your picks.'}{' '}
       <a href={href.arcade}>Back to the Arcade</a>
     </p>
   );

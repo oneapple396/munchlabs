@@ -4,7 +4,7 @@ import { App, preloadPages } from '../app/App';
 import { kidSafetyText } from '../kitchen/askKitchen';
 import { findings, localResult, readAnswers } from '../checkup/result';
 import { fallbackQuest } from '../quest/fallback';
-import { POWERS } from '../quest/options';
+import { CHARACTERS, ERAS, THEMES } from '../quest/options';
 import { kidRecipes } from '../kitchen/kidKitchen';
 import { CHECKUP, LEVEL_UPS } from '../checkup/questions';
 import { listen } from '../voice/listen';
@@ -20,35 +20,68 @@ const open = (hash: string) => {
 const tap = (name: RegExp | string) => fireEvent.click(screen.getByRole('button', { name }));
 
 describe('Pip’s Food Quest', () => {
-  it('has a ready-made quest for every power, with exactly one right answer each time', () => {
-    for (const p of POWERS) {
-      const q = fallbackQuest({ theme: 'space', power: p.id, loves: ['banana', 'egg'], unsure: 'broccoli' });
-      expect(q.rounds.length).toBeGreaterThanOrEqual(3);
-      for (const r of q.rounds) expect(r.choices.filter((c) => c.right)).toHaveLength(1);
-      expect(q.finale.plate).toContain('Banana and Egg');
-      expect(q.finale.tryIt).toMatch(/grown-up/);
+  it('has 25 places, 25 times in history and 25 characters, each with a picture', () => {
+    for (const list of [THEMES, ERAS, CHARACTERS]) {
+      expect(list).toHaveLength(25);
+      expect(new Set(list.map((o) => o.id)).size).toBe(25);
+      for (const o of list) expect(o.icon && o.color && o.name).toBeTruthy();
     }
+    expect(ERAS.map((e) => e.id)).toEqual(expect.arrayContaining(['stone-age', 'tang', 'tokyo']));
   });
 
-  it('is played from taps only, from the Arcade to the badge', async () => {
+  it('has a ready-made story with every pick and a true fact about each food', () => {
+    for (const era of ERAS) {
+      const q = fallbackQuest({ theme: 'pirate', era: era.id, characters: ['cat', 'robot'], foods: ['banana', 'egg'], story: '' });
+      const text = q.parts.join(' ');
+      expect(text).toContain(era.name);
+      expect(text).toContain('A talking cat and a helpful robot');
+      expect(text).toMatch(/banana/i);
+      expect(q.facts.map((f) => f.food)).toEqual(['Banana', 'Egg']);
+      expect(q.cheer).toMatch(/your own story/);
+    }
+    expect(fallbackQuest({ theme: 'space', era: 'today', characters: ['chef'], foods: ['rice', 'milk'], story: 'Once upon a time' }).cheer).toMatch(/storyteller/);
+  });
+
+  it('goes from the Arcade through five steps to the child’s story and Pip’s version', async () => {
     open('#/arcade');
     expect(screen.getByRole('link', { name: /Pip’s Food Quest/ })).toHaveAttribute('href', '#/quest');
     open('#/quest');
-    tap(/Jungle explorer/);
-    tap(/Strong muscles/);
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
+    tap(/Pirate ship/);
+    expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
+    tap(/Tang dynasty China/);
+    tap(/A talking cat/);
+    tap(/A helpful robot/);
+    expect(screen.getByRole('button', { name: /A wizard/ })).toBeDisabled();
+    tap(/Next \(2 picked\)/);
     tap('Banana');
     tap('Egg');
-    tap(/Next \(2 picked\)/);
-    tap('Broccoli');
-    tap(/Start my quest/);
-    for (let i = 0; i < 3; i++) {
-      await screen.findAllByRole('button', { name: /./ });
-      expect(document.querySelectorAll('.quest-choice')).toHaveLength(3);
-      fireEvent.click(document.querySelector('.quest-choice')!);
-      tap(/Keep going|Finish the quest/);
-    }
-    expect(await screen.findByText(/Your power plate for tonight/)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Explorer challenge' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apple' })).toBeDisabled();
+    tap(/Next: tell your story/);
+    expect(screen.getByText(/Don’t put your name or where you live/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Your story'), { target: { value: 'The cat and the robot sailed to a market full of bananas.' } });
+    tap(/Show Pip’s version/);
+    expect(await screen.findByRole('heading', { name: 'Your story' })).toBeInTheDocument();
+    expect(screen.getByText(/sailed to a market full of bananas/)).toBeInTheDocument();
+    expect(screen.getByText(/Pip’s version, just for fun/)).toBeInTheDocument();
+    expect(screen.getByText(/This story happens at a special time: Tang dynasty China/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Food science in the story' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Another Pip version/ })).toBeInTheDocument();
+  });
+
+  it('answers a worry on the device and leaves the story out', async () => {
+    open('#/quest');
+    tap(/Space rocket/);
+    tap(/^.*Today/);
+    tap(/A young chef/);
+    tap(/Next \(1 picked\)/);
+    tap('Milk');
+    tap('Apple');
+    tap(/Next: tell your story/);
+    fireEvent.change(screen.getByLabelText('Your story'), { target: { value: 'I want to go on a diet' } });
+    tap(/Show Pip’s version/);
+    expect(await screen.findByText(kidSafetyText('I want to go on a diet')!)).toBeInTheDocument();
+    expect(screen.getByText(/Pip’s version, just for fun/)).toBeInTheDocument();
   });
 });
 

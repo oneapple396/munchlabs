@@ -159,7 +159,7 @@ export function Arcade() {
           <span className="quest-promo-text">
             <span className="game-tile-tag">A story made by AI</span>
             <b>Pip’s Food Quest</b>
-            <span>Pick an adventure, a superpower and the foods you love. Pip’s AI writes a story quest just for you, full of food science!</span>
+            <span>Pick a place, a time in history, your characters and two foods. Tell your own story by typing or talking, then Pip’s AI tells its own version, full of food science!</span>
           </span>
           <span className="game-tile-play">
             Play <Icon id="next" size={18} />

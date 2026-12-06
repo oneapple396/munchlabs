@@ -1,18 +1,14 @@
-export interface QuestTheme {
+export interface QuestOption {
   id: string;
   name: string;
-  hint: string;
+  icon: string;
   color: string;
+  hint?: string;
 }
-export interface QuestPower {
-  id: string;
-  name: string;
-  short: string;
-  science: string;
-  lessons: string[];
-}
-export const THEMES: QuestTheme[];
-export const POWERS: QuestPower[];
-export const QUEST_FOODS: { id: string; name: string }[];
-export const MAX_LOVES: number;
-export const ROUNDS: number;
+export const THEMES: QuestOption[];
+export const ERAS: QuestOption[];
+export const CHARACTERS: QuestOption[];
+export const QUEST_FOODS: { id: string; name: string; fact: string }[];
+export const FOOD_PICKS: number;
+export const MAX_CHARACTERS: number;
+export const STORY_MAX: number;
