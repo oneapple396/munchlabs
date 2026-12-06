@@ -54,3 +54,6 @@ Children may not know a body part by sight, so every diagram writes its name on 
 body parts get their name automatically (`BODY_PART_NAMES` / `actorName` in `src/learn/story/StoryStage.tsx`). On
 phones the diagram's section name sits under the picture instead of over it, so it never hides a label.
 `src/test/bodyNames.test.tsx` checks the names in each diagram.
+- Food Quest stories can be saved ("Save my story") to My stories on step 1 (`src/quest/saved.ts`, key `ml.stories`, this browser only, last 30 kept, deletable).
+- The three original games (Restaurant Rush, Snack Blaster, Grocery Quest) are hidden by `ORIGINAL_GAMES_HIDDEN` in `src/games/games.ts` (user's choice, 2026-12-05). Their code and `#/play/` routes are kept; set it to false to bring them back.
+- First name: a new device opens on Pip's welcome screen (`src/profile/Welcome.tsx`), which asks for a first name (skippable). It is kept in `ml.name` (`src/profile/name.ts`) in this browser only. It is never sent to the server or AI and is not in the progress code. It greets the child on Adventure, Arcade, Kitchen, lesson complete, Quest, Check-up and the header chip. Grown-ups can change or forget it on the For grown-ups page. Tests start past the welcome screen (`src/test/setup.ts`).
