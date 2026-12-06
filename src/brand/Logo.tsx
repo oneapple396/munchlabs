@@ -50,7 +50,7 @@ export const Logo = ({ size = 44 }: { size?: number }) => (
   <span className="logo">
     <LogoMark size={size} />
     <span className="logo-word">
-      {BRAND.nameParts[0]}
+      {BRAND.nameParts[0]}{' '}
       <b>{BRAND.nameParts[1]}</b>
     </span>
   </span>

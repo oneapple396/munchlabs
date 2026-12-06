@@ -5,7 +5,8 @@
  */
 export const BRAND = {
   name: 'Nourish',
-  nameParts: ['Nour', 'ish'] as const,
+  /** The words next to the logo (the second one in the brand colour). */
+  nameParts: ['Nourish', 'Education'] as const,
   tagline: 'Explore food. Play with ideas.',
   description: 'A free learning adventure about food, with lessons and games for curious kids.',
   guide: 'Pip',

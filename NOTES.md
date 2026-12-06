@@ -14,7 +14,7 @@
 - Pip's Food Check-up (`#/checkup`, `src/pages/Checkup.tsx`, `POST /api/checkup` in `api/_lib/checkupAI.js`): five tap questions (`src/checkup/questions.js`); fixed rules (`src/checkup/result.js`) find superpowers and at most two level-ups (sweet drinks, then fruits and vegetables, first); the AI writes them up and picks two real Kitchen recipes. Never says anything is wrong; `localResult` is the ready-made fallback.
 
 ## Renamed to Nourish (2026-12-05)
-The product is now called Nourish (src/brand/brand.ts; the logo word reads Nour**ish**). Colours, Pip and fonts are unchanged.
+The product is now called Nourish (src/brand/brand.ts; the words next to the logo read "Nourish **Education**"). Also served at https://nourish-education.vercel.app. Colours, Pip and fonts are unchanged.
 The repository, the munchlabs.vercel.app address, the `ml.progress` storage key and the `ML-` restore-code prefix stay the
 same on purpose, so saved progress and old codes keep working. The standalone Nourish app (Projects/nourish) is untouched.
 
