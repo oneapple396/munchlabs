@@ -9,7 +9,7 @@ import { observationFor } from './observe';
 import { go, href } from '../app/router';
 import { play } from '../audio/sound';
 import { Icon } from '../art/icons';
-import { GAMES } from '../games/games';
+import { SHOWN_GAMES } from '../games/games';
 import { narrator, useNarration, useStopOnLeave } from '../narration/narration';
 import { store, useProgress, type LessonResult } from '../progress/store';
 import { Burst, Button, IconButton, Listen } from '../ui/ui';
@@ -40,7 +40,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
   const to = levelOf(result.xpBefore + result.xp);
   const [xpShown, setXpShown] = useState(from);
   const head = useRef<HTMLHeadingElement>(null);
-  const games = GAMES.filter((g) => result.unlocked.includes(g.id));
+  const games = SHOWN_GAMES.filter((g) => result.unlocked.includes(g.id));
   useEffect(() => {
     head.current?.focus();
     play('complete');

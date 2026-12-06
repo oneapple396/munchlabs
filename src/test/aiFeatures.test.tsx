@@ -67,6 +67,20 @@ describe('Pip’s Food Quest', () => {
     expect(screen.getByText(/This story happens at a special time: Tang dynasty China/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Food science in the story' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Another Pip version/ })).toBeInTheDocument();
+
+    // Save it on this device, then find it in My stories on step 1, open it and delete it.
+    localStorage.removeItem('ml.stories');
+    tap(/Save my story/);
+    expect(screen.getByText(/Saved! Find it in My stories/)).toBeInTheDocument();
+    const title = document.querySelector('.quest-story.is-pip h2')!.textContent!;
+    expect(JSON.parse(localStorage.getItem('ml.stories')!)).toHaveLength(1);
+    tap(/Start a new story/);
+    expect(screen.getByRole('heading', { name: /My stories \(1\)/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(title) }));
+    expect(screen.getByText(/sailed to a market full of bananas/)).toBeInTheDocument();
+    tap(/Delete this story/);
+    expect(screen.queryByRole('heading', { name: /My stories/ })).toBeNull();
+    expect(JSON.parse(localStorage.getItem('ml.stories')!)).toHaveLength(0);
   });
 
   it('answers a worry on the device and leaves the story out', async () => {

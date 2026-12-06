@@ -10,6 +10,7 @@ import { narrator } from '../narration/narration';
 import { useProgress } from '../progress/store';
 import { fallbackQuest } from '../quest/fallback';
 import { CHARACTERS, ERAS, FOOD_PICKS, MAX_CHARACTERS, QUEST_FOODS, STORY_MAX, THEMES, type QuestOption } from '../quest/options';
+import { deleteStory, saveStory, savedStories, type SavedStory } from '../quest/saved';
 import type { Quest as QuestStory, QuestChoices } from '../quest/types';
 import { Button } from '../ui/ui';
 import { HearIt, MicButton } from '../ui/voice';
@@ -33,7 +34,7 @@ export async function fetchQuest(choices: QuestChoices, fetcher: typeof fetch = 
   }
 }
 
-type Step = 'theme' | 'era' | 'characters' | 'foods' | 'story' | 'loading' | 'result';
+type Step = 'theme' | 'era' | 'characters' | 'foods' | 'story' | 'loading' | 'result' | 'saved';
 const STEPS: Step[] = ['theme', 'era', 'characters', 'foods', 'story'];
 const WAITING = ['Pip is reading your story…', 'Pip is dreaming up its own version…', 'Adding a little food science…', 'Almost ready, storyteller!'];
 
@@ -53,6 +54,9 @@ export function Quest() {
   const [safety, setSafety] = useState<string | null>(null);
   const [ai, setAi] = useState(true);
   const [wait, setWait] = useState(0);
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [shelf, setShelf] = useState<SavedStory[]>(() => savedStories());
+  const [viewing, setViewing] = useState<SavedStory | null>(null);
   // Spoken words are added after what was already written when the child started talking.
   const storyNow = useRef('');
   const spokenFrom = useRef<string | null>(null);
@@ -85,6 +89,7 @@ export function Quest() {
     setWait(0);
     setTold(mine);
     setSafety(worry);
+    setSavedId(null);
     const q = remoteKitchenEnabled() ? await fetchQuest(choices) : null;
     setAi(!!q);
     setResult(q ?? fallbackQuest(choices));
@@ -101,23 +106,7 @@ export function Quest() {
     </header>
   );
 
-  const picks = (
-    <ul className="quest-picks" aria-label="Your story picks">
-      {[byId(THEMES, theme), byId(ERAS, era), ...characters.map((id) => byId(CHARACTERS, id))].map(
-        (o) =>
-          o && (
-            <li key={o.id} style={{ ['--c' as string]: o.color }}>
-              <span aria-hidden="true">{o.icon}</span> {o.name}
-            </li>
-          ),
-      )}
-      {foods.map((id) => (
-        <li key={id} className="is-food">
-          <FoodArt id={id} size={28} shadow={false} /> {QUEST_FOODS.find((f) => f.id === id)?.name}
-        </li>
-      ))}
-    </ul>
-  );
+  const picks = <Picks c={{ theme, era, characters, foods }} />;
 
   if (step === 'theme' || step === 'era' || step === 'characters') {
     const n = STEPS.indexOf(step);
@@ -129,6 +118,15 @@ export function Quest() {
         <p className="quest-step">Step {n + 1} of 5</p>
         <h2 className="quest-ask">{ask}</h2>
         {n > 0 && picks}
+        {n === 0 && (
+          <Shelf
+            stories={shelf}
+            onOpen={(s) => {
+              setViewing(s);
+              go('saved');
+            }}
+          />
+        )}
         <div className="quest-cards is-small" role="group" aria-label={ask}>
           {list.map((o) => {
             const on = step === 'theme' ? theme === o.id : step === 'era' ? era === o.id : characters.includes(o.id);
@@ -272,7 +270,7 @@ export function Quest() {
       </main>
     );
 
-  if (step === 'loading' || !result)
+  if (step === 'loading' || (step !== 'saved' && !result) || (step === 'saved' && !viewing))
     return (
       <main className="quest">
         {head}
@@ -292,7 +290,34 @@ export function Quest() {
       </main>
     );
 
-  const pipRead = `${result.title}. ${result.parts.join(' ')}`;
+  if (step === 'saved' && viewing)
+    return (
+      <main className="quest is-end">
+        {head}
+        <p className="quest-step">From My stories · saved {when(viewing.savedAt)}</p>
+        <Picks c={viewing.choices} />
+        <Stories told={viewing.choices.story} pip={viewing.pip} foods={viewing.choices.foods} />
+        <div className="quest-nav">
+          <Button tone="violet" big icon="back" onClick={() => go('theme')}>
+            Back to my stories
+          </Button>
+          <Button
+            tone="plain"
+            big
+            icon="trash"
+            onClick={() => {
+              deleteStory(viewing.id);
+              setShelf(savedStories());
+              setViewing(null);
+              go('theme');
+            }}
+          >
+            Delete this story
+          </Button>
+        </div>
+      </main>
+    );
+
   return (
     <main className="quest is-end">
       {head}
@@ -302,39 +327,29 @@ export function Quest() {
           {safety}
         </p>
       )}
-      <div className={`quest-stories ${told ? '' : 'is-one'}`}>
-        {told && (
-          <section className="quest-story is-mine" aria-label="Your story">
-            <h2>Your story</h2>
-            <p className="quest-story-text">{told}</p>
-            <HearIt text={told} />
-          </section>
+      <Stories told={told} pip={result!} foods={foods} auto={progress.settings.autoRead} />
+      <div className="quest-save">
+        {savedId ? (
+          <p className="quest-saved" role="status">
+            <Icon id="check" size={20} /> Saved! Find it in My stories on the first step.
+          </p>
+        ) : (
+          <Button
+            tone="mint"
+            big
+            icon="book"
+            onClick={() => {
+              play('right');
+              const s = saveStory({ theme: theme!, era: era!, characters, foods, story: told }, result!);
+              setSavedId(s.id);
+              setShelf(savedStories());
+            }}
+          >
+            Save my story
+          </Button>
         )}
-        <section className="quest-story is-pip" aria-label="Pip’s version">
-          <span className="quest-story-tag">Pip’s version, just for fun</span>
-          <h2>{result.title}</h2>
-          {result.parts.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-          <HearIt text={pipRead} auto={progress.settings.autoRead} />
-        </section>
+        <span>Saved stories stay on this device only.</span>
       </div>
-      <section className="quest-facts" aria-label="Food facts from the story">
-        <h3>Food science in the story</h3>
-        <ul>
-          {result.facts.map((f, i) => (
-            <li key={f.food}>
-              {foods[i] && <FoodArt id={foods[i]!} size={48} shadow={false} />}
-              <span>
-                <b>{f.food}</b> {f.fact}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <p className="quest-cheer">
-        <Icon id="star" size={22} /> {result.cheer}
-      </p>
       <div className="quest-nav">
         <Button tone="violet" big icon="replay" onClick={tell}>
           Another Pip version
@@ -366,10 +381,102 @@ export function Quest() {
   );
 }
 
+const when = (t: number) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+function Picks({ c }: { c: { theme: string | null; era: string | null; characters: string[]; foods: string[] } }) {
+  return (
+    <ul className="quest-picks" aria-label="Your story picks">
+      {[byId(THEMES, c.theme), byId(ERAS, c.era), ...c.characters.map((id) => byId(CHARACTERS, id))].map(
+        (o) =>
+          o && (
+            <li key={o.id} style={{ ['--c' as string]: o.color }}>
+              <span aria-hidden="true">{o.icon}</span> {o.name}
+            </li>
+          ),
+      )}
+      {c.foods.map((id) => (
+        <li key={id} className="is-food">
+          <FoodArt id={id} size={28} shadow={false} /> {QUEST_FOODS.find((f) => f.id === id)?.name}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The child's story (if they told one), Pip's version, the food facts and Pip's cheer. */
+function Stories({ told, pip, foods, auto }: { told: string; pip: QuestStory; foods: string[]; auto?: boolean }) {
+  const pipRead = `${pip.title}. ${pip.parts.join(' ')}`;
+  return (
+    <>
+      <div className={`quest-stories ${told ? '' : 'is-one'}`}>
+        {told && (
+          <section className="quest-story is-mine" aria-label="Your story">
+            <h2>Your story</h2>
+            <p className="quest-story-text">{told}</p>
+            <HearIt text={told} />
+          </section>
+        )}
+        <section className="quest-story is-pip" aria-label="Pip’s version">
+          <span className="quest-story-tag">Pip’s version, just for fun</span>
+          <h2>{pip.title}</h2>
+          {pip.parts.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+          <HearIt text={pipRead} auto={auto} />
+        </section>
+      </div>
+      <section className="quest-facts" aria-label="Food facts from the story">
+        <h3>Food science in the story</h3>
+        <ul>
+          {pip.facts.map((f, i) => (
+            <li key={f.food}>
+              {foods[i] && <FoodArt id={foods[i]!} size={48} shadow={false} />}
+              <span>
+                <b>{f.food}</b> {f.fact}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="quest-cheer">
+        <Icon id="star" size={22} /> {pip.cheer}
+      </p>
+    </>
+  );
+}
+
+/** My stories: the stories saved on this device, newest first. */
+function Shelf({ stories, onOpen }: { stories: SavedStory[]; onOpen: (s: SavedStory) => void }) {
+  if (!stories.length) return null;
+  return (
+    <section className="quest-shelf" aria-labelledby="quest-shelf-title">
+      <h2 id="quest-shelf-title">
+        <Icon id="book" size={22} /> My stories ({stories.length})
+      </h2>
+      <ul>
+        {stories.map((s) => {
+          const place = byId(THEMES, s.choices.theme);
+          return (
+            <li key={s.id}>
+              <button type="button" className="quest-shelf-item" style={{ ['--c' as string]: place?.color }} onClick={() => onOpen(s)}>
+                <i aria-hidden="true">{place?.icon}</i>
+                <b>{s.pip.title}</b>
+                <span>
+                  {byId(ERAS, s.choices.era)?.name} · {when(s.savedAt)}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function QuestNote({ ai }: { ai: boolean }) {
   return (
     <p className="quest-note">
-      {ai ? 'An AI wrote Pip’s version from your picks and your story. AI can make mistakes, so check big questions with a grown-up. Nothing is saved.' : 'The AI isn’t available right now, so Pip told a story it made from your picks.'}{' '}
+      {ai ? 'An AI wrote Pip’s version from your picks and your story. AI can make mistakes, so check big questions with a grown-up. The AI service doesn’t keep it.' : 'The AI isn’t available right now, so Pip told a story it made from your picks.'}{' '}
       <a href={href.arcade}>Back to the Arcade</a>
     </p>
   );

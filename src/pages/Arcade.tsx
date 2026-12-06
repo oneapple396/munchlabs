@@ -4,7 +4,7 @@ import { Buddy } from '../art/Buddy';
 import { FoodArt } from '../art/foodArt';
 import { Icon } from '../art/icons';
 import { Pip } from '../art/Pip';
-import { GAMES } from '../games/games';
+import { GAMES, SHOWN_GAMES } from '../games/games';
 import { useProgress } from '../progress/store';
 
 /** Each game's own look on its card. */
@@ -115,21 +115,23 @@ function GameCard({ id, featured }: { id: string; featured?: boolean }) {
 /** The Arcade: every game is open from the start. Progress adds new days, targets and aisles inside them. */
 export function Arcade() {
   const progress = useProgress();
-  const total = GAMES.reduce((n, g) => n + Object.entries(progress.games[g.id]?.levels ?? {}).filter(([k]) => !k.startsWith('seen-')).reduce((a, [, b]) => a + b, 0), 0);
-  const [first, ...rest] = GAMES;
+  const total = SHOWN_GAMES.reduce((n, g) => n + Object.entries(progress.games[g.id]?.levels ?? {}).filter(([k]) => !k.startsWith('seen-')).reduce((a, [, b]) => a + b, 0), 0);
+  const [first, ...rest] = SHOWN_GAMES;
   return (
     <main className="page arcade-page">
       <header className="page-head">
         <div className="page-head-text">
           <p className="eyebrow">Arcade</p>
           <h1>Play with what you learned</h1>
-          <p className="page-lead">Start with Pip’s Food Check-up, then play games that use the ideas from your lessons. Every game is open, any time.</p>
+          <p className="page-lead">{first ? 'Start with Pip’s Food Check-up, then play games that use the ideas from your lessons. Every game is open, any time.' : 'Start with Pip’s Food Check-up, then make a story with Pip’s Food Quest. Both are open, any time.'}</p>
         </div>
-        <div className="page-head-side">
-          <span className="stars-chip">
-            <Icon id="star" size={18} /> <b>{total}</b> {total === 1 ? 'star' : 'stars'} earned
-          </span>
-        </div>
+        {first && (
+          <div className="page-head-side">
+            <span className="stars-chip">
+              <Icon id="star" size={18} /> <b>{total}</b> {total === 1 ? 'star' : 'stars'} earned
+            </span>
+          </div>
+        )}
       </header>
       <a className="quest-promo is-checkup is-first" href={href.checkup}>
         <span className="quest-promo-icon" aria-hidden="true">
@@ -144,12 +146,14 @@ export function Arcade() {
           Play <Icon id="next" size={18} />
         </span>
       </a>
-      <ul className="game-tiles">
-        <GameCard id={first!.id} featured />
-        {rest.map((g) => (
-          <GameCard key={g.id} id={g.id} />
-        ))}
-      </ul>
+      {first && (
+        <ul className="game-tiles">
+          <GameCard id={first.id} featured />
+          {rest.map((g) => (
+            <GameCard key={g.id} id={g.id} />
+          ))}
+        </ul>
+      )}
       <section className="ai-games" aria-labelledby="ai-games-title">
         <h2 id="ai-games-title">New! A story game made by AI, just for you</h2>
         <a className="quest-promo is-quest" href={href.quest}>

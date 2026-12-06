@@ -29,3 +29,12 @@ export const CONTENT_UNLOCKS: Record<string, { game: GameId; text: string }> = {
   'grocery:unit6': { game: 'grocery-quest', text: 'Grocery Quest: the Drinks and snacks aisle and label-reading missions are open.' },
   'cafe:unit6': { game: 'build-a-plate', text: 'Restaurant Rush: the Chef’s Kitchen with new recipes is open.' },
 };
+
+/**
+ * The three original games (Restaurant Rush, Snack Blaster, Grocery Quest) are hidden by the user's choice
+ * (2026-12-05): they are left out of the Arcade, lesson rewards and chests. Their code and #/play/ routes are kept.
+ * Set this to false to bring them back.
+ */
+export const ORIGINAL_GAMES_HIDDEN = true;
+/** The games children are shown (none while the originals are hidden). */
+export const SHOWN_GAMES: GameInfo[] = ORIGINAL_GAMES_HIDDEN ? [] : GAMES;

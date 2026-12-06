@@ -190,7 +190,9 @@ describe('a new child', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Adventure', 'Arcade', 'Kitchen']);
     goTo('#/arcade');
-    for (const name of ['Restaurant Rush', 'Snack Blaster', 'Grocery Quest']) expect(screen.getByRole('link', { name: new RegExp(`^Play ${name}`) })).toHaveAttribute('href', expect.stringContaining('#/play/'));
+    // The three original games are hidden (ORIGINAL_GAMES_HIDDEN); their code and #/play/ routes stay.
+    for (const name of ['Restaurant Rush', 'Snack Blaster', 'Grocery Quest']) expect(screen.queryByRole('link', { name: new RegExp(`^Play ${name}`) })).toBeNull();
+    expect(screen.getByRole('link', { name: /Pip’s Food Check-up/ })).toBeInTheDocument();
   });
   it('cannot open a locked lesson, but every game opens from the start', () => {
     open('#/lesson/fuel-carbs');
@@ -250,7 +252,8 @@ describe('every Unit 1 lesson, played through', () => {
     expect(saved().lessons[lesson.id]).toBe(1);
     expect(saved().stickers).toContain(`sticker-${lesson.id}`);
     if (i === UNIT.lessons.length - 1) {
-      expect(screen.getByText(/New in the Arcade/)).toBeInTheDocument();
+      // The original games are hidden, so the lesson doesn't announce one (it is still unlocked in the saved progress).
+      expect(screen.queryByText(/New in the Arcade/)).toBeNull();
       expect(saved().unlockedGames).toEqual(['build-a-plate']);
     }
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
@@ -448,7 +451,7 @@ describe('Restaurant Rush', () => {
   it('stays in the Arcade after reopening the page', () => {
     reloadStore();
     open('#/arcade');
-    expect(screen.getByRole('link', { name: /^Play Restaurant Rush/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Pip’s Food Quest/ })).toBeInTheDocument();
   });
 });
 

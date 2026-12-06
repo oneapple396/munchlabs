@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { href, go } from '../app/router';
 import { play } from '../audio/sound';
 import { Icon } from '../art/icons';
-import { CONTENT_UNLOCKS, GAMES } from '../games/games';
+import { CONTENT_UNLOCKS, SHOWN_GAMES } from '../games/games';
 import type { RewardStop } from '../learn/types';
 import { store } from '../progress/store';
 import { Button, prefersReducedMotion } from '../ui/ui';
@@ -28,8 +28,8 @@ export function ChestOpening({ reward, from, finale, onClose }: { reward: Reward
   const doneBtn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const golden = reward.kind === 'trophy';
-  const games = GAMES.filter((g) => reward.unlocks?.includes(g.id));
-  const extras = (reward.unlocks ?? []).flatMap((id) => (CONTENT_UNLOCKS[id] ? [{ id, ...CONTENT_UNLOCKS[id]! }] : []));
+  const games = SHOWN_GAMES.filter((g) => reward.unlocks?.includes(g.id));
+  const extras = (reward.unlocks ?? []).flatMap((id) => (CONTENT_UNLOCKS[id] && SHOWN_GAMES.some((g) => g.id === CONTENT_UNLOCKS[id]!.game) ? [{ id, ...CONTENT_UNLOCKS[id]! }] : []));
   const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, calm ? Math.min(ms, 250) : ms));
 
   // Arrive, then wait for taps. The page behind doesn't scroll while the show is on.

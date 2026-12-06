@@ -190,6 +190,7 @@
 .ai-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 24px; }
 .ai-games h2 { grid-column: 1 / -1; margin: 0; font: 800 1.5rem var(--display); color: #2b2350; }
 .ai-games .quest-promo { margin-top: 0; align-content: start; }
+.ai-games .quest-promo:only-of-type { grid-column: 1 / -1; align-items: center; }
 .quest-promo.is-checkup { background: linear-gradient(135deg, #b9f3a0 0%, #8fe3ff 55%, #b8c6ff 100%); }
 
 /* Pip's Food Check-up */
@@ -322,3 +323,16 @@
   .checkup-step-btn { width: 36px; height: 36px; }
   .checkup-plate-box svg { width: min(280px, 100%); }
 }
+
+/* Saving a story, and My stories (saved on this device only). */
+.quest-save { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.quest-save > span { font-weight: 700; color: var(--ink-soft); font-size: 0.92rem; }
+.quest-saved { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 16px; border-radius: 18px; background: #d7f7c2; color: #245800; font-weight: 800; }
+.quest-shelf { display: grid; gap: 10px; padding: 14px 16px; border-radius: 22px; background: #fff; border: 3px solid #ffcf00; box-shadow: 0 5px 0 #d9a600; }
+.quest-shelf h2 { display: flex; align-items: center; gap: 8px; margin: 0; font: 800 1.2rem var(--display); }
+.quest-shelf ul { display: flex; gap: 10px; margin: 0; padding: 2px 2px 8px; list-style: none; overflow-x: auto; }
+.quest-shelf-item { display: grid; gap: 2px; justify-items: start; width: 190px; padding: 10px 12px; border: 2px solid color-mix(in srgb, var(--c, #7c4dff) 55%, #fff); border-radius: 16px; background: color-mix(in srgb, var(--c, #7c4dff) 12%, #fff); font: inherit; color: #2b2350; text-align: left; cursor: pointer; transition: transform 0.12s ease; }
+.quest-shelf-item:hover { transform: translateY(-2px); }
+.quest-shelf-item i { font-style: normal; font-size: 1.5rem; }
+.quest-shelf-item b { font: 800 1rem var(--display); line-height: 1.25; }
+.quest-shelf-item span { font-size: 0.82rem; font-weight: 700; color: var(--ink-soft); }
