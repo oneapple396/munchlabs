@@ -32,7 +32,7 @@ export const UNIT_1: Unit = {
           kind: 'choose',
           predict: true,
           title: 'When is your body using energy?',
-          prompt: 'Make a guess. There is no wrong guess here.',
+          prompt: 'Make your best guess, then find out!',
           concept: 'energy-always',
           choices: [
             { label: 'Only when I run and play', art: 'ball', correct: false, why: 'Running uses lots of energy, that’s true.', mis: 'energy-only-exercise' },

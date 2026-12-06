@@ -22,6 +22,7 @@ export interface BodySpot {
  * Every name used in lessons is checked by a test.
  */
 export type Art = string;
+import type { StoryScreen } from './story/types';
 
 export interface Choice {
   label: string;
@@ -41,6 +42,8 @@ export interface Tagged {
 }
 
 export type Screen =
+  /** The lesson's story page: a real experiment or a short story, told in parts with an animated scene (src/learn/story). */
+  | StoryScreen
   /** A short explanation, optionally with notes to tap open. */
   | { kind: 'learn'; title: string; body: string; art?: Art; notes?: { label: string; art?: Art; text: string }[] }
   /** The lesson's opening explainer: two or three short paragraphs that answer the big question before any quiz, plus key words to tap. */

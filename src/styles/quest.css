@@ -202,3 +202,85 @@
   .quest.is-end .quest-plate p, .quest.is-end .quest-try p { font-size: 1rem; line-height: 1.45; }
   .quest.is-end .quest-plate-foods svg, .quest.is-end .quest-try > svg { width: 44px; height: 44px; }
 }
+
+/* ---------- Food Check-up: picture grids, the drag plate, the water glasses, the results chart ---------- */
+.checkup-q h2 { margin: 2px 0 0; }
+.checkup-hint { margin: 4px 0 0; font-weight: 700; color: var(--ink-soft); }
+.checkup-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.checkup-pick {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 8px 12px 8px 8px;
+  border: 3px solid color-mix(in srgb, var(--c) 35%, #fff); border-radius: 18px; background: #fff; color: #2b2350;
+  font: 800 0.98rem var(--display); text-align: left; line-height: 1.15;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 45%, #fff); transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.checkup-pick:hover { transform: translateY(-2px); box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 45%, #fff); }
+.checkup-pick:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 45%, #fff); }
+.checkup-pick-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--c) 14%, #fff); font-size: 1.55rem; }
+.checkup-pick.is-on { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, #fff); box-shadow: 0 4px 0 var(--c); animation: choice-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.checkup-pick.is-on .checkup-pick-icon { background: #fff; animation: choice-hop 0.4s ease; }
+.checkup-pick-tick { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.checkup-pick.is-none { --c: #8a7f6a !important; border-style: dashed; }
+.checkup-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.checkup-count { font-weight: 800; color: var(--ink-soft); }
+
+.checkup-plate-step { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 20px 28px; align-items: center; }
+.checkup-plate-box { touch-action: none; justify-self: center; }
+.checkup-plate { display: block; max-width: 100%; height: auto; overflow: visible; }
+.checkup-plate path { transition: d 0.08s linear; }
+.checkup-plate-label text { pointer-events: none; paint-order: stroke; stroke: rgba(0,0,0,.18); stroke-width: 2px; }
+.checkup-handle { fill: #fff; stroke: #2b2350; stroke-width: 3; cursor: grab; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); transition: r 0.12s ease; }
+.checkup-handle:hover, .checkup-handle:active { r: 16; cursor: grabbing; }
+.checkup-plate-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.checkup-plate-list li { display: grid; grid-template-columns: 40px 1fr 40px 58px 40px; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 16px; background: #fff; border: 3px solid color-mix(in srgb, var(--g) 40%, #fff); }
+.checkup-plate-swatch { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--g); font-size: 1.2rem; }
+.checkup-plate-list b { font: 800 1.05rem var(--display); }
+.checkup-plate-list output { text-align: center; font: 800 1.15rem var(--display); color: var(--g); }
+.checkup-step-btn { width: 40px; height: 40px; border-radius: 12px; background: var(--g); color: #fff; font: 800 1.4rem/1 var(--display); box-shadow: 0 3px 0 color-mix(in srgb, var(--g) 70%, #000); }
+.checkup-step-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--g) 70%, #000); }
+.checkup-step-btn:disabled { opacity: 0.35; cursor: default; }
+
+.checkup-water { display: grid; gap: 14px; justify-items: center; padding: 18px; border-radius: 26px; background: linear-gradient(180deg, #eaf7ff, #fff); border: 3px solid #bfe6fb; }
+.checkup-glasses { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.checkup-glass { width: 52px; padding: 2px; border-radius: 12px; transition: transform 0.15s ease; }
+.checkup-glass:hover { transform: translateY(-3px); }
+.checkup-glass svg { display: block; width: 100%; height: auto; }
+.checkup-glass-water { transform-origin: 50% 100%; transform: scaleY(0); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.checkup-glass.is-full .checkup-glass-water { transform: scaleY(1); }
+.checkup-water-slider { width: min(560px, 100%); }
+.checkup-water-slider input { width: 100%; height: 32px; accent-color: #1cb0f6; cursor: pointer; }
+.checkup-water-num { margin: 0; font: 800 1.3rem var(--display); color: #0b7fb8; }
+.checkup-water-num b { font-size: 2rem; }
+
+.checkup-more { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0; padding: 8px 14px; border-radius: 999px; background: #fff6e8; color: #b45c00; font: 800 1.15rem var(--display); }
+.checkup-compare { display: grid; grid-template-columns: auto auto minmax(260px, 1fr); gap: 18px; align-items: center; padding: 16px; border-radius: 24px; background: #fff; border: 3px solid #e6dcc8; }
+.checkup-compare figure { display: grid; justify-items: center; gap: 6px; margin: 0; }
+.checkup-compare figcaption { font: 800 1rem var(--display); }
+.checkup-bars { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.checkup-bars li { display: grid; grid-template-columns: 136px 1fr 92px; white-space: nowrap; align-items: center; gap: 10px; font-weight: 800; }
+.checkup-bar-track { position: relative; height: 16px; border-radius: 999px; background: color-mix(in srgb, var(--g) 15%, #fff); }
+.checkup-bar-track i { position: absolute; inset: 0 auto 0 0; max-width: 100%; border-radius: inherit; background: var(--g); }
+.checkup-bar-track b { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; background: #2b2350; }
+.checkup-bar-num small { display: block; font-weight: 700; color: var(--ink-soft); }
+
+@media (max-width: 760px) {
+  .checkup-picks { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .checkup-pick { min-height: 52px; font-size: 0.9rem; }
+  .checkup-pick-icon { width: 34px; height: 34px; font-size: 1.3rem; }
+  .checkup-plate-step, .checkup-compare { grid-template-columns: 1fr; }
+  .checkup-compare { justify-items: center; }
+  .checkup-bars { width: 100%; }
+  .checkup-bars li { grid-template-columns: 100px 1fr 80px; font-size: 0.9rem; }
+  .checkup-glass { width: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .checkup-pick.is-on, .checkup-pick.is-on .checkup-pick-icon { animation: none; }
+}
+.quest-promo.is-first { margin: 0 0 18px; }
+.quest-promo.is-first b { font-size: 1.6rem; }
+.quest.checkup { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) {
+  .checkup-plate-list li { grid-template-columns: 34px minmax(0, 1fr) 36px 46px 36px; gap: 6px; padding: 5px 6px; }
+  .checkup-plate-list b { font-size: 0.95rem; }
+  .checkup-step-btn { width: 36px; height: 36px; }
+  .checkup-plate-box svg { width: min(280px, 100%); }
+}

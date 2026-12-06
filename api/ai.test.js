@@ -147,13 +147,19 @@ describe('Pip’s Food Quest (server)', () => {
   });
 });
 
-const CHECK_IN = { answers: { plants: 'few', drink: 'soda', snack: 'sweets', breakfast: 'daily', meals: 'mix' } };
+const CHECK_IN = {
+  answers: {
+    picks: { breakfast: ['eggs', 'banana'], fruits: ['apple', 'banana', 'orange', 'grapes', 'kiwi', 'mango'], veggies: ['corn'], grains: ['brown-rice', 'oats'], protein: ['chicken', 'eggs', 'beans'], dairy: ['milk', 'yogurt', 'cheese', 'soy'], snacks: ['apple'], drinks: ['soda', 'juice', 'lemonade'] },
+    plate: { veg: 10, fruit: 30, grain: 25, protein: 20, dairy: 15 },
+    water: 3,
+  },
+};
 const result = (over = {}) => ({
   headline: 'Great check-up!',
   strengths: [{ title: 'Morning fueler', text: 'Breakfast fuels your day.' }],
   levelUps: [
     { title: 'Water first', tip: 'Swap one soda a day for water.', why: 'Water has no added sugar.' },
-    { title: 'Add a color', tip: 'Add one more fruit each day.', why: 'Fruit brings fiber.' },
+    { title: 'Veggie power', tip: 'Add carrot sticks at lunch.', why: 'Vegetables bring fiber.' },
   ],
   recipes: [
     { id: 'apple-pb-crunch', why: 'A fruity snack.' },
@@ -164,17 +170,20 @@ const result = (over = {}) => ({
 });
 
 describe('Pip’s Food Check-up (server)', () => {
-  it('accepts only the five tapped answers', () => {
+  it('accepts only real tapped foods, a plate that adds up and a cup count', () => {
     expect(readCheckupInput(CHECK_IN)).toEqual(CHECK_IN);
-    expect(readCheckupInput({ answers: { ...CHECK_IN.answers, drink: 'beer' } })).toBeNull();
+    expect(readCheckupInput({ answers: { ...CHECK_IN.answers, picks: { ...CHECK_IN.answers.picks, drinks: ['beer'] } } })).toBeNull();
     expect(readCheckupInput({ answers: { plants: 'few' } })).toBeNull();
+    expect(readCheckupInput({ answers: { ...CHECK_IN.answers, plate: { ...CHECK_IN.answers.plate, veg: 90 } } })).toBeNull();
   });
 
   it('tells the AI the findings from fixed rules, not stored', () => {
     const body = checkupRequest(CHECK_IN);
     expect(body.store).toBe(false);
     expect(body.messages[2].content).toContain('Water first');
-    expect(body.messages[2].content).toContain('Add a color');
+    expect(body.messages[2].content).toContain('More vegetables');
+    expect(body.messages[2].content).toContain('Vegetables 10% (guide 30%)');
+    expect(body.messages[2].content).toContain('Water: 3 cups');
     expect(body.messages[1].content).toContain('apple-pb-crunch');
   });
 

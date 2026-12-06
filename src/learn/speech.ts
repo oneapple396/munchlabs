@@ -59,6 +59,9 @@ export function introText(s: Screen): string {
     case 'learn':
     case 'jobs':
       return join(s.title, s.body);
+    case 'story':
+      // One part per story part, so the story stage can follow the reading (see PART).
+      return [sentence(s.title), ...s.beats.map((x) => readSection(x))].join(PART);
     case 'read':
       // One part per section, so the diagram can follow the reading (see PART).
       return [sentence(s.title), ...s.sections.map((x) => readSection(x))].join(PART);

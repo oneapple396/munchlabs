@@ -146,7 +146,7 @@ export function Read({ screen, ctl }: Props<'read'>) {
 }
 
 /** The words for the part the diagram shows, right under it: the child reads them, or presses Listen to hear them. */
-function ReadNow({ sections, at, reading, go }: { sections: { head: string; text: string }[]; at: number; reading: boolean; go: (i: number) => void }) {
+export function ReadNow({ sections, at, reading, go }: { sections: { head: string; text: string }[]; at: number; reading: boolean; go: (i: number) => void }) {
   const s = sections[at]!;
   const last = sections.length - 1;
   return (

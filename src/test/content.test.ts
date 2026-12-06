@@ -113,7 +113,7 @@ describe('lesson structure, all units', () => {
       expect(u.lessons.length, u.id).toBeLessThanOrEqual(11);
     }
     for (const l of ALL_LESSONS) {
-      const body = l.screens.filter((s) => s.kind !== 'read');
+      const body = l.screens.filter((s) => s.kind !== 'read' && s.kind !== 'story');
       expect(body.length, l.id).toBeGreaterThanOrEqual(4);
       expect(body.length, l.id).toBeLessThanOrEqual(8);
       expect(l.objective.length, l.id).toBeGreaterThan(30);

@@ -11,7 +11,7 @@
 - Ask Pip (`src/learn/AskPip.tsx`) is the button on every lesson; the Kitchen's child-safety screen (`kidSafetyText`) runs first and those questions are never sent.
 - Voice: `src/voice/listen.ts` uses the browser's speech recognition (on the device where the browser supports `processLocally`; the page says when it might not be). The key has no speech-to-text model, so nothing is sent to OpenAI for voice. Mic taps start listening at once (`prepareListening` checks on-device speech ahead of time; awaiting anything first makes browsers refuse the microphone). AI answers are read by `narrator.sayLive` in a kid's voice: Microsoft "Ana" (a child's voice; an online voice in Edge, so the answer text goes to Microsoft) when the browser has it, otherwise a lighter local voice at pitch 1.8. Lessons keep their recorded Kokoro clips and never use an online voice. A truly offline kid voice would need Kokoro in the browser (kokoro-js, about 90 MB) pitched up.
 - Pip's Food Quest (`#/quest`, `src/pages/Quest.tsx`, `POST /api/quest` in `api/_lib/questAI.js`): the child taps a theme, a body power, up to 3 favourite foods and one food they're unsure of (ids from `src/quest/options.js`, nothing typed); the AI writes a 4-round story quest from the power's lessons and the lessons they've finished, then a power plate and a try-it challenge. Every line is checked (one right answer per question, `pipMaySay`); otherwise `src/quest/fallback.ts` plays.
-- Pip's Food Check-up (`#/checkup`, `src/pages/Checkup.tsx`, `POST /api/checkup` in `api/_lib/checkupAI.js`): five tap questions (`src/checkup/questions.js`); fixed rules (`src/checkup/result.js`) find superpowers and at most two level-ups (sweet drinks, then fruits and vegetables, first); the AI writes them up and picks two real Kitchen recipes. Never says anything is wrong; `localResult` is the ready-made fallback.
+- Pip's Food Check-up (`#/checkup`, `src/pages/Checkup.tsx`, `POST /api/checkup` in `api/_lib/checkupAI.js`): ten questions (`src/checkup/questions.js`, see "Food Check-up, ten questions" below); fixed rules (`src/checkup/result.js`) find superpowers and at most three food groups to eat more of; the AI writes them up and picks two real Kitchen recipes. Never says anything is wrong; `localResult` is the ready-made fallback.
 
 ## Renamed to Nourish (2026-12-05)
 The product is now called Nourish (src/brand/brand.ts; the words next to the logo read "Nourish **Education**"). Also served at https://nourish-education.vercel.app. Colours, Pip and fonts are unchanged.
@@ -23,3 +23,20 @@ Each recipe step is read aloud by itself in Pip's kid voice when it opens (src/k
 Hear it / Stop and one "Voice and sounds on / Muted" switch (the site-wide sound setting). The animated pictures play the
 Restaurant Rush café sounds in time with the action (knife strokes, sizzle, stir, splash, timer), quieter while a step is
 read. On a computer screen a whole step (picture, words, Next) fits without scrolling down to 680 px tall.
+
+## Lesson stories, 4+ answers, honest predictions (2026-12-05)
+Every lesson's second screen is a story page (`src/learn/story/stories1-6.ts`, drawn by `StoryStage.tsx` with animated
+people, props and arrows): a real experiment or a science story about the topic, in 3–4 animated beats that follow the
+narration. Every question has at least 4 answers (`src/learn/moreChoices.ts` adds plausible wrong ones, each with a why).
+Prediction screens no longer promise "no wrong answers": a wrong guess shows "Not quite! Here’s what really happens".
+`src/test/stories.test.ts` checks all of this. Narration clips were generated for every new sentence (Kokoro, af_heart).
+
+## Nav buttons, path, Arcade and Kitchen (2026-12-05)
+- The current Adventure/Arcade/Kitchen button glows in its colour and pops (no ring box); picked answer cards bounce.
+- The Adventure trail follows the same smooth wave as the stops (Catmull-Rom through samples of `swing`), with no kinks.
+- Food Check-up, ten questions: 8 picture grids of about 20 foods (tap all, or "None of these"), a plate the child drags
+  into 5 food-group slices (or + and −; always 100%), and cups of water (slider or glasses). `src/checkup/result.js` adds
+  up the tapped foods, the plate against Pip's guide plate (veg 30, grains 25, fruit 20, protein 15, milk foods 10, from
+  MyPlate) and water (guide 6 cups) into at most 3 groups to eat more of; the results show both plates and bars.
+  It is the first game in the Arcade.
+- The Kitchen opens with only the found recipes; "See all 127 recipes" shows every recipe, with filters by kind.

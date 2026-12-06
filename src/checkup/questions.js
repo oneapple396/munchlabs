@@ -1,83 +1,296 @@
 // @ts-check
 /**
- * Pip's Food Check-up: five tap questions about how a child usually eats and drinks, shared by the page
- * (src/pages/Checkup.tsx) and the server (api/_lib/checkupAI.js). Children only tap answers from these lists, so
- * nothing personal is typed or sent. The check-up never says anything is wrong: it finds what is going well
- * ("food superpowers") and suggests two small, friendly level-ups, with recipes from the Kitchen to try.
+ * Pip's Food Check-up: ten questions about how a child usually eats and drinks, shared by the page
+ * (src/pages/Checkup.tsx) and the server (api/_lib/checkupAI.js). Eight are "tap everything you have" picture grids
+ * of about twenty foods each, one is a plate the child drags into slices (how much of each food group they eat), and
+ * one counts cups of water. Children only tap or drag, so nothing personal is typed or sent. The check-up never says
+ * anything is wrong: it finds what is going well ("food superpowers") and the food groups to eat more of.
  *
- * Each answer has `fix`: the level-up it points to (or null when it's already going well), and `strength`: the
- * superpower it shows (or null).
+ * Every choice belongs to a food group (`g`), so the answers add up to a picture of the child's week.
  */
 
-/** @typedef {{ id: string, label: string, strength: string | null, fix: string | null }} Answer */
-/** @typedef {{ id: string, ask: string, answers: Answer[] }} Question */
+/** @typedef {'fruit' | 'veg' | 'grain' | 'protein' | 'dairy' | 'sweet' | 'water' | 'none'} Group */
+/** @typedef {{ id: string, label: string, icon: string, g: Group, whole?: boolean }} Choice */
+/** @typedef {{ id: string, kind: 'pick', ask: string, hint: string, choices: Choice[] }} PickQuestion */
+/** @typedef {{ id: 'plate', kind: 'plate', ask: string, hint: string }} PlateQuestion */
+/** @typedef {{ id: 'water', kind: 'water', ask: string, hint: string }} WaterQuestion */
+/** @typedef {PickQuestion | PlateQuestion | WaterQuestion} Question */
+
+/** @param {string} id @param {string} label @param {string} icon @param {Group} g @param {boolean} [whole] @returns {Choice} */
+const c = (id, label, icon, g, whole) => (whole ? { id, label, icon, g, whole } : { id, label, icon, g });
+
+/** The five food groups on the plate question, in the order they go round the plate. */
+export const PLATE_GROUPS = [
+  { id: 'veg', label: 'Vegetables', color: '#3fb950', icon: '🥦' },
+  { id: 'fruit', label: 'Fruits', color: '#ff5d5d', icon: '🍎' },
+  { id: 'grain', label: 'Grains', color: '#ffb020', icon: '🍞' },
+  { id: 'protein', label: 'Protein', color: '#a560f2', icon: '🥚' },
+  { id: 'dairy', label: 'Milk foods', color: '#3d8bfd', icon: '🥛' },
+];
+/** Pip's guide plate, in percent (from MyPlate: half fruits and vegetables, a bit more vegetables; grains a bit more than protein; milk foods on the side). */
+export const GUIDE_PLATE = { veg: 30, fruit: 20, grain: 25, protein: 15, dairy: 10 };
+/** Cups of water a day that Pip's guide suggests for children about 5 to 10 (more when it's hot or they play hard). */
+export const WATER_GOAL = 6;
+export const WATER_MAX = 10;
 
 /** @type {Question[]} */
 export const CHECKUP = [
   {
-    id: 'plants',
-    ask: 'Yesterday, how many times did you eat fruits or vegetables?',
-    answers: [
-      { id: 'none', label: 'None', strength: null, fix: 'plants' },
-      { id: 'few', label: '1 or 2 times', strength: null, fix: 'plants' },
-      { id: 'some', label: '3 or 4 times', strength: 'plants', fix: null },
-      { id: 'lots', label: '5 or more times', strength: 'plants', fix: null },
-    ],
-  },
-  {
-    id: 'drink',
-    ask: 'What do you drink most often?',
-    answers: [
-      { id: 'water', label: 'Water', strength: 'water', fix: null },
-      { id: 'milk', label: 'Milk or soy drink', strength: 'milk', fix: null },
-      { id: 'juice', label: 'Juice', strength: null, fix: 'drinks' },
-      { id: 'soda', label: 'Soda or other sweet drinks', strength: null, fix: 'drinks' },
-    ],
-  },
-  {
-    id: 'snack',
-    ask: 'What kind of snack do you have most?',
-    answers: [
-      { id: 'fruit', label: 'Fruit or veggies', strength: 'snacks', fix: null },
-      { id: 'dairy', label: 'Yogurt, cheese or nuts', strength: 'snacks', fix: null },
-      { id: 'crackers', label: 'Crackers or bread', strength: null, fix: 'snacks' },
-      { id: 'sweets', label: 'Chips, cookies or candy', strength: null, fix: 'snacks' },
-    ],
-  },
-  {
     id: 'breakfast',
-    ask: 'How often do you eat breakfast?',
-    answers: [
-      { id: 'daily', label: 'Every day', strength: 'breakfast', fix: null },
-      { id: 'sometimes', label: 'Some days', strength: null, fix: 'breakfast' },
-      { id: 'rarely', label: 'Hardly ever', strength: null, fix: 'breakfast' },
+    kind: 'pick',
+    ask: 'What do you usually have for breakfast?',
+    hint: 'Tap everything you often have. Tap as many as you like!',
+    choices: [
+      c('cereal', 'Cereal', '🥣', 'grain'),
+      c('oatmeal', 'Oatmeal', '🥣', 'grain', true),
+      c('toast', 'Toast', '🍞', 'grain'),
+      c('wheat-toast', 'Whole wheat toast', '🍞', 'grain', true),
+      c('pancakes', 'Pancakes or waffles', '🥞', 'grain'),
+      c('bagel', 'Bagel', '🥯', 'grain'),
+      c('muffin', 'Muffin', '🧁', 'sweet'),
+      c('pastry', 'Donut or pastry', '🍩', 'sweet'),
+      c('eggs', 'Eggs', '🍳', 'protein'),
+      c('pb', 'Peanut butter', '🥜', 'protein'),
+      c('sausage', 'Sausage or bacon', '🥓', 'protein'),
+      c('yogurt', 'Yogurt', '🍦', 'dairy'),
+      c('milk', 'Milk', '🥛', 'dairy'),
+      c('cheese', 'Cheese', '🧀', 'dairy'),
+      c('banana', 'Banana', '🍌', 'fruit'),
+      c('berries', 'Berries', '🍓', 'fruit'),
+      c('fruit', 'Other fruit', '🍎', 'fruit'),
+      c('smoothie', 'Fruit smoothie', '🥤', 'fruit'),
+      c('rice-soup', 'Rice, noodles or soup', '🍜', 'grain'),
+      c('juice', 'Juice', '🧃', 'sweet'),
+      c('nothing', 'I usually skip breakfast', '💤', 'none'),
     ],
   },
   {
-    id: 'meals',
-    ask: 'Where do most of your meals come from?',
-    answers: [
-      { id: 'home', label: 'Cooked at home', strength: 'home', fix: null },
-      { id: 'mix', label: 'Some home-cooked, some packaged or fast food', strength: null, fix: 'fresh' },
-      { id: 'packaged', label: 'Mostly packaged, frozen or fast food', strength: null, fix: 'fresh' },
+    id: 'fruits',
+    kind: 'pick',
+    ask: 'Which fruits do you eat most weeks?',
+    hint: 'Fresh, frozen or dried all count!',
+    choices: [
+      c('apple', 'Apples', '🍎', 'fruit'),
+      c('banana', 'Bananas', '🍌', 'fruit'),
+      c('orange', 'Oranges', '🍊', 'fruit'),
+      c('grapes', 'Grapes', '🍇', 'fruit'),
+      c('strawberry', 'Strawberries', '🍓', 'fruit'),
+      c('blueberry', 'Blueberries', '🫐', 'fruit'),
+      c('watermelon', 'Watermelon', '🍉', 'fruit'),
+      c('melon', 'Melon', '🍈', 'fruit'),
+      c('pear', 'Pears', '🍐', 'fruit'),
+      c('peach', 'Peaches', '🍑', 'fruit'),
+      c('cherry', 'Cherries', '🍒', 'fruit'),
+      c('mango', 'Mango', '🥭', 'fruit'),
+      c('pineapple', 'Pineapple', '🍍', 'fruit'),
+      c('kiwi', 'Kiwi', '🥝', 'fruit'),
+      c('lemon', 'Lemon or lime', '🍋', 'fruit'),
+      c('coconut', 'Coconut', '🥥', 'fruit'),
+      c('raisins', 'Raisins', '🍇', 'fruit'),
+      c('applesauce', 'Applesauce', '🍏', 'fruit'),
+      c('avocado', 'Avocado', '🥑', 'fruit'),
+      c('fruit-cup', 'Fruit cups', '🥫', 'fruit'),
+      c('none', 'None of these', '🤔', 'none'),
     ],
   },
+  {
+    id: 'veggies',
+    kind: 'pick',
+    ask: 'Which vegetables do you eat most weeks?',
+    hint: 'In salads, soups, sauces or on their own!',
+    choices: [
+      c('carrot', 'Carrots', '🥕', 'veg'),
+      c('broccoli', 'Broccoli', '🥦', 'veg'),
+      c('corn', 'Corn', '🌽', 'veg'),
+      c('peas', 'Peas', '🫛', 'veg'),
+      c('green-beans', 'Green beans', '🫛', 'veg'),
+      c('lettuce', 'Lettuce or salad', '🥬', 'veg'),
+      c('spinach', 'Spinach or kale', '🥬', 'veg'),
+      c('cucumber', 'Cucumber', '🥒', 'veg'),
+      c('tomato', 'Tomatoes', '🍅', 'veg'),
+      c('pepper', 'Peppers', '🫑', 'veg'),
+      c('potato', 'Potatoes', '🥔', 'veg'),
+      c('sweet-potato', 'Sweet potatoes', '🍠', 'veg'),
+      c('onion', 'Onions', '🧅', 'veg'),
+      c('mushroom', 'Mushrooms', '🍄', 'veg'),
+      c('cauliflower', 'Cauliflower', '🥦', 'veg'),
+      c('zucchini', 'Zucchini', '🥒', 'veg'),
+      c('cabbage', 'Cabbage or bok choy', '🥬', 'veg'),
+      c('eggplant', 'Eggplant', '🍆', 'veg'),
+      c('pumpkin', 'Pumpkin or squash', '🎃', 'veg'),
+      c('tomato-sauce', 'Tomato sauce', '🥫', 'veg'),
+      c('none', 'None of these', '🤔', 'none'),
+    ],
+  },
+  {
+    id: 'grains',
+    kind: 'pick',
+    ask: 'Which grain foods do you eat most?',
+    hint: 'Grains are foods made from wheat, rice, oats, corn and more.',
+    choices: [
+      c('white-bread', 'White bread', '🍞', 'grain'),
+      c('wheat-bread', 'Whole wheat bread', '🍞', 'grain', true),
+      c('white-rice', 'White rice', '🍚', 'grain'),
+      c('brown-rice', 'Brown rice', '🍚', 'grain', true),
+      c('pasta', 'Pasta', '🍝', 'grain'),
+      c('wheat-pasta', 'Whole wheat pasta', '🍝', 'grain', true),
+      c('noodles', 'Noodles', '🍜', 'grain'),
+      c('oats', 'Oats or oatmeal', '🥣', 'grain', true),
+      c('cereal', 'Cereal', '🥣', 'grain'),
+      c('tortilla', 'Tortillas or wraps', '🌮', 'grain'),
+      c('pita', 'Pita or flatbread', '🫓', 'grain'),
+      c('bagel', 'Bagels', '🥯', 'grain'),
+      c('crackers', 'Crackers', '🍘', 'grain'),
+      c('popcorn', 'Popcorn', '🍿', 'grain', true),
+      c('quinoa', 'Quinoa', '🌾', 'grain', true),
+      c('couscous', 'Couscous', '🌾', 'grain'),
+      c('corn-bread', 'Corn bread or arepas', '🌽', 'grain'),
+      c('dumplings', 'Dumplings or buns', '🥟', 'grain'),
+      c('pizza', 'Pizza', '🍕', 'grain'),
+      c('pancakes', 'Pancakes', '🥞', 'grain'),
+      c('none', 'None of these', '🤔', 'none'),
+    ],
+  },
+  {
+    id: 'protein',
+    kind: 'pick',
+    ask: 'Which protein foods do you eat most weeks?',
+    hint: 'Protein foods help build your muscles.',
+    choices: [
+      c('chicken', 'Chicken', '🍗', 'protein'),
+      c('turkey', 'Turkey', '🦃', 'protein'),
+      c('beef', 'Beef', '🥩', 'protein'),
+      c('pork', 'Pork', '🍖', 'protein'),
+      c('fish', 'Fish', '🐟', 'protein'),
+      c('tuna', 'Tuna', '🥫', 'protein'),
+      c('shrimp', 'Shrimp', '🍤', 'protein'),
+      c('eggs', 'Eggs', '🥚', 'protein'),
+      c('beans', 'Beans', '🫘', 'protein'),
+      c('lentils', 'Lentils', '🫘', 'protein'),
+      c('chickpeas', 'Chickpeas or hummus', '🧆', 'protein'),
+      c('tofu', 'Tofu', '🧊', 'protein'),
+      c('edamame', 'Edamame', '🫛', 'protein'),
+      c('peanut-butter', 'Peanut butter', '🥜', 'protein'),
+      c('nuts', 'Nuts', '🌰', 'protein'),
+      c('seeds', 'Seeds', '🌻', 'protein'),
+      c('nuggets', 'Chicken nuggets', '🍗', 'protein'),
+      c('hot-dog', 'Hot dogs or sausages', '🌭', 'protein'),
+      c('ham', 'Ham or deli meat', '🥪', 'protein'),
+      c('meatballs', 'Meatballs or burgers', '🍔', 'protein'),
+      c('none', 'None of these', '🤔', 'none'),
+    ],
+  },
+  {
+    id: 'dairy',
+    kind: 'pick',
+    ask: 'Which milk foods do you have most weeks?',
+    hint: 'Milk foods bring calcium for strong bones.',
+    choices: [
+      c('milk', 'Milk', '🥛', 'dairy'),
+      c('choc-milk', 'Chocolate milk', '🥛', 'dairy'),
+      c('soy', 'Soy drink', '🥛', 'dairy'),
+      c('oat-almond', 'Oat or almond drink', '🥛', 'dairy'),
+      c('yogurt', 'Yogurt', '🍦', 'dairy'),
+      c('greek-yogurt', 'Greek yogurt', '🍦', 'dairy'),
+      c('drink-yogurt', 'Drinkable yogurt or kefir', '🧃', 'dairy'),
+      c('cheese', 'Cheese', '🧀', 'dairy'),
+      c('string-cheese', 'String cheese', '🧀', 'dairy'),
+      c('cottage', 'Cottage cheese', '🥣', 'dairy'),
+      c('cream-cheese', 'Cream cheese', '🥯', 'dairy'),
+      c('mac-cheese', 'Mac and cheese', '🧀', 'dairy'),
+      c('pizza-cheese', 'Cheese on pizza', '🍕', 'dairy'),
+      c('lassi', 'Lassi or smoothie with milk', '🥤', 'dairy'),
+      c('paneer', 'Paneer', '🧀', 'dairy'),
+      c('pudding', 'Milk pudding', '🍮', 'dairy'),
+      c('ice-cream', 'Ice cream', '🍨', 'sweet'),
+      c('frozen-yogurt', 'Frozen yogurt', '🍦', 'sweet'),
+      c('hot-chocolate', 'Hot chocolate', '☕', 'sweet'),
+      c('milkshake', 'Milkshake', '🥤', 'sweet'),
+      c('none', 'None of these', '🤔', 'none'),
+    ],
+  },
+  {
+    id: 'snacks',
+    kind: 'pick',
+    ask: 'What snacks do you have most often?',
+    hint: 'Tap all the snacks you have a lot.',
+    choices: [
+      c('apple', 'Apple or other fruit', '🍎', 'fruit'),
+      c('grapes', 'Grapes or berries', '🍇', 'fruit'),
+      c('carrots', 'Carrot or cucumber sticks', '🥕', 'veg'),
+      c('veg-dip', 'Veggies and dip', '🥒', 'veg'),
+      c('yogurt', 'Yogurt', '🍦', 'dairy'),
+      c('cheese', 'Cheese', '🧀', 'dairy'),
+      c('nuts', 'Nuts or trail mix', '🥜', 'protein'),
+      c('pb', 'Peanut butter on something', '🥜', 'protein'),
+      c('edamame', 'Edamame or chickpeas', '🫛', 'protein'),
+      c('egg', 'Boiled egg', '🥚', 'protein'),
+      c('popcorn', 'Popcorn', '🍿', 'grain', true),
+      c('crackers', 'Crackers', '🍘', 'grain'),
+      c('pretzels', 'Pretzels', '🥨', 'grain'),
+      c('granola', 'Granola bar', '🍫', 'sweet'),
+      c('chips', 'Chips', '🥔', 'sweet'),
+      c('cookies', 'Cookies', '🍪', 'sweet'),
+      c('candy', 'Candy', '🍬', 'sweet'),
+      c('fruit-snacks', 'Fruit snacks or gummies', '🍬', 'sweet'),
+      c('cake', 'Cake or cupcakes', '🧁', 'sweet'),
+      c('ice-cream', 'Ice cream', '🍨', 'sweet'),
+      c('chocolate', 'Chocolate', '🍫', 'sweet'),
+    ],
+  },
+  {
+    id: 'drinks',
+    kind: 'pick',
+    ask: 'What do you drink most days?',
+    hint: 'Tap every drink you have most days.',
+    choices: [
+      c('water', 'Water', '💧', 'water'),
+      c('sparkling', 'Sparkling water', '🫧', 'water'),
+      c('fruit-water', 'Water with fruit slices', '🍋', 'water'),
+      c('milk', 'Milk', '🥛', 'dairy'),
+      c('soy', 'Soy drink', '🥛', 'dairy'),
+      c('choc-milk', 'Chocolate milk', '🥛', 'sweet'),
+      c('smoothie', 'Fruit smoothie', '🥤', 'fruit'),
+      c('juice', 'Fruit juice', '🧃', 'sweet'),
+      c('juice-box', 'Juice boxes', '🧃', 'sweet'),
+      c('soda', 'Soda', '🥤', 'sweet'),
+      c('lemonade', 'Lemonade', '🍋', 'sweet'),
+      c('sports', 'Sports drinks', '🏃', 'sweet'),
+      c('iced-tea', 'Sweet iced tea', '🧋', 'sweet'),
+      c('bubble-tea', 'Bubble tea', '🧋', 'sweet'),
+      c('punch', 'Fruit punch', '🍹', 'sweet'),
+      c('hot-choc', 'Hot chocolate', '☕', 'sweet'),
+      c('tea', 'Herbal tea, no sugar', '🍵', 'water'),
+      c('coconut', 'Coconut water', '🥥', 'water'),
+      c('flavored', 'Flavored water drinks', '🧴', 'sweet'),
+      c('milkshake', 'Milkshakes', '🥤', 'sweet'),
+    ],
+  },
+  { id: 'plate', kind: 'plate', ask: 'How much of each food group is on your plate?', hint: 'Drag the white dots around the plate, or tap + and −, so each slice shows how much of that food group you usually eat.' },
+  { id: 'water', kind: 'water', ask: 'How many cups of water do you drink in a day?', hint: 'Drag the slider or tap a glass. One cup is about one glass.' },
 ];
 
-/** What each superpower and level-up is about, for the AI and for the ready-made answers. */
+/** What each superpower is about. */
 export const STRENGTHS = {
-  plants: { title: 'Fruit and veggie fan', text: 'Fruits and vegetables bring vitamins, minerals and fiber for your eyes, skin and tummy.' },
+  veg: { title: 'Veggie champion', text: 'Vegetables bring vitamins, minerals and fiber for your eyes, skin and tummy.' },
+  fruit: { title: 'Fruit fan', text: 'Fruits bring vitamin C and fiber, and their sweetness comes with water and nutrients.' },
+  whole: { title: 'Whole grain hero', text: 'Whole grains keep their fiber, so their energy lasts longer.' },
+  protein: { title: 'Muscle builder', text: 'Protein foods give your body the pieces it needs to build and repair muscles.' },
+  dairy: { title: 'Bone builder', text: 'Milk foods and fortified soy drink bring calcium for strong bones and teeth.' },
   water: { title: 'Water sipper', text: 'Water helps every part of your body, from your brain to your muscles.' },
-  milk: { title: 'Bone builder', text: 'Milk and fortified soy drink bring calcium for strong bones and teeth.' },
-  snacks: { title: 'Smart snacker', text: 'Your snacks bring fiber, protein or calcium, so their energy lasts.' },
   breakfast: { title: 'Morning fueler', text: 'Breakfast gives your brain and body fuel to start the day.' },
-  home: { title: 'Kitchen helper', text: 'Meals cooked at home are often made from fresh foods, and you can help make them.' },
+  variety: { title: 'Food explorer', text: 'You eat lots of different foods, and each one brings different nutrients.' },
 };
+
+/** The food groups to eat more of, with a tip, the science, and Kitchen recipes to try. */
 export const LEVEL_UPS = {
-  plants: { title: 'Add a color', tip: 'Add one more fruit or vegetable each day, like apple slices at lunch or carrots with dinner.', why: 'Fruits and vegetables bring vitamins and fiber that help your body grow and your tummy feel good.', recipes: ['tzatziki-veggie-dip', 'apple-pb-crunch', 'berry-spinach-smoothie', 'hummus-veggie-plate', 'frozen-grape-snack'] },
-  drinks: { title: 'Water first', tip: 'Swap one sweet drink a day for water. Add a slice of orange or cucumber to make it fun.', why: 'Sweet drinks have lots of added sugar and no fiber. Water quenches thirst with no added sugar.', recipes: ['berry-spinach-smoothie', 'frozen-grape-snack', 'mango-lime-sorbet', 'berry-yogurt-parfait'] },
-  snacks: { title: 'Snack power-up', tip: 'Some days, pick a snack with fruit, veggies, yogurt or beans, like apple slices with peanut butter.', why: 'Snacks with fiber or protein give energy that lasts until your next meal.', recipes: ['apple-pb-crunch', 'sea-salt-edamame', 'olive-oil-popcorn', 'cocoa-roasted-chickpeas', 'tzatziki-veggie-dip'] },
-  breakfast: { title: 'Morning fuel', tip: 'Try a quick breakfast, even a small one, like overnight oats or a banana with yogurt.', why: 'After a night’s sleep, breakfast refuels your brain and body for learning and playing.', recipes: ['overnight-oats', 'pb-banana-toast', 'berry-yogurt-parfait', 'banana-oat-pancakes', 'veggie-egg-muffins'] },
+  veg: { title: 'More vegetables', tip: 'Add one more vegetable each day, like carrot sticks at lunch or peas in your pasta.', why: 'Vegetables bring vitamins and fiber that help your body grow and your tummy feel good.', recipes: ['hummus-veggie-plate', 'tzatziki-veggie-dip', 'veggie-fried-rice', 'minestrone', 'veggie-egg-muffins'] },
+  fruit: { title: 'More fruit', tip: 'Have a fruit with breakfast or as a snack, like berries on yogurt or apple slices.', why: 'Fruits bring vitamin C and fiber, and they come with their own water.', recipes: ['apple-pb-crunch', 'berry-yogurt-parfait', 'berry-spinach-smoothie', 'frozen-grape-snack', 'microwave-cinnamon-apple'] },
+  whole: { title: 'Go whole grain', tip: 'Swap one grain food for a whole grain, like whole wheat bread, brown rice or oatmeal.', why: 'Whole grains keep the outside of the seed, which has fiber for steady energy.', recipes: ['overnight-oats', 'olive-oil-popcorn', 'rajma-brown-rice', 'whole-wheat-pita-pizzas', 'banana-walnut-oatmeal'] },
+  protein: { title: 'Power up protein', tip: 'Add a protein food to a meal or snack, like beans, eggs, tofu, fish or peanut butter.', why: 'Protein helps your muscles grow and keeps you full until your next meal.', recipes: ['sea-salt-edamame', 'veggie-egg-scramble', 'black-bean-quesadillas', 'tofu-veggie-stir-fry', 'red-lentil-dal'] },
+  dairy: { title: 'Calcium boost', tip: 'Have milk, yogurt, cheese or a fortified soy drink once more each day.', why: 'Calcium builds strong bones and teeth while you are growing.', recipes: ['berry-yogurt-parfait', 'mango-lassi', 'cottage-cheese-pineapple', 'greek-yogurt-cocoa-bowl', 'frozen-yogurt-berry-bark'] },
+  water: { title: 'Water first', tip: 'Drink a glass of water with every meal, and swap one sweet drink a day for water with a fruit slice.', why: 'Your body is mostly water, and sweet drinks bring lots of added sugar with no fiber.', recipes: ['frozen-grape-snack', 'berry-spinach-smoothie', 'mango-lime-sorbet'] },
+  breakfast: { title: 'Morning fuel', tip: 'Try a quick breakfast, even a small one, like overnight oats or a banana with yogurt.', why: 'After a night’s sleep, breakfast refuels your brain and body for learning and playing.', recipes: ['overnight-oats', 'pb-banana-toast', 'banana-oat-pancakes', 'veggie-egg-muffins'] },
+  sweet: { title: 'Snack swap', tip: 'Some days, pick a snack with fruit, veggies, yogurt or nuts instead of a sweet one.', why: 'Snacks with fiber or protein give energy that lasts, instead of a quick sugar rush.', recipes: ['apple-pb-crunch', 'cocoa-roasted-chickpeas', 'olive-oil-popcorn', 'sea-salt-edamame'] },
   explore: { title: 'Food explorer', tip: 'Try one food you’ve never had this week, maybe from another country.', why: 'Every new food you try brings new flavors, and new nutrients too.', recipes: ['rainbow-bibimbap', 'veggie-kimbap', 'korean-veggie-pancake', 'chana-masala', 'mango-lassi'] },
-  fresh: { title: 'Cook together', tip: 'Cook one meal a week with a grown-up from fresh foods. You can wash, stir and taste.', why: 'Highly processed foods often have more salt and added sugar. Fresh foods you cook keep their fiber and vitamins.', recipes: ['veggie-fried-rice', 'black-bean-corn-tacos', 'margherita-pita-pizzas', 'chicken-broccoli-stir-fry', 'minestrone'] },
 };

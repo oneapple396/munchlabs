@@ -20,6 +20,7 @@ import { Draggable } from '../ui/drag';
 import { GroupBadge } from '../ui/ui';
 import type { Screen } from './types';
 import { Read } from './ReadScreen';
+import { Story } from './StoryScreen';
 import { SORT_MISSED, chooseFeedback, choiceOrder, compareMissed, detectAnswer, detectHint, labelled, MATCH_DONE, ORDER_DONE, ORDER_FIRST, orderAfter, plateServed, plateShort, SORT_DONE, sortWrong } from './speech';
 
 export { choiceOrder };
@@ -40,7 +41,7 @@ export interface Controller {
   next(): void;
   /** Before feedback: which misconception the chosen wrong answer was written for, if any. */
   pick(mis?: MisconceptionId): void;
-  /** After a prediction: no right or wrong, just what really happens. */
+  /** After a prediction: whether the guess matched, and what really happens. */
   reveal(text: string, matched: boolean): void;
   /** Evidence without any feedback sheet, e.g. a guess on a chart. */
   note(correct: boolean, prediction: boolean): void;
@@ -273,7 +274,7 @@ export function Choose({ screen, ctl }: Props<'choose'>) {
               role={screen.multi ? 'checkbox' : 'radio'}
               aria-checked={on}
               disabled={locked}
-              className={`choice ${on ? 'is-on' : ''} ${locked && c.correct ? 'is-right' : ''} ${locked && on && !c.correct && !screen.predict ? 'is-wrong' : ''}`}
+              className={`choice ${on ? 'is-on' : ''} ${locked && c.correct ? 'is-right' : ''} ${locked && on && !c.correct ? 'is-wrong' : ''}`}
               onClick={() => {
                 play('tap');
                 setPicked((p) => (screen.multi ? (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]) : [i]));
@@ -712,4 +713,4 @@ export function PlateScreen({ screen, ctl }: Props<'plate'>) {
   );
 }
 
-export const SCREENS = { ranges: Ranges, examples: Examples, read: Read, learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin, steps: Steps, flavor: Flavor } as const;
+export const SCREENS = { ranges: Ranges, examples: Examples, read: Read, story: Story, learn: Learn, reveal: Reveal, choose: Choose, sort: Sort, match: Match, order: Order, compare: Compare, jobs: Jobs, detect: Detect, plate: PlateScreen, 'plate-groups': PlateGroups, body: BodyMap, digestion: Digestion, glucose: GlucoseFlow, protein: ProteinBuild, chart: Chart, label: NutritionLabel, oxygen: Oxygen, bone: Bone, origin: Origin, steps: Steps, flavor: Flavor } as const;

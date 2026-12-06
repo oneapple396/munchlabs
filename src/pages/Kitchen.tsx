@@ -5,7 +5,7 @@ import { Buddy } from '../art/Buddy';
 import { Icon } from '../art/icons';
 import { askKitchen, INTENT_NAME, type KitchenReply } from '../kitchen/askKitchen';
 import { askRemote, fromRemote, remoteKitchenEnabled } from '../kitchen/remoteKitchen';
-import { allergenWords, foundRecipes, kidIngredient, grownUpStep, markFound, helpLabel, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, kidTips, timeLabel, type KidRecipe } from '../kitchen/kidKitchen';
+import { allergenWords, foundRecipes, kidIngredient, grownUpStep, markFound, helpLabel, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, kidTips, timeLabel, GROUPS, type KidGroup, type KidRecipe } from '../kitchen/kidKitchen';
 import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
 import type { CookingGuide } from '../nourish/kitchen/guide/compile';
 import { describeScene } from '../nourish/kitchen/render/describe';
@@ -84,6 +84,7 @@ function RecipeList({ missing }: { missing: boolean }) {
         </p>
       )}
       <AskHelper onFound={() => setFound(foundRecipes())} />
+      <AllRecipes />
       <section className="kitchen-group" aria-labelledby="kg-found">
         <h2 id="kg-found">
           <Icon id="star" size={22} /> Recipes you’ve found <span>{recipes.length} of {kidRecipes().length}</span>
@@ -103,6 +104,51 @@ function RecipeList({ missing }: { missing: boolean }) {
         )}
       </section>
     </main>
+  );
+}
+
+/** Every Kitchen recipe, shown only after the child taps the button, with a filter for each kind of food. */
+function AllRecipes() {
+  const [open, setOpen] = useState(false);
+  const [group, setGroup] = useState<KidGroup | 'all'>('all');
+  const all = kidRecipes();
+  const shown = group === 'all' ? all : all.filter((r) => r.group === group);
+  return (
+    <section className="kitchen-group kitchen-all" aria-labelledby="kg-all">
+      {!open ? (
+        <button type="button" className="kitchen-all-btn" onClick={() => (play('tap'), setOpen(true))}>
+          <Icon id="pot" size={26} />
+          <span>
+            <b id="kg-all">See all {all.length} recipes</b>
+            <small>Breakfasts, lunches and dinners, snacks and sweet treats</small>
+          </span>
+          <Icon id="next" size={22} />
+        </button>
+      ) : (
+        <>
+          <h2 id="kg-all">
+            <Icon id="pot" size={22} /> All recipes <span>{shown.length}</span>
+          </h2>
+          <div className="kitchen-all-filters" role="group" aria-label="Show recipes for">
+            {[{ id: 'all' as const, label: 'Everything' }, ...GROUPS].map((g) => (
+              <button key={g.id} type="button" className={`kitchen-chip ${group === g.id ? 'is-on' : ''}`} aria-pressed={group === g.id} onClick={() => (play('tap'), setGroup(g.id))}>
+                {g.label}
+              </button>
+            ))}
+            <button type="button" className="kitchen-chip kitchen-all-hide" onClick={() => (setOpen(false), setGroup('all'))}>
+              Hide all recipes
+            </button>
+          </div>
+          <ul className="kitchen-grid">
+            {shown.map((r, i) => (
+              <li key={r.id} className={`kc-tone-${i % 5}`}>
+                <RecipeCard r={r} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
 

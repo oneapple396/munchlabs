@@ -1,5 +1,8 @@
 import { judgeOpenAll } from '../app/judge';
 import { INTROS } from './intros';
+import { STORIES } from './story/stories';
+import { MORE_CHOICES } from './moreChoices';
+import type { Screen } from './types';
 import { UNIT_1 } from './unit1';
 import { UNIT_2 } from './unit2';
 import { UNIT_3 } from './unit3';
@@ -8,8 +11,19 @@ import { UNIT_5 } from './unit5';
 import { UNIT_6 } from './unit6';
 import type { Lesson, RewardStop, Unit } from './types';
 
-/** Every lesson opens with its short read (src/learn/intros.ts), so it explains before it asks. */
-const withIntro = (u: Unit): Unit => ({ ...u, lessons: u.lessons.map((l) => (INTROS[l.id] ? { ...l, screens: [INTROS[l.id]!, ...l.screens] } : l)) });
+/** Every question offers at least four answers (src/learn/moreChoices.ts). */
+const withMoreChoices = (s: Screen): Screen => (s.kind === 'choose' && MORE_CHOICES[s.title] ? { ...s, choices: [...s.choices, ...MORE_CHOICES[s.title]!] } : s);
+
+/** Every lesson opens with its short read (src/learn/intros.ts), so it explains before it asks, and its story page comes second (src/learn/story/stories.ts): a real experiment or a short story about the topic. */
+const withIntro = (u: Unit): Unit => ({
+  ...u,
+  lessons: u.lessons.map((l) => {
+    const [intro, story] = [INTROS[l.id], STORIES[l.id]];
+    const first = intro ? [intro] : l.screens.slice(0, 1);
+    const rest = intro ? l.screens : l.screens.slice(1);
+    return { ...l, screens: [...first, ...(story ? [story] : []), ...rest].map(withMoreChoices) };
+  }),
+});
 
 export const UNITS: Unit[] = [UNIT_1, UNIT_2, UNIT_3, UNIT_4, UNIT_5, UNIT_6].map(withIntro);
 

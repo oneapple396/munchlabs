@@ -123,7 +123,7 @@ export function Arcade() {
         <div className="page-head-text">
           <p className="eyebrow">Arcade</p>
           <h1>Play with what you learned</h1>
-          <p className="page-lead">Three games that use the ideas from your lessons. Every game is open, any time.</p>
+          <p className="page-lead">Start with Pip’s Food Check-up, then play games that use the ideas from your lessons. Every game is open, any time.</p>
         </div>
         <div className="page-head-side">
           <span className="stars-chip">
@@ -131,6 +131,19 @@ export function Arcade() {
           </span>
         </div>
       </header>
+      <a className="quest-promo is-checkup is-first" href={href.checkup}>
+        <span className="quest-promo-icon" aria-hidden="true">
+          <Pip expression="curious" motion="idle" size={96} />
+        </span>
+        <span className="quest-promo-text">
+          <span className="game-tile-tag">AI tips, just for you</span>
+          <b>Pip’s Food Check-up</b>
+          <span>Start here! Tap the foods you eat, build your plate and count your water. Pip’s AI finds your food superpowers, tells you what your body would love more of, and picks recipes to cook.</span>
+        </span>
+        <span className="game-tile-play">
+          Play <Icon id="next" size={18} />
+        </span>
+      </a>
       <ul className="game-tiles">
         <GameCard id={first!.id} featured />
         {rest.map((g) => (
@@ -138,20 +151,7 @@ export function Arcade() {
         ))}
       </ul>
       <section className="ai-games" aria-labelledby="ai-games-title">
-        <h2 id="ai-games-title">New! Games made by AI, just for you</h2>
-        <a className="quest-promo is-checkup" href={href.checkup}>
-          <span className="quest-promo-icon" aria-hidden="true">
-            <Pip expression="curious" motion="idle" size={96} />
-          </span>
-          <span className="quest-promo-text">
-            <span className="game-tile-tag">AI tips, just for you</span>
-            <b>Pip’s Food Check-up</b>
-            <span>Answer 5 quick questions about what you eat and drink. Pip’s AI finds your food superpowers, gives you two level-ups and picks recipes to cook!</span>
-          </span>
-          <span className="game-tile-play">
-            Play <Icon id="next" size={18} />
-          </span>
-        </a>
+        <h2 id="ai-games-title">New! A story game made by AI, just for you</h2>
         <a className="quest-promo is-quest" href={href.quest}>
           <span className="quest-promo-icon" aria-hidden="true">
             <Pip expression="wave" motion="idle" size={96} />

@@ -1068,3 +1068,23 @@
     padding: 8px 0;
   }
 }
+
+/* All recipes: hidden behind one big button until the child asks for them. */
+.kitchen-all-btn {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 20px; text-align: left;
+  border: 3px solid var(--k-ink, #2b2350); border-radius: 22px; background: linear-gradient(135deg, #ffe7b8, #ffd2e1);
+  color: var(--k-ink, #2b2350); box-shadow: 0 5px 0 var(--k-ink, #2b2350); transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.kitchen-all-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--k-ink, #2b2350); }
+.kitchen-all-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--k-ink, #2b2350); }
+.kitchen-all-btn span { display: grid; flex: 1; gap: 2px; }
+.kitchen-all-btn b { font: 800 1.3rem var(--display); }
+.kitchen-all-btn small { font-weight: 700; font-size: 0.95rem; opacity: 0.8; }
+.kitchen-all-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.kitchen-chip {
+  padding: 8px 16px; border-radius: 999px; border: 2px solid var(--k-ink, #2b2350); background: #fff;
+  font: 800 0.98rem var(--display); color: var(--k-ink, #2b2350); box-shadow: 0 3px 0 var(--k-ink, #2b2350);
+}
+.kitchen-chip.is-on { background: #ff9600; color: #fff; }
+.kitchen-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--k-ink, #2b2350); }
+.kitchen-all-hide { margin-left: auto; background: #f4efe6; }

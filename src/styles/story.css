@@ -1,0 +1,222 @@
+/* The story page: a real experiment or a short story, acted out on a little stage. */
+.story-kind {
+  justify-self: start;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ffe7c2;
+  color: #8a4b00;
+  font: 800 0.85rem var(--display, var(--body));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.story-kind b {
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.story-kind.is-real { background: #e3f6d6; color: #2f6b00; }
+.story-kind.is-science { background: #e5dcff; color: #4b2fa3; }
+.story-kind.is-try { background: #d6efff; color: #0e5a8a; }
+
+.story-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.story-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.story-layer {
+  position: absolute;
+  inset: 0;
+}
+.story-actor {
+  position: absolute;
+  translate: -50% -50%;
+  animation: story-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.story-actor-in {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.story-actor-in > * {
+  max-width: 100%;
+  max-height: 100%;
+}
+.story-name {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 2px;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #23204a;
+  color: #23204a;
+  font: 800 clamp(0.6rem, 2.2cqw, 0.85rem) var(--body);
+}
+
+/* Movements: each plays when a part opens; some keep going. */
+.mv-in-left { animation: story-in-left 0.8s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.mv-in-right { animation: story-in-right 0.8s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.mv-drop { animation: story-drop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.mv-bounce { animation: story-pop 0.5s both, story-bounce 1.2s 0.6s ease-in-out infinite; }
+.mv-wobble { animation: story-pop 0.5s both, story-wobble 1.6s 0.6s ease-in-out infinite; }
+.mv-pulse { animation: story-pop 0.5s both, story-pulse 1.4s 0.6s ease-in-out infinite; }
+.mv-grow { animation: story-grow 1.6s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.mv-float { animation: story-pop 0.5s both, story-float 2.4s 0.6s ease-in-out infinite; }
+.mv-shake { animation: story-pop 0.5s both, story-shake 0.6s 0.7s ease-in-out 3; }
+.mv-spin { animation: story-pop 0.5s both, story-spin 3s 0.6s linear infinite; }
+.mv-walk { animation: story-walk 2.6s ease-in-out infinite alternate; }
+.mv-fade { animation: story-fade 1.2s ease both; }
+.mv-shrink { animation: story-shrink 2.4s ease both; }
+.mv-glow { animation: story-pop 0.5s both, story-glow 1.6s 0.6s ease-in-out infinite; }
+.mv-tilt { animation: story-pop 0.5s both, story-tilt 1.8s 0.6s ease-in-out infinite; }
+.mv-none { animation: none; }
+
+@keyframes story-pop { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
+@keyframes story-in-left { from { opacity: 0; translate: -260% -50%; } to { opacity: 1; translate: -50% -50%; } }
+@keyframes story-in-right { from { opacity: 0; translate: 160% -50%; } to { opacity: 1; translate: -50% -50%; } }
+@keyframes story-drop { from { opacity: 0; translate: -50% -260%; } to { opacity: 1; translate: -50% -50%; } }
+@keyframes story-bounce { 0%, 100% { translate: -50% -50%; } 50% { translate: -50% -62%; } }
+@keyframes story-wobble { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
+@keyframes story-pulse { 0%, 100% { scale: 1; } 50% { scale: 1.12; } }
+@keyframes story-grow { from { opacity: 0; scale: 0.15; } to { opacity: 1; scale: 1; } }
+@keyframes story-float { 0%, 100% { translate: -50% -50%; } 50% { translate: -50% -58%; } }
+@keyframes story-shake { 0%, 100% { rotate: 0; } 25% { rotate: -9deg; } 75% { rotate: 9deg; } }
+@keyframes story-spin { to { rotate: 360deg; } }
+@keyframes story-walk { from { translate: -80% -50%; } to { translate: -20% -50%; } }
+@keyframes story-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes story-shrink { from { scale: 1; opacity: 1; } to { scale: 0.45; opacity: 0.55; } }
+@keyframes story-glow { 0%, 100% { filter: drop-shadow(0 0 0 #ffd23f); } 50% { filter: drop-shadow(0 0 12px #ffd23f); } }
+@keyframes story-tilt { 0%, 100% { rotate: 0deg; } 50% { rotate: -14deg; } }
+
+/* Arrows and flowing dots. */
+.story-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: story-fade 0.8s 0.4s both;
+}
+.story-dash { animation: story-dash 1.2s linear infinite; }
+.is-flow .story-dash { opacity: 0.5; }
+@keyframes story-dash { to { stroke-dashoffset: -8; } }
+.story-line-label { font: 800 3px var(--body); fill: #23204a; paint-order: stroke; stroke: #fff; stroke-width: 0.8px; }
+
+/* Effects. */
+.story-fx {
+  position: absolute;
+  translate: -50% -50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.story-fx i {
+  position: absolute;
+  font-style: normal;
+}
+.fx-bubbles i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--c, #4fa3d8); animation: fx-rise 1.8s ease-in infinite; }
+.fx-steam i { width: 8px; height: 22px; border-radius: 8px; background: rgb(255 255 255 / 0.8); filter: blur(1px); animation: fx-rise 2s ease-out infinite; }
+.fx-drops i { width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--c, #4fa3d8); animation: fx-fall 1.4s ease-in infinite; }
+.fx-sparkle i { width: 10px; height: 10px; background: var(--c, #ffc800); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: fx-twinkle 1.6s ease-in-out infinite; }
+.fx-zzz i { color: #fff; font: 800 18px var(--display, var(--body)); text-shadow: 0 0 3px #23204a; animation: fx-rise 2.4s ease-out infinite; }
+.fx-hearts i { color: var(--c, #ff5a7a); font-size: 18px; animation: fx-rise 2s ease-out infinite; }
+.fx-heat i { width: 6px; height: 26px; border-radius: 6px; background: linear-gradient(#ff9600, transparent); animation: fx-rise 1.4s ease-out infinite; }
+.fx-ring i { left: -30px !important; top: -30px; width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--c, #ffc800); animation: fx-ring 1.6s ease-out infinite; }
+@keyframes fx-rise { from { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(-46px); } }
+@keyframes fx-fall { from { opacity: 0; transform: translateY(-10px); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(40px); } }
+@keyframes fx-twinkle { 0%, 100% { opacity: 0; scale: 0.3; } 50% { opacity: 1; scale: 1.3; } }
+@keyframes fx-ring { from { opacity: 0.9; scale: 0.4; } to { opacity: 0; scale: 1.6; } }
+
+.story-bars {
+  position: absolute;
+  translate: -50% -50%;
+  display: flex;
+  align-items: flex-end;
+  gap: 8%;
+  padding: 6px 8px 0;
+  border-bottom: 3px solid #23204a;
+}
+.story-bar {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  position: relative;
+}
+.story-bar i {
+  width: 100%;
+  border: 2px solid #23204a;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  transform-origin: bottom;
+  animation: story-bar 1s cubic-bezier(0.2, 1, 0.3, 1) both;
+}
+.story-bar span {
+  position: absolute;
+  top: 100%;
+  margin-top: 4px;
+  white-space: nowrap;
+  font: 800 clamp(0.55rem, 2cqw, 0.8rem) var(--body);
+  color: #23204a;
+}
+@keyframes story-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.story-say {
+  position: absolute;
+  translate: -50% -100%;
+  max-width: 34%;
+  padding: 5px 10px;
+  border: 2px solid #23204a;
+  border-radius: 14px 14px 14px 4px;
+  background: #fff;
+  color: #23204a;
+  font: 800 clamp(0.6rem, 2.3cqw, 0.9rem) / 1.2 var(--body);
+  text-align: center;
+  animation: story-pop 0.5s 0.5s both;
+}
+.story-tag-label {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #ffd23f;
+  color: #23204a;
+  border: 2px solid #23204a;
+  font: 800 clamp(0.6rem, 2.2cqw, 0.85rem) var(--body);
+  white-space: nowrap;
+  animation: story-pop 0.5s 0.4s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-actor,
+  .story-line,
+  .story-say,
+  .story-tag-label,
+  .story-bar i { animation: none !important; }
+  .story-fx { display: none; }
+  .story-dot { display: none; }
+}
+
+/* On a computer the stage and its words sit side by side, so a whole part fits on one screen. */
+@media (min-width: 1000px) {
+  .screen-story .read-layout.has-stage.text-under {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+    width: min(1120px, 100%);
+  }
+  .screen-story .read-now-text { font-size: 1.12rem; }
+}
+.screen-story .story-figure { margin: 0; }

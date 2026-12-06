@@ -145,8 +145,22 @@ function PathView({ unit, justFinished, practice }: { unit: Unit; justFinished: 
   const WIDTH = useWidth(box);
   // On wide panels the path wanders across a broad band; on phones it keeps a gentle bend.
   const reach = Math.max(40, Math.min(WIDTH / 2 - 90, WIDTH * 0.3));
-  const points = stops.map((_, i) => [WIDTH / 2 + swing(i, unit.number) * reach, i * ROW + ROW / 2] as const);
-  const path = points.map(([x, y], i) => (i === 0 ? `M${x} ${y}` : `C${points[i - 1]![0]} ${y - ROW / 2} ${x} ${points[i - 1]![1] + ROW / 2} ${x} ${y}`)).join(' ');
+  // The trail follows the same smooth wave the stops sit on, sampled finely and drawn as one flowing curve
+  // (Catmull-Rom through the samples), so it glides through each stop instead of bending sharply at it.
+  const at = (t: number) => [WIDTH / 2 + swing(t, unit.number) * reach, t * ROW + ROW / 2] as const;
+  const points = stops.map((_, i) => at(i));
+  const STEP = 1 / 8;
+  const samples = Array.from({ length: Math.round((stops.length - 1) / STEP) + 1 }, (_, k) => at(k * STEP));
+  const path = samples
+    .map(([x, y], k) => {
+      if (k === 0) return `M${x.toFixed(1)} ${y.toFixed(1)}`;
+      const p0 = samples[k - 2] ?? samples[k - 1]!;
+      const p1 = samples[k - 1]!;
+      const p3 = samples[k + 1] ?? samples[k]!;
+      const c = (a: number, b: number, d: number) => (a + (b - d) / 6).toFixed(1);
+      return `C${c(p1[0], x, p0[0])} ${c(p1[1], y, p0[1])} ${c(x, p1[0], p3[0])} ${c(y, p1[1], p3[1])} ${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(' ');
   // Each lesson gets its own illustrated prop on the open side of its bend, only where there is real room for one:
   // clear of the node and its label, of the trail as it bends to the neighbouring stops, and of the panel edge.
   // Neighbouring props on the same side would crowd each other, so a prop needs the row before it to be clear.
@@ -160,7 +174,7 @@ function PathView({ unit, justFinished, practice }: { unit: Unit; justFinished: 
           const prop = LESSON_PROPS[stop.lesson.id];
           if (!prop) return [];
           // Where the trail is, half a row above and below this stop.
-          const bends = [points[i - 1], points[i + 1]].filter(Boolean).map((p) => (p![0] + x) / 2);
+          const bends = [i - 0.5, i + 0.5].filter((t) => t > 0 && t < stops.length - 1).map((t) => at(t)[0]);
           const span = (right: boolean) => {
             let lo = right ? x + 124 : 12;
             let hi = right ? WIDTH - 12 : x - 124;

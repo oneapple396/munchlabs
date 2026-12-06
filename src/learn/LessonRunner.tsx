@@ -234,7 +234,7 @@ export function LessonRunner({ unit, lesson, practice, check = false, start = 0 
     );
 
   const View = SCREENS[screen.kind] as ComponentType<{ screen: Screen; ctl: Controller }>;
-  const sheetTitle = sheet?.tone === 'right' ? PRAISE[(praise + index) % PRAISE.length] : sheet?.tone === 'try' ? 'Not quite. Try again!' : sheet?.tone === 'reveal' ? (sheet.matched ? 'Good prediction!' : 'Here’s what really happens') : 'Here’s the answer';
+  const sheetTitle = sheet?.tone === 'right' ? PRAISE[(praise + index) % PRAISE.length] : sheet?.tone === 'try' ? 'Not quite. Try again!' : sheet?.tone === 'reveal' ? (sheet.matched ? 'Good prediction!' : 'Not quite! Here’s what really happens') : 'Here’s the answer';
 
   return (
     <div className={`runner ${pipRun ? 'is-pip' : ''}`} data-unit={pipRun ? 'pip' : unit.id} style={unitVars(pipRun ? 'pip' : unit.id)}>
