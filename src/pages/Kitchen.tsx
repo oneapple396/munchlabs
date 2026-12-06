@@ -21,6 +21,7 @@ import { beatsBetween, beatsFor, stepSpeech } from '../kitchen/cookSounds';
 import { narrator } from '../narration/narration';
 import { setSound } from '../ui/ui';
 import { KINDS, LEAVE_OUT, narrowQuestion, secondChoices, type Choice, type Kind } from '../kitchen/narrow';
+import { useFirstName, withName } from '../profile/name';
 
 /** A small food picture, for chips and decorations. */
 const Bite = ({ id, size = 22 }: { id: string; size?: number }) => (
@@ -58,6 +59,7 @@ export function Kitchen({ recipe, rules = [] }: { recipe: string | null; rules?:
 
 function RecipeList({ missing }: { missing: boolean }) {
   // Recipes stay hidden until the child asks for one: the helper "finds" it, and it's kept here to cook again.
+  const name = useFirstName();
   const [found, setFound] = useState(() => foundRecipes());
   const recipes = kidRecipes().filter((r) => found.includes(r.id));
   return (
@@ -65,7 +67,7 @@ function RecipeList({ missing }: { missing: boolean }) {
       <Confetti />
       <header className="page-head kitchen-head">
         <div className="page-head-text">
-          <h1>What do you want to cook?</h1>
+          <h1>What do you want to cook{withName(name)}?</h1>
           <p className="kitchen-rule">
             <span className="kitchen-rule-icons">
               <Icon id="knife" size={18} />

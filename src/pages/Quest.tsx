@@ -14,6 +14,7 @@ import { deleteStory, saveStory, savedStories, type SavedStory } from '../quest/
 import type { Quest as QuestStory, QuestChoices } from '../quest/types';
 import { Button } from '../ui/ui';
 import { HearIt, MicButton } from '../ui/voice';
+import { useFirstName, withName } from '../profile/name';
 
 /**
  * Pip's Food Quest, a story maker in five steps: the child taps a place, a time in history, one or two characters and
@@ -43,6 +44,7 @@ const join = (a: string, b: string) => (a && b ? `${a.trimEnd()} ${b.trim()}` : 
 
 export function Quest() {
   const progress = useProgress();
+  const name = useFirstName();
   const [step, setStep] = useState<Step>('theme');
   const [theme, setTheme] = useState<string | null>(null);
   const [era, setEra] = useState<string | null>(null);
@@ -227,7 +229,7 @@ export function Quest() {
       <main className="quest">
         {head}
         <p className="quest-step">Step 5 of 5</p>
-        <h2 className="quest-ask">Now tell your story!</h2>
+        <h2 className="quest-ask">Now tell your story{withName(name)}!</h2>
         <p className="quest-sub">Use everything you picked. Type it, or tap the microphone and tell it out loud.</p>
         {picks}
         <section className="quest-write">
@@ -296,7 +298,7 @@ export function Quest() {
         {head}
         <p className="quest-step">From My stories · saved {when(viewing.savedAt)}</p>
         <Picks c={viewing.choices} />
-        <Stories told={viewing.choices.story} pip={viewing.pip} foods={viewing.choices.foods} />
+        <Stories told={viewing.choices.story} pip={viewing.pip} foods={viewing.choices.foods} name={name} />
         <div className="quest-nav">
           <Button tone="violet" big icon="back" onClick={() => go('theme')}>
             Back to my stories
@@ -327,7 +329,7 @@ export function Quest() {
           {safety}
         </p>
       )}
-      <Stories told={told} pip={result!} foods={foods} auto={progress.settings.autoRead} />
+      <Stories told={told} pip={result!} foods={foods} auto={progress.settings.autoRead} name={name} />
       <div className="quest-save">
         {savedId ? (
           <p className="quest-saved" role="status">
@@ -404,14 +406,14 @@ function Picks({ c }: { c: { theme: string | null; era: string | null; character
 }
 
 /** The child's story (if they told one), Pip's version, the food facts and Pip's cheer. */
-function Stories({ told, pip, foods, auto }: { told: string; pip: QuestStory; foods: string[]; auto?: boolean }) {
+function Stories({ told, pip, foods, auto, name = '' }: { told: string; pip: QuestStory; foods: string[]; auto?: boolean; name?: string }) {
   const pipRead = `${pip.title}. ${pip.parts.join(' ')}`;
   return (
     <>
       <div className={`quest-stories ${told ? '' : 'is-one'}`}>
         {told && (
           <section className="quest-story is-mine" aria-label="Your story">
-            <h2>Your story</h2>
+            <h2>{name ? `${name}’s story` : 'Your story'}</h2>
             <p className="quest-story-text">{told}</p>
             <HearIt text={told} />
           </section>
@@ -439,7 +441,7 @@ function Stories({ told, pip, foods, auto }: { told: string; pip: QuestStory; fo
         </ul>
       </section>
       <p className="quest-cheer">
-        <Icon id="star" size={22} /> {pip.cheer}
+        <Icon id="star" size={22} /> {name && <b>{name}!</b>} {pip.cheer}
       </p>
     </>
   );

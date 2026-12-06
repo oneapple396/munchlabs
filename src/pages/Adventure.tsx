@@ -18,6 +18,7 @@ import { Burst, Button, Dialog } from '../ui/ui';
 import { ChestOpening } from './ChestOpening';
 import { Sticker } from '../ui/Sticker';
 import { PipNudge } from '../ui/PipCard';
+import { useFirstName } from '../profile/name';
 
 const LAST_UNIT = UNITS[UNITS.length - 1]!;
 const LAST_REWARD = LAST_UNIT.rewards[LAST_UNIT.rewards.length - 1]!.id;
@@ -599,6 +600,7 @@ export function Adventure() {
   const unit = UNITS.find((u) => u.id === selected) ?? UNITS[0]!;
   const panel = useRef<HTMLDivElement>(null);
 
+  const name = useFirstName();
   useEffect(() => {
     if (justFinished) play('unlock');
   }, [justFinished]);
@@ -612,7 +614,7 @@ export function Adventure() {
           </span>
           <div className="page-head-text">
             <p className="eyebrow">Adventure</p>
-            <h1>{done.size === 0 ? 'Start your food science adventure' : 'Welcome back, explorer'}</h1>
+            <h1>{done.size === 0 ? (name ? `Hi ${name}! Start your food science adventure` : 'Start your food science adventure') : `Welcome back, ${name || 'explorer'}`}</h1>
             <p className="page-lead">Short, hands-on lessons about what food does inside your body. Finish a unit to open the next one.</p>
           </div>
         </div>

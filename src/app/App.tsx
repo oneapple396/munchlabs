@@ -11,6 +11,8 @@ import { Arcade } from '../pages/Arcade';
 import { useProgress } from '../progress/store';
 import { Button, SoundToggle } from '../ui/ui';
 import { narrator } from '../narration/narration';
+import { useNameState } from '../profile/name';
+import { Welcome } from '../profile/Welcome';
 import { deferred } from './deferred';
 import { LoadGuard } from './LoadGuard';
 import { href, parseRoute, useHash, type Route } from './router';
@@ -73,6 +75,7 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
               <span>For judges: click here</span>
             </a>
           )}
+          <HelloChip />
           <SoundToggle />
         </div>
         </div>
@@ -84,6 +87,17 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
         <a href={href.grownUps}>For grown-ups</a>
       </footer>
     </div>
+  );
+}
+
+/** "Hi, Sam!" in the header; it opens the grown-ups page, where the name can be changed. */
+function HelloChip() {
+  const { name } = useNameState();
+  if (!name) return null;
+  return (
+    <a className="hello-chip" href={href.grownUps} title="Change your name">
+      <span aria-hidden="true">👋</span> Hi, {name}!
+    </a>
   );
 }
 
@@ -99,6 +113,7 @@ const NotYet = ({ text, to = href.adventure, label = 'Go to the Adventure' }: { 
 export function App() {
   const route = parseRoute(useHash());
   const progress = useProgress();
+  const nameAsked = useNameState().asked;
 
   useEffect(() => {
     setSoundEnabled(progress.settings.sound);
@@ -114,6 +129,8 @@ export function App() {
     if (route.page !== 'adventure') window.scrollTo(0, 0);
   }, [route.page]);
 
+  // A new device starts with Pip asking for a first name (grown-up and judge pages open straight away).
+  if (!nameAsked && route.page !== 'grown-ups' && route.page !== 'judges' && route.page !== 'gallery') return <Welcome />;
   if (route.page === 'lesson') {
     const found = findLesson(route.chapter);
     const state = found && lessonStates(found.unit, new Set(Object.keys(progress.lessons)), new Set(progress.rewards))[found.lesson.id];

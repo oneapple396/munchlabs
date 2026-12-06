@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import '../app/setup';
 import { reloadStore } from '../progress/store';
+import { NAME_KEY, reloadName } from '../profile/name';
 
 window.scrollTo = () => {};
 
@@ -46,6 +47,9 @@ export class FakeSynth extends EventTarget {
 
 beforeEach(() => {
   localStorage.clear();
+  // Most tests start past the welcome screen, with no name (tests of the welcome screen remove this).
+  localStorage.setItem(NAME_KEY, JSON.stringify({ asked: true, name: '' }));
+  reloadName();
   window.location.hash = '';
   reloadStore();
 });

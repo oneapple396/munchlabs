@@ -20,6 +20,7 @@ import { markJustFinished } from './pathState';
 import { PipNudge } from '../ui/PipCard';
 import { AskPip } from './AskPip';
 import { findLesson } from './units';
+import { useFirstName, withName } from '../profile/name';
 
 type Sheet = { tone: 'right' | 'try' | 'answer' | 'reveal'; text: string; matched?: boolean } | null;
 type Action = { label: string; enabled: boolean } | null;
@@ -40,6 +41,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
   const to = levelOf(result.xpBefore + result.xp);
   const [xpShown, setXpShown] = useState(from);
   const head = useRef<HTMLHeadingElement>(null);
+  const name = useFirstName();
   const games = SHOWN_GAMES.filter((g) => result.unlocked.includes(g.id));
   useEffect(() => {
     head.current?.focus();
@@ -50,7 +52,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
       if (to.level > from.level) play('levelup');
       else if (result.sticker) play('sticker');
     }, 700);
-    if (progress.settings.autoRead) narrator.speak(`Lesson complete! You learned: ${lesson.learned.join(' ')}`);
+    if (progress.settings.autoRead) narrator.speak(`Lesson complete${withName(name)}! You learned: ${lesson.learned.join(' ')}`);
     return () => {
       clearTimeout(t1);
       narrator.stop();
@@ -65,7 +67,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
           {isPractice ? <Picture id='magnifier' size={130} /> : <Sticker id={`sticker-${lesson.id}`} art={lesson.icon} label={lesson.title} fresh={!!result.sticker} size={150} />}
         </div>
         <h1 tabIndex={-1} ref={head}>
-          {isCheck ? 'Thanks for checking!' : isPractice ? 'Practice done!' : 'Lesson complete!'}
+          {isCheck ? `Thanks for checking${withName(name)}!` : isPractice ? `Practice done${withName(name)}!` : `Lesson complete${withName(name)}!`}
         </h1>
         <p className="complete-sub">{isPractice ? 'Thanks for taking a second look.' : result.sticker ? 'New sticker for your book!' : 'You played it again. Nice practice!'}</p>
         <div className="xp-row" aria-label={`Plus ${result.xp} XP. Level ${to.level}.`}>

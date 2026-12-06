@@ -6,6 +6,7 @@ import { Icon } from '../art/icons';
 import { Pip } from '../art/Pip';
 import { GAMES, SHOWN_GAMES } from '../games/games';
 import { useProgress } from '../progress/store';
+import { useFirstName } from '../profile/name';
 
 /** Each game's own look on its card. */
 const LOOK: Record<string, { tag: string; bg: string; accent: string; edge: string; art: () => ReactNode }> = {
@@ -115,6 +116,7 @@ function GameCard({ id, featured }: { id: string; featured?: boolean }) {
 /** The Arcade: every game is open from the start. Progress adds new days, targets and aisles inside them. */
 export function Arcade() {
   const progress = useProgress();
+  const name = useFirstName();
   const total = SHOWN_GAMES.reduce((n, g) => n + Object.entries(progress.games[g.id]?.levels ?? {}).filter(([k]) => !k.startsWith('seen-')).reduce((a, [, b]) => a + b, 0), 0);
   const [first, ...rest] = SHOWN_GAMES;
   return (
@@ -122,7 +124,7 @@ export function Arcade() {
       <header className="page-head">
         <div className="page-head-text">
           <p className="eyebrow">Arcade</p>
-          <h1>Play with what you learned</h1>
+          <h1>{name ? `Ready to play, ${name}?` : 'Play with what you learned'}</h1>
           <p className="page-lead">{first ? 'Start with Pip’s Food Check-up, then play games that use the ideas from your lessons. Every game is open, any time.' : 'Start with Pip’s Food Check-up, then make a story with Pip’s Food Quest. Both are open, any time.'}</p>
         </div>
         {first && (

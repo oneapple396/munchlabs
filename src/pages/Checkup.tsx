@@ -11,6 +11,7 @@ import { narrator } from '../narration/narration';
 import { Button } from '../ui/ui';
 import { HearIt } from '../ui/voice';
 import { RecipeCard } from './Kitchen';
+import { useFirstName, withName } from '../profile/name';
 
 /**
  * Pip's Food Check-up: ten questions about how a child usually eats and drinks. Eight are picture grids of about
@@ -36,6 +37,7 @@ const COLORS = ['#58cc02', '#4b6bfb', '#ff9600', '#a560f2', '#ff4b8b', '#00b8c4'
 const blank = (): Answers => ({ picks: {}, plate: { ...EVEN_PLATE }, water: 4 });
 
 export function Checkup() {
+  const name = useFirstName();
   const [step, setStep] = useState(-1); // -1: start; 0–9: questions; 10: thinking; 11: result
   const [answers, setAnswers] = useState<Answers>(blank);
   const [result, setResult] = useState<CheckupResult | null>(null);
@@ -75,7 +77,7 @@ export function Checkup() {
       <main className="quest checkup">
         {head}
         <section className="checkup-start">
-          <h2>How do you fuel your body?</h2>
+          <h2>How do you fuel your body{withName(name)}?</h2>
           <p>Answer 10 questions about what you usually eat and drink. You’ll tap foods, build your plate and count your water. Then Pip’s AI finds your food superpowers, tells you what your body would love more of, and picks recipes to cook with a grown-up.</p>
           <p className="checkup-promise">
             <Icon id="check" size={18} /> This isn’t a quiz. Just tap what’s true for you!
@@ -152,7 +154,7 @@ export function Checkup() {
     <main className="quest checkup">
       {head}
       <section className="quest-badge">
-        <p className="quest-badge-label">Your check-up results</p>
+        <p className="quest-badge-label">{name ? `${name}’s check-up results` : 'Your check-up results'}</p>
         <h2>{result.headline}</h2>
         {more && (
           <p className="checkup-more">
