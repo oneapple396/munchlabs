@@ -115,3 +115,13 @@ describe('Talking to Pip', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('Ask Pip question ideas', () => {
+  it('shows a few at a time, follow-ups first, and More ideas moves through the rest', async () => {
+    const { ideas, STARTERS } = await import('../learn/AskPip');
+    expect(ideas([], STARTERS, 0)).toEqual(STARTERS.slice(0, 4));
+    expect(ideas([], STARTERS, 4)).toEqual(STARTERS.slice(4, 8));
+    expect(ideas(['A?', 'B?'], STARTERS, 0)).toEqual(['A?', 'B?', ...STARTERS.slice(0, 2)]);
+    expect(ideas(['A?', 'B?', 'C?', 'D?'], STARTERS, 0)).toHaveLength(4);
+  });
+});

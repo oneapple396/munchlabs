@@ -219,7 +219,7 @@ export function Quest() {
   if (step === 'end') {
     const stars = Math.round((score / story.rounds.length) * 3);
     return (
-      <main className="quest">
+      <main className="quest is-end">
         {head}
         <section className="quest-badge" aria-label="Your quest badge">
           <span className="quest-stars" aria-label={`${stars} of 3 stars`}>
@@ -235,6 +235,7 @@ export function Quest() {
             You answered {score} of {story.rounds.length} right.{score < story.rounds.length / 2 ? ' Every hero learns something new on a quest. Play again to grow your power!' : ''}
           </p>
         </section>
+        <div className="quest-end-row">
         <section className="quest-plate">
           <h3>Your power plate for tonight</h3>
           <div className="quest-plate-foods" aria-hidden="true">
@@ -252,6 +253,7 @@ export function Quest() {
             <p>{story.finale.tryIt}</p>
           </section>
         )}
+        </div>
         <div className="quest-nav">
           <Button tone="violet" big icon="replay" onClick={begin}>
             New story, same choices
@@ -297,6 +299,7 @@ export function Quest() {
           <HearIt text={read} auto={progress.settings.readAloud} />
         </div>
       </section>
+      <div className={`quest-answer-row ${answered ? 'has-why' : ''}`}>
       <div className="quest-choices">
         {(order[round] ?? [0, 1, 2]).map((ci) => {
           const c = r.choices[ci]!;
@@ -339,6 +342,7 @@ export function Quest() {
           </Button>
         </div>
       )}
+      </div>
       <QuestNote ai={ai} />
     </main>
   );

@@ -19,6 +19,17 @@ export const PIP_API = '/api/pip';
 type Answer = { q: string; text: string; followUps: string[]; local?: boolean };
 
 /** Questions a child might ask about any lesson: some to understand it, some just for fun. */
+/** How many question ideas show at once. */
+const IDEAS = 4;
+/** Pip's follow-ups first (up to 3), then starters, moving along by `shift` each time "More ideas" is tapped. */
+export function ideas(followUps: string[], starters: string[], shift: number): string[] {
+  const first = [...new Set(followUps)].slice(0, 3);
+  const rest = starters.filter((q) => !first.includes(q));
+  const n = Math.max(0, IDEAS - first.length) || 1;
+  const from = rest.length ? shift % rest.length : 0;
+  return [...first, ...[...rest.slice(from), ...rest.slice(0, from)].slice(0, n)];
+}
+
 export const STARTERS = [
   'Tell me a fun fact!',
   'Can you say it in a simpler way?',
@@ -51,6 +62,8 @@ export function AskPip({ lessonId, lessonTitle }: { lessonId: string; lessonTitl
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [asked, setAsked] = useState<string[]>([]);
+  // Only a few question ideas show at once, so the whole panel fits on the screen; "More ideas" shows others.
+  const [shift, setShift] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -100,24 +113,32 @@ export function AskPip({ lessonId, lessonTitle }: { lessonId: string; lessonTitl
               <Icon id="close" size={22} />
             </button>
           </div>
-          {answer && (
+          <div className="ask-pip-main">
+          {answer ? (
             <div className="ask-pip-answer" aria-live="polite">
               <p className="ask-pip-q">You asked: {answer.q}</p>
               <p className="ask-pip-a">{answer.text}</p>
               <HearIt text={answer.text} auto={progress.settings.readAloud} />
             </div>
+          ) : (
+            !busy && <p className="ask-pip-hello">Hi! I’m Pip. Tap a question, or ask me your own by typing or talking.</p>
           )}
           {busy && (
             <p className="ask-pip-busy" role="status">
               Pip is thinking…
             </p>
           )}
+          </div>
           <div className="ask-pip-chips">
-            {[...new Set([...(answer?.followUps ?? []), ...STARTERS.filter((q) => !asked.includes(q))])].map((s) => (
+            <span className="ask-pip-ideas">Question ideas</span>
+            {ideas(answer?.followUps ?? [], STARTERS.filter((q) => !asked.includes(q)), shift).map((s) => (
               <button key={s} type="button" className="chip" disabled={busy} onClick={() => ask(s)}>
                 {s}
               </button>
             ))}
+            <button type="button" className="chip ask-pip-more" disabled={busy} onClick={() => setShift((n) => n + IDEAS)}>
+              <Icon id="replay" size={16} /> More ideas
+            </button>
           </div>
           <form
             className="ask-pip-form"

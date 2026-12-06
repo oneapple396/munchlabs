@@ -175,3 +175,30 @@
 .checkup-recipes li { display: grid; gap: 6px; align-content: start; }
 .checkup-recipes li > p { margin: 0; font-weight: 700; color: var(--ink-soft); }
 .checkup-cheer { margin: 4px 0 0; font: 800 1.25rem var(--display); text-align: center; color: #7c4dff; }
+
+/* On a computer every Pip screen fits without scrolling: the food pickers become one compact grid of 10 across. */
+@media (min-width: 900px) {
+  .quest { width: min(980px, 100% - 48px); padding-top: 12px; gap: 12px; }
+  .quest-foods { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+  .quest-food { padding: 6px 4px 8px; gap: 2px; border-radius: 16px; font-size: 0.8rem; line-height: 1.15; }
+  .quest-food svg { width: 42px; height: 42px; }
+  .quest-food-check { top: 3px; right: 3px; width: 20px; height: 20px; }
+}
+.quest-answer-row, .quest-end-row { display: grid; gap: 12px; align-items: start; }
+@media (min-width: 900px) {
+  .quest-answer-row.has-why { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .quest-answer-row.has-why .quest-choice { padding-block: 10px; }
+  .quest-end-row:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .quest-badge { padding: 14px 18px; }
+  .quest-end-row > section { height: 100%; box-sizing: border-box; align-content: start; }
+  .quest-scene { padding: 14px 18px; }
+}
+.quest-stars i:not(.is-on) { filter: grayscale(1); opacity: 0.4; }
+@media (min-width: 900px) {
+  .quest.is-end .quest-head { display: none; }
+  .quest.is-end .quest-badge { gap: 2px; padding: 12px 18px; }
+  .quest.is-end .quest-badge h2 { font-size: 1.9rem; }
+  .quest.is-end .quest-plate, .quest.is-end .quest-try { padding: 14px 18px; }
+  .quest.is-end .quest-plate p, .quest.is-end .quest-try p { font-size: 1rem; line-height: 1.45; }
+  .quest.is-end .quest-plate-foods svg, .quest.is-end .quest-try > svg { width: 44px; height: 44px; }
+}

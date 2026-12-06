@@ -161,3 +161,35 @@
 .ask-pip-form .mic-btn { width: 48px; height: 48px; border-color: #2b2350; box-shadow: 3px 3px 0 #2b2350; color: #2b2350; }
 .ask-pip-privacy { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
 
+
+/* Ask Pip fits on one screen: a few question ideas at a time, and on a computer a wide panel with the answer and
+   the ideas side by side. Scrolling stays only as a last resort on very short screens. */
+.ask-pip { max-height: calc(100dvh - 120px); }
+.ask-pip-main { display: grid; gap: 8px; align-content: start; }
+.ask-pip-hello { margin: 0; padding: 12px 14px; border-radius: 16px; background: #f5f0ff; font-size: 1.05rem; font-weight: 600; line-height: 1.45; color: var(--ink); }
+.ask-pip-ideas { flex-basis: 100%; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+.ask-pip-chips { align-content: start; }
+.ask-pip-chips .chip.ask-pip-more { display: inline-flex; align-items: center; gap: 4px; border-style: dashed; background: #fff; }
+.ask-pip-chips .chip:disabled { opacity: 0.5; cursor: default; }
+@media (min-width: 900px) {
+  .ask-pip {
+    width: min(780px, calc(100vw - 48px));
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 16px;
+    bottom: 88px;
+  }
+  .ask-pip-head,
+  .ask-pip-form,
+  .ask-pip-privacy { grid-column: 1 / -1; }
+  .ask-pip-chips { display: grid; gap: 6px; align-content: start; min-width: 0; }
+  .ask-pip-ideas { flex-basis: auto; }
+  .ask-pip-chips .chip { justify-content: flex-start; text-align: left; white-space: normal; height: auto; line-height: 1.25; padding-block: 7px; }
+}
+@media (max-width: 899px) {
+  .ask-pip { bottom: 84px; max-height: calc(100dvh - 96px); padding: 12px 14px; gap: 8px; }
+  .ask-pip-head h2 { font-size: 1.2rem; }
+  .ask-pip-answer { padding: 10px 12px; }
+  .ask-pip-a { font-size: 1rem; line-height: 1.4; }
+  .ask-pip-chips .chip { min-height: 32px; padding: 3px 10px; font-size: 0.85rem; }
+  .ask-pip-privacy { font-size: 0.72rem; line-height: 1.3; }
+}
