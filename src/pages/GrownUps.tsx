@@ -5,6 +5,7 @@ import { SOURCES } from '../foods/sources';
 import { makeCode, readCode } from '../progress/codes';
 import { store, useProgress } from '../progress/store';
 import { Button } from '../ui/ui';
+import { SHOWN_GAMES } from '../games/games';
 import { cleanName, forgetName, NAME_MAX, setFirstName, useFirstName } from '../profile/name';
 
 const WHY = {
@@ -41,7 +42,7 @@ export function GrownUps() {
     }
     store.restore(r.progress);
     setEntry('');
-    const games = r.progress.unlockedGames.length;
+    const games = SHOWN_GAMES.length ? r.progress.unlockedGames.length : 0;
     setResult({ ok: true, text: `Progress restored${games ? `, with ${games} ${games === 1 ? 'game' : 'games'} in the Arcade` : ''}. Anything already on this device was kept.` });
   };
 
@@ -64,7 +65,7 @@ export function GrownUps() {
         <p>Snap your fridge (in the Kitchen) is for a grown-up to use: the photo is made smaller on the device, sent once to the same AI service to spot the foods in it, and not saved. Please photograph food only, with no people in the picture.</p>
         <p>Talking instead of typing uses the browser’s own speech recognition. Where the browser can do this on the device, the sound stays there; some browsers send the sound to their own speech service (such as Google’s or Apple’s) to turn it into words. This site never records or receives the sound. Pip’s and the Recipe Helper’s answers are read aloud in a child’s voice: in Microsoft Edge that is Microsoft’s “Ana” voice, which sends the answer’s words (never your child’s words or voice) to Microsoft’s speech service to be read; elsewhere the device’s own voice is used, raised in pitch.</p>
         <p>Pip’s Food Quest (in the Arcade) sends the choices your child taps (a place, a time in history, characters and two foods) and the short story they type or say to an AI, which writes its own story from them. The page asks children not to include names or where they live, and the AI service does not keep it. A story your child chooses to save stays only in this browser (My stories), where it can be deleted. Worries about weight or bodies are answered on the device, and the story is not sent.</p>
-        <p>Pip’s Food Check-up (in the Arcade) sends only your child’s five tapped answers about what they usually eat and drink. Fixed rules find what is going well and two small level-ups, and an AI writes them up and suggests two Kitchen recipes. It is a game, not a medical or nutrition assessment, and it never tells a child that anything is wrong. Nothing is stored.</p>
+        <p>Pip’s Food Check-up (in the Arcade) sends only your child’s answers to its ten questions about what they usually eat and drink: foods they tap, the plate they build and the cups of water they drink. Fixed rules find what is going well and two small level-ups, and an AI writes them up and suggests two Kitchen recipes. It is a game, not a medical or nutrition assessment, and it never tells a child that anything is wrong. Nothing is stored.</p>
       </section>
       <NameSection />
       <section>
@@ -167,7 +168,7 @@ function NameSection() {
       <p>{name ? `Pip calls your child “${name}”. The name stays in this browser only and isn’t part of the progress code.` : 'No name is saved. Pip says “explorer” instead.'}</p>
       <label className="field">
         First name
-        <input className="code" value={raw} maxLength={NAME_MAX + 5} autoComplete="off" placeholder="First name" onChange={(e) => setRaw(e.target.value)} />
+        <input className="code is-name" value={raw} maxLength={NAME_MAX + 5} autoComplete="off" placeholder="First name" onChange={(e) => setRaw(e.target.value)} />
       </label>
       <div className="row">
         <Button tone="mint" disabled={!clean || clean === name} onClick={() => setFirstName(clean)}>

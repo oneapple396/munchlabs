@@ -137,6 +137,14 @@ describe('Pip’s Food Check-up', () => {
     expect(localResult(FEW_PLANTS).headline).toBe('Your body would love more vegetables, fruit and water!');
   });
 
+  it('never says eat more of a group the child’s plate already has at or over the guide', () => {
+    // Few fruit and protein foods tapped, but a plate with more fruit and protein than Pip's guide plate.
+    const f = findings({ ...FEW_PLANTS, plate: { veg: 10, fruit: 30, grain: 20, protein: 30, dairy: 10 } });
+    expect(f.levelUps).not.toContain('fruit');
+    expect(f.levelUps).not.toContain('protein');
+    expect(f.levelUps).toContain('veg');
+  });
+
   it('accepts only real choices, a plate that adds up to 100 and a cup count', () => {
     expect(readAnswers(FEW_PLANTS)).toEqual(FEW_PLANTS);
     expect(readAnswers({ ...FEW_PLANTS, picks: { ...FEW_PLANTS.picks, drinks: ['beer'] } })).toBeNull();

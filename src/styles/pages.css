@@ -192,6 +192,7 @@
   background: #fff;
   font: 600 1.05rem/1.3 ui-monospace, Consolas, monospace;
 }
+.code.is-name { font: 700 1.1rem/1.3 var(--body, inherit); max-width: 320px; }
 .code-inline {
   font-family: ui-monospace, Consolas, monospace;
   overflow-wrap: anywhere;
@@ -813,3 +814,6 @@
 .welcome-skip { border: 0; background: none; padding: 6px 10px; font: inherit; font-weight: 700; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
 .hello-chip { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: #f2ecff; color: #5a32c9; font-weight: 800; white-space: nowrap; }
 @media (max-width: 560px) { .hello-chip { display: none; } }
+.welcome .logo { display: inline-flex; align-items: center; gap: 8px; }
+.welcome .logo-word { display: inline; font: 800 1.25rem var(--display); color: #2b2350; }
+.welcome .logo-word b { color: var(--brand-deep, #46a302); }

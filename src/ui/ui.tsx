@@ -92,7 +92,7 @@ export function Listen({ text, compact, auto }: { text: string; compact?: boolea
   return (
     <span className="listen">
       <button type="button" className="listen-btn" onClick={play} title={auto && !autoOn ? 'Read this screen, and read the next screens by themselves again' : undefined}>
-        <Icon id={mine || played ? 'replay' : 'speak'} size={22} /> {mine ? 'Start over' : played ? 'Listen again' : 'Listen'}
+        <Icon id={mine || played ? 'replay' : 'speak'} size={22} /> {mine ? 'Read again' : played ? 'Listen again' : 'Listen'}
       </button>
       {auto ? (
         autoOn && (

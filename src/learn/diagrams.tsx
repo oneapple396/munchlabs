@@ -139,7 +139,8 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
             {/* Every marker's name is written on the map, so children know each part before tapping it. */}
             {screen.spots.map((s, i) => (
               <g key={`name-${s.label}`} className={`body-spot-name ${on === i ? 'is-on' : ''}`} aria-hidden="true" style={{ ['--c' as string]: s.color }}>
-                <text x={s.x} y={s.y + 16} textAnchor="middle">
+                {/* A marker in the head gets its name above it, off the face. */}
+                <text x={s.x} y={s.y < 45 ? s.y - 10 : s.y + 16} textAnchor="middle">
                   {s.label}
                 </text>
               </g>

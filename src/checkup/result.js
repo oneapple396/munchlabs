@@ -75,12 +75,15 @@ const fromCount = (n, low, ok) => (n < low ? 15 : n < ok ? 5 : -10);
 export function needs(a) {
   const n = tally(a);
   const gap = (/** @type {keyof typeof GUIDE_PLATE} */ g) => GUIDE_PLATE[g] - (a.plate[g] ?? 0);
+  // A group the child's plate already has at or over the guide is never an "eat more", even if they tapped few of
+  // its foods: the page shows both plates side by side, so the advice must agree with them.
+  const group = (/** @type {keyof typeof GUIDE_PLATE} */ g, /** @type {number} */ count) => (gap(g) <= 0 ? Math.min(gap(g) + count, 6) : gap(g) + count);
   const skipped = (a.picks.breakfast ?? []).includes('nothing') && chosen(a, 'breakfast').length === 0;
   return {
-    veg: gap('veg') + fromCount(n.veg ?? 0, 4, 7),
-    fruit: gap('fruit') + fromCount(n.fruit ?? 0, 3, 6),
-    protein: gap('protein') + fromCount(n.protein ?? 0, 3, 5),
-    dairy: gap('dairy') + fromCount(n.dairy ?? 0, 2, 4),
+    veg: group('veg', fromCount(n.veg ?? 0, 4, 7)),
+    fruit: group('fruit', fromCount(n.fruit ?? 0, 3, 6)),
+    protein: group('protein', fromCount(n.protein ?? 0, 3, 5)),
+    dairy: group('dairy', fromCount(n.dairy ?? 0, 2, 4)),
     water: (WATER_GOAL - a.water) * 5 + ((n.water ?? 0) === 0 ? 10 : 0) + ((n.sweetDrinks ?? 0) >= 3 ? 10 : 0),
     whole: (n.whole ?? 0) === 0 ? 12 : (n.whole ?? 0) < 2 ? 4 : -10,
     breakfast: skipped ? 14 : -10,

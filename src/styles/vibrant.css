@@ -759,3 +759,14 @@ svg[data-icon='star'] {
   background: color-mix(in srgb, var(--unit-light) 65%, #fff);
   border: 2px solid color-mix(in srgb, var(--unit) 35%, transparent);
 }
+
+/* A disabled button always looks inactive (warm grey with readable text), even where a page or lesson colours its
+   buttons, e.g. the lesson's Check button before an answer is picked. */
+.page .btn:disabled,
+.runner .btn:disabled,
+.quest .btn:disabled {
+  --b: var(--beige-2);
+  --bd: var(--line-strong);
+  color: #6b7368;
+  box-shadow: 0 4px 0 var(--line-strong);
+}

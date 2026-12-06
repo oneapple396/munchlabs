@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Pip } from '../art/Pip';
 import { Icon } from '../art/icons';
 import { Logo } from '../brand/Logo';
-import { BRAND } from '../brand/brand';
 import { play } from '../audio/sound';
 import { cleanName, NAME_MAX, setFirstName, skipName } from './name';
 
@@ -17,7 +16,6 @@ export function Welcome() {
       <div className="welcome-card">
         <div className="welcome-brand">
           <Logo size={44} />
-          <b>{BRAND.name}</b>
         </div>
         <Pip expression="wave" motion="idle" size={130} />
         <h1>Hi! I’m Pip.</h1>
