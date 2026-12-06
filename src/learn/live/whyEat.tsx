@@ -1,4 +1,4 @@
-import { along, Food, Layer, INK, lerp, loop, pathD, spline, Spot, Sparkle, Tag, useOn, wave, type LiveScene, type SceneProps } from './kit';
+import { along, Food, Layer, INK, lerp, loop, Name, pathD, spline, Spot, Sparkle, Tag, useOn, wave, type LiveScene, type SceneProps } from './kit';
 
 /**
  * Why do we eat? Four little worlds that crossfade with the reading: food powering the hidden jobs (heart, lungs,
@@ -87,6 +87,9 @@ function WhyEat({ step, t, pick, picked }: SceneProps) {
           </Tag>
         </g>
         <Plate t={t} />
+        <Name x={300} y={56} anchor="start" to={[282, 70]}>Brain</Name>
+        <Name x={146} y={112}>Heart</Name>
+        <Name x={334} y={112}>Lungs</Name>
       </Layer>
 
       {/* 2. Building blocks */}
@@ -255,6 +258,8 @@ function Signals({ t, pick, picked }: { t: number; pick: (id: string) => void; p
       <Spot id="brain2" label="Brain" pick={pick} picked={picked} at={[350, 80, 44]}>
         <Brain x={350} y={80} s={0.85} glow={full ? wave(t, 0.8) : 0} />
       </Spot>
+      <Name x={350} y={28}>Brain</Name>
+      <Name x={106} y={206} anchor="end" to={[124, 204]}>Stomach</Name>
       {/* the hungry-to-full dial */}
       <Spot id="dial" label="Hunger dial" pick={pick} picked={picked} at={[372, 214, 52]}>
         <path d="M322 230 a50 50 0 0 1 100 0" fill="none" stroke="#FF8A5B" strokeWidth={14} strokeLinecap="round" />

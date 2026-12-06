@@ -1,4 +1,4 @@
-import { along, clamp, ease, INK, lerp, loop, pathD, spline, Spot, Tag, Tube, useOn, useTween, wave, type LiveScene, type SceneProps } from './kit';
+import { along, clamp, ease, INK, lerp, loop, Name, pathD, spline, Spot, Tag, Tube, useOn, useTween, wave, type LiveScene, type SceneProps } from './kit';
 
 /**
  * The food journey: the digestive organs floating on their own (no body), roughly to scale, with a bite of food
@@ -152,6 +152,13 @@ function Journey({ step, t, pick, picked }: SceneProps) {
 
       {/* The zoom cone: from the part being read about to the lens */}
       <Cone x={lx} y={ly} r={lr} t={t} />
+      {/* Every organ's name, written on the diagram; the one being read about lights up. */}
+      <Name x={250} y={30} anchor="end" to={[264, 34]} hot={step === 0}>Mouth</Name>
+      <Name x={284} y={74} anchor="end" to={[298, 76]} hot={step === 1}>{'Food pipe\n(esophagus)'}</Name>
+      <Name x={394} y={122} anchor="start" to={[374, 126]} hot={step === 2}>Stomach</Name>
+      <Name x={238} y={288} anchor="end" to={[262, 262]} hot={step === 3}>Small intestine</Name>
+      <Name x={394} y={226} anchor="start" to={[384, 226]} hot={step === 4}>{'Large\nintestine'}</Name>
+
       <Lens step={step} t={t} on={on} pick={pick} picked={picked} />
     </g>
   );
@@ -319,6 +326,8 @@ function VilliZoom({ t, pick, picked, active }: { t: number; pick: (id: string) 
         const x = 34 + ((i * 47) % 150);
         return <circle key={i} cx={x} cy={lerp(104, 250, k)} r={4} fill={['#3FB950', '#FFC83D', '#58A6FF', '#B47CFF'][i % 4]} stroke="#fff" strokeWidth={1} />;
       })}
+      <Name x={150} y={146} to={[134, 168]} size={11}>Villi</Name>
+      <Name x={104} y={237} size={11}>Blood vessel</Name>
     </g>
   );
 }

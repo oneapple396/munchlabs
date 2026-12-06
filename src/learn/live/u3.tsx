@@ -1,4 +1,4 @@
-import { along, clamp, ease, Food, INK, Layer, lerp, loop, pathD, spline, Sparkle, Spot, Tag, wave, type LiveScene, type SceneProps } from './kit';
+import { along, clamp, ease, Food, INK, Layer, lerp, loop, Name, pathD, spline, Sparkle, Spot, Tag, wave, type LiveScene, type SceneProps } from './kit';
 import { Bar, Kid, useSteps, type P } from './u1b';
 
 /** Unit 3's live diagrams: Colorful Helpers. */
@@ -238,6 +238,8 @@ function Calcium({ step, t, pick, picked }: SceneProps) {
           <circle cx={246} cy={70} r={2.5} fill={INK} />
           <path d="M234 80 q6 5 12 0" stroke={INK} strokeWidth={2} fill="none" />
         </Spot>
+        <Name x={392} y={108} anchor="start" to={[372, 128]}>Bone</Name>
+        <Name x={272} y={50} anchor="start" to={[256, 66]}>Builder cells</Name>
         <Tag x={240} y={250} size={12} fill="#fff">{q < 0.6 ? 'Mending a crack' : 'Good as new!'}</Tag>
       </Layer>
       <Layer k={k[1]!}>
@@ -334,6 +336,9 @@ function Iron({ step, t, pick, picked }: SceneProps) {
           const [x, y] = along(LOOP, q);
           return <RBC key={i} x={x} y={y} r={11} o2={q < 0.5} />;
         })}
+        <Name x={30} y={94} anchor="start" to={[70, 118]}>Lungs</Name>
+        <Name x={470} y={206} anchor="end" to={[422, 176]}>Body cells</Name>
+        <Name x={240} y={130}>Red blood cells</Name>
         <Tag x={330} y={36} size={12} fill="#DDEBFF">Picks up oxygen in the lungs…</Tag>
         <Tag x={240} y={272} size={12} fill="#FFE0E4">…drops it off at every cell</Tag>
       </Layer>
@@ -356,6 +361,8 @@ function Iron({ step, t, pick, picked }: SceneProps) {
             );
           })}
         </Spot>
+        <Name x={358} y={38} anchor="start" to={[318, 82]}>Red blood cell</Name>
+        <Name x={20} y={262} anchor="start" to={[196, 204]}>Hemoglobin</Name>
         <Tag x={400} y={276} size={11} fill="#FFE9B0">Iron holds the oxygen</Tag>
       </Layer>
       <Layer k={k[2]!}>
@@ -428,6 +435,7 @@ function VitC({ step, t, pick, picked }: SceneProps) {
             <text y={4} textAnchor="middle" fontSize={11} fontWeight={800} fill={INK}>C</text>
           </g>
         ))}
+        <Name x={420} y={94} anchor="end" to={[404, 114]}>Skin</Name>
         <Tag x={240} y={262} size={12} fill="#fff">{close > 0.95 ? 'Healed!' : 'Collagen knits the skin back together'}</Tag>
       </Layer>
       <Layer k={k[1]!}>
@@ -567,6 +575,7 @@ function VitA({ step, t, pick, picked }: SceneProps) {
             );
           })}
           <Tag x={150} y={240} size={12} fill="#FFE0D2">Stored in your liver</Tag>
+          <Name x={150} y={80} to={[150, 100]}>Liver</Name>
         </Spot>
         <Spot id="week" label="The week" pick={pick} picked={picked} at={[360, 160, 70]}>
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => {
@@ -614,6 +623,11 @@ function BigEye({ t, pick, picked, dim }: P & { dim: number }) {
         <path d="M350 160 C 390 170, 410 120, 450 100" stroke="#FFC83D" strokeWidth={8} fill="none" strokeLinecap="round" />
         <circle cx={lerp(350, 450, loop(t, 0.9))} cy={lerp(162, 100, loop(t, 0.9))} r={6} fill="#fff" />
       </Spot>
+      <Name x={50} y={110}>Light</Name>
+      <Name x={260} y={44} to={[260, 58]}>Eye</Name>
+      <Name x={152} y={88} anchor="end" to={[174, 112]}>Pupil</Name>
+      <Name x={352} y={62} anchor="start" to={[334, 82]}>Retina</Name>
+      <Name x={470} y={204} anchor="end" to={[418, 130]}>{'Nerve to\nthe brain'}</Name>
       <Tag x={200} y={272} size={12} fill="#fff">Light → pupil → retina → brain</Tag>
     </g>
   );
@@ -639,6 +653,7 @@ function Water({ step, t, pick, picked }: SceneProps) {
             <path d={`M150 ${282 - 242 * 0.62} q 25 ${-8 + Math.sin(t * 3) * 4} 50 0 t 50 0 t 50 0 t 50 0 V300 H150 z`} fill="#58A6FF" />
           </g>
         </Spot>
+        <Name x={150} y={120} anchor="end" to={[200, 130]}>Your body</Name>
         <line x1={300} y1={282 - 242 * 0.62} x2={360} y2={282 - 242 * 0.62} stroke={INK} strokeWidth={3} strokeDasharray="5 5" />
         <Tag x={404} y={282 - 242 * 0.62} size={12} fill="#DDEBFF">More than half!</Tag>
       </Layer>

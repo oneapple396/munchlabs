@@ -136,6 +136,14 @@ export function BodyMap({ screen, ctl }: Props<'body'>) {
                 <circle cx={s.x} cy={s.y} r={2.6} className="spot-dot" />
               </g>
             ))}
+            {/* Every marker's name is written on the map, so children know each part before tapping it. */}
+            {screen.spots.map((s, i) => (
+              <g key={`name-${s.label}`} className={`body-spot-name ${on === i ? 'is-on' : ''}`} aria-hidden="true" style={{ ['--c' as string]: s.color }}>
+                <text x={s.x} y={s.y + 16} textAnchor="middle">
+                  {s.label}
+                </text>
+              </g>
+            ))}
             </g>
           </svg>
         </div>

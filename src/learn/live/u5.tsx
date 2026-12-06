@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { clamp, ease, Food, INK, Layer, lerp, loop, Sparkle, Spot, Tag, wave, type LiveScene, type SceneProps } from './kit';
+import { clamp, ease, Food, INK, Layer, lerp, loop, Name, Sparkle, Spot, Tag, wave, type LiveScene, type SceneProps } from './kit';
 import { Bar, Kid, useSteps, type P } from './u1b';
 import { Brain } from './whyEat';
 
@@ -59,6 +59,8 @@ function Senses({ step, t, pick, picked }: SceneProps) {
           <TasteBud x={370} y={160} t={t} color={taste.color} />
           <path d="M250 196 L300 160" stroke={INK} strokeOpacity={0.25} strokeWidth={3} strokeDasharray="4 6" />
         </Spot>
+        <Name x={40} y={110} anchor="start" to={[100, 160]}>Tongue</Name>
+        <Name x={370} y={60} to={[370, 76]}>Taste bud</Name>
         {TASTES.map((x, i) => (
           <Spot key={x.id} id={x.id} label={x.label} pick={pick} picked={picked}>
             <Tag x={48 + i * 96} y={284} size={12} fill={i === ti ? x.color : '#fff'} color={i === ti ? '#fff' : INK}>
@@ -90,6 +92,9 @@ function Senses({ step, t, pick, picked }: SceneProps) {
           </text>
         </g>
         <Food id={taste.food} x={60} y={100} s={56} />
+        <Name x={100} y={268}>Tongue</Name>
+        <Name x={240} y={208} to={[236, 152]}>Nerve</Name>
+        <Name x={300} y={50} anchor="end" to={[334, 80]}>Brain</Name>
       </Layer>
       <Layer k={k[2]!}>
         <Spot id="head" label="Mouth and nose" pick={pick} picked={picked} at={[150, 150, 80]}>
@@ -107,6 +112,8 @@ function Senses({ step, t, pick, picked }: SceneProps) {
             const b = pts[seg + 1]!;
             return <circle key={i} cx={lerp(a[0]!, b[0]!, f)} cy={lerp(a[1]!, b[1]!, f) + Math.sin(t * 6 + i) * 3} r={5} fill="#FF6FA8" opacity={0.9 - p * 0.4} />;
           })}
+          <Name x={140} y={96} to={[140, 114]}>Nose</Name>
+          <Name x={150} y={238} to={[150, 214]}>Mouth</Name>
           <Tag x={150} y={276} size={11} fill="#DDEBFF">Smells float up to your nose</Tag>
         </Spot>
         <Spot id="mix" label="Flavor" pick={pick} picked={picked} at={[370, 160, 70]}>
@@ -243,6 +250,7 @@ function Texture({ step, t, pick, picked }: SceneProps) {
         </Spot>
         <path d="M232 140 L 268 150" stroke={INK} strokeOpacity={0.3} strokeWidth={3} strokeDasharray="4 6" />
         <Tag x={150} y={246} size={12} fill="#DDEBFF">About 91% water</Tag>
+        <Name x={350} y={60} to={[350, 74]}>Plant cells</Name>
         <Tag x={350} y={268} size={11}>Cells burst like water balloons</Tag>
       </Layer>
       <Layer k={k[2]!}>

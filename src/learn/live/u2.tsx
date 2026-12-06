@@ -1,4 +1,4 @@
-import { clamp, ease, Food, INK, Layer, lerp, loop, spline, along, Sparkle, Spot, Tag, wave, type LiveScene, type SceneProps } from './kit';
+import { clamp, ease, Food, INK, Layer, lerp, loop, Name, spline, along, Sparkle, Spot, Tag, wave, type LiveScene, type SceneProps } from './kit';
 import { Bar, Bead, Kid, useSteps, type P } from './u1b';
 
 /** Unit 2's live diagrams: Build and Move. */
@@ -67,10 +67,12 @@ function Arm({ t, pairs, pick, picked }: P & { pairs: boolean }) {
       <Food id="apple" x={hand[0] + 6} y={hand[1] - 6} s={36} />
       {/* a pull arrow on the working muscle */}
       {!pairs && c > 0.2 && <Tag x={280} y={70} size={10} fill="#FFE066">Contract: shorter and fatter!</Tag>}
+      <Name x={196} y={40} anchor="start" to={[180, 56]} size={10}>Bone</Name>
+      <Name x={128} y={214} anchor="end" to={[162, 190]} size={10}>Tendon</Name>
+      <Tag x={110} y={130} size={10} fill={tricepsGlow ? '#FFE066' : '#fff'}>Triceps</Tag>
+      <Tag x={250} y={90} size={10} fill={bicepsGlow > 0.5 ? '#FFE066' : '#fff'}>Biceps</Tag>
       {pairs && (
         <>
-          <Tag x={110} y={130} size={10} fill={tricepsGlow ? '#FFE066' : '#fff'}>Triceps</Tag>
-          <Tag x={250} y={90} size={10} fill={bicepsGlow ? '#FFE066' : '#fff'}>Biceps</Tag>
           <Tag x={300} y={220} size={10} fill="#fff">{bending ? 'Triceps pulls it straight' : 'Biceps pulls it up'}</Tag>
         </>
       )}
@@ -110,6 +112,7 @@ function HeartPump({ t, pick, picked }: P) {
       })}
       {/* heartbeat trace */}
       <path d={Array.from({ length: 61 }, (_, i) => `${i ? 'L' : 'M'}${90 + i * 5} ${262 - ecg(i * 5)}`).join(' ')} stroke="#3FB950" strokeWidth={3} fill="none" strokeLinejoin="round" />
+      <Name x={330} y={156} anchor="start" to={[304, 150]}>Heart</Name>
       <Tag x={410} y={262} size={12} fill="#FFE066">About once a second</Tag>
     </g>
   );
@@ -144,6 +147,7 @@ function FuelRepair({ t, pick, picked }: P) {
         const k = loop(t, 1.4, i / 3);
         return <path key={i} d={`M${lerp(40, 130, k)} ${120 + i * 30} l6 -12 h-4 l2 -8 -8 12 h4 z`} fill="#FFC83D" stroke="#C98A00" strokeWidth={1} opacity={1 - k * 0.5} />;
       })}
+      <Name x={240} y={80} to={[240, 102]}>Muscle fibers</Name>
       <Food id="pasta" x={50} y={240} s={44} />
       <Tag x={60} y={286} size={11} fill="#FFE9B0">Energy</Tag>
       {/* protein blocks in for repair */}
@@ -311,6 +315,7 @@ function CarbsGo({ step, t, pick, picked }: SceneProps) {
           <circle cx={398} cy={222} r={2.5} fill={INK} />
           <path d="M382 230 q7 5 14 0" stroke={INK} strokeWidth={2} fill="none" />
         </Spot>
+        <Name x={470} y={192} anchor="end" to={[428, 208]}>Gut</Name>
         <Tag x={390} y={276} size={12} fill="#D6F5DC">Fiber: helps your gut</Tag>
       </Layer>
     </g>
@@ -396,6 +401,8 @@ function Fiber({ step, t, pick, picked }: SceneProps) {
         {[0, 1, 2].map((i) => (
           <Sparkle key={i} x={120 + i * 120} y={lerp(200, 222, loop(t, 1.5, i / 3))} t={t} phase={i / 3} fill="#FFE066" />
         ))}
+        <Name x={456} y={266} anchor="end" to={[440, 246]}>Gut lining</Name>
+        <Name x={240} y={98}>Gut bacteria</Name>
         <Tag x={240} y={64} size={12} fill="#E9D7FF">Trillions of tiny helpers love fiber</Tag>
       </Layer>
       <Layer k={k[3]!}>
@@ -436,6 +443,7 @@ function Fats({ step, t, pick, picked }: SceneProps) {
           <circle cx={150} cy={160} r={26} fill="#FFE08A" stroke="#E0A800" strokeWidth={3} />
           <path d="M150 146 l-8 14 h8 l-4 12 12 -16 h-8 l4 -10 z" fill="#C98A00" />
           <Tag x={150} y={248} size={12} fill="#FFE9B0">Backup energy</Tag>
+          <Name x={150} y={80}>Stored fat</Name>
         </Spot>
         <Spot id="warm" label="Warmth" pick={pick} picked={picked} at={[350, 170, 60]}>
           <Kid x={350} y={238} s={1.4} shirt="#FF8A5B" />
@@ -488,6 +496,7 @@ function Fats({ step, t, pick, picked }: SceneProps) {
           })}
           <circle cx={240} cy={160} r={22} fill="#E9D7FF" stroke="#B47CFF" strokeWidth={3} />
         </Spot>
+        <Name x={386} y={70} anchor="start" to={[326, 104]}>Cell wall</Name>
         <Tag x={240} y={270} size={12} fill="#FFE9B0">Every cell’s wall is made partly of fat</Tag>
       </Layer>
       <Layer k={k[3]!}>

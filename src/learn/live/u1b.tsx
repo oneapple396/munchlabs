@@ -1,4 +1,4 @@
-import { along, clamp, ease, Food, INK, Layer, lerp, loop, pathD, spline, Sparkle, Spot, Tag, useOn, wave, type LiveScene, type SceneProps } from './kit';
+import { along, clamp, ease, Food, INK, Layer, lerp, loop, Name, pathD, spline, Sparkle, Spot, Tag, useOn, wave, type LiveScene, type SceneProps } from './kit';
 
 /** The rest of Unit 1's live diagrams. Each is drawn for its own lesson. */
 
@@ -341,6 +341,10 @@ function ToCells({ t, pick, picked }: P) {
           <Bead x={cx} y={lerp(174, 210, loop(t, 1.4, i / 3))} r={5} />
         </Spot>
       ))}
+      <Name x={110} y={281}>Body cell</Name>
+      <Name x={240} y={281}>Brain cell</Name>
+      <Name x={370} y={281}>Body cell</Name>
+      <Name x={8} y={194} anchor="start" to={[40, 174]}>Blood vessel</Name>
       <Tag x={240} y={86} size={12} fill="#FFE9B0">Blood carries glucose; cells burn it for energy</Tag>
     </g>
   );
@@ -363,6 +367,7 @@ function FiberTube({ t, pick, picked }: P) {
         const b = loop(t, 1.6, i / 4);
         return <Bead key={i} x={100 + i * 80} y={lerp(140, 210, b)} r={6} />;
       })}
+      <Name x={30} y={92} anchor="start" to={[56, 114]}>Intestine</Name>
       <Tag x={240} y={94} size={12} fill="#D6F5DC">Fiber rolls all the way through</Tag>
       {['potato', 'rice', 'pasta'].map((f, i) => (
         <Food key={f} id={f} x={150 + i * 90} y={246} s={46} />
@@ -421,6 +426,8 @@ function BreakApart({ t, pick, picked }: P) {
           <circle key={i} cx={300 + loop(t, 3, i / 6) * 160} cy={160 + Math.sin(t * 4 + i) * 6} r={6} fill={AMINO[i + 1]} stroke="#fff" strokeWidth={1.5} />
         ))}
       </Spot>
+      <Name x={210} y={84} to={[210, 104]}>Stomach and intestine</Name>
+      <Name x={380} y={122} to={[380, 146]}>Blood</Name>
       <Tag x={210} y={240} size={12} fill="#FFE9B0">Chains broken into single beads</Tag>
     </g>
   );
@@ -447,6 +454,7 @@ function Rebuild({ t, pick, picked }: P) {
         const y = loose ? 90 + ((i * 37) % 60) : lerp(straightY, coilY, fold);
         return <circle key={i} cx={x} cy={y} r={9} fill={AMINO[(i * 5) % 8]} stroke="#fff" strokeWidth={2} />;
       })}
+      <Name x={40} y={64} anchor="start" to={[90, 90]}>Body cell</Name>
       <Tag x={240} y={252} size={12} fill="#FFE9B0">{fold > 0.5 ? 'Folded into its shape!' : 'Linked in a new order'}</Tag>
     </g>
   );

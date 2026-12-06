@@ -27,6 +27,7 @@ export function StoryStage({ beat, n, label }: { beat: Beat; n: number; label: s
 function ActorView({ a, i }: { a: Actor; i: number }) {
   const size = a.size ?? 18;
   const tall = a.art.startsWith('person:');
+  const name = actorName(a);
   const style = {
     left: `${a.x}%`,
     top: `${a.y}%`,
@@ -39,10 +40,32 @@ function ActorView({ a, i }: { a: Actor; i: number }) {
       <div className="story-actor-in" style={a.flip ? { transform: 'scaleX(-1)' } : undefined}>
         {art(a.art)}
       </div>
-      {a.label && <span className="story-name">{a.label}</span>}
+      {name && <span className="story-name">{name}</span>}
     </div>
   );
 }
+
+/** Body parts children may not know by sight: a story always writes their name under them. */
+export const BODY_PART_NAMES: Record<string, string> = {
+  lungs: 'Lungs',
+  heart: 'Heart',
+  brain: 'Brain',
+  stomach: 'Stomach',
+  intestine: 'Intestines',
+  blood: 'Blood',
+  muscle: 'Muscle',
+  bone: 'Bone',
+  cell: 'Cell',
+  eye: 'Eye',
+  mouth: 'Mouth',
+  nose: 'Nose',
+  tongue: 'Tongue',
+  skin: 'Skin',
+  liver: 'Liver',
+  teeth: 'Teeth',
+};
+/** The name written under an actor: its own label, or the body part's name. */
+export const actorName = (a: Actor) => a.label ?? BODY_PART_NAMES[a.art];
 
 function art(id: string): ReactNode {
   if (id.startsWith('person:')) return <Person look={id.slice(7)} />;

@@ -46,3 +46,11 @@ The saved setting `settings.autoRead` (was `readAloud`, off) is now on by defaul
 new screen is read as soon as it opens (after Continue). The lesson header shows Listen and Mute: Mute stops the voice
 and keeps the next screens quiet; pressing Listen reads the screen and turns reading by itself back on. The same setting
 lets Ask Pip, the Recipe Helper and the Quest read their answers, and the café read customers' orders.
+
+## Body parts named on every diagram (2026-12-05)
+Children may not know a body part by sight, so every diagram writes its name on it. Live lesson diagrams use `Name` in
+`src/learn/live/kit.tsx` (a white pill with a dotted pointer to the part; `hot` turns it yellow while that part is read;
+"\n" splits a long name). The body map writes each marker's name under it (`.body-spot-name`), and story pictures of
+body parts get their name automatically (`BODY_PART_NAMES` / `actorName` in `src/learn/story/StoryStage.tsx`). On
+phones the diagram's section name sits under the picture instead of over it, so it never hides a label.
+`src/test/bodyNames.test.tsx` checks the names in each diagram.

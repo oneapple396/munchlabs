@@ -173,6 +173,37 @@ export function Tag({ x, y, children, fill = '#fff', color = INK, size = 13, opa
   );
 }
 
+/**
+ * The name of a body part (or anything a child may not know), written on the diagram: a white pill with dark words,
+ * and, with `to`, a thin pointer line ending in a dot on the part. `hot` lights it up while that part is being read
+ * about. `anchor` says which side of the pill sits at x (start: the pill runs right from x; end: it ends at x).
+ */
+export function Name({ x, y, to, children, hot = false, anchor = 'middle', size = 12, opacity = 1 }: { x: number; y: number; to?: [number, number]; children: string; hot?: boolean; anchor?: 'start' | 'middle' | 'end'; size?: number; opacity?: number }) {
+  // A "\n" splits a long name over two lines.
+  const lines = children.split('\n');
+  const w = Math.max(...lines.map((l) => l.length)) * size * 0.58 + 16;
+  const h = size * (0.6 + 1.2 * lines.length);
+  const left = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+  // The pointer leaves from the pill's nearest edge.
+  const from: [number, number] | null = to ? [clamp(to[0], left, left + w), clamp(to[1], y - h / 2, y + h / 2)] : null;
+  return (
+    <g opacity={opacity} pointerEvents="none" className="live-name">
+      {to && from && (
+        <>
+          <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={INK} strokeWidth={1.6} strokeOpacity={0.55} strokeDasharray="3 2.5" />
+          <circle cx={to[0]} cy={to[1]} r={2.8} fill="#fff" stroke={INK} strokeWidth={1.4} />
+        </>
+      )}
+      <rect x={left} y={y - h / 2} width={w} height={h} rx={Math.min(h / 2, size * 0.9)} fill={hot ? '#FFE066' : '#fff'} stroke={INK} strokeWidth={hot ? 2 : 1.4} strokeOpacity={hot ? 0.9 : 0.5} />
+      {lines.map((l, i) => (
+        <text key={i} x={left + w / 2} y={y + size * 0.36 + (i - (lines.length - 1) / 2) * size * 1.2} textAnchor="middle" fontSize={size} fontWeight={800} fill={INK} fontFamily="var(--display, var(--body))">
+          {l}
+        </text>
+      ))}
+    </g>
+  );
+}
+
 /** A soft sparkle, for moments of "ta-da". */
 export function Sparkle({ x, y, r = 6, t, phase = 0, fill = '#FFC83D' }: { x: number; y: number; r?: number; t: number; phase?: number; fill?: string }) {
   const k = wave(t, 1.6, phase);

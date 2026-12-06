@@ -194,3 +194,32 @@
     max-height: 54vh;
   }
 }
+
+/* The name of each marker, written under it on the map; keeps its size while the view zooms. */
+.body-spot-name {
+  pointer-events: none;
+}
+.body-view .body-spot-name {
+  transform-box: fill-box;
+  transform-origin: center top;
+  transform: scale(var(--z));
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.body-spot-name text {
+  font-family: var(--display, var(--body));
+  font-size: 9px;
+  font-weight: 800;
+  fill: var(--ink, #1f2a55);
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.body-spot-name.is-on text {
+  font-size: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .body-view .body-spot-name {
+    transition: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { clamp, ease, Food, INK, Layer, lerp, loop, Sparkle, Spot, Tag, wave, type LiveScene, type SceneProps } from './kit';
+import { clamp, ease, Food, INK, Layer, lerp, loop, Name, Sparkle, Spot, Tag, wave, type LiveScene, type SceneProps } from './kit';
 import { Bar, Bead, useSteps } from './u1b';
 
 /** Unit 4's live diagrams: Snack Detectives. */
@@ -141,6 +141,8 @@ function Salt({ step, t, pick, picked }: SceneProps) {
             <rect key={i} x={310 + wave(t, 1) * 6} y={212 + i * 13} width={100 - wave(t, 1) * 12} height={10} rx={5} fill="#F27B86" />
           ))}
         </Spot>
+        <Name x={260} y={84} to={[260, 104]}>Nerve</Name>
+        <Name x={300} y={230} anchor="end" to={[312, 230]}>Muscle</Name>
         <Tag x={130} y={262} size={12} fill="#fff">Your body needs a little</Tag>
       </Layer>
       <Layer k={k[1]!}>
@@ -399,6 +401,8 @@ function Juice({ step, t, pick, picked }: SceneProps) {
           <Tag x={300} y={78} size={10} fill="#FFE9B0">Juice: fast</Tag>
           <Tag x={400} y={170} size={10} fill="#D6F5DC">Orange: slow</Tag>
         </Spot>
+        <Name x={310} y={278}>Sugar in your blood</Name>
+        <Name x={84} y={274}>Fiber net</Name>
         {/* fiber net slows sugar */}
         <Spot id="net" label="Fiber net" pick={pick} picked={picked} at={[80, 160, 50]}>
           <Food id="orange" x={80} y={110} s={60} />

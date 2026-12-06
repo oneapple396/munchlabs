@@ -2589,6 +2589,16 @@
   color: var(--ink);
   pointer-events: none;
 }
+/* On phones the section name sits above the diagram, not over it, so it never hides the body parts' names. */
+@media (max-width: 560px) {
+  .live-frame .live-now {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 8px 8px 0;
+    font-size: 0.85rem;
+  }
+}
 .live-now i {
   display: grid;
   place-items: center;
