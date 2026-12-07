@@ -13,6 +13,12 @@
 - Pip's Food Quest (`#/quest`, `src/pages/Quest.tsx`, `POST /api/quest` in `api/_lib/questAI.js`) is a 5-step story maker. The child taps a place, a time in history and 1–2 characters (25 of each), then 2 foods (ids in `src/quest/options.js`). Then they tell their own story by typing or with the mic (up to STORY_MAX = 1200 characters). The AI tells its own version: a title, 4–5 parts, a true fact per food and a cheer. The child's story is treated as a story only. `kidSafetyText` runs on the device first; a worry is answered there and the story isn't sent. On the server, a story that fails `pipMaySay` is dropped, and every reply line is checked. If the AI fails, `src/quest/fallback.ts` writes a template story.
 - Pip's Food Check-up (`#/checkup`, `src/pages/Checkup.tsx`, `POST /api/checkup` in `api/_lib/checkupAI.js`): ten questions (`src/checkup/questions.js`, see "Food Check-up, ten questions" below); fixed rules (`src/checkup/result.js`) find superpowers and at most three food groups to eat more of; the AI writes them up and picks two real Kitchen recipes. Never says anything is wrong; `localResult` is the ready-made fallback.
 
+## "Junk food" instead of "sometimes foods" (2026-12-07)
+The Highly processed foods lesson (`src/learn/unit1.ts`) and the grocery chip now say "junk food". Four reworded lesson sentences have no
+recorded clip yet (keys in AWAITING_CLIPS in `src/test/content.test.ts`); the narrator reads any part with a missing clip in the
+device's young voice (`devicePart` in `src/narration/narration.ts`). To record them, install kokoro-js and lamejs (needs the user's OK), run
+`scripts/narration-generate.mjs`, then empty AWAITING_CLIPS.
+
 ## Renamed to Nourish (2026-12-05)
 The product is now called Nourish (src/brand/brand.ts; the words next to the logo read "Nourish **Education**"). Also served at https://nourish-education.vercel.app. Colours, Pip and fonts are unchanged.
 The repository, the munchlabs.vercel.app address, the `ml.progress` storage key and the `ML-` restore-code prefix stay the
