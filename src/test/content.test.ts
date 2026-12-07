@@ -332,7 +332,11 @@ describe('narration clips and quick checks', () => {
     const { narrationTexts } = await import('../narration/texts');
     const keys = new Set(narrationTexts().map((t) => t.key));
     const files = fs.readdirSync('public/narration').filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4));
-    expect([...keys].filter((k) => !files.includes(k))).toEqual([]);
+    // Sentences reworded after the clips were made ("sometimes foods" became "junk food", 6 December 2026). Until
+    // their clips are recorded (scripts/narration-generate.mjs), they are read in the device's young voice.
+    const AWAITING_CLIPS = ['1ikgfb2', '1ozuxt6', '1xfmv6e', '1ol1axn'];
+    expect([...keys].filter((k) => !files.includes(k) && !AWAITING_CLIPS.includes(k))).toEqual([]);
+    expect(AWAITING_CLIPS.filter((k) => !keys.has(k) || files.includes(k)), 'remove recorded or unused keys from the list').toEqual([]);
     expect(files.filter((f) => !keys.has(f))).toEqual([]);
     for (const f of files) expect(fs.statSync(`public/narration/${f}.mp3`).size).toBeGreaterThan(1500);
   });

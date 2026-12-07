@@ -93,7 +93,8 @@ export class Narrator {
     const turn = ++this.turn;
     this.env.synth?.cancel();
     this.audio?.pause();
-    // Each part plays its own clip, one after another; a part whose clip can't load is skipped.
+    // Each part plays its own clip, one after another. A part with no clip yet (its words changed after the clips were
+    // made) is read in the device's young voice instead, so nothing is skipped; with no device voice it is skipped.
     const playPart = (i: number) => {
       if (turn !== this.turn) return;
       if (i >= parts.length) return this.set({ speaking: false, text: null, part: 0 });
@@ -107,10 +108,17 @@ export class Narrator {
         playPart(i + 1);
       };
       a.onended = after;
-      a.onerror = after;
+      a.onerror = () => {
+        if (moved) return;
+        moved = true;
+        this.devicePart(parts[i]!, turn, () => playPart(i + 1));
+      };
       this.set({ speaking: true, text, part: i });
-      // Blocked from playing (no tap yet): stop quietly rather than racing through the parts.
-      a.play().catch(() => turn === this.turn && this.set({ speaking: false, text: null, part: 0 }));
+      // Blocked from playing (no tap yet): stop quietly rather than racing through the parts. A missing clip is
+      // handled by onerror above.
+      a.play().catch((e: unknown) => {
+        if ((e as { name?: string })?.name === 'NotAllowedError' && turn === this.turn) this.set({ speaking: false, text: null, part: 0 });
+      });
     };
     playPart(0);
   }
@@ -125,6 +133,27 @@ export class Narrator {
   }
   /** Whether sayLive can speak on this device. */
   canSayLive = () => !!this.env.synth && this.voice !== null;
+  /** One part of a clip reading whose clip is missing, in the young device voice; then `next`. */
+  private devicePart(said: string, turn: number, next: () => void) {
+    const { synth } = this.env;
+    const voice = this.liveVoice ?? this.voice;
+    if (!synth || !voice) return next();
+    synth.cancel();
+    const u = this.env.make(said);
+    u.voice = voice;
+    u.lang = voice.lang;
+    u.rate = 1;
+    u.pitch = voice === this.kidVoice ? 1.1 : 1.8;
+    let moved = false;
+    const go = () => {
+      if (moved || turn !== this.turn) return;
+      moved = true;
+      next();
+    };
+    u.onend = go;
+    u.onerror = go;
+    synth.speak(u);
+  }
   /** The device voice, used when there is no clip. */
   private device(text: string, said: string, turn: number, young = false) {
     const { synth } = this.env;

@@ -136,7 +136,7 @@ export function Inspect({ food, inCart, full, onTake, onClose }: { food: string;
               </span>
             ))
           ) : (
-            <span className="ticket-chip">{f.kind === 'drink' ? 'A drink' : 'Sometimes food'}</span>
+            <span className="ticket-chip">{f.kind === 'drink' ? 'A drink' : 'Junk food'}</span>
           )}
         </p>
         <table className="gq-facts is-label" aria-label={`Nutrition Facts per serving: ${r.servingLabel}`}>

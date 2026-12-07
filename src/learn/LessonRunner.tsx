@@ -52,7 +52,7 @@ function Complete({ unit, lesson, result, onAgain }: { unit: Unit; lesson: Lesso
       if (to.level > from.level) play('levelup');
       else if (result.sticker) play('sticker');
     }, 700);
-    if (progress.settings.autoRead) narrator.speak(`Lesson complete${withName(name)}! You learned: ${lesson.learned.join(' ')}`);
+    if (progress.settings.autoRead) narrator.speak(`Lesson complete! You learned: ${lesson.learned.join(' ')}`);
     return () => {
       clearTimeout(t1);
       narrator.stop();

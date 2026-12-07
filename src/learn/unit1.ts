@@ -289,15 +289,15 @@ export const UNIT_1: Unit = {
       id: 'fuel-processed',
       title: 'Highly processed foods',
       icon: 'cookie',
-      objective: 'Processing means changing food from how it grew, and many processed foods are nutritious (frozen peas, canned beans, plain yogurt). Highly processed foods go through many steps and often have lots of added sugar, sodium or saturated fat, and little fiber. What matters for health is the pattern over years: mostly whole and lightly processed foods, with highly processed foods as sometimes foods.',
-      takeaway: 'Choose whole foods most of the time. Highly processed foods are sometimes foods.',
+      objective: 'Processing means changing food from how it grew, and many processed foods are nutritious (frozen peas, canned beans, plain yogurt). Highly processed foods go through many steps and often have lots of added sugar, sodium or saturated fat, and little fiber. What matters for health is the pattern over years: mostly whole and lightly processed foods, with highly processed foods as junk food.',
+      takeaway: 'Choose whole foods most of the time. Highly processed foods are junk food.',
       learned: ['Processed is not the same as unhealthy: frozen peas and canned beans are full of nutrients.', 'Highly processed foods often have lots of added sugar, salt or saturated fat, and fewer nutrients.', 'What you eat most days, over years, matters most. Choose whole foods most of the time.'],
       sources: ['processedFood', 'cdcSugars', 'cdcSodium', 'fatTypes', 'addedSugars', 'usda'],
       screens: [
         {
           kind: 'learn',
           title: 'What are highly processed foods?',
-          body: 'Processing means changing food from how it grew: washing, cutting, freezing, cooking. Highly processed foods go through many steps, usually with lots of added sugar, salt (sodium) or fat. Many give lots of calories but not much fiber, vitamins or minerals. Some people call them sometimes foods.',
+          body: 'Processing means changing food from how it grew: washing, cutting, freezing, cooking. Highly processed foods go through many steps, usually with lots of added sugar, salt (sodium) or fat. Many give lots of calories but not much fiber, vitamins or minerals. Some people call them junk food.',
           art: 'potato-chips+cookie+cola',
         },
         {
@@ -371,7 +371,7 @@ export const UNIT_1: Unit = {
         {
           kind: 'examples',
           title: 'Everyday swaps: choose whole foods',
-          body: 'Highly processed foods are sometimes foods, for special times like a birthday party. Most days, choose whole foods: foods where you can still see what the food was. Here are 20 tasty swaps. If you have an allergy, pick a different one.',
+          body: 'Highly processed foods are junk food, for special times like a birthday party. Most days, choose whole foods: foods where you can still see what the food was. Here are 20 tasty swaps. If you have an allergy, pick a different one.',
           items: [
             { label: 'Instead of a donut: apple slices with peanut butter', art: 'apple' },
             { label: 'Instead of potato chips: plain popcorn', art: 'popcorn' },
@@ -440,7 +440,7 @@ export const UNIT_1: Unit = {
           concept: 'processing',
           choices: [
             { label: 'Choose whole foods like fruit, vegetables and beans', art: 'apple+carrot', correct: true, why: 'Right. A party treat is a special time. Most days, whole foods are the best choice.' },
-            { label: 'Have a cupcake every day', art: 'cupcake', correct: false, why: 'Cupcakes are highly processed, with lots of added sugar and few vitamins. They are sometimes foods, for special times.' },
+            { label: 'Have a cupcake every day', art: 'cupcake', correct: false, why: 'Cupcakes are highly processed, with lots of added sugar and few vitamins. They are junk food, for special times.' },
             { label: 'Feel bad about the cupcake', art: 'cookie', correct: false, why: 'No need to feel bad. Just choose whole foods most of the time.' },
           ],
         },
