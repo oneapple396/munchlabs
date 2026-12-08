@@ -13,6 +13,11 @@
 - Pip's Food Quest (`#/quest`, `src/pages/Quest.tsx`, `POST /api/quest` in `api/_lib/questAI.js`) is a 5-step story maker. The child taps a place, a time in history and 1–2 characters (25 of each), then 2 foods (ids in `src/quest/options.js`). Then they tell their own story by typing or with the mic (up to STORY_MAX = 1200 characters). The AI tells its own version: a title, 4–5 parts, a true fact per food and a cheer. The child's story is treated as a story only. `kidSafetyText` runs on the device first; a worry is answered there and the story isn't sent. On the server, a story that fails `pipMaySay` is dropped, and every reply line is checked. If the AI fails, `src/quest/fallback.ts` writes a template story.
 - Pip's Food Check-up (`#/checkup`, `src/pages/Checkup.tsx`, `POST /api/checkup` in `api/_lib/checkupAI.js`): ten questions (`src/checkup/questions.js`, see "Food Check-up, ten questions" below); fixed rules (`src/checkup/result.js`) find superpowers and at most three food groups to eat more of; the AI writes them up and picks two real Kitchen recipes. Never says anything is wrong; `localResult` is the ready-made fallback.
 
+## Cooking music (2026-12-08)
+Each recipe plays its own background tune while cooking (`src/audio/music.ts`, composed in code and played with Web Audio, no files):
+Tuscan waltz for Italian dishes, Zen garden for calm dishes, Sunny picnic and the others taking turns for the rest (`musicFor`). It is quieter
+while Rosa talks, follows the sound switch, and has its own on/off button (`ml.music`, this device only).
+
 ## Chef Rosa hosts every recipe (2026-12-08)
 Every Kitchen recipe is hosted by Chef Rosa, an original kid TV chef (`src/kitchen/ChefRosa.tsx`), read in the kid voice (`narrator.sayChef`, sentence by sentence with the
 sentence being said lit up). Banana oat pancakes have a show written line by line (`src/kitchen/chefShow.ts`); every other recipe's show is put
