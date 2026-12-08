@@ -19,7 +19,7 @@ import { useProgress } from '../progress/store';
 import { HearIt, MicButton } from '../ui/voice';
 import { beatsBetween, beatsFor, stepSpeech } from '../kitchen/cookSounds';
 import { narrator, useNarration } from '../narration/narration';
-import { duckMusic, MUSIC_INTRO, MUSIC_NAME, musicFor, musicOn, playMusic, setMusicOn, stopMusic } from '../audio/music';
+import { duckMusic, MUSIC_NAME, musicFor, musicOn, playMusic, setMusicOn, stopMusic } from '../audio/music';
 import { setSound } from '../ui/ui';
 import { KINDS, LEAVE_OUT, narrowQuestion, secondChoices, type Choice, type Kind } from '../kitchen/narrow';
 import { useFirstName, withName } from '../profile/name';
@@ -568,12 +568,14 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
   const [music, setMusic] = useState(musicOn);
   const mood = musicFor(guide.recipeId, guide.title);
   const { speaking } = useNarration();
-  // Rosa names the music in her hello when it is playing as the recipe opens (fixed then, so a later switch doesn't restart her).
-  const [musicLine] = useState(() => (soundOn && music ? MUSIC_INTRO[mood] : ''));
+  // The music is for the cooking itself: it plays only on the steps (not while getting ready or at the end), and
+  // goes silent whenever Rosa talks (duckMusic), coming back softly when she stops.
+  const musicLine = '';
+  const cooking = at >= 0 && at < steps.length;
   useEffect(() => {
-    if (soundOn && music) playMusic(mood);
+    if (soundOn && music && cooking) playMusic(mood);
     else stopMusic();
-  }, [soundOn, music, mood]);
+  }, [soundOn, music, mood, cooking]);
   useEffect(() => () => stopMusic(), []);
   useEffect(() => duckMusic(speaking), [speaking]);
   const musicButton = (

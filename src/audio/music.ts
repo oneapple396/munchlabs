@@ -91,7 +91,8 @@ export const setMusicOn = (on: boolean) => {
 };
 
 const LEVEL = 0.36;
-const DUCKED = 0.13;
+/** While Rosa talks the music is silent. */
+const DUCKED = 0;
 
 let timer: ReturnType<typeof setInterval> | null = null;
 let bus: GainNode | null = null;
@@ -266,6 +267,7 @@ export function playMusic(style: MusicStyle) {
 }
 
 export function stopMusic() {
+  paused = 'off';
   if (timer) clearInterval(timer);
   timer = null;
   playing = 'off';
@@ -290,3 +292,21 @@ export function duckMusic(on: boolean) {
 }
 
 export const musicPlaying = () => playing;
+
+/* A hidden tab (another tab in front, window minimised) goes quiet, so music never plays where it can't be stopped,
+   and picks up the same tune when it is shown again, unless the recipe was left meanwhile. */
+let paused: MusicStyle = 'off';
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (playing === 'off') return;
+      const was = playing;
+      stopMusic();
+      paused = was;
+    } else if (paused !== 'off') {
+      const back = paused;
+      paused = 'off';
+      if (musicOn()) playMusic(back);
+    }
+  });
+}
