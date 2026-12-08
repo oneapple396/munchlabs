@@ -40,6 +40,8 @@ export class Narrator {
   /** The voice for AI answers: a lighter (usually female) local voice, raised in pitch so Pip sounds young. */
   private liveVoice: SpeechSynthesisVoice | null = null;
   private kidVoice: SpeechSynthesisVoice | null = null;
+  /** Chef Rosa's voice (see pickVoice). */
+  private chefVoice: SpeechSynthesisVoice | null = null;
   private turn = 0;
   private audio: HTMLAudioElement | null = null;
 
@@ -62,6 +64,12 @@ export class Narrator {
     // raised a lot in pitch so Pip sounds like a cartoon kid.
     this.kidVoice = voices.find((v) => /^en([-_]|$)/i.test(v.lang) && /\b(ana|child|kid)\b/i.test(v.name)) ?? null;
     this.liveVoice = this.kidVoice ?? local.find((v) => light.test(v.name) && /^en[-_]us/i.test(v.lang)) ?? local.find((v) => light.test(v.name)) ?? local.find((v) => !deep.test(v.name)) ?? this.voice;
+    // Chef Rosa reads only lines written ahead of time (never the child's words or name), so she may use the
+    // natural-sounding online voices browsers offer: the child's voice "Ana" first, then a natural woman's voice
+    // (Chrome's "Google US English", Edge's natural voices, Apple's Samantha), raised so she sounds like a little kid.
+    const natural = voices.filter((v) => /^en[-_](us|gb|au|ca|ie|nz)/i.test(v.lang) && (/google/i.test(v.name) || better(v) || /\bsamantha\b/i.test(v.name)));
+    const woman = /\b(google us english|google uk english female|aria|jenny|ava|emma|michelle|sonia|libby|natasha|clara|samantha)\b/i;
+    this.chefVoice = this.kidVoice ?? natural.find((v) => woman.test(v.name) && /^en[-_]us/i.test(v.lang)) ?? natural.find((v) => woman.test(v.name)) ?? this.liveVoice;
     this.set({ available: this.voice !== null || !!this.env.clip });
   };
   private set(patch: Partial<NarrationState>) {
@@ -132,23 +140,26 @@ export class Narrator {
     this.device(text, text, ++this.turn, true);
   }
   /**
-   * Reads Chef Rosa's lines (hand-written, no clips) in the kid voice (see pickVoice), one sentence at a time so long lines aren't
+   * Reads Chef Rosa's lines (hand-written, no clips) in her young voice (see pickVoice), one sentence at a time so long lines aren't
    * cut off; `part` follows the sentence being said. Does nothing when sound is off.
    */
   sayChef(text: string) {
     const { synth } = this.env;
-    const voice = this.liveVoice ?? this.voice;
+    const voice = this.chefVoice ?? this.liveVoice ?? this.voice;
     if (this.muted || !text.trim() || !synth || !voice) return;
     this.audio?.pause();
     synth.cancel();
     const turn = ++this.turn;
     const parts = chefSentences(text);
+    // A cute little voice: a child's voice nearly as it is, any other raised high (natural voices stay smooth; a plain
+    // device voice is kept a little below Pip's, which sounds robotic at the very top).
+    const pitch = voice === this.kidVoice ? 1.2 : 1.6;
     parts.forEach((said, i) => {
       const u = this.env.make(said);
       u.voice = voice;
       u.lang = voice.lang;
-      u.rate = 1;
-      u.pitch = voice === this.kidVoice ? 1.1 : 1.8;
+      u.rate = 1.05;
+      u.pitch = pitch;
       u.onstart = () => turn === this.turn && this.set({ speaking: true, text, part: i });
       if (i === parts.length - 1) u.onend = () => turn === this.turn && this.set({ speaking: false, text: null, part: 0 });
       u.onerror = (e) => {
