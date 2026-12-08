@@ -70,6 +70,9 @@ function audio(): Out | null {
   }
 }
 
+/** The sound output, for the background music (null where audio is unavailable or sound is off). */
+export const audioOut = (): Out | null => audio();
+
 /** One soft voice: oscillator → low-pass filter → envelope. */
 function voice(o: Out, freq: number, at: number, length: number, opts: { type?: OscillatorType; vol?: number; to?: number; cutoff?: number; attack?: number } = {}) {
   const { a, out } = o;

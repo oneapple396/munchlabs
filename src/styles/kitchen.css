@@ -1203,3 +1203,41 @@
 .kitchen-step-text .chef-bubble::before {
   top: 18px;
 }
+
+/* Background music (src/audio/music.ts): one small switch that names the tune. */
+.kitchen-cook-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kitchen-music {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 2px solid #2b2350;
+  border-radius: 999px;
+  background: #fff1a8;
+  color: #2b2350;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.kitchen-music.is-off {
+  background: #eef0f4;
+  color: #5f6878;
+  border-color: #8a94a6;
+}
+.kitchen-music:focus-visible {
+  outline: 3px solid #1cb0f6;
+  outline-offset: 2px;
+}
+.kitchen-done-music {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}

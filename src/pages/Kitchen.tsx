@@ -18,7 +18,8 @@ import { findFoods } from '../kitchen/fridge';
 import { useProgress } from '../progress/store';
 import { HearIt, MicButton } from '../ui/voice';
 import { beatsBetween, beatsFor, stepSpeech } from '../kitchen/cookSounds';
-import { narrator } from '../narration/narration';
+import { narrator, useNarration } from '../narration/narration';
+import { duckMusic, MUSIC_NAME, musicFor, musicOn, playMusic, setMusicOn, stopMusic } from '../audio/music';
 import { setSound } from '../ui/ui';
 import { KINDS, LEAVE_OUT, narrowQuestion, secondChoices, type Choice, type Kind } from '../kitchen/narrow';
 import { useFirstName, withName } from '../profile/name';
@@ -565,6 +566,32 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
   const recipe = RECIPE_BY_ID[guide.recipeId];
   // Chef Rosa hosts every recipe like a cooking show (src/kitchen/chefShow.ts).
   const show = useMemo(() => chefShow(guide), [guide]);
+  // Each recipe has its own background tune (src/audio/music.ts), quieter while Rosa talks.
+  const soundOn = useProgress().settings.sound;
+  const [music, setMusic] = useState(musicOn);
+  const mood = musicFor(guide.recipeId, guide.title);
+  const { speaking } = useNarration();
+  useEffect(() => {
+    if (soundOn && music) playMusic(mood);
+    else stopMusic();
+  }, [soundOn, music, mood]);
+  useEffect(() => () => stopMusic(), []);
+  useEffect(() => duckMusic(speaking), [speaking]);
+  const musicButton = (
+    <button
+      type="button"
+      className={`kitchen-music ${music && soundOn ? '' : 'is-off'}`}
+      aria-pressed={music && soundOn}
+      onClick={() => {
+        const on = !(music && soundOn);
+        if (on && !soundOn) setSound(true);
+        setMusicOn(on);
+        setMusic(on);
+      }}
+    >
+      <Icon id="music" size={18} /> {music && soundOn ? `Music: ${MUSIC_NAME[mood]}` : 'Music off'}
+    </button>
+  );
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -576,7 +603,7 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
     setAt(to);
   };
 
-  if (at >= steps.length) return <Finished guide={guide} show={show} onAgain={() => setAt(-1)} />;
+  if (at >= steps.length) return <Finished guide={guide} show={show} onAgain={() => setAt(-1)} music={musicButton} />;
 
   return (
     <main className="page kitchen-cook">
@@ -584,7 +611,10 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
         <Icon id="back" size={18} /> Recipes
       </a>
       <header className="kitchen-cook-head">
-        <p className="eyebrow">{step ? `Step ${at + 1} of ${steps.length}` : 'Get ready'}</p>
+        <div className="kitchen-cook-top">
+          <p className="eyebrow">{step ? `Step ${at + 1} of ${steps.length}` : 'Get ready'}</p>
+          {musicButton}
+        </div>
         <h1 tabIndex={-1} ref={heading}>
           {guide.title}
         </h1>
@@ -927,13 +957,14 @@ const ACTION_NAME: Record<Scene['action'], string> = {
 
 /* ------------------------------------------------------------------ Finished */
 
-function Finished({ guide, show, onAgain }: { guide: CookingGuide; show: ChefShow | null; onAgain: () => void }) {
+function Finished({ guide, show, onAgain, music }: { guide: CookingGuide; show: ChefShow | null; onAgain: () => void; music: React.ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   return (
     <main className="page kitchen-done">
       <div className="kitchen-done-card">
         <Burst show />
+        <div className="kitchen-done-music">{music}</div>
         {show ? <ChefSays text={show.finale} /> : <Buddy who="sunny" mood="cheer" pose="up" size={150} />}
         <p className="eyebrow">You did it!</p>
         <h1 tabIndex={-1} ref={heading}>
