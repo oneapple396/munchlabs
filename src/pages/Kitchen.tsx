@@ -590,7 +590,7 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
         setMusic(on);
       }}
     >
-      <Icon id="music" size={18} /> {music && soundOn ? `Music: ${MUSIC_NAME[mood]}` : 'Music off'}
+      <Icon id="music" size={18} /> {music && soundOn ? `Turn off music: ${MUSIC_NAME[mood]}` : `Turn on music: ${MUSIC_NAME[mood]}`}
     </button>
   );
 
