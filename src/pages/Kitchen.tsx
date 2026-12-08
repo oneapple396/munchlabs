@@ -341,7 +341,7 @@ function SnapFridge({ onAsk, busy }: { onAsk: (q: string) => void; busy: boolean
           <Icon id="camera" size={26} />
         </span>
         <div>
-          <p className="kitchen-fridge-title">Snap your fridge</p>
+          <p className="kitchen-fridge-title">Snap your fridge and AI makes a recipe</p>
           <p className="kitchen-small">Ask a grown-up to take a photo of the food in your fridge or cupboard. Food only, no people! An AI spots the foods, and the photo isn’t saved.</p>
         </div>
         <label className={`btn btn-mint kitchen-fridge-btn ${state === 'looking' || busy ? 'is-disabled' : ''}`}>
