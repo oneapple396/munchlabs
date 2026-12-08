@@ -563,8 +563,8 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
   const step = at >= 0 && at < steps.length ? steps[at]! : null;
   const needsHelp = at === -1 && guide.adultSteps > 0 && !helping;
   const recipe = RECIPE_BY_ID[guide.recipeId];
-  // Chef Rosa hosts the recipes that have a show (src/kitchen/chefShow.ts); the rest read their steps aloud.
-  const show = chefShow(guide.recipeId);
+  // Chef Rosa hosts every recipe like a cooking show (src/kitchen/chefShow.ts).
+  const show = useMemo(() => chefShow(guide), [guide]);
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });

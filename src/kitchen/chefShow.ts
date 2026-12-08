@@ -1,12 +1,15 @@
 /**
- * Chef Rosa's cooking show: an original TV-chef host (warm, chatty, a little Italian) who talks a child through a
+ * Chef Rosa's cooking show: an original kid TV chef (warm, chatty, a little Italian, read in the kid voice) who talks a child through a
  * recipe the way a cooking show does, with a joke to break the ice, little stories, tips and cheering, instead of
  * reading the recipe out. The written steps stay on screen; Rosa's lines are what is said aloud (and shown in her
- * speech bubble). Recipes without a show keep the plain read-aloud steps.
+ * speech bubble). She hosts every recipe: the ones below are written line by line, and the rest are put together from
+ * hand-written pieces by chefWriter.ts.
  *
- * Every line is written by hand, so nothing here comes from an AI. A step with a grown-up job must say so in Rosa's
- * own words (a test checks it).
+ * Nothing here comes from an AI. A step with a grown-up job must say so in Rosa's own words (a test checks it).
  */
+import type { CookingGuide } from '../nourish/kitchen/guide/compile';
+import { writeShow } from './chefWriter';
+
 export interface ChefShow {
   /** The ice breaker on the Get ready screen. */
   joke: { q: string; a: string };
@@ -44,8 +47,19 @@ const SHOWS: Record<string, ChefShow> = {
   },
 };
 
-export const chefShow = (recipeId: string): ChefShow | null => SHOWS[recipeId] ?? null;
-export const chefShowIds = () => Object.keys(SHOWS);
+/** Recipes with a show written line by line. */
+export const handWrittenShows = () => Object.keys(SHOWS);
+
+/**
+ * Rosa's show for a cooking guide. A hand-written show is used when the recipe is cooked as written; with swaps (its
+ * steps change), or for a step it has no line for, the written-from-pieces line is used.
+ */
+export function chefShow(guide: CookingGuide): ChefShow {
+  const made = writeShow(guide);
+  const hand = SHOWS[guide.recipeId];
+  if (!hand || guide.ruleIds.length) return made;
+  return { ...hand, steps: Object.fromEntries(guide.steps.map((st) => [st.id, hand.steps[st.id] ?? made.steps[st.id]!])) };
+}
 
 /**
  * What Rosa says on the Get ready screen: hello, the joke and its answer, then the rest. The child's name is never in
