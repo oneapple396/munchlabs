@@ -40,6 +40,8 @@ export class Narrator {
   /** The voice for AI answers: a lighter (usually female) local voice, raised in pitch so Pip sounds young. */
   private liveVoice: SpeechSynthesisVoice | null = null;
   private kidVoice: SpeechSynthesisVoice | null = null;
+  /** Chef Rosa's voice in the Kitchen: a warm grown-up woman's voice (see pickVoice). */
+  private chefVoice: SpeechSynthesisVoice | null = null;
   private turn = 0;
   private audio: HTMLAudioElement | null = null;
 
@@ -62,6 +64,11 @@ export class Narrator {
     // raised a lot in pitch so Pip sounds like a cartoon kid.
     this.kidVoice = voices.find((v) => /^en([-_]|$)/i.test(v.lang) && /\b(ana|child|kid)\b/i.test(v.name)) ?? null;
     this.liveVoice = this.kidVoice ?? local.find((v) => light.test(v.name) && /^en[-_]us/i.test(v.lang)) ?? local.find((v) => light.test(v.name)) ?? local.find((v) => !deep.test(v.name)) ?? this.voice;
+    // Chef Rosa: the natural-sounding women's voices some browsers have (Edge's online ones send only Rosa's script
+    // lines, never anything the child typed or said), else a lighter local voice, else any English voice.
+    const en = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+    const warm = /(ava|emma|jenny|aria|michelle|sonia|libby|natasha|samantha|zira|karen|moira|fiona|victoria|susan|serena|allison)/i;
+    this.chefVoice = en.find((v) => warm.test(v.name) && better(v) && !/(ana|child|kid)/i.test(v.name)) ?? local.find((v) => light.test(v.name) && !/(ana|child|kid)/i.test(v.name)) ?? this.voice;
     this.set({ available: this.voice !== null || !!this.env.clip });
   };
   private set(patch: Partial<NarrationState>) {
@@ -131,6 +138,33 @@ export class Narrator {
     this.audio?.pause();
     this.device(text, text, ++this.turn, true);
   }
+  /**
+   * Reads Chef Rosa's lines (hand-written, no clips) in her grown-up voice, one sentence at a time so long lines aren't
+   * cut off; `part` follows the sentence being said. Does nothing when sound is off.
+   */
+  sayChef(text: string) {
+    const { synth } = this.env;
+    const voice = this.chefVoice ?? this.voice;
+    if (this.muted || !text.trim() || !synth || !voice) return;
+    this.audio?.pause();
+    synth.cancel();
+    const turn = ++this.turn;
+    const parts = chefSentences(text);
+    parts.forEach((said, i) => {
+      const u = this.env.make(said);
+      u.voice = voice;
+      u.lang = voice.lang;
+      u.rate = 1;
+      u.pitch = 1.05;
+      u.onstart = () => turn === this.turn && this.set({ speaking: true, text, part: i });
+      if (i === parts.length - 1) u.onend = () => turn === this.turn && this.set({ speaking: false, text: null, part: 0 });
+      u.onerror = (e) => {
+        if (turn === this.turn && (e as SpeechSynthesisErrorEvent).error !== 'interrupted' && i === parts.length - 1) this.set({ speaking: false, text: null, part: 0 });
+      };
+      synth.speak(u);
+    });
+    this.set({ speaking: true, text, part: 0 });
+  }
   /** Whether sayLive can speak on this device. */
   canSayLive = () => !!this.env.synth && this.voice !== null;
   /** One part of a clip reading whose clip is missing, in the young device voice; then `next`. */
@@ -181,6 +215,9 @@ export class Narrator {
     this.set({ speaking: false, text: null, part: 0 });
   }
 }
+
+/** Chef Rosa's lines, cut into sentences (the speech bubble shows the same pieces). */
+export const chefSentences = (text: string) => text.match(/[^.!?]+[.!?]+[”’"]?s*/g)?.map((x) => x.trim()).filter(Boolean) ?? [text.trim()];
 
 export const narrator = new Narrator(browserEnv());
 

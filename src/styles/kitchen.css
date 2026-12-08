@@ -1088,3 +1088,118 @@
 .kitchen-chip.is-on { background: #ff9600; color: #fff; }
 .kitchen-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--k-ink, #2b2350); }
 .kitchen-all-hide { margin-left: auto; background: #f4efe6; }
+
+/* Chef Rosa, the cooking-show host (src/kitchen/ChefRosa.tsx): her face beside a speech bubble with her lines. */
+.chef-says {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.chef-face {
+  flex: none;
+  filter: drop-shadow(0 4px 0 rgba(43, 35, 80, 0.15));
+}
+.chef-face.is-talking {
+  animation: chef-bob 0.5s ease-in-out infinite alternate;
+}
+.chef-face.is-talking .chef-mouth {
+  animation: chef-talk 0.18s ease-in-out infinite alternate;
+  transform-origin: 60px 90px;
+}
+@keyframes chef-bob {
+  to { transform: translateY(-3px) rotate(-2deg); }
+}
+@keyframes chef-talk {
+  to { transform: scaleY(0.45); }
+}
+.chef-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 3px solid #2b2350;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 0 #2b2350;
+}
+.chef-bubble::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 28px;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border-left: 3px solid #2b2350;
+  border-bottom: 3px solid #2b2350;
+  transform: rotate(45deg);
+}
+.chef-name {
+  margin: 0 0 4px;
+  color: #e63946;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+.chef-words {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.chef-words span {
+  border-radius: 6px;
+  transition: background-color 0.2s;
+}
+.chef-words span.is-on {
+  background: #fff1a8;
+  box-shadow: 0 0 0 3px #fff1a8;
+}
+.chef-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.chef-controls .listen-btn {
+  margin: 0;
+}
+.kitchen-done-card .chef-says {
+  text-align: left;
+  max-width: 560px;
+}
+@media (max-width: 560px) {
+  .chef-face {
+    width: 64px;
+    height: 70px;
+  }
+  .chef-bubble::before {
+    top: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chef-face.is-talking,
+  .chef-face.is-talking .chef-mouth {
+    animation: none;
+  }
+}
+.chef-words span.is-joke {
+  font-weight: 800;
+  color: #b8326a;
+}
+/* On a step Rosa sits beside the picture, so she is smaller and her words a touch tighter. */
+.kitchen-step-text .chef-face {
+  width: 60px;
+  height: 66px;
+}
+.kitchen-step-text .chef-words {
+  font-size: 1rem;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+.kitchen-step-text .chef-bubble {
+  padding: 10px 14px;
+}
+.kitchen-step-text .chef-bubble::before {
+  top: 18px;
+}

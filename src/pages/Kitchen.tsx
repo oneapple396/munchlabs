@@ -22,6 +22,8 @@ import { narrator } from '../narration/narration';
 import { setSound } from '../ui/ui';
 import { KINDS, LEAVE_OUT, narrowQuestion, secondChoices, type Choice, type Kind } from '../kitchen/narrow';
 import { useFirstName, withName } from '../profile/name';
+import { chefIntro, chefShow, type ChefShow } from '../kitchen/chefShow';
+import { ChefSays } from '../kitchen/ChefRosa';
 
 /** A small food picture, for chips and decorations. */
 const Bite = ({ id, size = 22 }: { id: string; size?: number }) => (
@@ -561,6 +563,8 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
   const step = at >= 0 && at < steps.length ? steps[at]! : null;
   const needsHelp = at === -1 && guide.adultSteps > 0 && !helping;
   const recipe = RECIPE_BY_ID[guide.recipeId];
+  // Chef Rosa hosts the recipes that have a show (src/kitchen/chefShow.ts); the rest read their steps aloud.
+  const show = chefShow(guide.recipeId);
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -572,7 +576,7 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
     setAt(to);
   };
 
-  if (at >= steps.length) return <Finished guide={guide} onAgain={() => setAt(-1)} />;
+  if (at >= steps.length) return <Finished guide={guide} show={show} onAgain={() => setAt(-1)} />;
 
   return (
     <main className="page kitchen-cook">
@@ -592,9 +596,9 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
       </header>
 
       {!step ? (
-        <GetReady guide={guide} have={have} onHave={(k) => setHave((x) => toggle(x, k))} tips={kidTips(recipe?.tips ?? [])} allergens={kidRecipes().find((r) => r.id === guide.recipeId)?.allergens ?? []} helping={helping} onHelping={setHelping} />
+        <GetReady guide={guide} have={have} onHave={(k) => setHave((x) => toggle(x, k))} tips={kidTips(recipe?.tips ?? [])} allergens={kidRecipes().find((r) => r.id === guide.recipeId)?.allergens ?? []} helping={helping} onHelping={setHelping} show={show} />
       ) : (
-        <StepView key={step.id} step={step} />
+        <StepView key={step.id} step={step} chef={show?.steps[step.id]} />
       )}
 
       <nav className="kitchen-nav" aria-label="Steps">
@@ -622,9 +626,12 @@ const toggle = (s: Set<string>, k: string) => {
   else n.add(k);
   return n;
 };
-function GetReady({ guide, have, onHave, tips, allergens, helping, onHelping }: { guide: CookingGuide; have: Set<string>; onHave: (k: string) => void; tips: string[]; allergens: Allergen[]; helping: boolean; onHelping: (v: boolean) => void }) {
+function GetReady({ guide, have, onHave, tips, allergens, helping, onHelping, show }: { guide: CookingGuide; have: Set<string>; onHave: (k: string) => void; tips: string[]; allergens: Allergen[]; helping: boolean; onHelping: (v: boolean) => void; show: ChefShow | null }) {
   return (
     <section className="kitchen-ready">
+      {show && (
+        <ChefSays text={chefIntro(show)} joke={[show.joke.q, show.joke.a]} />
+      )}
       {guide.adultSteps > 0 && (
         <div className="kitchen-gate">
           <p className="kitchen-grown-up-banner">
@@ -716,7 +723,7 @@ function Inside({ id, ruleIds }: { id: string; ruleIds: string[] }) {
   );
 }
 
-function StepView({ step }: { step: CookStep }) {
+function StepView({ step, chef }: { step: CookStep; chef?: string }) {
   const [term, setTerm] = useState<string | null>(null);
   const grownUp = step.safety.filter((n) => n.adult);
   const careful = step.safety.filter((n) => !n.adult);
@@ -725,7 +732,7 @@ function StepView({ step }: { step: CookStep }) {
     <section className={`kitchen-step ${grownUp.length ? 'is-grown-up' : ''}`}>
       <ScenePlayer scenes={step.scenes} />
       <div className="kitchen-step-text">
-        <StepVoice step={step} />
+        {chef ? <ChefSays text={chef} /> : <StepVoice step={step} />}
         <p className="kitchen-step-words">{step.text}</p>
         {step.ingredients.length > 0 && (
           <p className="kitchen-step-uses">
@@ -920,14 +927,14 @@ const ACTION_NAME: Record<Scene['action'], string> = {
 
 /* ------------------------------------------------------------------ Finished */
 
-function Finished({ guide, onAgain }: { guide: CookingGuide; onAgain: () => void }) {
+function Finished({ guide, show, onAgain }: { guide: CookingGuide; show: ChefShow | null; onAgain: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   return (
     <main className="page kitchen-done">
       <div className="kitchen-done-card">
         <Burst show />
-        <Buddy who="sunny" mood="cheer" pose="up" size={150} />
+        {show ? <ChefSays text={show.finale} /> : <Buddy who="sunny" mood="cheer" pose="up" size={150} />}
         <p className="eyebrow">You did it!</p>
         <h1 tabIndex={-1} ref={heading}>
           You made {guide.title.charAt(0).toLowerCase() + guide.title.slice(1)}!
