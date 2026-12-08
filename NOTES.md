@@ -14,9 +14,15 @@
 - Pip's Food Check-up (`#/checkup`, `src/pages/Checkup.tsx`, `POST /api/checkup` in `api/_lib/checkupAI.js`): ten questions (`src/checkup/questions.js`, see "Food Check-up, ten questions" below); fixed rules (`src/checkup/result.js`) find superpowers and at most three food groups to eat more of; the AI writes them up and picks two real Kitchen recipes. Never says anything is wrong; `localResult` is the ready-made fallback.
 
 ## Cooking music (2026-12-08)
-Each recipe plays its own background tune while cooking (`src/audio/music.ts`, composed in code and played with Web Audio, no files):
-Tuscan waltz for Italian dishes, Zen garden for calm dishes, Sunny picnic and the others taking turns for the rest (`musicFor`). It is quieter
+Each recipe plays the music of its cuisine while cooking (`src/audio/music.ts` + `src/audio/worldMusic.ts`, composed in code and
+played with Web Audio, no files): 14 tunes (Italian waltz, Spanish guitar, Mexican fiesta, Chinese guzheng, Japanese koto, Korean gayageum,
+Indian sitar, American banjo, Russian balalaika, Greek bouzouki, cool jazz, gentle piano, zen garden, sunny picnic), matched by dish name in
+`musicFor`. Rosa names the music in her hello (`MUSIC_INTRO`). It is quieter
 while Rosa talks, follows the sound switch, and has its own on/off button (`ml.music`, this device only).
+
+## Little Chef Rosa on the recipes page (2026-12-08)
+Rosa greets children on the Kitchen page (`KITCHEN_HELLO`) and is the Recipe Helper: "Ask Little Chef Rosa", answers in her speech bubble read
+with `sayLive` (AI text never goes to the online chef voice), and the AI prompt in `api/_lib/kitchenAI.js` speaks as her.
 
 ## Chef Rosa hosts every recipe (2026-12-08)
 Every Kitchen recipe is hosted by Chef Rosa, an original kid TV chef (`src/kitchen/ChefRosa.tsx`), read in the kid voice (`narrator.sayChef`, sentence by sentence with the

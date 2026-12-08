@@ -21,7 +21,10 @@ export interface ChefShow {
   finale: string;
 }
 
-export const CHEF = { name: 'Chef Rosa' } as const;
+export const CHEF = { name: 'Little Chef Rosa' } as const;
+
+/** Rosa's hello on the recipes page (hand-written). */
+export const KITCHEN_HELLO = 'Ciao, little chef! I’m Little Chef Rosa, and this is my kitchen. What shall we cook today? Tap the three questions, or ask me anything, and I’ll find you a recipe. Remember, knife or heat? Grab a grown-up!';
 
 const SHOWS: Record<string, ChefShow> = {
   'banana-oat-pancakes': {
@@ -62,7 +65,7 @@ export function chefShow(guide: CookingGuide): ChefShow {
 }
 
 /**
- * What Rosa says on the Get ready screen: hello, the joke and its answer, then the rest. The child's name is never in
+ * What Rosa says on the Get ready screen: hello, a word about the music (if it is playing), the joke and its answer, then the rest. The child's name is never in
  * it: some devices read these lines with an online voice, and the name stays on the device.
  */
-export const chefIntro = (s: ChefShow) => `Ciao, ciao, little chef! Welcome to my kitchen. I’m Chef Rosa. Before we cook, a little joke for you. ${s.joke.q} ${s.joke.a} ${s.hello}`;
+export const chefIntro = (s: ChefShow, music = '') => `Ciao, ciao, little chef! Welcome to my kitchen. I’m Little Chef Rosa. ${music ? `${music} ` : ''}Before we cook, a little joke for you. ${s.joke.q} ${s.joke.a} ${s.hello}`;

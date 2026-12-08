@@ -39,12 +39,14 @@ export function ChefFace({ size = 96, talking = false }: { size?: number; talkin
  * Rosa's speech bubble: her lines, read aloud in her voice when they appear (`auto`), with the sentence being said
  * picked out (and the joke in bold). One button hears it again or stops; one switch mutes the voice and the kitchen sounds together.
  */
-export function ChefSays({ text, auto = true, joke = [] }: { text: string; auto?: boolean; joke?: string[] }) {
+export function ChefSays({ text, auto = true, joke = [], live = false, children }: { text: string; auto?: boolean; joke?: string[]; live?: boolean; children?: React.ReactNode }) {
+  // An AI answer (`live`) is read with sayLive, like Pip's answers; Rosa's written lines with sayChef.
+  const say = (t: string) => (live ? narrator.sayLive(t) : narrator.sayChef(t));
   const { speaking, text: current, part } = useNarration();
   const on = useProgress().settings.sound;
   const mine = speaking && current === text;
   useEffect(() => {
-    if (auto && !narrator.isMuted()) narrator.sayChef(text);
+    if (auto && !narrator.isMuted()) say(text);
     return () => {
       if (narrator.get().text === text) narrator.stop();
     };
@@ -57,11 +59,12 @@ export function ChefSays({ text, auto = true, joke = [] }: { text: string; auto?
         <p className="chef-name">{CHEF.name}</p>
         <p className="chef-words">
           {lines.map((l, i) => (
-            <span key={i} className={`${mine && i === part ? 'is-on' : ''} ${joke.some((j) => j.includes(l)) ? 'is-joke' : ''}`}>
+            <span key={i} className={`${mine && !live && i === part ? 'is-on' : ''} ${joke.some((j) => j.includes(l)) ? 'is-joke' : ''}`}>
               {l}{' '}
             </span>
           ))}
         </p>
+        {children}
         <div className="chef-controls">
           {narrator.canSayLive() && (
             <button
@@ -70,7 +73,7 @@ export function ChefSays({ text, auto = true, joke = [] }: { text: string; auto?
               onClick={() => {
                 if (mine) return narrator.stop();
                 if (narrator.isMuted()) setSound(true);
-                narrator.sayChef(text);
+                say(text);
               }}
             >
               <Icon id={mine ? 'stop' : 'speak'} size={20} /> {mine ? 'Stop' : 'Hear Chef Rosa'}

@@ -1,25 +1,76 @@
 /**
  * Background music for cooking with Chef Rosa, composed here and played live with the Web Audio API: no files,
- * nothing downloaded, nothing anyone else wrote. Three moods, and each recipe gets its own (musicFor):
+ * nothing downloaded, nothing anyone else wrote. Each recipe gets the tune of its cuisine (musicFor):
  * - Tuscany: a gentle Italian waltz, with a mandolin-like tremolo melody, oom-pah-pah plucks and a soft accordion.
  * - Zen: slow, calm pads, a low hum and singing-bowl bells on a pentatonic scale.
  * - Picnic: a bouncy, sunny marimba tune.
+ * - and from worldMusic.ts: jazz, piano, Spanish, Mexican, Chinese, Japanese, Korean, Indian, American, Russian, Greek.
  * The music sits quietly under everything and drops lower while Rosa is talking. It follows the sound switch.
  */
 import { audioOut, type Out } from './sound';
+import { WORLD, type WorldStyle } from './worldMusic';
 
-export type MusicStyle = 'tuscany' | 'zen' | 'picnic' | 'off';
-export const MUSIC_NAME: Record<Exclude<MusicStyle, 'off'>, string> = { tuscany: 'Tuscan waltz', zen: 'Zen garden', picnic: 'Sunny picnic' };
+export type Tune = 'tuscany' | 'zen' | 'picnic' | WorldStyle;
+export type MusicStyle = Tune | 'off';
+export const MUSIC_NAME: Record<Tune, string> = {
+  tuscany: 'Italian waltz',
+  zen: 'Zen garden',
+  picnic: 'Sunny picnic',
+  jazz: 'Cool jazz',
+  piano: 'Gentle piano',
+  spanish: 'Spanish guitar',
+  mexican: 'Mexican fiesta',
+  chinese: 'Chinese guzheng',
+  japanese: 'Japanese koto',
+  korean: 'Korean gayageum',
+  indian: 'Indian sitar',
+  american: 'American banjo',
+  russian: 'Russian balalaika',
+  greek: 'Greek bouzouki',
+};
+/** What Chef Rosa says about the music, at the start of a recipe. */
+export const MUSIC_INTRO: Record<Tune, string> = {
+  tuscany: 'Listen, I put on some music from Italy, just like my kitchen at home. Bellissimo!',
+  zen: 'I put on some calm music for us, nice and peaceful.',
+  picnic: 'I put on some sunny music for us. Tap your toes!',
+  jazz: 'I put on some cool jazz for us. Snap, snap!',
+  piano: 'I put on some gentle piano music for us. So lovely.',
+  spanish: 'Listen, a Spanish guitar! Clap along with me. Olé!',
+  mexican: 'Hear the trumpets? It’s a Mexican fiesta!',
+  chinese: 'Listen to the guzheng, a Chinese string instrument. So pretty!',
+  japanese: 'Listen to the koto and the bamboo flute, from Japan. So peaceful.',
+  korean: 'Listen to the gayageum, a Korean string instrument, and the janggu drum!',
+  indian: 'Listen to the sitar and the tabla drums, from India!',
+  american: 'Hear that banjo? Yee-haw, partner!',
+  russian: 'Listen, a balalaika from Russia! It has a body shaped like a triangle.',
+  greek: 'Listen to the bouzouki, from Greece. Opa!',
+};
 
-const ITALIAN = /pizza|pasta|bruschetta|caprese|minestrone|ratatouille|panzanella|pesto|norma|bolognese|frittata|margherita|crisp|pears/i;
-const CALM = /miso|sushi|onigiri|kimbap|tofu|soba|bibimbap|bulgogi|teriyaki|lo mein|fried rice|tamagoyaki|steamed egg|\bdal\b|khichdi|masala|curry|chaat|aloo|rajma|edamame|bok choy|korean|japanese|sundubu|lassi|porridge|kasha/i;
-/** The music for a recipe: Italian dishes waltz, calm dishes from Asia get the zen garden, the rest take turns. */
-export function musicFor(recipeId: string, title: string): Exclude<MusicStyle, 'off'> {
-  if (ITALIAN.test(title)) return 'tuscany';
-  if (CALM.test(title)) return 'zen';
+/** Dish names to cuisines, checked in order (Italian first, so pita pizzas waltz). */
+const CUISINE: [RegExp, Tune][] = [
+  [/pizza|pasta|bruschetta|caprese|minestrone|panzanella|pesto|norma|bolognese|frittata|margherita/i, 'tuscany'],
+  [/korean|bibimbap|bulgogi|kimbap|sundubu|yachaejeon|corn cheese|kimchi/i, 'korean'],
+  [/japanese|miso|onigiri|sushi|soba|tamagoyaki|teriyaki|edamame/i, 'japanese'],
+  [/steamed egg|millet|chia|overnight/i, 'zen'],
+  [/fried rice|lo mein|stir-fry|tomato and egg|bok choy|smashed cucumber|peanut-lime|ginger tofu/i, 'chinese'],
+  [/\bdal\b|khichdi|masala|chana|chaat|\baloo\b|rajma|\blassi\b|butter chicken|curry|turmeric/i, 'indian'],
+  [/taco|burrito|quesadilla|guacamole|salsa|chili|black bean/i, 'mexican'],
+  [/paprika|smoky|spicy roasted|shakshuka/i, 'spanish'],
+  [/borscht|shchi|syrniki|blini|kasha|olivier|vinegret|buckwheat|beet/i, 'russian'],
+  [/greek|tzatziki|hummus|mediterranean|feta|pita|chickpea/i, 'greek'],
+  [/ratatouille|crêpe|french|niçoise|galette|quiche|lentil salad/i, 'piano'],
+  [/cookie|brownie|chocolate|cocoa|nice cream|bark|grapes|sorbet/i, 'jazz'],
+  [/tuna|wrap|salad|veggie plate|edamame|lettuce/i, 'picnic'],
+  [/pancake|burger|mac and cheese|sloppy|chowder|grilled cheese|popcorn|banana bread|muffin|apple|peanut butter|noodle soup|wedges/i, 'american'],
+  [/oat|chia|parfait|yogurt|smoothie|cottage|toast|porridge|pear/i, 'piano'],
+];
+/** The music for a recipe: its cuisine's tune, or (for the rest) one of the easygoing ones, the same every time. */
+export function musicFor(recipeId: string, title: string): Tune {
+  const hit = CUISINE.find(([re]) => re.test(title));
+  if (hit) return hit[1];
   let h = 0;
   for (const c of recipeId) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return (['picnic', 'tuscany', 'zen', 'picnic'] as const)[h % 4]!;
+  return (['picnic', 'zen', 'jazz', 'tuscany', 'piano'] as const)[h % 5]!;
 }
 
 /** Music on or off, kept on this device (the sound switch silences it too). */
@@ -203,7 +254,7 @@ export function playMusic(style: MusicStyle) {
   bus = g;
   playing = style;
   const out: Out = { a, out: g };
-  const piece = style === 'tuscany' ? tuscanyBar : style === 'zen' ? zenSlot : picnicBar;
+  const piece = style === 'tuscany' ? tuscanyBar : style === 'zen' ? zenSlot : style === 'picnic' ? picnicBar : WORLD[style];
   let at = a.currentTime + 0.15;
   let i = 0;
   const tick = () => {

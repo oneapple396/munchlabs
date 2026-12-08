@@ -19,12 +19,12 @@ import { useProgress } from '../progress/store';
 import { HearIt, MicButton } from '../ui/voice';
 import { beatsBetween, beatsFor, stepSpeech } from '../kitchen/cookSounds';
 import { narrator, useNarration } from '../narration/narration';
-import { duckMusic, MUSIC_NAME, musicFor, musicOn, playMusic, setMusicOn, stopMusic } from '../audio/music';
+import { duckMusic, MUSIC_INTRO, MUSIC_NAME, musicFor, musicOn, playMusic, setMusicOn, stopMusic } from '../audio/music';
 import { setSound } from '../ui/ui';
 import { KINDS, LEAVE_OUT, narrowQuestion, secondChoices, type Choice, type Kind } from '../kitchen/narrow';
 import { useFirstName, withName } from '../profile/name';
-import { chefIntro, chefShow, type ChefShow } from '../kitchen/chefShow';
-import { ChefSays } from '../kitchen/ChefRosa';
+import { chefIntro, chefShow, KITCHEN_HELLO, type ChefShow } from '../kitchen/chefShow';
+import { ChefFace, ChefSays } from '../kitchen/ChefRosa';
 
 /** A small food picture, for chips and decorations. */
 const Bite = ({ id, size = 22 }: { id: string; size?: number }) => (
@@ -79,10 +79,8 @@ function RecipeList({ missing }: { missing: boolean }) {
             Knife or heat? Grab a grown-up!
           </p>
         </div>
-        <span className="kitchen-head-buddy" aria-hidden="true">
-          <Buddy who="sunny" mood="happy" pose="hold" size={110} />
-        </span>
       </header>
+      <ChefSays text={KITCHEN_HELLO} auto={useProgress().settings.autoRead} />
       {missing && (
         <p className="kitchen-note" role="status">
           That recipe isn’t in the Kitchen. Ask the helper for an idea instead.
@@ -197,10 +195,10 @@ function AskHelper({ onFound }: { onFound: () => void }) {
   return (
     <section className="kitchen-ask" aria-labelledby="ask-title">
       <div className="kitchen-ask-head">
-        <span className="kitchen-ask-buddy" aria-hidden="true">
-          <Icon id="pot" size={26} />
+        <span className="kitchen-ask-buddy kitchen-ask-rosa" aria-hidden="true">
+          <ChefFace size={40} />
         </span>
-        <h2 id="ask-title">Ask the Recipe Helper</h2>
+        <h2 id="ask-title">Ask Little Chef Rosa</h2>
       </div>
       {!last && <ThreeTaps onAsk={ask} busy={busy} />}
       <form
@@ -389,11 +387,10 @@ function Answer({ a, onAsk }: { a: KitchenReply; onAsk: (q: string) => void }) {
     <div className={`kitchen-reply ${a.safety ? 'is-safety' : ''}`}>
       {a.notice && (
         <p className="kitchen-small kitchen-notice" role="status">
-          {a.notice} Here’s an answer from the Recipe Helper on this device instead.
+          {a.notice} Here’s an answer from Little Chef Rosa on this device instead.
         </p>
       )}
-      <p className="kitchen-reply-text">{a.text}</p>
-      <HearIt text={a.text} auto={progress.settings.autoRead} />
+      <ChefSays text={a.text} auto={progress.settings.autoRead} live />
       {a.points.length > 0 && (
         <ul className="kitchen-points">
           {a.points.map((x) => (
@@ -571,6 +568,8 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
   const [music, setMusic] = useState(musicOn);
   const mood = musicFor(guide.recipeId, guide.title);
   const { speaking } = useNarration();
+  // Rosa names the music in her hello when it is playing as the recipe opens (fixed then, so a later switch doesn't restart her).
+  const [musicLine] = useState(() => (soundOn && music ? MUSIC_INTRO[mood] : ''));
   useEffect(() => {
     if (soundOn && music) playMusic(mood);
     else stopMusic();
@@ -626,7 +625,7 @@ function CookAlong({ guide }: { guide: CookingGuide }) {
       </header>
 
       {!step ? (
-        <GetReady guide={guide} have={have} onHave={(k) => setHave((x) => toggle(x, k))} tips={kidTips(recipe?.tips ?? [])} allergens={kidRecipes().find((r) => r.id === guide.recipeId)?.allergens ?? []} helping={helping} onHelping={setHelping} show={show} />
+        <GetReady guide={guide} have={have} onHave={(k) => setHave((x) => toggle(x, k))} tips={kidTips(recipe?.tips ?? [])} allergens={kidRecipes().find((r) => r.id === guide.recipeId)?.allergens ?? []} helping={helping} onHelping={setHelping} show={show} musicLine={musicLine} />
       ) : (
         <StepView key={step.id} step={step} chef={show?.steps[step.id]} />
       )}
@@ -656,11 +655,11 @@ const toggle = (s: Set<string>, k: string) => {
   else n.add(k);
   return n;
 };
-function GetReady({ guide, have, onHave, tips, allergens, helping, onHelping, show }: { guide: CookingGuide; have: Set<string>; onHave: (k: string) => void; tips: string[]; allergens: Allergen[]; helping: boolean; onHelping: (v: boolean) => void; show: ChefShow | null }) {
+function GetReady({ guide, have, onHave, tips, allergens, helping, onHelping, show, musicLine }: { guide: CookingGuide; have: Set<string>; onHave: (k: string) => void; tips: string[]; allergens: Allergen[]; helping: boolean; onHelping: (v: boolean) => void; show: ChefShow | null; musicLine: string }) {
   return (
     <section className="kitchen-ready">
       {show && (
-        <ChefSays text={chefIntro(show)} joke={[show.joke.q, show.joke.a]} />
+        <ChefSays text={chefIntro(show, musicLine)} joke={[show.joke.q, show.joke.a]} />
       )}
       {guide.adultSteps > 0 && (
         <div className="kitchen-gate">

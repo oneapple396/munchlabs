@@ -49,8 +49,14 @@ describe('Chef Rosa’s cooking show', () => {
     reloadName();
     window.location.hash = '#/kitchen/banana-oat-pancakes';
     render(<App />);
-    expect(screen.getByText('Chef Rosa')).toBeInTheDocument();
+    expect(screen.getByText('Little Chef Rosa')).toBeInTheDocument();
     expect(screen.getByText(/Why did the banana go to the doctor\?/)).toBeInTheDocument();
     expect(document.querySelector('.chef-words')!.textContent).not.toMatch(/Sam/);
+  });
+  it('greets children on the recipes page, where she is the helper too', () => {
+    window.location.hash = '#/kitchen';
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Ask Little Chef Rosa' })).toBeInTheDocument();
+    expect(screen.getByText(/What shall we cook today?/)).toBeInTheDocument();
   });
 });
