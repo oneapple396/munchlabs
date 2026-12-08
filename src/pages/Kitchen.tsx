@@ -199,7 +199,7 @@ function AskHelper({ onFound }: { onFound: () => void }) {
         <span className="kitchen-ask-buddy kitchen-ask-rosa" aria-hidden="true">
           <ChefFace size={40} />
         </span>
-        <h2 id="ask-title">Ask Little Chef Rosa</h2>
+        <h2 id="ask-title">Ask Little Chef Rosa for recipes</h2>
       </div>
       {!last && <ThreeTaps onAsk={ask} busy={busy} />}
       <form

@@ -56,7 +56,7 @@ describe('Chef Rosa’s cooking show', () => {
   it('greets children on the recipes page, where she is the helper too', () => {
     window.location.hash = '#/kitchen';
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Ask Little Chef Rosa' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ask Little Chef Rosa for recipes' })).toBeInTheDocument();
     expect(screen.getByText(/What shall we cook today?/)).toBeInTheDocument();
   });
 });
