@@ -1241,3 +1241,20 @@
   justify-content: flex-end;
   width: 100%;
 }
+
+/* Snap your fridge sits in its own card below Ask Little Chef Rosa. */
+.kitchen-snap {
+  margin-top: 20px;
+}
+/* Ask is the same blue as Upload a photo, even before anything is typed. */
+.kitchen-page .kitchen-ask-form .btn:disabled {
+  background: var(--sky-blue);
+  color: #fff;
+  box-shadow: 0 4px 0 #1487c4;
+}
+/* Blue buttons in the Kitchen (Ask, Upload a photo); elsewhere .btn-blue is the app green. */
+.kitchen-page .btn.kitchen-blue-btn,
+.kitchen-page .btn.kitchen-blue-btn:hover:not(:disabled) {
+  --b: var(--sky-blue);
+  --bd: #1487c4;
+}

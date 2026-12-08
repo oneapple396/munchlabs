@@ -63,9 +63,9 @@ function Shell({ route, children }: { route: Route; children: React.ReactNode })
             <Logo size={34} />
           </a>
           <nav className="tabs" aria-label="Main">
-            {tab('adventure', href.adventure, 'Adventure', 'trail')}
+            {tab('adventure', href.adventure, 'Adventure', 'apple')}
             {tab('arcade', href.arcade, 'Arcade', 'arcade')}
-            {tab('kitchen', href.kitchen(), 'Kitchen', 'pot')}
+            {tab('kitchen', href.kitchen(), 'Recipes', 'pot')}
           </nav>
         </div>
         <div className="shell-right">
@@ -125,7 +125,7 @@ export function App() {
     return () => window.clearTimeout(t);
   }, []);
   useEffect(() => {
-    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', quest: 'Pip’s Food Quest', checkup: 'Pip’s Food Check-up', kitchen: 'Kitchen', 'grown-ups': 'For grown-ups', gallery: 'Gallery', judges: 'For judges', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
+    document.title = route.page === 'adventure' ? BRAND.name : `${{ arcade: 'Arcade', quest: 'Pip’s Food Quest', checkup: 'Pip’s Food Check-up', kitchen: 'Recipes', 'grown-ups': 'For grown-ups', gallery: 'Gallery', judges: 'For judges', lesson: 'Lesson', play: 'Play', practice: 'Practice' }[route.page]} · ${BRAND.name}`;
     if (route.page !== 'adventure') window.scrollTo(0, 0);
   }, [route.page]);
 

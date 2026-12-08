@@ -188,7 +188,7 @@ describe('a new child', () => {
     expect(within(units).getAllByRole('link')).toHaveLength(6);
     expect(within(units).getByRole('link', { name: /Unit 6: Meal Makers\. Locked/ })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Adventure', 'Arcade', 'Kitchen']);
+    expect(within(nav).getAllByRole('link').map((l) => l.textContent?.trim())).toEqual(['Adventure', 'Arcade', 'Recipes']);
     goTo('#/arcade');
     // The three original games are hidden (ORIGINAL_GAMES_HIDDEN); their code and #/play/ routes stay.
     for (const name of ['Restaurant Rush', 'Snack Blaster', 'Grocery Quest']) expect(screen.queryByRole('link', { name: new RegExp(`^Play ${name}`) })).toBeNull();

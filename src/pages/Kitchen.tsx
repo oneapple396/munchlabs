@@ -5,7 +5,7 @@ import { Buddy } from '../art/Buddy';
 import { Icon } from '../art/icons';
 import { askKitchen, INTENT_NAME, type KitchenReply } from '../kitchen/askKitchen';
 import { askRemote, fromRemote, remoteKitchenEnabled } from '../kitchen/remoteKitchen';
-import { allergenWords, foundRecipes, kidIngredient, grownUpStep, markFound, helpLabel, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, kidTips, timeLabel, GROUPS, type KidGroup, type KidRecipe } from '../kitchen/kidKitchen';
+import { allergenWords, foundRecipes, kidIngredient, grownUpStep, markFound, helpLabel, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, kidTips, timeLabel, FILTERS, type KidFilter, type KidRecipe } from '../kitchen/kidKitchen';
 import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
 import type { CookingGuide } from '../nourish/kitchen/guide/compile';
 import { describeScene } from '../nourish/kitchen/render/describe';
@@ -90,7 +90,7 @@ function RecipeList({ missing }: { missing: boolean }) {
       <AllRecipes />
       <section className="kitchen-group" aria-labelledby="kg-found">
         <h2 id="kg-found">
-          <Icon id="star" size={22} /> Recipes you’ve found <span>{recipes.length} of {kidRecipes().length}</span>
+          <Icon id="star" size={22} /> Recipes you’ve learned <span>{recipes.length} of {kidRecipes().length}</span>
         </h2>
         {recipes.length ? (
           <ul className="kitchen-grid">
@@ -113,9 +113,9 @@ function RecipeList({ missing }: { missing: boolean }) {
 /** Every Kitchen recipe, shown only after the child taps the button, with a filter for each kind of food. */
 function AllRecipes() {
   const [open, setOpen] = useState(false);
-  const [group, setGroup] = useState<KidGroup | 'all'>('all');
+  const [group, setGroup] = useState<KidFilter | 'all'>('all');
   const all = kidRecipes();
-  const shown = group === 'all' ? all : all.filter((r) => r.group === group);
+  const shown = group === 'all' ? all : all.filter(FILTERS.find((f) => f.id === group)!.has);
   return (
     <section className="kitchen-group kitchen-all" aria-labelledby="kg-all">
       {!open ? (
@@ -133,7 +133,7 @@ function AllRecipes() {
             <Icon id="pot" size={22} /> All recipes <span>{shown.length}</span>
           </h2>
           <div className="kitchen-all-filters" role="group" aria-label="Show recipes for">
-            {[{ id: 'all' as const, label: 'Everything' }, ...GROUPS].map((g) => (
+            {[{ id: 'all' as const, label: 'Everything' }, ...FILTERS].map((g) => (
               <button key={g.id} type="button" className={`kitchen-chip ${group === g.id ? 'is-on' : ''}`} aria-pressed={group === g.id} onClick={() => (play('tap'), setGroup(g.id))}>
                 {g.label}
               </button>
@@ -193,6 +193,7 @@ function AskHelper({ onFound }: { onFound: () => void }) {
   };
   const last = turns[turns.length - 1];
   return (
+    <>
     <section className="kitchen-ask" aria-labelledby="ask-title">
       <div className="kitchen-ask-head">
         <span className="kitchen-ask-buddy kitchen-ask-rosa" aria-hidden="true">
@@ -213,11 +214,10 @@ function AskHelper({ onFound }: { onFound: () => void }) {
         </label>
         <input id="ask-input" value={text} maxLength={200} autoComplete="off" placeholder="Or type your own question…" onChange={(e) => setText(e.target.value)} />
         <MicButton onWords={setText} onAsk={ask} disabled={busy} />
-        <Button big iconAfter="next" disabled={!text.trim() || busy} onClick={() => ask(text)}>
+        <Button big iconAfter="next" className="kitchen-blue-btn" disabled={!text.trim() || busy} onClick={() => ask(text)}>
           Ask
         </Button>
       </form>
-      {remote && !last && <SnapFridge onAsk={ask} busy={busy} />}
       {remote && <p className="kitchen-small kitchen-privacy">Your question goes to an AI helper to answer it. Don’t type your name or where you live.</p>}
       {busy && (
         <p className="kitchen-small" role="status">
@@ -243,6 +243,14 @@ function AskHelper({ onFound }: { onFound: () => void }) {
         </div>
       )}
     </section>
+    {/* Snap your fridge is its own card, apart from the questions; its recipe answer shows in Rosa's card above. */}
+    {remote && !last && (
+      <section className="kitchen-ask kitchen-snap" aria-labelledby="snap-title">
+        <h2 id="snap-title">Need some inspiration?</h2>
+        <SnapFridge onAsk={ask} busy={busy} />
+      </section>
+    )}
+    </>
   );
 }
 
@@ -344,9 +352,9 @@ function SnapFridge({ onAsk, busy }: { onAsk: (q: string) => void; busy: boolean
           <p className="kitchen-fridge-title">Snap your fridge and AI makes a recipe</p>
           <p className="kitchen-small">Ask a grown-up to take a photo of the food in your fridge or cupboard. Food only, no people! An AI spots the foods, and the photo isn’t saved.</p>
         </div>
-        <label className={`btn btn-mint kitchen-fridge-btn ${state === 'looking' || busy ? 'is-disabled' : ''}`}>
-          <Icon id="camera" /> <span>{state === 'looking' ? 'Looking…' : state === 'found' ? 'New photo' : 'Take a photo'}</span>
-          <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" disabled={state === 'looking' || busy} onChange={(e) => pick(e.target.files?.[0])} />
+        <label className={`btn btn-blue kitchen-blue-btn kitchen-fridge-btn ${state === 'looking' || busy ? 'is-disabled' : ''}`}>
+          <Icon id="camera" /> <span>{state === 'looking' ? 'Looking…' : state === 'found' ? 'New photo' : 'Upload a photo'}</span>
+          <input ref={input} type="file" accept="image/*" className="sr-only" disabled={state === 'looking' || busy} onChange={(e) => pick(e.target.files?.[0])} />
         </label>
       </div>
       {note && (

@@ -47,7 +47,7 @@
 .kitchen-fridge {
   margin: 14px 0 4px;
   padding: 14px 16px;
-  background: #e3f7ea;
+  background: #e1f1fe;
   border: 2.5px solid var(--k-ink, var(--ink));
   border-radius: var(--r-l);
   box-shadow: 3px 3px 0 var(--k-ink, var(--ink));
@@ -65,7 +65,7 @@
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: var(--mint);
+  background: var(--sky-blue);
   color: #fff;
 }
 .kitchen-fridge-title {

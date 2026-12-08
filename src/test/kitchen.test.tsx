@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { App, preloadPages } from '../app/App';
-import { grownUpStep, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, kidTips, WORLD } from '../kitchen/kidKitchen';
+import { grownUpStep, KID_SAFETY, kidGuide, kidNutrition, kidRecipes, FILTERS, kidTips, WORLD } from '../kitchen/kidKitchen';
 import { RECIPE_BY_ID } from '../nourish/engine/data/recipes';
 import { validateScene } from '../nourish/kitchen/scene/schema';
 
@@ -18,6 +18,14 @@ describe('the Kitchen: which recipes', () => {
   it('offers real variety: breakfasts, meals, snacks and treats', () => {
     expect(kids.length).toBeGreaterThanOrEqual(60);
     for (const g of ['breakfast', 'meals', 'snacks', 'treats'] as const) expect(kids.filter((r) => r.group === g).length, g).toBeGreaterThanOrEqual(5);
+  });
+  it('has separate Lunch and Dinner tabs, each with plenty, and every lunch-or-dinner dish in at least one', () => {
+    expect(FILTERS.map((f) => f.label)).toEqual(['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Sweet treats']);
+    const lunch = kids.filter(FILTERS[1]!.has).length;
+    const dinner = kids.filter(FILTERS[2]!.has).length;
+    expect(lunch).toBeGreaterThanOrEqual(5);
+    expect(dinner).toBeGreaterThanOrEqual(5);
+    for (const r of kids.filter((k) => k.group === 'meals')) expect(FILTERS.some((f) => f.has(r)), r.id).toBe(true);
   });
   it('never offers raw meat, chicken or fish', () => {
     for (const r of kids) {
@@ -74,13 +82,13 @@ describe('the Kitchen: cooking', () => {
   it('hides the recipes until the child asks; each one found is kept', () => {
     localStorage.removeItem('ml.kitchen-found');
     open('#/kitchen');
-    expect(screen.getByRole('link', { name: /Kitchen/ })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: /^Recipes$/ })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('heading', { name: 'What do you want to cook?' })).toBeInTheDocument();
     expect(screen.queryAllByRole('link', { name: /min ·|Overnight|grown-up step/ })).toHaveLength(0);
     expect(screen.getByText(/No recipes yet/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('What would you like to cook?'), { target: { value: 'something crunchy and chocolatey' } });
     fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
-    expect(screen.getByRole('heading', { name: /Recipes you’ve found/ })).toHaveTextContent(`1 of ${kidRecipes().length}`);
+    expect(screen.getByRole('heading', { name: /Recipes you’ve learned/ })).toHaveTextContent(`1 of ${kidRecipes().length}`);
     expect(JSON.parse(localStorage.getItem('ml.kitchen-found')!)).toHaveLength(1);
   });
 

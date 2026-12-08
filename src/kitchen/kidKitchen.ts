@@ -35,7 +35,20 @@ export interface KidRecipe {
   group: KidGroup;
   /** Where the dish comes from, when it clearly has one home cuisine ("Korean"). */
   cuisine?: string;
+  /** For lunch and dinner dishes: which of the two it suits (many suit both). */
+  lunch?: boolean;
+  dinner?: boolean;
 }
+
+/** The filters on the All recipes list: lunch and dinner are separate tabs (a dish that suits both is in each). */
+export type KidFilter = 'breakfast' | 'lunch' | 'dinner' | 'snacks' | 'treats';
+export const FILTERS: { id: KidFilter; label: string; has: (r: KidRecipe) => boolean }[] = [
+  { id: 'breakfast', label: 'Breakfast', has: (r) => r.group === 'breakfast' },
+  { id: 'lunch', label: 'Lunch', has: (r) => r.group === 'meals' && !!r.lunch },
+  { id: 'dinner', label: 'Dinner', has: (r) => r.group === 'meals' && !!r.dinner },
+  { id: 'snacks', label: 'Snacks', has: (r) => r.group === 'snacks' },
+  { id: 'treats', label: 'Sweet treats', has: (r) => r.group === 'treats' },
+];
 
 /** Home cuisines a child can explore in the Kitchen, in the order the chips show them. */
 export const WORLD: { id: Cuisine; label: string; food: string }[] = [
@@ -68,7 +81,7 @@ export function kidRecipes(): KidRecipe[] {
     const g = cookingGuide(r.id, []);
     if (!g) return [];
     if (g.steps.some((s) => s.safety.some((n) => NEVER_FOR_KIDS.has(n.kind)))) return [];
-    return [{ id: r.id, title: r.title, minutes: r.minutes, grownUpSteps: g.adultSteps, allergens: allergensOf(r), group: groupOf(r), ...(cuisineOf(r) ? { cuisine: cuisineOf(r) } : {}) }];
+    return [{ id: r.id, title: r.title, minutes: r.minutes, grownUpSteps: g.adultSteps, allergens: allergensOf(r), group: groupOf(r), ...(groupOf(r) === 'meals' ? { lunch: r.mealTypes.includes('lunch'), dinner: r.mealTypes.includes('dinner') } : {}), ...(cuisineOf(r) ? { cuisine: cuisineOf(r) } : {}) }];
   }).sort((a, b) => a.minutes - b.minutes || a.title.localeCompare(b.title));
   return cache;
 }
