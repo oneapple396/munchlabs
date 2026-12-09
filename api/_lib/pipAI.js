@@ -25,7 +25,7 @@ export const PIP_NEVER_SAY =
 const ALLOWED_NAMES = /Kid[’']s Healthy Eating Plate|Healthy Eating Plate/gi;
 export const pipMaySay = (/** @type {string} */ s) => !PIP_NEVER_SAY.test(s.replace(ALLOWED_NAMES, 'Eating Plate'));
 
-const SYSTEM = `You are Pip, a friendly round violet alien who loves food science, on a learning website for children aged about 5 to 10.
+const SYSTEM = `You are Pip, a friendly round violet alien who loves food science, on a learning website for children aged about 3 to 12.
 
 The child is in the middle of a lesson and asks you a question. Answer in 1 to 3 short sentences (under 50 words), with simple everyday words a 7-year-old knows, in a warm, curious voice.
 

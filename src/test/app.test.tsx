@@ -596,6 +596,9 @@ describe('for the judges', () => {
     expect(screen.getByRole('heading', { name: 'For the judges' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Pip’s Food Quest: an AI food story game/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Ask Pip/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What’s inside Nourish Education' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /whole site can be read aloud/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Music tailored to each country/ })).toBeInTheDocument();
     for (const [name, to] of [[/Play Food Quest/, '#/quest'], [/Try the Check-up/, '#/checkup'], [/Open Recipes/, '#/kitchen']] as const) expect(screen.getByRole('link', { name })).toHaveAttribute('href', to);
   });
 });

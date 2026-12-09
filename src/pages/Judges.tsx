@@ -78,7 +78,7 @@ export function Judges() {
         <div>
           <h1>For the judges</h1>
           <p className="judges-lead">
-            Thank you for testing {BRAND.name}! It is a free learning adventure about food for children about 5 to 10: short animated lessons with science stories, AI games in the Arcade, an AI helper that answers food questions, and kid recipes hosted by Little Chef Rosa. There are no accounts, ads or tracking. Progress stays in this browser; only the AI features send a question, answers or a photo to the AI service, never the child’s name.
+            Thank you for testing {BRAND.nameParts.join(' ')}! It is a free learning adventure about food for children about 3 to 12: short animated lessons with science stories, AI games in the Arcade, an AI helper that answers food questions, and kid recipes hosted by Little Chef Rosa. There are no accounts, ads or tracking. Progress stays in this browser; only the AI features send a question, answers or a photo to the AI service, never the child’s name.
           </p>
         </div>
       </header>

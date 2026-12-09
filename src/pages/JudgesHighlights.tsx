@@ -17,9 +17,10 @@ export function JudgesHighlights() {
   const experiments = stories.filter((s) => s.tag === 'Real experiment').length;
   const recipes = kidRecipes();
   const cuisines = new Set(recipes.map((r) => r.cuisine).filter(Boolean)).size;
+  const full = BRAND.nameParts.join(' ');
   return (
     <section className="judges-card judges-highlights" aria-labelledby="jh-title">
-      <h2 id="jh-title">What’s inside {BRAND.name}</h2>
+      <h2 id="jh-title">What’s inside {full}</h2>
       <p className="judges-small">In the order of the tabs at the top: Adventure (lessons), Arcade (AI games), Recipes (AI recipes). Each part has a link to try it.</p>
 
       <h3 className="judges-hl-part">1 · Adventure: food science lessons</h3>
@@ -117,6 +118,24 @@ export function JudgesHighlights() {
 
       <h3 className="judges-hl-part">Across the whole site</h3>
       <div className="judges-hl-grid">
+        <article className="judges-hl is-voice">
+          <span className="judges-hl-tag">Voice · every page</span>
+          <h3>The whole site can be read aloud</h3>
+          <p>
+            Every lesson screen, story, question and answer, every AI reply from Pip, and every recipe step is read aloud. Young children who can’t read yet, or are just learning, can use {full} on their own: they listen, tap pictures, and can talk instead of type with the microphone button.
+          </p>
+          <p className="judges-hl-why">Lessons use recorded narration; Pip and Little Chef Rosa speak in young, friendly kid voices. One Mute button quiets everything.</p>
+        </article>
+
+        <article className="judges-hl is-music">
+          <span className="judges-hl-tag">Music · Recipes</span>
+          <h3>Music tailored to each country’s food</h3>
+          <p>
+            While a child cooks, original background music matches the dish’s home: an Italian waltz for pizza, Mexican trumpets for tacos, Chinese guzheng and erhu for fried rice, Japanese koto for miso soup, Korean gayageum for bibimbap, Indian sitar, Spanish guitar, Greek bouzouki, Russian balalaika and American banjo, plus jazz, piano and calm Zen tunes: 14 in all.
+          </p>
+          <p className="judges-hl-why">Composed in code and played in the browser, with no audio files. It goes quiet whenever Rosa talks, so the music is a little trip around the world, not a distraction.</p>
+        </article>
+
         <article className="judges-hl is-safe">
           <span className="judges-hl-tag">Safety and privacy</span>
           <h3>Safe for children by design</h3>

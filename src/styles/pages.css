@@ -881,3 +881,5 @@
   margin: 22px 0 0;
   font: 800 1.2rem/1.2 var(--display);
 }
+.judges-hl.is-voice { --hl: #6a3fc8; }
+.judges-hl.is-music { --hl: #d23f6c; }
