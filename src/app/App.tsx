@@ -32,10 +32,10 @@ const Kitchen = kitchenPage.View;
 const Quest = questPage.View;
 const Checkup = checkupPage.View;
 /**
- * The "For judges" header tab is hidden for now at the Project Director's request (2026-12-04). Keep the tab, the
- * #/judges page and all their code: don't delete them in clean-ups. Set this back to true to show the tab again.
+ * The "For judges" header tab: hidden 2026-12-04, shown again 2026-12-09 at the Project Director's request. Keep the
+ * tab, the #/judges page and all their code: don't delete them in clean-ups. Set to false to hide the tab.
  */
-export const SHOW_JUDGES_TAB = false;
+export const SHOW_JUDGES_TAB = true;
 export const preloadPages = () => Promise.all([lessonPage.preload(), judgesPage.preload(), grownUpsPage.preload(), kitchenPage.preload(), questPage.preload(), checkupPage.preload()]);
 
 // Development only. The condition is false in production builds, so the page is left out entirely.

@@ -588,11 +588,14 @@ describe('for the judges', () => {
     expect(screen.queryByText(/Finish the lessons before this one/)).toBeNull();
     setJudgeOpenAll(false);
   });
-  it('the judges tab is hidden for now, but the judges page still opens by its address', () => {
+  it('shows the judges tab, and the judges page highlights each part of the site with a link to try it', () => {
     open('#/arcade');
-    expect(SHOW_JUDGES_TAB).toBe(false);
-    expect(screen.queryByRole('link', { name: /For judges/ })).toBeNull();
+    expect(SHOW_JUDGES_TAB).toBe(true);
+    expect(screen.getByRole('link', { name: /For judges/ })).toHaveAttribute('href', '#/judges');
     open('#/judges');
     expect(screen.getByRole('heading', { name: 'For the judges' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Pip’s Food Quest: an AI food story game/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Ask Pip/ })).toBeInTheDocument();
+    for (const [name, to] of [[/Play Food Quest/, '#/quest'], [/Try the Check-up/, '#/checkup'], [/Open Recipes/, '#/kitchen']] as const) expect(screen.getByRole('link', { name })).toHaveAttribute('href', to);
   });
 });

@@ -817,3 +817,67 @@
 .welcome .logo { display: inline-flex; align-items: center; gap: 8px; }
 .welcome .logo-word { display: inline; font: 800 1.25rem var(--display); color: #2b2350; }
 .welcome .logo-word b { color: var(--brand-deep, #46a302); }
+
+/* ---------- Judges: what's inside (JudgesHighlights) ---------- */
+.judges-hl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+.judges-hl {
+  --hl: #4b6bfb;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 2.5px solid var(--hl);
+  background: color-mix(in srgb, var(--hl) 7%, #fff);
+}
+.judges-hl h3 {
+  margin: 0;
+  font: 800 1.15rem/1.25 var(--display);
+}
+.judges-hl p,
+.judges-hl ul {
+  margin: 0;
+  line-height: 1.5;
+}
+.judges-hl ul {
+  padding-left: 20px;
+}
+.judges-hl li {
+  margin: 4px 0;
+}
+.judges-hl .btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+.judges-hl-tag {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--hl);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.judges-hl-why {
+  font-size: 0.95rem;
+  color: #4a4f63;
+}
+.judges-hl.is-quest { --hl: #8b4fe0; }
+.judges-hl.is-checkup { --hl: #1a8fd0; }
+.judges-hl.is-pip { --hl: #2e9d4a; }
+.judges-hl.is-recipes { --hl: #e0621a; }
+.judges-hl.is-learn { --hl: #3157d6; }
+.judges-hl.is-engine { --hl: #c2187a; }
+.judges-hl.is-safe { --hl: #2b7a78; }
+.judges-hl.is-fun { --hl: #b07800; }
+.judges-hl.is-fridge { --hl: #1cb0f6; }
+.judges-hl-part {
+  margin: 22px 0 0;
+  font: 800 1.2rem/1.2 var(--display);
+}

@@ -11,6 +11,7 @@ import { BRAND } from '../brand/brand';
 import { Pip } from '../art/Pip';
 import { PipCard } from '../ui/PipCard';
 import { Button } from '../ui/ui';
+import { JudgesHighlights } from './JudgesHighlights';
 
 const DEMO = 'protein-only-animals' as const;
 const demoAnswer = { concept: 'protein-sources' as const, tests: [DEMO], correct: false, chose: DEMO, options: 3 };
@@ -77,10 +78,12 @@ export function Judges() {
         <div>
           <h1>For the judges</h1>
           <p className="judges-lead">
-            Thank you for testing {BRAND.name}! It is a free learning adventure about food for children about 5 to 10: short interactive lessons, then three games that use the same ideas. Everything runs in this browser. There are no accounts, ads or tracking, and nothing a child does is sent anywhere.
+            Thank you for testing {BRAND.name}! It is a free learning adventure about food for children about 5 to 10: short animated lessons with science stories, AI games in the Arcade, an AI helper that answers food questions, and kid recipes hosted by Little Chef Rosa. There are no accounts, ads or tracking. Progress stays in this browser; only the AI features send a question, answers or a photo to the AI service, never the child’s name.
           </p>
         </div>
       </header>
+
+      <JudgesHighlights />
 
       <section className="judges-card">
         <h2>Three kinds of evidence on this page</h2>
