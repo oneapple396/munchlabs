@@ -41,7 +41,7 @@ export function JudgesHighlights() {
 
         <article className="judges-hl is-pip">
           <span className="judges-hl-tag">AI helper · every lesson</span>
-          <h3>Ask Pip: answers kids’ food questions</h3>
+          <h3>Pip chatbot: answers kids’ food questions</h3>
           <p>
             In any lesson a child can type or say a food question (“Why are carrots crunchy?”). Pip answers in 1 to 3 short sentences, in a kid’s voice, from that lesson’s checked facts. Question ideas help children who don’t know what to ask.
           </p>

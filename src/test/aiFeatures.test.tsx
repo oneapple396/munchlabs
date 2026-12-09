@@ -202,12 +202,12 @@ describe('Ask Pip', () => {
 
   it('opens from a lesson and answers a safety question without the network', () => {
     open('#/lesson/fuel-why-eat');
-    fireEvent.click(screen.getByRole('button', { name: /Ask Pip/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Pip chatbot/ }));
     fireEvent.change(screen.getByLabelText('Your question for Pip'), { target: { value: 'should I go on a diet' } });
     fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
     expect(screen.getByText(/grown-up you trust/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Close Ask Pip' }));
-    expect(screen.queryByRole('dialog', { name: 'Ask Pip' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close Pip chatbot' }));
+    expect(screen.queryByRole('dialog', { name: 'Pip chatbot' })).not.toBeInTheDocument();
   });
 });
 

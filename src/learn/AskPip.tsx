@@ -99,17 +99,17 @@ export function AskPip({ lessonId, lessonTitle }: { lessonId: string; lessonTitl
     <>
       <button ref={opener} type="button" className="ask-pip-open" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="ask-pip">
         <Pip expression="curious" size={44} />
-        <span>Ask Pip</span>
+        <span>Pip chatbot</span>
       </button>
       {open && (
         <aside id="ask-pip" className="ask-pip" role="dialog" aria-modal="false" aria-labelledby="ask-pip-title">
           <div className="ask-pip-head">
             <Pip expression={busy ? 'think' : answer ? 'happy' : 'wave'} motion={busy ? 'think' : 'idle'} size={64} />
             <div>
-              <h2 id="ask-pip-title">Ask Pip</h2>
+              <h2 id="ask-pip-title">Pip chatbot</h2>
               <p className="ask-pip-sub">Anything about “{lessonTitle}”</p>
             </div>
-            <button type="button" className="ask-pip-close" onClick={close} aria-label="Close Ask Pip">
+            <button type="button" className="ask-pip-close" onClick={close} aria-label="Close Pip chatbot">
               <Icon id="close" size={22} />
             </button>
           </div>
