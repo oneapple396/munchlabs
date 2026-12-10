@@ -1,12 +1,14 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { narrationKey, partsOf } from './clips';
+import { liveClip, loadVoices, type LiveVoice } from './kokoroLive';
 
 /**
- * Reading aloud. In the browser every sentence plays its pregenerated clip (Kokoro-82M, made during development
- * and served from this site, loaded only when played); `narrationTexts` lists them all and a test checks the app
- * speaks nothing else. The device's own voice is never mixed in: if a clip can't load, that sentence is skipped.
- * The device voice is used only where clips don't exist at all (the test environment). Nothing is ever sent to a
- * speech service.
+ * Reading aloud. The whole site speaks in one voice, Kokoro-82M "af_heart", and Chef Rosa in her own, "bf_isabella".
+ * In the browser every sentence plays its pregenerated clip (made during development and served from this site,
+ * loaded only when played): `narrationTexts` lists the site's and `rosaTexts` Rosa's. Words with no clip (AI
+ * answers, Rosa's lines after a swap) are made by this site's server with the same model and voice (see kokoroLive.ts
+ * and api/voice.js). The device's own voice is used only where neither exists (the test environment). Nothing is ever
+ * sent to an outside speech service.
  * There is one speaker for the whole app: starting a new reading stops the old one.
  */
 /** `part` is the index of the part now playing, for readings made of several parts (see PART in clips.ts). */
@@ -15,21 +17,45 @@ export type NarrationState = { available: boolean; speaking: boolean; text: stri
 interface Env {
   synth: SpeechSynthesis | undefined;
   make: (text: string) => SpeechSynthesisUtterance;
-  /** A player for a pregenerated clip, or null where clips are not used (tests). */
-  clip?: (key: string) => HTMLAudioElement | null;
+  /** A player for a clip's URL; absent where clips are not used (tests). */
+  clip?: (src: string) => HTMLAudioElement;
+  /** The keys of the clips in a folder of public/ (from its manifest). */
+  known?: (folder: Folder) => Promise<Set<string>>;
+  /** A sentence made by the site's server in one of the site's voices (see kokoroLive.ts). */
+  live?: (text: string, voice: LiveVoice, wanted: () => boolean) => Promise<string>;
 }
+/** Where the clips are: the site's voice in narration/, Chef Rosa's in rosa/. */
+type Folder = 'narration' | 'rosa';
+const manifests = new Map<Folder, Promise<Set<string>>>();
+/** The clip keys a folder's manifest lists (an empty list if it can't be read). */
+const readManifest = (folder: Folder, fetcher: typeof fetch = fetch) =>
+  fetcher(`${folder}/manifest.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<{ clips: string[] }>) : { clips: [] }))
+    .then((j) => new Set(j.clips));
 const browserEnv = (): Env => ({
   synth: typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : undefined,
   make: (text) => new SpeechSynthesisUtterance(text),
   clip:
     typeof document === 'undefined' || /jsdom/i.test(navigator.userAgent)
       ? undefined
-      : (key) => {
+      : (src) => {
           const a = document.createElement('audio');
           a.preload = 'auto';
-          a.src = `narration/${key}.mp3`;
+          a.src = src;
           return a;
         },
+  known: (folder) => {
+    let m = manifests.get(folder);
+    if (!m) {
+      m = readManifest(folder).catch(() => {
+          manifests.delete(folder);
+          return new Set<string>();
+        });
+      manifests.set(folder, m);
+    }
+    return m;
+  },
+  live: (text, voice, wanted) => liveClip(text, voice, wanted),
 });
 
 export class Narrator {
@@ -98,44 +124,67 @@ export class Narrator {
       if (!this.env.synth || !this.voice) return;
       return this.device(text, parts.join(' '), ++this.turn);
     }
+    this.play(text, parts, 'af_heart', 'narration');
+  }
+  /** Asks the server to load the voices now, so an answer can be read soon after it arrives. */
+  warmUp() {
+    if (this.env.live && !this.muted) loadVoices().catch(() => undefined);
+  }
+  /**
+   * Plays a reading made of parts: each part's clip from `folder` if it has one, else the part made by the server in
+   * `voice` (made while the parts before it play). A part that can't be played is skipped.
+   */
+  private play(text: string, parts: string[], voice: LiveVoice, folder: Folder) {
+    const { clip, known, live } = this.env;
+    if (!clip) return;
     const turn = ++this.turn;
+    const wanted = () => turn === this.turn;
     this.env.synth?.cancel();
     this.audio?.pause();
-    // Each part plays its own clip, one after another. A part with no clip yet (its words changed after the clips were
-    // made) is read in the device's young voice instead, so nothing is skipped; with no device voice it is skipped.
-    const playPart = (i: number) => {
-      if (turn !== this.turn) return;
-      if (i >= parts.length) return this.set({ speaking: false, text: null, part: 0 });
-      const a = this.env.clip!(narrationKey(parts[i]!));
-      if (!a) return playPart(i + 1);
-      this.audio = a;
-      let moved = false;
-      const after = () => {
-        if (moved) return;
-        moved = true;
-        playPart(i + 1);
-      };
-      a.onended = after;
-      a.onerror = () => {
-        if (moved) return;
-        moved = true;
-        this.devicePart(parts[i]!, turn, () => playPart(i + 1));
-      };
-      this.set({ speaking: true, text, part: i });
-      // Blocked from playing (no tap yet): stop quietly rather than racing through the parts. A missing clip is
-      // handled by onerror above.
-      a.play().catch((e: unknown) => {
-        if ((e as { name?: string })?.name === 'NotAllowedError' && turn === this.turn) this.set({ speaking: false, text: null, part: 0 });
+    this.set({ speaking: true, text, part: 0 });
+    void (known ? known(folder) : Promise.resolve(new Set<string>())).then((have) => {
+      if (!wanted()) return;
+      const srcs = parts.map((p) => {
+        const key = narrationKey(p);
+        if (have.has(key)) return Promise.resolve(`${folder}/${key}.mp3`);
+        return live ? live(p, voice, wanted) : Promise.reject(new Error('no voice'));
       });
-    };
-    playPart(0);
+      srcs.forEach((x) => x.catch(() => undefined));
+      const playPart = (i: number) => {
+        if (!wanted()) return;
+        if (i >= parts.length) return this.set({ speaking: false, text: null, part: 0 });
+        srcs[i]!.then(
+          (src) => {
+            if (!wanted()) return;
+            const a = clip(src);
+            this.audio = a;
+            let moved = false;
+            const after = () => {
+              if (moved) return;
+              moved = true;
+              playPart(i + 1);
+            };
+            a.onended = after;
+            a.onerror = after;
+            this.set({ speaking: true, text, part: i });
+            // Blocked from playing (no tap yet): stop quietly rather than racing through the parts.
+            a.play().catch((e: unknown) => {
+              if ((e as { name?: string })?.name === 'NotAllowedError' && wanted()) this.set({ speaking: false, text: null, part: 0 });
+            });
+          },
+          () => playPart(i + 1),
+        );
+      };
+      playPart(0);
+    });
   }
   /**
    * Reads words written just now by an AI helper (the Recipe Helper, Ask Pip), which have no recorded clip, in a kid's
    * voice (see pickVoice). Does nothing when sound is off or the device has no English voice.
    */
-  sayLive(text: string) {
+  sayLive(text: string, voice: LiveVoice = 'af_heart') {
     if (this.muted || !text.trim()) return;
+    if (this.env.clip) return this.play(text, chefSentences(text), voice, voice === 'bf_isabella' ? 'rosa' : 'narration');
     this.audio?.pause();
     this.device(text, text, ++this.turn, true);
   }
@@ -144,6 +193,8 @@ export class Narrator {
    * cut off; `part` follows the sentence being said. Does nothing when sound is off.
    */
   sayChef(text: string) {
+    if (this.muted || !text.trim()) return;
+    if (this.env.clip) return this.play(text, chefSentences(text), 'bf_isabella', 'rosa');
     const { synth } = this.env;
     const voice = this.chefVoice ?? this.liveVoice ?? this.voice;
     if (this.muted || !text.trim() || !synth || !voice) return;
@@ -170,28 +221,7 @@ export class Narrator {
     this.set({ speaking: true, text, part: 0 });
   }
   /** Whether sayLive can speak on this device. */
-  canSayLive = () => !!this.env.synth && this.voice !== null;
-  /** One part of a clip reading whose clip is missing, in the young device voice; then `next`. */
-  private devicePart(said: string, turn: number, next: () => void) {
-    const { synth } = this.env;
-    const voice = this.liveVoice ?? this.voice;
-    if (!synth || !voice) return next();
-    synth.cancel();
-    const u = this.env.make(said);
-    u.voice = voice;
-    u.lang = voice.lang;
-    u.rate = 1;
-    u.pitch = voice === this.kidVoice ? 1.1 : 1.8;
-    let moved = false;
-    const go = () => {
-      if (moved || turn !== this.turn) return;
-      moved = true;
-      next();
-    };
-    u.onend = go;
-    u.onerror = go;
-    synth.speak(u);
-  }
+  canSayLive = () => !!this.env.live || (!!this.env.synth && this.voice !== null);
   /** The device voice, used when there is no clip. */
   private device(text: string, said: string, turn: number, young = false) {
     const { synth } = this.env;
@@ -221,7 +251,7 @@ export class Narrator {
 }
 
 /** Chef Rosa's lines, cut into sentences (the speech bubble shows the same pieces). */
-export const chefSentences = (text: string) => text.match(/[^.!?]+[.!?]+[”’"]?\s*/g)?.map((x) => x.trim()).filter(Boolean) ?? [text.trim()];
+export const chefSentences = (text: string) => text.match(/[^.!?]+[.!?]+[”’"]?\s*|[^.!?]+$/g)?.map((x) => x.trim()).filter(Boolean) ?? [text.trim()];
 
 export const narrator = new Narrator(browserEnv());
 

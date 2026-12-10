@@ -54,6 +54,8 @@ const Confetti = () => (
  */
 export function Kitchen({ recipe, rules = [] }: { recipe: string | null; rules?: string[] }) {
   const guide = useMemo(() => (recipe ? kidGuide(recipe, rules) : null), [recipe, rules.join('+')]);
+  // The Recipe Helper's answers, and Rosa's lines after a swap, are voiced by the site's server: get it ready now.
+  useEffect(() => narrator.warmUp(), []);
   if (recipe && guide) return <CookAlong key={recipe + rules.join('+')} guide={guide} />;
   return <RecipeList missing={!!recipe} />;
 }

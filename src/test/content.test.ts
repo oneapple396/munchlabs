@@ -332,13 +332,23 @@ describe('narration clips and quick checks', () => {
     const { narrationTexts } = await import('../narration/texts');
     const keys = new Set(narrationTexts().map((t) => t.key));
     const files = fs.readdirSync('public/narration').filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4));
-    // Sentences reworded after the clips were made ("sometimes foods" became "junk food", 6 December 2026). Until
-    // their clips are recorded (scripts/narration-generate.mjs), they are read in the device's young voice.
-    const AWAITING_CLIPS = ['1ikgfb2', '1ozuxt6', '1xfmv6e', '1ol1axn'];
-    expect([...keys].filter((k) => !files.includes(k) && !AWAITING_CLIPS.includes(k))).toEqual([]);
-    expect(AWAITING_CLIPS.filter((k) => !keys.has(k) || files.includes(k)), 'remove recorded or unused keys from the list').toEqual([]);
+    expect([...keys].filter((k) => !files.includes(k))).toEqual([]);
     expect(files.filter((f) => !keys.has(f))).toEqual([]);
     for (const f of files) expect(fs.statSync(`public/narration/${f}.mp3`).size).toBeGreaterThan(1500);
+    // The player finds clips through the manifest.
+    expect(new Set(JSON.parse(fs.readFileSync('public/narration/manifest.json', 'utf8')).clips)).toEqual(keys);
+  });
+  it('every sentence Chef Rosa says has a clip in her voice, and no clip is left over', async () => {
+    const fs = await import('node:fs');
+    const { rosaTexts } = await import('../narration/rosaTexts');
+    const keys = new Set(rosaTexts().map((t) => t.key));
+    const files = fs.readdirSync('public/rosa').filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4));
+    expect([...keys].filter((k) => !files.includes(k))).toEqual([]);
+    expect(files.filter((f) => !keys.has(f))).toEqual([]);
+    for (const f of files) expect(fs.statSync(`public/rosa/${f}.mp3`).size).toBeGreaterThan(1000);
+    const manifest = JSON.parse(fs.readFileSync('public/rosa/manifest.json', 'utf8'));
+    expect(manifest.voice).toBe('bf_isabella');
+    expect(new Set(manifest.clips)).toEqual(keys);
   });
   it('a quick check is one new diagnostic question that can reveal its misconception', async () => {
     const { checkLesson, PRACTICE_IDS } = await import('../learn/practice');

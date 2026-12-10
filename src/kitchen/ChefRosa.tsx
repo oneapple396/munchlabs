@@ -40,8 +40,8 @@ export function ChefFace({ size = 96, talking = false }: { size?: number; talkin
  * picked out (and the joke in bold). One button hears it again or stops; one switch mutes the voice and the kitchen sounds together.
  */
 export function ChefSays({ text, auto = true, joke = [], live = false, children }: { text: string; auto?: boolean; joke?: string[]; live?: boolean; children?: React.ReactNode }) {
-  // An AI answer (`live`) is read with sayLive, like Pip's answers; Rosa's written lines with sayChef.
-  const say = (t: string) => (live ? narrator.sayLive(t) : narrator.sayChef(t));
+  // Rosa's written lines and her AI answers (`live`) are both read in her own voice.
+  const say = (t: string) => (live ? narrator.sayLive(t, 'bf_isabella') : narrator.sayChef(t));
   const { speaking, text: current, part } = useNarration();
   const on = useProgress().settings.sound;
   const mine = speaking && current === text;

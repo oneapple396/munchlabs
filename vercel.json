@@ -1,0 +1,10 @@
+{
+  "functions": {
+    "api/voice.js": {
+      "maxDuration": 60,
+      "includeFiles": "node_modules/kokoro-js/voices/{af_heart,bf_isabella}.bin",
+      "excludeFiles": "{node_modules/onnxruntime-web/**,node_modules/onnxruntime-node/bin/napi-v3/darwin/**,node_modules/onnxruntime-node/bin/napi-v3/win32/**,node_modules/onnxruntime-node/bin/napi-v3/linux/arm64/**}",
+      "memory": 2048
+    }
+  }
+}

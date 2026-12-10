@@ -43,6 +43,8 @@ const byId = (xs: QuestOption[], id: string | null) => xs.find((x) => x.id === i
 const join = (a: string, b: string) => (a && b ? `${a.trimEnd()} ${b.trim()}` : a || b.trim()).slice(0, STORY_MAX);
 
 export function Quest() {
+  // Its answers are read in the site's voice, made by the site's server: get it ready now.
+  useEffect(() => narrator.warmUp(), []);
   const progress = useProgress();
   const name = useFirstName();
   const [step, setStep] = useState<Step>('theme');

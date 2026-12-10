@@ -37,6 +37,8 @@ const COLORS = ['#58cc02', '#4b6bfb', '#ff9600', '#a560f2', '#ff4b8b', '#00b8c4'
 const blank = (): Answers => ({ picks: {}, plate: { ...EVEN_PLATE }, water: 4 });
 
 export function Checkup() {
+  // Its answers are read in the site's voice, made by the site's server: get it ready now.
+  useEffect(() => narrator.warmUp(), []);
   const name = useFirstName();
   const [step, setStep] = useState(-1); // -1: start; 0–9: questions; 10: thinking; 11: result
   const [answers, setAnswers] = useState<Answers>(blank);

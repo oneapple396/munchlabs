@@ -61,7 +61,7 @@ export function MicButton({ onWords, onAsk, disabled }: { onWords: (text: string
 }
 
 /**
- * Reads an AI answer aloud with the device's own voice (nothing is sent to a speech service). Reads it by itself
+ * Reads an AI answer aloud in the site's voice, made by this site's server (api/voice.js; no outside speech service). Reads it by itself
  * when it appears if `auto` is on (the site's "Read aloud" setting) and sound is on.
  */
 export function HearIt({ text, auto }: { text: string; auto?: boolean }) {

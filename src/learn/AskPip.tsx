@@ -68,6 +68,8 @@ export function AskPip({ lessonId, lessonTitle }: { lessonId: string; lessonTitl
   const opener = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (open) input.current?.focus();
+    // Pip's answers are read in the site's voice, made by the site's server: get it ready when the chat opens.
+    if (open) narrator.warmUp();
   }, [open]);
   useEffect(() => {
     if (!open) return;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { narrationKey } from '../narration/clips';
 import { Narrator } from '../narration/narration';
 import { FakeSynth } from './setup';
 
@@ -98,5 +99,69 @@ describe('narration', () => {
     // Lessons never use an online voice.
     n.speak('A lesson line.');
     expect(synth.current!.voice).toMatchObject({ name: 'Microsoft Zira' });
+  });
+});
+
+describe('the site’s voices in the browser', () => {
+  type Fake = { src: string; onended: (() => void) | null; onerror: (() => void) | null; play: () => Promise<void>; pause: () => void };
+  const setup = (narration: string[], rosa: string[]) => {
+    const played: string[] = [];
+    const made: { text: string; voice: string }[] = [];
+    let now: Fake | null = null;
+    const n = new Narrator({
+      synth: undefined,
+      make: (text) => ({ text }) as SpeechSynthesisUtterance,
+      clip: (src) => {
+        const a: Fake = { src, onended: null, onerror: null, play: () => (played.push(src), Promise.resolve()), pause: () => undefined };
+        now = a;
+        return a as unknown as HTMLAudioElement;
+      },
+      known: async (folder) => new Set((folder === 'rosa' ? rosa : narration).map(narrationKey)),
+      live: async (text, voice) => (made.push({ text, voice }), `blob:${voice}:${text}`),
+    });
+    const flush = () => new Promise((r) => setTimeout(r, 0));
+    const next = async () => (now?.onended?.(), flush());
+    return { n, played, made, flush, next };
+  };
+
+  it('plays recorded lesson clips in the site voice', async () => {
+    const t = setup(['A lesson line.'], []);
+    t.n.speak('A lesson line.');
+    await t.flush();
+    expect(t.played).toEqual([`narration/${narrationKey('A lesson line.')}.mp3`]);
+    expect(t.made).toEqual([]);
+  });
+
+  it('reads AI answers in the same voice (af_heart), sentence by sentence', async () => {
+    const t = setup([], []);
+    t.n.sayLive('Carrots crunch. They are full of water');
+    await t.flush();
+    await t.next();
+    expect(t.made).toEqual([
+      { text: 'Carrots crunch.', voice: 'af_heart' },
+      { text: 'They are full of water', voice: 'af_heart' },
+    ]);
+    expect(t.played).toEqual(['blob:af_heart:Carrots crunch.', 'blob:af_heart:They are full of water']);
+  });
+
+  it('gives Chef Rosa her own voice: her clip when recorded, else made in bf_isabella', async () => {
+    const t = setup([], ['Ciao, little chef!']);
+    t.n.sayChef('Ciao, little chef! Today we swap the milk.');
+    await t.flush();
+    await t.next();
+    expect(t.played).toEqual([`rosa/${narrationKey('Ciao, little chef!')}.mp3`, 'blob:bf_isabella:Today we swap the milk.']);
+    t.n.sayLive('Try the soup!', 'bf_isabella');
+    await t.flush();
+    expect(t.made.at(-1)).toEqual({ text: 'Try the soup!', voice: 'bf_isabella' });
+  });
+
+  it('stops: nothing more is played or made', async () => {
+    const t = setup([], []);
+    t.n.sayLive('One. Two. Three.');
+    await t.flush();
+    t.n.stop();
+    await t.next();
+    expect(t.played).toEqual(['blob:af_heart:One.']);
+    expect(t.n.get().speaking).toBe(false);
   });
 });

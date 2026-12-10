@@ -43,7 +43,7 @@ export function JudgesHighlights() {
           <span className="judges-hl-tag">AI helper · every lesson</span>
           <h3>Pip chatbot: answers kids’ food questions</h3>
           <p>
-            In any lesson a child can type or say a food question (“Why are carrots crunchy?”). Pip answers in 1 to 3 short sentences, in a kid’s voice, from that lesson’s checked facts. Question ideas help children who don’t know what to ask.
+            In any lesson a child can type or say a food question (“Why are carrots crunchy?”). Pip answers in 1 to 3 short sentences, read aloud, from that lesson’s checked facts. Question ideas help children who don’t know what to ask.
           </p>
           <p className="judges-hl-why">Pip says when it isn’t sure instead of guessing, sends medical or worried questions to a trusted grown-up, and any answer containing words about body size or dieting is thrown away.</p>
           <Button href={href.lesson(ALL_LESSONS[0]!.id)} tone="mint" iconAfter="next">
@@ -124,7 +124,7 @@ export function JudgesHighlights() {
           <p>
             Every lesson screen, story, question and answer, every AI reply from Pip, and every recipe step is read aloud. Young children who can’t read yet, or are just learning, can use {full} on their own: they listen, tap pictures, and can talk instead of type with the microphone button.
           </p>
-          <p className="judges-hl-why">Lessons use recorded narration; Pip and Little Chef Rosa speak in young, friendly kid voices. One Mute button quiets everything.</p>
+          <p className="judges-hl-why">Everything speaks in one friendly voice, and Little Chef Rosa has her own. Fixed lines are recorded ahead of time; AI answers are voiced by the site’s own server in the same voices. One Mute button quiets everything.</p>
         </article>
 
         <article className="judges-hl is-music">
@@ -153,7 +153,7 @@ export function JudgesHighlights() {
           <h3>Bright, playful and read aloud</h3>
           <ul>
             <li>Pip, a friendly violet alien guide, plus stickers, chests and trophies along a trail.</li>
-            <li>Voices for everything: recorded narration, Pip’s kid voice, and Rosa for recipes.</li>
+            <li>Voices for everything: one voice for lessons and AI answers, and Rosa’s own for recipes.</li>
             <li>Children can talk instead of type, using the microphone button.</li>
             <li>Works on phones, tablets and school Chromebooks, in any modern browser. Free.</li>
           </ul>

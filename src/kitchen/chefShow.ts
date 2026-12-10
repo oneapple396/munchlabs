@@ -66,6 +66,6 @@ export function chefShow(guide: CookingGuide): ChefShow {
 
 /**
  * What Rosa says on the Get ready screen: hello, a word about the music (if it is playing), the joke and its answer, then the rest. The child's name is never in
- * it: some devices read these lines with an online voice, and the name stays on the device.
+ * it: these lines are recorded ahead of time, and the name stays on the device.
  */
 export const chefIntro = (s: ChefShow, music = '') => `Ciao, ciao, little chef! Welcome to my kitchen. I’m Little Chef Rosa. ${music ? `${music} ` : ''}Before we cook, a little joke for you. ${s.joke.q} ${s.joke.a} ${s.hello}`;
